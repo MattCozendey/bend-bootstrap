@@ -6,10 +6,11 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
-import ../../Drive/proofs/tab_kit.bend as B
 import ../../Drive/proofs/tab_nat.bend as W
-import ./specs.bend as Ps
 import ./run_kind.bend as K
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ../../../Shared/proofs/lin.bend as L
 
 # Shapes
 # ------
@@ -34,9 +35,9 @@ def Le(w: K.Sh, s: K.Sh) -> Data:
     case K.Sh.list{n} K.Sh.list{m}:
       W.Le(n, m)
     case K.Sh.list{n} K.Sh.con{a, b}:
-      K.P2(K.True(K.Sh.is_term(Some{a})), Le(K.Sh.list{Ps.Nat.less(n)}, b))
+      K1.P2(K1.Yes(K.Sh.is_term(Some{a})), Le(K.Sh.list{K1.pred(n)}, b))
     case K.Sh.con{a, b} K.Sh.con{c, d}:
-      K.P2(Le(a, c), Le(b, d))
+      K1.P2(Le(a, c), Le(b, d))
     case _ _:
       Empty
 
@@ -44,7 +45,7 @@ def Le(w: K.Sh, s: K.Sh) -> Data:
 def le.use(-P: K.Sh -> K.Sh -> Type, w: K.Sh, s: K.Sh, h: Le(w, s), tt: P(K.Sh.term{}, K.Sh.term{}), tl: @+k: List<&2, Word(8n)> -> P(K.Sh.term{}, K.Sh.lab{k}), tb: P(K.Sh.term{}, K.Sh.bad{}),
   ll: @+k: List<&2, Word(8n)> -> P(K.Sh.lab{k}, K.Sh.lab{k}), bb: P(K.Sh.bad{}, K.Sh.bad{}), nn: P(K.Sh.nil{}, K.Sh.nil{}), ln: P(K.Sh.list{0n}, K.Sh.nil{}),
   lL: @+n: Nat -> @+m: Nat -> @l: W.Le(n, m) -> P(K.Sh.list{n}, K.Sh.list{m}),
-  lc: @+n: Nat -> @+a: K.Sh -> @+b: K.Sh -> @i: K.True(K.Sh.is_term(Some{a})) -> @l: Le(K.Sh.list{Ps.Nat.less(n)}, b) -> P(K.Sh.list{n}, K.Sh.con{a, b}),
+  lc: @+n: Nat -> @+a: K.Sh -> @+b: K.Sh -> @i: K1.Yes(K.Sh.is_term(Some{a})) -> @l: Le(K.Sh.list{K1.pred(n)}, b) -> P(K.Sh.list{n}, K.Sh.con{a, b}),
   cc: @+a: K.Sh -> @+b: K.Sh -> @+c: K.Sh -> @+d: K.Sh -> @l: Le(a, c) -> @m: Le(b, d) -> P(K.Sh.con{a, b}, K.Sh.con{c, d})) -> P(w, s):
   match w s:
     case K.Sh.term{} K.Sh.term{}:
@@ -139,7 +140,7 @@ def Les(ws: List<&2, K.Sh>, ss: List<&2, K.Sh>) -> Data:
     case Nil{} Nil{}:
       Unit
     case Con{w, ws2} Con{s, ss2}:
-      K.P2(Le(w, s), Les(ws2, ss2))
+      K1.P2(Le(w, s), Les(ws2, ss2))
     case _ _:
       Empty
 
@@ -163,16 +164,9 @@ def le.refl(s: K.Sh) -> Le(s, s):
     case K.Sh.nil{}:
       Unit{}
     case K.Sh.list{n}:
-      W.le.refl(n)
+      K1.le.refl(n)
     case K.Sh.con{a, b}:
       (le.refl(a), le.refl(b))
-
-def mle.refl(s: Maybe<&2, K.Sh>) -> MLe(s, s):
-  match s:
-    case None{}:
-      Unit{}
-    case Some{x}:
-      le.refl(x)
 
 def les.refl(ss: List<&2, K.Sh>) -> Les(ss, ss):
   match ss:
@@ -181,52 +175,49 @@ def les.refl(ss: List<&2, K.Sh>) -> Les(ss, ss):
     case Con{s, rest}:
       (le.refl(s), les.refl(rest))
 
-def nat.no(-G: Type, -n: Nat, e: {1n+n == 0n : Nat}) -> G:
-  B.ft(G, Equal.cong(Nat, Bool, m => Nat.is_lt(0n, m), 1n+n, 0n, e))
-
 # Tests of shapes
 # ---------------
 
-def term.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K.True(K.Sh.is_term(mw))) -> K.True(K.Sh.is_term(ms)):
+def term.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K1.Yes(K.Sh.is_term(mw))) -> K1.Yes(K.Sh.is_term(ms)):
   match mw ms:
     case None{} +ms0:
-      B.ff(K.True(K.Sh.is_term(ms0)), t)
+      K1.ff(K1.Yes(K.Sh.is_term(ms0)), t)
     case Some{_} None{}:
-      Empty.absurd(K.True(K.Sh.is_term(ms)), h)
+      Empty.absurd(K1.Yes(K.Sh.is_term(ms)), h)
     case Some{+w} Some{+s}:
-      {le.use(x => y => K.True(K.Sh.is_term(Some{x})) -> K.True(K.Sh.is_term(Some{y})), w, s, h, e => e, k => e => {==}, e => {==}, k => e => e, e => e,
-        e => e, e => e, n => m => l => e => e, n => a => b => i => l => e => B.ff(K.True(K.Sh.is_term(Some{K.Sh.con{a, b}})), e), a => b => c => d => l => m => e => e) : K.True(K.Sh.is_term(mw)) -> K.True(K.Sh.is_term(ms))}(t)
+      {le.use(x => y => K1.Yes(K.Sh.is_term(Some{x})) -> K1.Yes(K.Sh.is_term(Some{y})), w, s, h, e => e, k => e => {==}, e => {==}, k => e => e, e => e,
+        e => e, e => e, n => m => l => e => e, n => a => b => i => l => e => K1.ff(K1.Yes(K.Sh.is_term(Some{K.Sh.con{a, b}})), e), a => b => c => d => l => m => e => e) : K1.Yes(K.Sh.is_term(mw)) -> K1.Yes(K.Sh.is_term(ms))}(t)
 
-def list.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K.True(K.Sh.is_list(mw))) -> K.True(K.Sh.is_list(ms)):
+def list.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K1.Yes(K.Sh.is_list(mw))) -> K1.Yes(K.Sh.is_list(ms)):
   match mw ms:
     case None{} +ms0:
-      B.ff(K.True(K.Sh.is_list(ms0)), t)
+      K1.ff(K1.Yes(K.Sh.is_list(ms0)), t)
     case Some{_} None{}:
-      Empty.absurd(K.True(K.Sh.is_list(ms)), h)
+      Empty.absurd(K1.Yes(K.Sh.is_list(ms)), h)
     case Some{+w} Some{+s}:
-      {le.use(x => y => K.True(K.Sh.is_list(Some{x})) -> K.True(K.Sh.is_list(Some{y})), w, s, h, e => e, k => e => e, e => e, k => e => e, e => e,
-        e => e, e => {==}, n => m => l => e => {==}, n => a => b => i => l => e => {==}, a => b => c => d => l => m => e => {==}) : K.True(K.Sh.is_list(mw)) -> K.True(K.Sh.is_list(ms))}(t)
+      {le.use(x => y => K1.Yes(K.Sh.is_list(Some{x})) -> K1.Yes(K.Sh.is_list(Some{y})), w, s, h, e => e, k => e => e, e => e, k => e => e, e => e,
+        e => e, e => {==}, n => m => l => e => {==}, n => a => b => i => l => e => {==}, a => b => c => d => l => m => e => {==}) : K1.Yes(K.Sh.is_list(mw)) -> K1.Yes(K.Sh.is_list(ms))}(t)
 
-def full.list(n: Nat, m: Nat, l: W.Le(n, m), e: K.True(K.Sh.is_full(Some{K.Sh.list{n}}))) -> K.True(K.Sh.is_full(Some{K.Sh.list{m}})):
+def full.list(n: Nat, m: Nat, l: W.Le(n, m), e: K1.Yes(K.Sh.is_full(Some{K.Sh.list{n}}))) -> K1.Yes(K.Sh.is_full(Some{K.Sh.list{m}})):
   match n m:
     case 0n +m0:
-      B.ff(K.True(K.Sh.is_full(Some{K.Sh.list{m0}})), e)
+      K1.ff(K1.Yes(K.Sh.is_full(Some{K.Sh.list{m0}})), e)
     case 1n+_ 0n:
-      B.ff(K.True(K.Sh.is_full(Some{K.Sh.list{0n}})), l)
+      K1.ff(K1.Yes(K.Sh.is_full(Some{K.Sh.list{0n}})), l)
     case 1n+_ 1n+_:
       {==}
 
-def full.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K.True(K.Sh.is_full(mw))) -> K.True(K.Sh.is_full(ms)):
+def full.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K1.Yes(K.Sh.is_full(mw))) -> K1.Yes(K.Sh.is_full(ms)):
   match mw ms:
     case None{} +ms0:
-      B.ff(K.True(K.Sh.is_full(ms0)), t)
+      K1.ff(K1.Yes(K.Sh.is_full(ms0)), t)
     case Some{_} None{}:
-      Empty.absurd(K.True(K.Sh.is_full(ms)), h)
+      Empty.absurd(K1.Yes(K.Sh.is_full(ms)), h)
     case Some{+w} Some{+s}:
-      {le.use(x => y => K.True(K.Sh.is_full(Some{x})) -> K.True(K.Sh.is_full(Some{y})), w, s, h, e => e, k => e => e, e => e, k => e => e, e => e,
-        e => e, e => e, n => m => l => e => full.list(n, m, l, e), n => a => b => i => l => e => {==}, a => b => c => d => l => m => e => {==}) : K.True(K.Sh.is_full(mw)) -> K.True(K.Sh.is_full(ms))}(t)
+      {le.use(x => y => K1.Yes(K.Sh.is_full(Some{x})) -> K1.Yes(K.Sh.is_full(Some{y})), w, s, h, e => e, k => e => e, e => e, k => e => e, e => e,
+        e => e, e => e, n => m => l => e => full.list(n, m, l, e), n => a => b => i => l => e => {==}, a => b => c => d => l => m => e => {==}) : K1.Yes(K.Sh.is_full(mw)) -> K1.Yes(K.Sh.is_full(ms))}(t)
 
-def gives.le(g: Bool, +mw: Maybe<&2, K.Sh>, +ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K.True(K.Sh.gives(mw, g))) -> K.True(K.Sh.gives(ms, g)):
+def gives.le(g: Bool, +mw: Maybe<&2, K.Sh>, +ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K1.Yes(K.Sh.gives(mw, g))) -> K1.Yes(K.Sh.gives(ms, g)):
   match g:
     case True{}:
       full.le(mw, ms, h, t)
@@ -238,9 +229,7 @@ def gives.le(g: Bool, +mw: Maybe<&2, K.Sh>, +ms: Maybe<&2, K.Sh>, h: MLe(mw, ms)
 
 def at.le(ws: List<&2, K.Sh>, ss: List<&2, K.Sh>, i: Nat, h: Les(ws, ss)) -> MLe(K.Shs.at(ws, i), K.Shs.at(ss, i)):
   match ws ss i:
-    case Nil{} Nil{} _:
-      Unit{}
-    case Nil{} Con{_, _} _:
+    case Nil{} _ _:
       Unit{}
     case Con{_, _} Nil{} +j:
       Empty.absurd(MLe(K.Shs.at(ws, j), None{}), h)
@@ -264,7 +253,7 @@ def atom.le(a: Cd.Atom, +kd: List<&2, Cd.Def>, +ws: List<&2, K.Sh>, +ss: List<&2
     case Cd.Atom.nil{}:
       Unit{}
     case Cd.Atom.glo{+k}:
-      mle.refl(K.Sh.when(K.Def.is_fun(Cd.Def.find(kd, k))))
+      By.maybe(K.Sh, K.Sh.when(K.Def.is_fun(Cd.Def.find(kd, k))), s => MLe(s, s), Unit{}, x => le.refl(x))
     case Cd.Atom.bad{}:
       Unit{}
 
@@ -290,26 +279,15 @@ def length.le(ws: List<&2, K.Sh>, ss: List<&2, K.Sh>, h: Les(ws, ss)) -> {K.Shs.
       Empty.absurd({K.Shs.length(ws) == 0n : Nat}, h)
     case Con{_, +ws2} Con{_, +ss2}:
       (_, m) = h
-      Equal.cong(Nat, Nat, n => 1n+n, K.Shs.length(ws2), K.Shs.length(ss2), length.le(ws2, ss2, m))
+      %length.le(ws2, ss2, m) : {1n+K.Shs.length(ws2) == 1n+_ : Nat}
+      {==}
 
-def terms.le(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ws: List<&2, K.Sh>, +ss: List<&2, K.Sh>, +h: Les(ws, ss), +t: K.True(K.Atoms.are_terms(as, kd, ws))) -> K.True(K.Atoms.are_terms(as, kd, ss)):
+def terms.le(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ws: List<&2, K.Sh>, +ss: List<&2, K.Sh>, +h: Les(ws, ss), +t: K1.Yes(K.Atoms.are_terms(as, kd, ws))) -> K1.Yes(K.Atoms.are_terms(as, kd, ss)):
   match as:
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      B.and.i(K.Sh.is_term(K.Atom.sh(a, kd, ss)), K.Atoms.are_terms(rest, kd, ss),
-        term.le(K.Atom.sh(a, kd, ws), K.Atom.sh(a, kd, ss), atom.le(a, kd, ws, ss, h), B.and.l(K.Sh.is_term(K.Atom.sh(a, kd, ws)), K.Atoms.are_terms(rest, kd, ws), t)),
-        terms.le(rest, kd, ws, ss, h, B.and.r(K.Sh.is_term(K.Atom.sh(a, kd, ws)), K.Atoms.are_terms(rest, kd, ws), t)))
-
-# Captured values
-# ---------------
-
-def size.less(n: Nat, +m: Nat, h: W.Le(Ps.Nat.less(n), m)) -> W.Le(n, 1n+m):
-  match n:
-    case 0n:
-      W.le.zero(1n+m)
-    case 1n+_:
-      h
+      K1.and.i(K.Sh.is_term(K.Atom.sh(a, kd, ss)), K.Atoms.are_terms(rest, kd, ss), term.le(K.Atom.sh(a, kd, ws), K.Atom.sh(a, kd, ss), atom.le(a, kd, ws, ss, h), K1.and.l(K.Sh.is_term(K.Atom.sh(a, kd, ws)), K.Atoms.are_terms(rest, kd, ws), t)), terms.le(rest, kd, ws, ss, h, K1.and.r(K.Sh.is_term(K.Atom.sh(a, kd, ws)), K.Atoms.are_terms(rest, kd, ws), t)))
 
 # a list has as many values as is known of it
 def size.le(b: K.Sh, +n: Nat, h: Le(K.Sh.list{n}, b)) -> W.Le(n, K.Sh.size(b)):
@@ -321,39 +299,32 @@ def size.le(b: K.Sh, +n: Nat, h: Le(K.Sh.list{n}, b)) -> W.Le(n, K.Sh.size(b)):
     case K.Sh.bad{}:
       Empty.absurd(W.Le(n, 0n), h)
     case K.Sh.nil{}:
-      W.le.eq(n, 0n, h)
+      L.eq.le(n, 0n, h)
     case K.Sh.list{_}:
       h
     case K.Sh.con{_, +c}:
       (_, l) = h
-      size.less(n, K.Sh.size(c), size.le(c, Ps.Nat.less(n), l))
+      By.nat(n, n2 => @h2: W.Le(K1.pred(n2), K.Sh.size(c)) -> W.Le(n2, 1n+K.Sh.size(c)), h2 => K1.le.of_zero(1n+K.Sh.size(c)), _ => h2 => h2)(size.le(c, K1.pred(n), l))
 
 def held.list(n: Nat, m: Nat, l: W.Le(n, m)) -> MLe(K.Sh.held(Some{K.Sh.list{n}}), K.Sh.held(Some{K.Sh.list{m}})):
   match n m:
     case 0n _:
       Unit{}
     case 1n+(+n0) 0n:
-      B.ff(MLe(Some{K.Sh.list{1n+n0}}, None{}), l)
+      K1.ff(MLe(Some{K.Sh.list{1n+n0}}, None{}), l)
     case 1n+_ 1n+_:
       l
-
-def held.con(n: Nat, +b: K.Sh, l: Le(K.Sh.list{Ps.Nat.less(n)}, b)) -> MLe(K.Sh.held(Some{K.Sh.list{n}}), Some{K.Sh.list{1n+K.Sh.size(b)}}):
-  match n:
-    case 0n:
-      Unit{}
-    case 1n+(+p):
-      size.le(b, p, l)
 
 def con.size(a: K.Sh, +b: K.Sh, h: Le(a, b)) -> W.Le(K.Sh.size(a), K.Sh.size(b)):
   match a:
     case K.Sh.term{}:
-      W.le.zero(K.Sh.size(b))
+      K1.le.of_zero(K.Sh.size(b))
     case K.Sh.lab{_}:
-      W.le.zero(K.Sh.size(b))
+      K1.le.of_zero(K.Sh.size(b))
     case K.Sh.bad{}:
-      W.le.zero(K.Sh.size(b))
+      K1.le.of_zero(K.Sh.size(b))
     case K.Sh.nil{}:
-      W.le.zero(K.Sh.size(b))
+      K1.le.of_zero(K.Sh.size(b))
     case K.Sh.list{+n}:
       size.le(b, n, h)
     case K.Sh.con{_, +x}:
@@ -380,7 +351,7 @@ def held.one(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms)) -> MLe(K.
       Empty.absurd(MLe(K.Sh.held(mw), ms), h)
     case Some{+w} Some{+s}:
       le.use(x => y => MLe(K.Sh.held(Some{x}), K.Sh.held(Some{y})), w, s, h, Unit{}, k => Unit{}, Unit{}, k => {==}, Unit{},
-        Unit{}, Unit{}, n => m => l => held.list(n, m, l), n => a => b => i => l => held.con(n, b, l), a => b => c => d => l => m => con.size(b, d, m))
+        Unit{}, Unit{}, n => m => l => held.list(n, m, l), n => a => b => i => l => By.nat(n, n2 => @l2: Le(K.Sh.list{K1.pred(n2)}, b) -> MLe(K.Sh.held(Some{K.Sh.list{n2}}), Some{K.Sh.list{1n+K.Sh.size(b)}}), l2 => Unit{}, p => l2 => size.le(b, p, l2))(l), a => b => c => d => l => m => con.size(b, d, m))
 
 def con.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, ws: Maybe<&2, List<&2, K.Sh>>, ss: Maybe<&2, List<&2, K.Sh>>, h: MLe(mw, ms), g: MLes(ws, ss)) -> MLes(K.Shs.con(mw, ws), K.Shs.con(ms, ss)):
   match mw ms ws ss:

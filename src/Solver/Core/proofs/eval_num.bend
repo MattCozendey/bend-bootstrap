@@ -23,6 +23,10 @@ def Sn() -> Mg.Name:
 def Un() -> Mg.Name:
   K.Nm([40, 41])
 
+def Mat.Un(g: Bk.Term) -> Bk.Term:
+  Bk.Term.Mat{Un(), g, Bk.Term.Efq{}}
+
+
 def Suc(X: Bk.Term) -> Bk.Term:
   Mg.Suc(Sn(), Un(), X)
 
@@ -38,47 +42,50 @@ def On(p: Bk.Quan, q: Bk.Quan, f: Bk.Term, x: Bk.Term, y: Bk.Term) -> Bk.Term:
 
 # the case of a number: z for zero, h on what is before a successor
 def Case(z: Bk.Term, h: Bk.Term) -> Bk.Term:
-  Bk.Term.Prj{Bk.Term.Mat{Zn(), Bk.Term.Mat{Un(), z, Bk.Term.Efq{}}, Bk.Term.Mat{Sn(), Bk.Term.Prj{h}, Bk.Term.Efq{}}}}
+  Bk.Term.Prj{Bk.Term.Mat{Zn(), Mat.Un(z), Bk.Term.Mat{Sn(), Bk.Term.Prj{h}, Bk.Term.Efq{}}}}
 
 # λx. λ{(): f}
 def Arm(p: Bk.Quan, f: Bk.Term) -> Bk.Term:
-  Bk.Term.Lam{p, Bk.Term.Mat{Un(), f, Bk.Term.Efq{}}}
+  Bk.Term.Lam{p, Mat.Un(f)}
 
 # One step of a case
 # ------------------
 
-def unit(-ds: R.Ds, +q: Bk.Quan, +h: Bk.Term) -> R.Run(ds, Bk.Term.App{q, Bk.Term.Mat{Un(), h, Bk.Term.Efq{}}, Bk.Term.Lab{Un()}}, h):
+def unit(-ds: R.Ds, +q: Bk.Quan, +h: Bk.Term) -> R.Run(ds, Bk.Term.App{q, Mat.Un(h), Bk.Term.Lab{Un()}}, h):
   R.hit(ds, q, Un(), h, Bk.Term.Efq{})
 
 def case_zero(-ds: R.Ds, +q: Bk.Quan, +z: Bk.Term, +h: Bk.Term) -> R.Run(ds, Bk.Term.App{q, Case(z, h), Zero()}, z):
+  +t2: Bk.Term = Bk.Term.Lab{Un()}
   +M = {Bk.Term.Mat{Sn(), Bk.Term.Prj{h}, Bk.Term.Efq{}} : Bk.Term}
-  +Z = {Bk.Term.Mat{Un(), z, Bk.Term.Efq{}} : Bk.Term}
-  R.trans(ds, Bk.Term.App{q, Case(z, h), Zero()}, Bk.Term.App{q, Bk.Term.App{q, Bk.Term.Mat{Zn(), Z, M}, Bk.Term.Lab{Zn()}}, Bk.Term.Lab{Un()}}, z,
-    R.split(ds, q, Bk.Quan.Q1{}, Bk.Term.Mat{Zn(), Z, M}, Bk.Term.Lab{Zn()}, Bk.Term.Lab{Un()}),
-    R.trans(ds, Bk.Term.App{q, Bk.Term.App{q, Bk.Term.Mat{Zn(), Z, M}, Bk.Term.Lab{Zn()}}, Bk.Term.Lab{Un()}}, Bk.Term.App{q, Z, Bk.Term.Lab{Un()}}, z,
-      R.app_f(ds, q, Bk.Term.App{q, Bk.Term.Mat{Zn(), Z, M}, Bk.Term.Lab{Zn()}}, Z, Bk.Term.Lab{Un()}, R.hit(ds, q, Zn(), Z, M)),
+  +Z = {Mat.Un(z) : Bk.Term}
+  +t1: Bk.Term = Bk.Term.App{q, Bk.Term.Mat{Zn(), Z, M}, Bk.Term.Lab{Zn()}}
+  R.trans(ds, Bk.Term.App{q, Case(z, h), Zero()}, Bk.Term.App{q, t1, t2}, z,
+    R.split(ds, q, Bk.Quan.Q1{}, Bk.Term.Mat{Zn(), Z, M}, Bk.Term.Lab{Zn()}, t2),
+    R.trans(ds, Bk.Term.App{q, t1, t2}, Bk.Term.App{q, Z, t2}, z,
+      R.app_f(ds, q, t1, Z, t2, R.hit(ds, q, Zn(), Z, M)),
       unit(ds, q, z)))
 
 def case_suc(-ds: R.Ds, +q: Bk.Quan, +z: Bk.Term, +p: Bk.Quan, +f: Bk.Term, +x: Bk.Term) -> R.Run(ds, Bk.Term.App{q, Case(z, Arm(p, f)), Suc(x)}, Ev.Term.inst(f, x)):
+  +t6: Bk.Term = Bk.Term.Lab{Un()}
   +E = {Bk.Term.Efq{} : Bk.Term}
   +H = Arm(p, f)
   +S = {Bk.Term.Mat{Sn(), Bk.Term.Prj{H}, E} : Bk.Term}
   +Z = {Bk.Term.Mat{Un(), z, E} : Bk.Term}
   +N = {Bk.Term.Mat{Zn(), Z, S} : Bk.Term}
   +L = {Bk.Term.Lab{Sn()} : Bk.Term}
-  +T = {Bk.Term.Tup{Bk.Quan.Q1{}, x, Bk.Term.Lab{Un()}} : Bk.Term}
+  +T = {Bk.Term.Tup{Bk.Quan.Q1{}, x, t6} : Bk.Term}
   +t0 = {Bk.Term.App{q, Case(z, H), Suc(x)} : Bk.Term}
   +t1 = {Bk.Term.App{q, Bk.Term.App{q, N, L}, T} : Bk.Term}
   +t2 = {Bk.Term.App{q, Bk.Term.App{q, S, L}, T} : Bk.Term}
   +t3 = {Bk.Term.App{q, Bk.Term.Prj{H}, T} : Bk.Term}
-  +t4 = {Bk.Term.App{q, Bk.Term.App{q, H, x}, Bk.Term.Lab{Un()}} : Bk.Term}
+  +t4 = {Bk.Term.App{q, Bk.Term.App{q, H, x}, t6} : Bk.Term}
   +g = Ev.Term.inst(f, x)
-  +t5 = {Bk.Term.App{q, Bk.Term.Mat{Un(), g, E}, Bk.Term.Lab{Un()}} : Bk.Term}
+  +t5 = {Bk.Term.App{q, Bk.Term.Mat{Un(), g, E}, t6} : Bk.Term}
   R.trans(ds, t0, t1, g, R.split(ds, q, Bk.Quan.Q1{}, N, L, T),
     R.trans(ds, t1, t2, g, R.app_f(ds, q, Bk.Term.App{q, N, L}, Bk.Term.App{q, S, L}, T, R.miss(ds, q, Sn(), Zn(), Z, S, {==})),
       R.trans(ds, t2, t3, g, R.app_f(ds, q, Bk.Term.App{q, S, L}, Bk.Term.Prj{H}, T, R.hit(ds, q, Sn(), Bk.Term.Prj{H}, E)),
-        R.trans(ds, t3, t4, g, R.split(ds, q, Bk.Quan.Q1{}, H, x, Bk.Term.Lab{Un()}),
-          R.trans(ds, t4, t5, g, R.app_f(ds, q, Bk.Term.App{q, H, x}, Bk.Term.Mat{Un(), g, E}, Bk.Term.Lab{Un()}, R.beta(ds, q, p, Bk.Term.Mat{Un(), f, E}, x)),
+        R.trans(ds, t3, t4, g, R.split(ds, q, Bk.Quan.Q1{}, H, x, t6),
+          R.trans(ds, t4, t5, g, R.app_f(ds, q, Bk.Term.App{q, H, x}, Bk.Term.Mat{Un(), g, E}, t6, R.beta(ds, q, p, Bk.Term.Mat{Un(), f, E}, x)),
             unit(ds, q, g))))))
 
 # Defs
@@ -103,7 +110,7 @@ def Bn() -> Mg.Name:
 def Mn() -> Mg.Name:
   K.Nm([78, 97, 116, 46, 109, 117, 108])
 
-def call(-ds: R.Ds, +k: Mg.Name, +v: Bk.Term, h: Has<ds, k, v>, e: {Th.Term.is_closed(v, 0n) == True{} : Bool}, +q: Bk.Quan, +x: Bk.Term) -> R.Run(ds, Bk.Term.App{q, Bk.Term.Ref{k}, x}, Bk.Term.App{q, v, x}):
+def call(-ds: R.Ds, +k: Mg.Name, +v: Bk.Term, h: Has<ds, k, v>, e: Kt.Yes(Th.Term.is_closed(v, 0n)), +q: Bk.Quan, +x: Bk.Term) -> R.Run(ds, Bk.Term.App{q, Bk.Term.Ref{k}, x}, Bk.Term.App{q, v, x}):
   match h:
     case Has{n, T, o, g}:
       R.app_f(ds, q, Bk.Term.Ref{k}, v, x, R.delta(ds, k, n, T, v, o, g, e))
@@ -119,15 +126,16 @@ def Rec(k: Mg.Name, q: Bk.Quan, x: Bk.Term, y: Bk.Term) -> Bk.Term:
   On(Q1(), q, Bk.Term.Ref{k}, x, y)
 
 def add_one(-ds: R.Ds, h: Has<ds, An(), K.Kt.add()>, +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{An()}, Suc(x), y), Suc(Rec(An(), Q1(), x, y))):
+  +t1 = Suc(Rec(An(), Q1(), Ev.Term.shift(x, 1n, 0n), Bk.Term.Var{0n}))
   +f = {Bk.Term.Lam{Q1(), Suc(Rec(An(), Q1(), Bk.Term.Var{1n}, Bk.Term.Var{0n}))} : Bk.Term}
-  +g = {Bk.Term.Lam{Q1(), Suc(Rec(An(), Q1(), Ev.Term.shift(x, 1n, 0n), Bk.Term.Var{0n}))} : Bk.Term}
+  +g = {Bk.Term.Lam{Q1(), t1} : Bk.Term}
   +t = {Bk.Term.App{p, Bk.Term.Ref{An()}, Suc(x)} : Bk.Term}
   R.trans(ds, On(p, q, Bk.Term.Ref{An()}, Suc(x), y), Bk.Term.App{q, g, y}, Suc(Rec(An(), Q1(), x, y)),
     R.app_f(ds, q, t, g, y,
       R.trans(ds, t, Bk.Term.App{p, K.Kt.add(), Suc(x)}, g, call(ds, An(), K.Kt.add(), h, {==}, p, Suc(x)),
         case_suc(ds, p, Bk.Term.Lam{Q1(), Bk.Term.Var{0n}}, Q1(), f, x))),
     (%R.back(x, y) : R.Run(ds, Bk.Term.App{q, g, y}, Suc(Rec(An(), Q1(), _, y)));
-     R.beta(ds, q, Q1(), Suc(Rec(An(), Q1(), Ev.Term.shift(x, 1n, 0n), Bk.Term.Var{0n})), y)))
+     R.beta(ds, q, Q1(), t1, y)))
 
 def suc_run(-ds: R.Ds, +x: Bk.Term, +y: Bk.Term, r: R.Run(ds, x, y)) -> R.Run(ds, Suc(x), Suc(y)):
   R.tup_b(ds, Q1(), Bk.Term.Lab{Sn()}, Bk.Term.Tup{Q1(), x, Bk.Term.Lab{Un()}}, Bk.Term.Tup{Q1(), y, Bk.Term.Lab{Un()}}, R.tup_a(ds, Q1(), x, y, Bk.Term.Lab{Un()}, r))
@@ -194,7 +202,7 @@ def double(-ds: R.Ds, k: Nat, +h: Has<ds, Dn(), K.Kt.double()>, +q: Bk.Quan, +x:
 def Two(p: Bk.Quan, a: Bk.Term, b: Bk.Term, k: Mg.Name) -> Bk.Term:
   Case(a, Arm(p, Case(b, Arm(Q1(), Rec(k, Q1(), Bk.Term.Var{1n}, Bk.Term.Var{0n})))))
 
-def two_one(-ds: R.Ds, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, h: Has<ds, k, Two(pv, a, b, k)>, e: {Th.Term.is_closed(Two(pv, a, b, k), 0n) == True{} : Bool}, +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{k}, Suc(x), Suc(y)), Rec(k, Q1(), x, y)):
+def two_one(-ds: R.Ds, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, h: Has<ds, k, Two(pv, a, b, k)>, e: Kt.Yes(Th.Term.is_closed(Two(pv, a, b, k), 0n)), +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{k}, Suc(x), Suc(y)), Rec(k, Q1(), x, y)):
   +v = Two(pv, a, b, k)
   +t = {Bk.Term.App{p, Bk.Term.Ref{k}, Suc(x)} : Bk.Term}
   +f = Case(b, Arm(Q1(), Rec(k, Q1(), Bk.Term.Var{1n}, Bk.Term.Var{0n})))
@@ -205,7 +213,7 @@ def two_one(-ds: R.Ds, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, h: H
     (%R.back(x, y) : R.Run(ds, Bk.Term.App{q, g, Suc(y)}, Rec(k, Q1(), _, y));
      case_suc(ds, q, Ev.Term.inst(b, x), Q1(), r, y)))
 
-def two(-ds: R.Ds, c: Nat, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: Has<ds, k, Two(pv, a, b, k)>, +e: {Th.Term.is_closed(Two(pv, a, b, k), 0n) == True{} : Bool}, +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{k}, Sucs(1n+c, x), Sucs(1n+c, y)), Rec(k, Q1(), x, y)):
+def two(-ds: R.Ds, c: Nat, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: Has<ds, k, Two(pv, a, b, k)>, +e: Kt.Yes(Th.Term.is_closed(Two(pv, a, b, k), 0n)), +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{k}, Sucs(1n+c, x), Sucs(1n+c, y)), Rec(k, Q1(), x, y)):
   match c:
     case 0n:
       two_one(ds, k, pv, a, b, h, e, p, q, x, y)
@@ -216,12 +224,6 @@ def two(-ds: R.Ds, c: Nat, +k: Mg.Name, +pv: Bk.Quan, +a: Bk.Term, +b: Bk.Term, 
 
 def Tag(k: Mg.Name) -> Bk.Term:
   Bk.Term.Tup{Q1(), Bk.Term.Lab{k}, Bk.Term.Lab{Un()}}
-
-def cmp(-ds: R.Ds, +c: Nat, h: Has<ds, Cn(), K.Kt.cmp()>, +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{Cn()}, Sucs(1n+c, x), Sucs(1n+c, y)), Rec(Cn(), Q1(), x, y)):
-  two(ds, c, Cn(), Q1(), Case(Tag(K.Nm([69, 81])), Arm(Q1(), Tag(K.Nm([76, 84])))), Tag(K.Nm([71, 84])), h, {==}, p, q, x, y)
-
-def sub(-ds: R.Ds, +c: Nat, h: Has<ds, Bn(), K.Kt.sub()>, +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +y: Bk.Term) -> R.Run(ds, On(p, q, Bk.Term.Ref{Bn()}, Sucs(1n+c, x), Sucs(1n+c, y)), Rec(Bn(), Q1(), x, y)):
-  two(ds, c, Bn(), Bk.Quan.Q2{}, Bk.Term.Lam{Q1(), Zero()}, Suc(Bk.Term.Var{0n}), h, {==}, p, q, x, y)
 
 # Products
 # --------
@@ -256,7 +258,8 @@ def sucs_add(m: Nat, +n: Nat, +x: Bk.Term) -> {Sucs(m, Sucs(n, x)) == Sucs(Nat.a
     case 0n:
       {==}
     case 1n+p:
-      Equal.cong(Bk.Term, Bk.Term, t => Suc(t), Sucs(p, Sucs(n, x)), Sucs(Nat.add(p, n), x), sucs_add(p, n, x))
+      %sucs_add(p, n, x) : {Suc(Sucs(p, Sucs(n, x))) == Suc(_) : Bk.Term}
+      {==}
 
 # y is the number m
 def mul(-ds: R.Ds, k: Nat, +ha: Has<ds, An(), K.Kt.add()>, +h: Has<ds, Mn(), K.Kt.mul()>, +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +m: Nat) -> R.Run(ds, On(p, q, Bk.Term.Ref{Mn()}, Sucs(1n+k, x), Sucs(m, Zero())), Sucs(Nat.mul(1n+k, m), Rec(Mn(), Q2(), x, Sucs(m, Zero())))):
@@ -268,11 +271,12 @@ def mul(-ds: R.Ds, k: Nat, +ha: Has<ds, An(), K.Kt.add()>, +h: Has<ds, Mn(), K.K
       R.trans(ds, On(p, q, Bk.Term.Ref{Mn()}, Suc(x), y), Rec(An(), Q1(), y, r), Sucs(m, r), mul_one(ds, h, p, q, x, y), add_num(ds, m, ha, Q1(), Q1(), r))
     case 1n++j:
       +y = Sucs(m, Zero())
+      -t1 = On(p, q, Bk.Term.Ref{Mn()}, Sucs(2n+j, x), y)
       +n = Nat.mul(1n+j, m)
       +r = Rec(Mn(), Q2(), Sucs(1n+j, x), y)
       +u = Rec(Mn(), Q2(), x, y)
-      %sucs_add(m, n, u) : R.Run(ds, On(p, q, Bk.Term.Ref{Mn()}, Sucs(2n+j, x), y), _)
-      R.trans(ds, On(p, q, Bk.Term.Ref{Mn()}, Sucs(2n+j, x), y), Rec(An(), Q1(), y, r), Sucs(m, Sucs(n, u)), mul_one(ds, h, p, q, Sucs(1n+j, x), y),
+      %sucs_add(m, n, u) : R.Run(ds, t1, _)
+      R.trans(ds, t1, Rec(An(), Q1(), y, r), Sucs(m, Sucs(n, u)), mul_one(ds, h, p, q, Sucs(1n+j, x), y),
         R.trans(ds, Rec(An(), Q1(), y, r), Sucs(m, r), Sucs(m, Sucs(n, u)), add_num(ds, m, ha, Q1(), Q1(), r),
           sucs_run(ds, m, r, Sucs(n, u), mul(ds, j, ha, h, Q1(), Q2(), x, m))))
 
@@ -291,10 +295,11 @@ def mul_chain(-ds: R.Ds, k: Nat, +ha: Has<ds, An(), K.Kt.add()>, +h: Has<ds, Mn(
       %Equal.sym(Nat, Nat.add(t, 0n), t, Kt.add.zero(t)) : R.Run(ds, On(p, q, Bk.Term.Ref{Mn()}, Suc(x), y), Sucs(_, b))
       R.trans(ds, On(p, q, Bk.Term.Ref{Mn()}, Suc(x), y), Rec(An(), Q1(), y, b), Sucs(t, b), mul_one(ds, h, p, q, x, y), add_run(ds, ha, t, y, b, r))
     case 1n++j:
+      -t1 = On(p, q, Bk.Term.Ref{Mn()}, Sucs(2n+j, x), y)
       +b = Rec(Mn(), Q2(), x, y)
       +u = Rec(Mn(), Q2(), Sucs(1n+j, x), y)
       +n = Nat.mul(1n+j, t)
-      %sucs_add(t, n, b) : R.Run(ds, On(p, q, Bk.Term.Ref{Mn()}, Sucs(2n+j, x), y), _)
-      R.trans(ds, On(p, q, Bk.Term.Ref{Mn()}, Sucs(2n+j, x), y), Rec(An(), Q1(), y, u), Sucs(t, Sucs(n, b)), mul_one(ds, h, p, q, Sucs(1n+j, x), y),
+      %sucs_add(t, n, b) : R.Run(ds, t1, _)
+      R.trans(ds, t1, Rec(An(), Q1(), y, u), Sucs(t, Sucs(n, b)), mul_one(ds, h, p, q, Sucs(1n+j, x), y),
         R.trans(ds, Rec(An(), Q1(), y, u), Sucs(t, u), Sucs(t, Sucs(n, b)), add_run(ds, ha, t, y, u, r),
           sucs_run(ds, t, u, Sucs(n, b), mul_chain(ds, j, ha, h, Q1(), Q2(), x, y, t, r))))

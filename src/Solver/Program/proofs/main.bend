@@ -22,6 +22,26 @@ import ./whole.bend as Wh
 import ./turns.bend as L
 import ./program.bend as Pp
 import ../main.bend as Mn
+import ../../Core/proofs/maker.bend as Mak
+import ../../Core/proofs/ones_edit.bend as One
+import ../reader.bend as Rea
+import ../../Core/proofs/solver_answers.bend as Sol
+import ../../Core/proofs/solver_went.bend as Sol2
+import ../../Core/solver_spec.bend as Sol3
+import ../../Core/proofs/solver_bodies.bend as Sol4
+import ../../Core/solver.bend as Sol5
+import ../../Core/proofs/solver_page.bend as Sol6
+import ../../Core/proofs/solver_rows.bend as Sol7
+import ../../Core/proofs/checks_law.bend as Che
+import ../../Core/proofs/solver_free.bend as Sol8
+import ../../Core/proofs/costs_law.bend as Cos
+import ../../Core/proofs/solver_adds.bend as Sol9
+import ../../../Shared/proofs/kit.bend as Kit
+import ../../../Shared/proofs/u32.bend as U322
+import ../../Core/search.bend as Sea
+import ../../Core/proofs/solver_takes.bend as Sol10
+import ../../Core/proofs/solver_keeps.bend as Sol11
+import ../../Core/proofs/terms.bend as Te
 
 # The laws of the program
 # =======================
@@ -50,9 +70,6 @@ def row_same_refl(r: Sl.Row) -> W.Row.Same(r, r):
 def rows_sub_refl(-xs: List<&2, Sl.Row>) -> W.Rows.Sub(xs, xs):
   +r => h => Tuple{r, Tuple{h, row_same_refl(r)}}
 
-def rows_equiv_refl(-xs: List<&2, Sl.Row>) -> W.Rows.Equiv(xs, xs):
-  Tuple{rows_sub_refl(xs), rows_sub_refl(xs)}
-
 def matches_of_write(+i: D.Instance, +batch: List<&2, D.Question>, -raw: P.Bytes(), page: Maybe<&2, P.Reply>, hs: W.Page.True(i, batch, page), e: {raw == Rp.Reply.write(i, page) : P.Bytes()}) -> W.Reply.Matches(i, raw, page):
   match page hs e:
     case None{} _ e:
@@ -61,7 +78,7 @@ def matches_of_write(+i: D.Instance, +batch: List<&2, D.Question>, -raw: P.Bytes
       Tuple{rs, Tuple{left, Tuple{done, Tuple{
         (%Equal.sym(P.Bytes(), raw, Rp.Reply.write(i, page), e) : {Rp.Reply.read(i, _) == page : Maybe<&2, P.Reply>};
           Rpp.reads()(i, batch, page, hs)),
-        Tuple{{==}, Tuple{{==}, rows_equiv_refl(rs)}}}}}}
+        Tuple{{==}, Tuple{{==}, Tuple{rows_sub_refl(rs), rows_sub_refl(rs)}}}}}}}
 
 def said_none_bytes(x: W.State<Pp.solver()>, -b: P.Bytes(), +c: P.Cmd, h: M.State.Has(Pp.solver(), x, P.Sent.bytes{b})) -> {M.Said(~Pp.solver(), ~Pp.rows(), x, c) == None{} : Maybe<&2, P.Reply>}:
   match x h:
@@ -96,59 +113,49 @@ def matches_at(+rs: List<&2, P.Cmd>, +c: P.Cmd, -raw: P.Bytes(), y: P.Sent, +ey:
       %en : {raw == Rp.Reply.write(i, _) : P.Bytes()}
       e
     case P.Sent.asked{+i, +batch, +implied} +ey e:
-      matches_of_write(i, batch, raw, M.Said(~Pp.solver(), ~Pp.rows(), M.At(~Pp.solver(), ~Pp.edit(), rs), c),
+      +t1 = M.Said(~Pp.solver(), ~Pp.rows(), M.At(~Pp.solver(), ~Pp.edit(), rs), c)
+      matches_of_write(i, batch, raw, t1,
         H.page_hints(~Pp.solver(), ~Pp.edit(), ~Pp.rows(),
           ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
           ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
           ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
-          rs, c, i, batch, implied, ey, M.Said(~Pp.solver(), ~Pp.rows(), M.At(~Pp.solver(), ~Pp.edit(), rs), c), {==}), e)
+          rs, c, i, batch, implied, ey, t1, {==}), e)
 
 def exact_program() -> Pp.Law.Program(Pp.solver(), Pp.edit(), Pp.rows(), i => page => Rp.Reply.write(i, page), reply):
   Pp.law_program(~Mn.Reply.bytes, ~(i => page => Rp.Reply.write(i, page)), ~(i => page => bytes_of(i, page)))
 
 def law_program() -> W.Law.Program(Pp.solver(), Pp.edit(), Pp.rows(), reply):
   +n => +cs => +a => h =>
-    Pp.made(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), P.Cmds.read(cs), Nil{}, P.Cmd.read(a),
-      page => W.Reply.Matches(P.Sent.instance(P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}})), reply(n, cs, a), page),
-      (%M.sent(P.Cmds.read(cs), Nil{}) : W.Reply.Matches(P.Sent.instance(_), reply(n, cs, a), M.Said(~Pp.solver(), ~Pp.rows(), M.At(~Pp.solver(), ~Pp.edit(), M.Back(P.Cmds.read(cs), Nil{})), P.Cmd.read(a)));
-        matches_at(M.Back(P.Cmds.read(cs), Nil{}), P.Cmd.read(a), reply(n, cs, a), M.Sent.at(M.Back(P.Cmds.read(cs), Nil{})), {==},
-          Equal.trans(P.Bytes(),
-            reply(n, cs, a),
-            Pp.Said.bytes(~Mn.Reply.bytes, M.Back(P.Cmds.read(cs), Nil{}), P.Cmd.read(a)),
-            Rp.Reply.write(P.Sent.instance(M.Sent.at(M.Back(P.Cmds.read(cs), Nil{}))), M.Said(~Pp.solver(), ~Pp.rows(), M.At(~Pp.solver(), ~Pp.edit(), M.Back(P.Cmds.read(cs), Nil{})), P.Cmd.read(a))),
-            Pp.session(~Mn.Reply.bytes, cs, n, a, h),
-            bytes_of(P.Sent.instance(M.Sent.at(M.Back(P.Cmds.read(cs), Nil{}))), M.Said(~Pp.solver(), ~Pp.rows(), M.At(~Pp.solver(), ~Pp.edit(), M.Back(P.Cmds.read(cs), Nil{})), P.Cmd.read(a)))))))
+    (-t3 = reply(n, cs, a); (+t2 = M.Back.read(cs); (+t1 = M.Said(~Pp.solver(), ~Pp.rows(), M.At(~Pp.solver(), ~Pp.edit(), t2), P.Cmd.read(a)); Pp.made(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), P.Cmds.read(cs), Nil{}, P.Cmd.read(a),
+      page => W.Reply.Matches(P.Sent.instance(P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}})), t3, page),
+      (%M.sent(P.Cmds.read(cs), Nil{}) : W.Reply.Matches(P.Sent.instance(_), t3, t1);
+        matches_at(t2, P.Cmd.read(a), t3, M.Sent.at(t2), {==},
+          (%bytes_of(P.Sent.instance(M.Sent.at(t2)), t1) : {t3 == _ : P.Bytes()}; Pp.session(~Mn.Reply.bytes, cs, n, a, h))))))))
 
 # after its n commands the program says nothing
 def late() -> By.Late(reply):
-  +n => cs => +a => h => Pp.late(~Mn.Reply.bytes, n, cs, a, h)
+  n => cs => a => h => Pp.late(~Mn.Reply.bytes, n, cs, a, h)
+
+# each reply about a batch is empty, or it can be read
+def readable(+n: Nat, +cs: List<&2, P.Bytes()>, +a: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict, +ey: {P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent}) ->
+  Either<{reply(n, cs, a) == Nil{} : P.Bytes()}, Sigma<P.Reply, r => {Rp.Reply.read(i, reply(n, cs, a)) == Some{r} : Maybe<&2, P.Reply>}>>:
+  By.readable_if(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), reply, law_program(), late(), Rpp.reads(), Nat.is_lt(List.length(&2, P.Bytes(), cs), n), n, cs, a, i, batch, implied, {==}, ey)
+
+# LAW: all laws, of this solver and this program
+def proven() -> W.Law.All(Pp.solver(), Pp.edit(), Pp.rows(), reply):
+  Tuple{Sm.proven.of(~B.Kept, ~Mak.Maker{Pr.Propose.make, Pr.Propose.edit, Pr.Propose, Pr.Propose.steps}),
+    Tuple{law_program(), Tuple{Rpp.reads(), Tuple{+n => +cs => a => +i => batch => implied => ey => at => +w => f => +k => asks => O.Proven.def(D.Instance.fill(i, w), k, By.found_if(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), reply, law_program(), late(), Rpp.reads(), Nat.is_lt(List.length(&2, P.Bytes(), cs), n), n, cs, a, i, batch, implied, {==}, ey, at, w, f, k, asks)), Wh.whole()}}}}
+
+# LAW: a found in a reply stays true with other bodies for the opaque defs
+def law_seals() -> W.Law.Found.Seals(reply):
+  +n => +cs => a => +i => batch => implied => ey => at => +w => f => +k => asks => O.Proven.stays(D.Instance.fill(i, w), k, By.found_if(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), reply, law_program(), late(), Rpp.reads(), Nat.is_lt(List.length(&2, P.Bytes(), cs), n), n, cs, a, i, batch, implied, {==}, ey, at, w, f, k, asks))
+
+# LAW: the defs of a closed part that each have a found are a good book of their own
+def law_part() -> W.Law.Found.Part(reply):
+  +ds => +ks => hw => ts => Wh.whole()(D.Defs.keep(ds, ks), By.parts_found(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~reply, ~law_program(), ~late(), ~Rpp.reads(), ds, ks, hw, Te.names.keep(ds, ks), One.names_keep(ds, ks), ts))
 
 # a found in a reply is true of the book that was sent
 def law_found() -> W.Law.Found(reply):
   By.law_found(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
     ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
     reply, law_program(), late(), Rpp.reads())
-
-# each reply about a batch is empty, or it can be read
-def readable(+n: Nat, +cs: List<&2, P.Bytes()>, +a: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict, +ey: {P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent}) ->
-  Either<{reply(n, cs, a) == Nil{} : P.Bytes()}, Sigma<P.Reply, r => {Rp.Reply.read(i, reply(n, cs, a)) == Some{r} : Maybe<&2, P.Reply>}>>:
-  By.readable(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
-    ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
-    reply, law_program(), late(), Rpp.reads(), n, cs, a, i, batch, implied, ey)
-
-# LAW: all laws, of this solver and this program
-def proven() -> W.Law.All(Pp.solver(), Pp.edit(), Pp.rows(), reply):
-  Tuple{Sm.proven(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
-    Tuple{law_program(), Tuple{Rpp.reads(), Tuple{law_found(), Wh.whole()}}}}
-
-# LAW: a found in a reply stays true with other bodies for the opaque defs
-def law_seals() -> W.Law.Found.Seals(reply):
-  By.law_seals(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
-    ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
-    reply, law_program(), late(), Rpp.reads())
-
-# LAW: the defs of a closed part that each have a found are a good book of their own
-def law_part() -> W.Law.Found.Part(reply):
-  By.law_part(~Pp.solver(), ~Pp.edit(), ~Pp.rows(), ~Me.law_meets(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Ed.law_edit(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
-    ~Rd.law_reads(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~O.law_only(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps), ~Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps),
-    ~reply, ~law_program(), ~late(), ~Rpp.reads())

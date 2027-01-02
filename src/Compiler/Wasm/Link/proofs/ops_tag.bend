@@ -20,6 +20,7 @@ import ./look.bend as Lk
 import ./place.bend as Pc
 import ./sim_op.bend as Op
 import ./good.bend as Go
+import ../../../../Shared/proofs/logic.bend as Lo
 
 # Cells
 # -----
@@ -28,29 +29,18 @@ def cell.lo(t: Nt.Cell, +d: Bool, +a: Nat, u: Bool, +n: Nu.Nums) -> {Re.Lw(n, Nt
   match t u:
     case Nt.Cell.ctor{_, _} False{}:
       {==}
-    case Nt.Cell.ctor{_, _} True{}:
+    case _ True{}:
       {==}
     case Nt.Cell.pair{_} False{}:
       {==}
-    case Nt.Cell.pair{_} True{}:
-      {==}
     case Nt.Cell.con{} False{}:
-      {==}
-    case Nt.Cell.con{} True{}:
       {==}
     case Nt.Cell.fun{} False{}:
       {==}
-    case Nt.Cell.fun{} True{}:
-      {==}
     case Nt.Cell.exp{} False{}:
-      {==}
-    case Nt.Cell.exp{} True{}:
       {==}
     case Nt.Cell.frame{} False{}:
       {==}
-    case Nt.Cell.frame{} True{}:
-      {==}
-
 def cell.small(t: Nt.Cell, +n: Nu.Nums, h: Re.Held(n, t)) -> {Nat.is_lt(Lk.Cell.count(t), 16n) == True{} : Bool}:
   match t:
     case Nt.Cell.ctor{_, _}:
@@ -72,58 +62,49 @@ def cell.small(t: Nt.Cell, +n: Nu.Nums, h: Re.Held(n, t)) -> {Nat.is_lt(Lk.Cell.
 def cell.move(+t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +b: Nat, +n: Nu.Nums) -> {Re.Hi(n, Nt.Wd.ptr{t, d, a, u}) == Re.Hi(n, Nt.Wd.ptr{t, d, b, u}) : U32}:
   match u:
     case False{}:
-      Equal.trans(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), Em.Hi(Lk.Cell.kind(n, t), Em.Wd.ptr.flags(d, Lk.Cell.count(t))), Re.Hi(n, Nt.Wd.ptr{t, d, b, u}), Lk.cell.hi(t, d, a, u, n),
-        Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, b, u}), Em.Hi(Lk.Cell.kind(n, t), Em.Wd.ptr.flags(d, Lk.Cell.count(t))), Lk.cell.hi(t, d, b, u, n)))
+      %Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, b, u}), Em.Hi(Lk.Cell.kind(n, t), Em.Wd.ptr.flags(d, Lk.Cell.count(t))), Lk.cell.hi(t, d, b, u, n)) : {Re.Hi(n, Nt.Wd.ptr{t, d, a, u}) == _ : U32}
+      Lk.cell.hi(t, d, a, u, n)
     case True{}:
-      Equal.trans(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), Em.Hi(Lk.Cell.kind(n, t), Tg.Owned(u, Em.Wd.ptr.flags(d, Lk.Cell.count(t)))), Re.Hi(n, Nt.Wd.ptr{t, d, b, u}), Lk.cell.hi(t, d, a, u, n),
-        Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, b, u}), Em.Hi(Lk.Cell.kind(n, t), Tg.Owned(u, Em.Wd.ptr.flags(d, Lk.Cell.count(t)))), Lk.cell.hi(t, d, b, u, n)))
+      %Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, b, u}), Em.Hi(Lk.Cell.kind(n, t), Tg.Owned(u, Em.Wd.ptr.flags(d, Lk.Cell.count(t)))), Lk.cell.hi(t, d, b, u, n)) : {Re.Hi(n, Nt.Wd.ptr{t, d, a, u}) == _ : U32}
+      Lk.cell.hi(t, d, a, u, n)
 
 # the flag of Data
 def cell.data(+t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Held(n, t)) -> {U32.or(Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), 16) == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u}) : U32}:
   match u:
     case False{}:
+      -t1 = Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u})
       +k = Lk.Cell.kind(n, t)
       +c = Lk.Cell.count(t)
-      %Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), Em.Hi(k, Em.Wd.ptr.flags(d, c)), Lk.cell.hi(t, d, a, u, n)) : {U32.or(_, 16) == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u}) : U32}
-      %Equal.sym(U32, U32.or(Em.Hi(k, Em.Wd.ptr.flags(d, c)), 16), Em.Hi(k, U32.or(Em.Wd.ptr.flags(d, c), 16)), Tg.or(k, Em.Wd.ptr.flags(d, c), 16, Lk.cell.few(t, n, m), Lk.cell.seven(t, d, u, n, o), {==})) : {_ == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u}) : U32}
-      %Equal.sym(U32, U32.or(Em.Wd.ptr.flags(d, c), 16), Em.Wd.ptr.flags(True{}, c), Tg.owned.more(u, d, c, cell.small(t, n, o))) : {Em.Hi(k, _) == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u}) : U32}
-      Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u}), Em.Hi(k, Em.Wd.ptr.flags(True{}, c)), Lk.cell.hi(t, True{}, a, u, n))
+      +t2 = Em.Wd.ptr.flags(d, c)
+      %Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), Em.Hi(k, t2), Lk.cell.hi(t, d, a, u, n)) : {U32.or(_, 16) == t1 : U32}
+      %Equal.sym(U32, U32.or(Em.Hi(k, t2), 16), Em.Hi(k, U32.or(t2, 16)), Lo.u32.or.assoc(U32.shl(U32.shl(U32.shl(U32.shl(U32.shl(U32.shl(U32.shl(k))))))), t2, 16)) : {_ == t1 : U32}
+      %Equal.sym(U32, U32.or(t2, 16), Em.Wd.ptr.flags(True{}, c), Tg.owned.more(u, d, c, cell.small(t, n, o))) : {Em.Hi(k, _) == t1 : U32}
+      Equal.sym(U32, t1, Em.Hi(k, Em.Wd.ptr.flags(True{}, c)), Lk.cell.hi(t, True{}, a, u, n))
     case True{}:
+      -t4 = Re.Hi(n, Nt.Wd.ptr{t, u, a, u})
       +k = Lk.Cell.kind(n, t)
       +c = Lk.Cell.count(t)
-      %Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), Em.Hi(k, Tg.Owned(u, Em.Wd.ptr.flags(d, c))), Lk.cell.hi(t, d, a, u, n)) : {U32.or(_, 16) == Re.Hi(n, Nt.Wd.ptr{t, u, a, u}) : U32}
-      %Equal.sym(U32, U32.or(Em.Hi(k, Tg.Owned(u, Em.Wd.ptr.flags(d, c))), 16), Em.Hi(k, U32.or(Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16)), Tg.or(k, Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16, Lk.cell.few(t, n, m), Lk.cell.seven(t, d, u, n, o), {==})) : {_ == Re.Hi(n, Nt.Wd.ptr{t, u, a, u}) : U32}
-      %Equal.sym(U32, U32.or(Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16), Tg.Owned(u, Em.Wd.ptr.flags(u, c)), Tg.owned.more(u, d, c, cell.small(t, n, o))) : {Em.Hi(k, _) == Re.Hi(n, Nt.Wd.ptr{t, u, a, u}) : U32}
-      Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, u, a, u}), Em.Hi(k, Tg.Owned(u, Em.Wd.ptr.flags(u, c))), Lk.cell.hi(t, u, a, u, n))
+      +t3 = Tg.Owned.flags(u, d, c)
+      %Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), Em.Hi(k, t3), Lk.cell.hi(t, d, a, u, n)) : {U32.or(_, 16) == t4 : U32}
+      %Equal.sym(U32, U32.or(Em.Hi(k, t3), 16), Em.Hi(k, U32.or(t3, 16)), Lo.u32.or.assoc(U32.shl(U32.shl(U32.shl(U32.shl(U32.shl(U32.shl(U32.shl(k))))))), t3, 16)) : {_ == t4 : U32}
+      %Equal.sym(U32, U32.or(t3, 16), Tg.Owned(u, Em.Wd.ptr.flags(u, c)), Tg.owned.more(u, d, c, cell.small(t, n, o))) : {Em.Hi(k, _) == t4 : U32}
+      Equal.sym(U32, t4, Em.Hi(k, Tg.Owned(u, Em.Wd.ptr.flags(u, c))), Lk.cell.hi(t, u, a, u, n))
 
 # a pair of the quantity Q1
 def pair.q1(q: Bk.Quan, d: Bool, u: Bool) -> {U32.or(U32.and(Em.Hi(Em.Kind.pair(q), Tg.Owned(u, Em.Wd.ptr.flags(d, 2n))), 63), 896) == Em.Hi(7, Em.Wd.ptr.flags(d, 2n)) : U32}:
   match q d u:
     case Bk.Quan.Q0{} True{} True{}:
       {==}
-    case Bk.Quan.Q0{} True{} False{}:
+    case _ True{} False{}:
       {==}
-    case Bk.Quan.Q0{} False{} True{}:
+    case _ False{} True{}:
       {==}
-    case Bk.Quan.Q0{} False{} False{}:
+    case _ False{} False{}:
       {==}
     case Bk.Quan.Q1{} True{} True{}:
       {==}
-    case Bk.Quan.Q1{} True{} False{}:
-      {==}
-    case Bk.Quan.Q1{} False{} True{}:
-      {==}
-    case Bk.Quan.Q1{} False{} False{}:
-      {==}
     case Bk.Quan.Q2{} True{} True{}:
       {==}
-    case Bk.Quan.Q2{} True{} False{}:
-      {==}
-    case Bk.Quan.Q2{} False{} True{}:
-      {==}
-    case Bk.Quan.Q2{} False{} False{}:
-      {==}
-
 # Labels
 # ------
 

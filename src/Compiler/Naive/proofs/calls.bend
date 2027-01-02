@@ -15,25 +15,22 @@ import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ../spec.bend as Sp
-import ./kit.bend as K
 import ./nodes.bend as N
 import ./ghost.bend as Gh
-import ./pend.bend as Pd
 import ./state.bend as S
 import ./enter.bend as En
 import ./bytes.bend as By
 import ./turn.bend as Tn
+import ../../../Shared/proofs/kit.bend as Ki
+import ../../../Shared/proofs/bools.bend as Bo
+import ./terms.bend as Te
 
 # Arguments
 # ---------
 
 # v is the value of the argument t of the quantity q: a dead one is raw
 def Part(+ds: List<&2, Bk.Def>, +q: Bk.Quan, -v: Cd.Val, -t: Bk.Term) -> Data:
-  Sigma<&2, &2, Gh.G, g => K.P2({Bool.or(Cd.Quan.is_dead(q), Gh.full(g)) == True{} : Bool}, K.P2(Gh.wf(g, ds), K.P2({Gh.val(Nv.Sigs.of(ds), g) == v : Cd.Val}, {Gh.tm(g) == t : Bk.Term})))>
-
-def of.part(+ds: List<&2, Bk.Def>, +q: Bk.Quan, -v: Cd.Val, -t: Bk.Term, +h: Tn.Of(ds, v, t)) -> Part(ds, q, v, t):
-  (+g, +hf, +hw, +ev, +et) = h
-  (g, Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hf), hw, ev, et)
+  Sigma<&2, &2, Gh.G, g => Ki.P2(Ki.Yes(Gh.or.full(q, g)), Ki.P2(Gh.wf(g, ds), Ki.P2({Gh.val(Nv.Sigs.of(ds), g) == v : Cd.Val}, {Gh.tm(g) == t : Bk.Term})))>
 
 # the machine's list vs holds the arguments xs
 def Args(+ds: List<&2, Bk.Def>, xs: List<&2, El.Arg>, -vs: Cd.Val) -> Data:
@@ -41,7 +38,7 @@ def Args(+ds: List<&2, Bk.Def>, xs: List<&2, El.Arg>, -vs: Cd.Val) -> Data:
     case Nil{}:
       {vs == Cd.Val.nil{} : Cd.Val}
     case Con{El.Arg{+q, x}, rest}:
-      Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, Cd.Val, ws => K.P2({vs == N.ar(Cd.Quan.is_dead(q), v, ws) : Cd.Val}, K.P2(Part(ds, q, v, x), Args(ds, rest, ws)))>>
+      Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, Cd.Val, ws => Ki.P2({vs == N.ar(Cd.Quan.is_dead(q), v, ws) : Cd.Val}, Ki.P2(Part(ds, q, v, x), Args(ds, rest, ws)))>>
 
 def len(xs: List<&2, El.Arg>) -> Nat:
   match xs:
@@ -52,51 +49,33 @@ def len(xs: List<&2, El.Arg>) -> Nat:
 
 # the same arguments as a ghost, the last one first
 def AG(+ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -vs: Cd.Val, -t: Bk.Term, -n: Nat) -> Data:
-  Sigma<&2, &2, Bk.Quan, q => Sigma<&2, &2, Gh.G, a => Sigma<&2, &2, Gh.G, R => K.P2(Gh.wa(Gh.G.arg{q, a, R}, ds),
-    K.P2({Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{q, a, R}) == vs : Cd.Val}, K.P2({Gh.rt(Gh.xa(Gh.G.arg{q, a, R}), k) == t : Bk.Term}, {S.rln(R) == n : Nat})))>>>
-
-def ap.nil(+a: Cd.Val, +x: Cd.Val, +y: Cd.Val, -ws: Cd.Val, h: {ws == Cd.Val.nil{} : Cd.Val}) -> {Cd.Val.append(a, Cd.Val.con{x, Cd.Val.con{y, Cd.Val.nil{}}}) == Cd.Val.append(Cd.Val.append(a, Cd.Val.con{x, Cd.Val.con{y, Cd.Val.nil{}}}), ws) : Cd.Val}:
-  %Equal.sym(Cd.Val, ws, Cd.Val.nil{}, h) : {Cd.Val.append(a, Cd.Val.con{x, Cd.Val.con{y, Cd.Val.nil{}}}) == Cd.Val.append(Cd.Val.append(a, Cd.Val.con{x, Cd.Val.con{y, Cd.Val.nil{}}}), _) : Cd.Val}
-  Equal.sym(Cd.Val, Cd.Val.append(Cd.Val.append(a, Cd.Val.con{x, Cd.Val.con{y, Cd.Val.nil{}}}), Cd.Val.nil{}), Cd.Val.append(a, Cd.Val.con{x, Cd.Val.con{y, Cd.Val.nil{}}}), En.app.assoc(a, x, y, Cd.Val.nil{}))
+  Sigma<&2, &2, Bk.Quan, q => Sigma<&2, &2, Gh.G, a => Sigma<&2, &2, Gh.G, R => Ki.P2(Gh.wa(Gh.G.arg{q, a, R}, ds), Ki.P2({Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{q, a, R}) == vs : Cd.Val}, Ki.P2({Gh.rt(Gh.xa(Gh.G.arg{q, a, R}), k) == t : Bk.Term}, {S.rln(R) == n : Nat})))>>>
 
 def ag(xs: List<&2, El.Arg>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +ws: Cd.Val, +h: Args(ds, xs, ws), +hw: Gh.wa(Gh.G.arg{q, a, R}, ds), +vs: Cd.Val, ev: {Cd.Val.append(Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{q, a, R}), ws) == vs : Cd.Val},
   +t: Bk.Term, et: {El.Term.spine(xs, Gh.rt(Gh.xa(Gh.G.arg{q, a, R}), k)) == t : Bk.Term}, +n: Nat, en: {Nat.add(len(xs), S.rln(R)) == n : Nat}) -> AG(ds, k, vs, t, n):
   match xs:
     case Nil{}:
       +sg = Nv.Sigs.of(ds)
-      (q, a, R, hw, Equal.trans(Cd.Val, Gh.vl(sg, Gh.G.arg{q, a, R}), Cd.Val.append(Gh.vl(sg, Gh.G.arg{q, a, R}), ws), vs, ap.nil(Gh.vl(sg, R), N.fl(Cd.Quan.is_dead(q)), Gh.val(sg, a), ws, h), ev), et, en)
+      -t1 = Cd.Val.append(Gh.vl(sg, R), Cd.Val.con{N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, a), Cd.Val.nil{}}})
+      (q, a, R, hw, (%ev : {Gh.vl(sg, Gh.G.arg{q, a, R}) == _ : Cd.Val}; (%Equal.sym(Cd.Val, ws, Cd.Val.nil{}, h) : {t1 == Cd.Val.append(t1, _) : Cd.Val}; Equal.sym(Cd.Val, Cd.Val.append(t1, Cd.Val.nil{}), t1, En.app.assoc(Gh.vl(sg, R), N.fl(Cd.Quan.is_dead(q)), Gh.val(sg, a), Cd.Val.nil{})))), et, en)
     case Con{El.Arg{+q2, +x2}, +rest}:
-      (+v, +ws2, +e, (+g, +hf, +gw, +gv, +gt), +hr) = h
+      (+v, +ws2, +e, (+g, +hf, +gw, +gv, +gt), hr) = h
       +sg = Nv.Sigs.of(ds)
       +A = {Gh.G.arg{q, a, R} : Gh.G}
       +d = Cd.Quan.is_dead(q2)
+      -t2 = Cd.Val.append(Cd.Val.append(Gh.vl(sg, A), N.ar(d, Gh.val(sg, g), Cd.Val.nil{})), ws2)
       ag(rest, ds, k, q2, g, A, ws2, hr, (hf, gw, hw), vs,
-        Equal.trans(Cd.Val, Cd.Val.append(Cd.Val.append(Gh.vl(sg, A), N.ar(d, Gh.val(sg, g), Cd.Val.nil{})), ws2), Cd.Val.append(Gh.vl(sg, A), N.ar(d, Gh.val(sg, g), ws2)), vs, En.app.assoc(Gh.vl(sg, A), N.fl(d), Gh.val(sg, g), ws2),
-          Equal.trans(Cd.Val, Cd.Val.append(Gh.vl(sg, A), N.ar(d, Gh.val(sg, g), ws2)), Cd.Val.append(Gh.vl(sg, A), ws), vs,
-            Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.append(Gh.vl(sg, A), z), N.ar(d, Gh.val(sg, g), ws2), ws, Equal.trans(Cd.Val, N.ar(d, Gh.val(sg, g), ws2), N.ar(d, v, ws2), ws, Equal.cong(Cd.Val, Cd.Val, z => N.ar(d, z, ws2), Gh.val(sg, g), v, gv), Equal.sym(Cd.Val, ws, N.ar(d, v, ws2), e))), ev)),
+        (%ev : {t2 == _ : Cd.Val}; %Equal.trans(Cd.Val, N.ar(d, Gh.val(sg, g), ws2), N.ar(d, v, ws2), ws, Equal.cong(Cd.Val, Cd.Val, z => N.ar(d, z, ws2), Gh.val(sg, g), v, gv), Equal.sym(Cd.Val, ws, N.ar(d, v, ws2), e)) : {t2 == Cd.Val.append(Gh.vl(sg, A), _) : Cd.Val}; En.app.assoc(Gh.vl(sg, A), N.fl(d), Gh.val(sg, g), ws2)),
         t, (%Equal.sym(Bk.Term, Gh.tm(g), x2, gt) : {El.Term.spine(rest, Bk.Term.App{q2, Gh.rt(Gh.xa(A), k), _}) == t : Bk.Term}; et : {El.Term.spine(rest, Gh.rt(Gh.xa(Gh.G.arg{q2, g, A}), k)) == t : Bk.Term}),
-        n, Equal.trans(Nat, Nat.add(len(rest), 1n+S.rln(R)), 1n+Nat.add(len(rest), S.rln(R)), n, K.add_succ(len(rest), S.rln(R)), en))
-
-def ag.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +q: Bk.Quan, +x: Bk.Term, +xs: List<&2, El.Arg>, +vs: Cd.Val, +h: Args(ds, Con{El.Arg{q, x}, xs}, vs)) -> AG(ds, k, vs, El.Term.spine(Con{El.Arg{q, x}, xs}, Bk.Term.Ref{k}), len(xs)):
-  (+v, +ws, +e, (+g, +hf, +gw, +gv, +gt), +hr) = h
-  +sg = Nv.Sigs.of(ds)
-  +d = Cd.Quan.is_dead(q)
-  ag(xs, ds, k, q, g, Gh.G.nil{}, ws, hr, (hf, gw, {==}), vs, Equal.trans(Cd.Val, N.ar(d, Gh.val(sg, g), ws), N.ar(d, v, ws), vs, Equal.cong(Cd.Val, Cd.Val, z => N.ar(d, z, ws), Gh.val(sg, g), v, gv), Equal.sym(Cd.Val, vs, N.ar(d, v, ws), e)),
-    El.Term.spine(Con{El.Arg{q, x}, xs}, Bk.Term.Ref{k}), Equal.cong(Bk.Term, Bk.Term, z => El.Term.spine(xs, Bk.Term.App{q, Bk.Term.Ref{k}, z}), Gh.tm(g), x, gt), len(xs), K.add_zero(len(xs)))
+        n, (%en : {Nat.add(len(rest), 1n+S.rln(R)) == _ : Nat}; Ki.add.succ(len(rest), S.rln(R))))
 
 # The call of a def
 # -----------------
 
-def def.at(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), -vs: Cd.Val, -t: Bk.Term, +n: Nat, hc: S.Few(n, v), +h: AG(ds, k, vs, t, n)) -> Tn.Same(ds, kf, Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), vs, kf), t):
-  (+q, +a, +R, +hw, +ev, +et, +en) = h
+def def.at(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), -vs: Cd.Val, -t: Bk.Term, +n: Nat, hc: S.Few(n, v), +h: AG(ds, k, vs, t, n)) -> Tn.Same(ds, kf, Cd.Step.call(Te.find.code(ds, k), vs, kf), t):
+  (+q, +a, +R, +hw, +ev, +et, en) = h
   (S.Cf.dc{k, v, q, a, R, Nil{}}, (hd, hw, (%Equal.sym(Nat, S.rln(R), n, en) : S.Few(_, v); hc : S.Few(S.rln(R), v)), {==}), {==},
-    Equal.cong(Cd.Val, Cd.Step, z => Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), z, kf), Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{q, a, R}), vs, ev), et)
-
-# The def k, a function of the body v, is called with the arguments x and xs. hc:
-# its walk needs them all
-def def.start(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +q: Bk.Quan, +x: Bk.Term, +xs: List<&2, El.Arg>, hc: S.Few(len(xs), v), +vs: Cd.Val, +h: Args(ds, Con{El.Arg{q, x}, xs}, vs)) ->
-  Tn.Same(ds, kf, Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), vs, kf), El.Term.spine(Con{El.Arg{q, x}, xs}, Bk.Term.Ref{k})):
-  def.at(ds, kf, k, v, hd, vs, El.Term.spine(Con{El.Arg{q, x}, xs}, Bk.Term.Ref{k}), len(xs), hc, ag.of(ds, k, q, x, xs, vs, h))
+    Equal.cong(Cd.Val, Cd.Step, z => Cd.Step.call(Te.find.code(ds, k), z, kf), Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{q, a, R}), vs, ev), et)
 
 # Data
 # ----
@@ -116,31 +95,17 @@ def dl(xs: List<&2, El.Arg>) -> Cd.Val:
     case Con{El.Arg{q, x}, rest}:
       N.ar(Cd.Quan.is_dead(q), Sp.Val.of(x), dl(rest))
 
-def data.args(xs: List<&2, El.Arg>, +ds: List<&2, Bk.Def>, +h: {is.data(xs) == True{} : Bool}) -> Args(ds, xs, dl(xs)):
+def data.args(xs: List<&2, El.Arg>, +ds: List<&2, Bk.Def>, +h: Ki.Yes(is.data(xs))) -> Args(ds, xs, dl(xs)):
   match xs:
     case Nil{}:
       {==}
     case Con{El.Arg{+q, +x}, +rest}:
-      (Sp.Val.of(x), dl(rest), {==}, of.part(ds, q, Sp.Val.of(x), x, Tn.data(ds, x, K.and.l(By.isd(x), is.data(rest), h))), data.args(rest, ds, K.and.r(By.isd(x), is.data(rest), h)))
+      (Sp.Val.of(x), dl(rest), {==}, {\{Tuple: +g => \{Tuple: hf => \{Tuple: hw => \{Tuple: ev => et => (g, Bo.or.r(Cd.Quan.is_dead(q), Gh.full(g), hf), hw, ev, et); \{}}; \{}}; \{}}; \{}} : @+h2: Tn.Of(ds, Sp.Val.of(x), x) -> Part(ds, q, Sp.Val.of(x), x)}(Tn.data(ds, x, Ki.and.l(By.isd(x), is.data(rest), h))), data.args(rest, ds, Ki.and.r(By.isd(x), is.data(rest), h)))
 
-# the value of data
-def data.eq(+ds: List<&2, Bk.Def>, +v: Cd.Val, +u: Bk.Term, +du: {By.isd(u) == True{} : Bool}, +h: Tn.Of(ds, v, u)) -> {v == Sp.Val.of(u) : Cd.Val}:
-  (+g, _, +hw, +ev, +et) = h
-  +sg = Nv.Sigs.of(ds)
-  Equal.trans(Cd.Val, v, Gh.val(sg, g), Sp.Val.of(u), Equal.sym(Cd.Val, Gh.val(sg, g), v, ev), Equal.trans(Cd.Val, Gh.val(sg, g), Sp.Val.of(Gh.tm(g)), Sp.Val.of(u),
-    By.val.data(g, sg, ds, hw, (%Equal.sym(Bk.Term, Gh.tm(g), u, et) : {By.isd(_) == True{} : Bool}; du : {By.isd(Gh.tm(g)) == True{} : Bool})), Equal.cong(Bk.Term, Cd.Val, z => Sp.Val.of(z), Gh.tm(g), u, et)))
-
-def def.data.of(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: Cd.Step, +u: Bk.Term, +du: {By.isd(u) == True{} : Bool}, +G: Nat, h: Sigma<&2, &2, Cd.Val, v => K.P2(Tn.To(ds, kf, s, v, G), Tn.Of(ds, v, u))>) -> Tn.To(ds, kf, s, Sp.Val.of(u), G):
+def def.data.of(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: Cd.Step, +u: Bk.Term, +du: Ki.Yes(By.isd(u)), +G: Nat, h: Sigma<&2, &2, Cd.Val, v => Ki.P2(Tn.To(ds, kf, s, v, G), Tn.Of(ds, v, u))>) -> Tn.To(ds, kf, s, Sp.Val.of(u), G):
   (+v, k, hv) = h
-  %data.eq(ds, v, u, du, hv) : Tn.To(ds, kf, s, _, G)
+  %{\{Tuple: +g => \{Tuple: _ => \{Tuple: hw => \{Tuple: ev => +et => (+sg = Nv.Sigs.of(ds); (%ev : {_ == Sp.Val.of(u) : Cd.Val}; %et : {Gh.val(sg, g) == Sp.Val.of(_) : Cd.Val}; By.val.data(g, sg, ds, hw, (%Equal.sym(Bk.Term, Gh.tm(g), u, et) : Ki.Yes(By.isd(_)); du : Ki.Yes(By.isd(Gh.tm(g))))))); \{}}; \{}}; \{}}; \{}} : @+h2: Tn.Of(ds, v, u) -> {v == Sp.Val.of(u) : Cd.Val}}(hv) : Tn.To(ds, kf, s, _, G)
   k
-
-# what Eval gives for a call of k on data, the machine gives
-def def.data(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n)>, +v: Bk.Term, +hd: S.DefOk(ds, k, v), +q: Bk.Quan, +x: Bk.Term, +xs: List<&2, El.Arg>, hc: S.Few(len(xs), v), +hx: {is.data(Con{El.Arg{q, x}, xs}) == True{} : Bool},
-  +u: Bk.Term, +du: {By.isd(u) == True{} : Bool}, +m: Nat, r: {El.Eval.run(m, ds, Some{El.Term.spine(Con{El.Arg{q, x}, xs}, Bk.Term.Ref{k})}) == Some{u} : Maybe<Bk.Term>}) ->
-  Tn.To(ds, kf, Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), dl(Con{El.Arg{q, x}, xs}), kf), Sp.Val.of(u), Pg.Program.largest.go(m, ds, El.Term.spine(Con{El.Arg{q, x}, xs}, Bk.Term.Ref{k}))):
-  +s = Cd.Step.call(Cd.Def.find(Nv.Book.code(ds), k), dl(Con{El.Arg{q, x}, xs}), kf)
-  def.data.of(ds, kf, s, u, du, Pg.Program.largest.go(m, ds, El.Term.spine(Con{El.Arg{q, x}, xs}, Bk.Term.Ref{k})), Tn.mid(ds, kf, s, El.Term.spine(Con{El.Arg{q, x}, xs}, Bk.Term.Ref{k}), def.start(ds, kf, k, v, hd, q, x, xs, hc, dl(Con{El.Arg{q, x}, xs}), data.args(Con{El.Arg{q, x}, xs}, ds, hx)), m, u, Tn.vl(ds, Sp.Val.of(u), u, Tn.data(ds, u, du)), r))
 
 # The parts of a value
 # --------------------

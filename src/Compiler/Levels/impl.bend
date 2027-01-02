@@ -81,3 +81,31 @@ def Levels.at(-A: Data, l: Levels<A>, i: Nat, z: A) -> A:
   match l:
     case Levels{n, ts}:
       Levels.at.of(A, ts, Nat.sub(n, i), z)
+
+# l, then the elements of xs
+def Levels.pushes(-A: Data, xs: List<&2, A>, l: Levels<A>) -> Levels<A>:
+  match xs:
+    case Nil{}:
+      l
+    case Con{x, rest}:
+      Levels.pushes(A, rest, Levels.push(A, l, x))
+
+# the elements of t, and then ss
+def Tree.list(-A: Data, t: Tree<A>, ss: List<&2, A>) -> List<&2, A>:
+  match t:
+    case Tree.tip{}:
+      ss
+    case Tree.node{_, x, a, b}:
+      Tree.list(A, b, Tree.list(A, a, Con{x, ss}))
+
+def Trees.list(-A: Data, ts: Trees<A>, ss: List<&2, A>) -> List<&2, A>:
+  match ts:
+    case Trees.nil{}:
+      ss
+    case Trees.con{_, t, rest}:
+      Trees.list(A, rest, Tree.list(A, t, ss))
+
+def Levels.list(-A: Data, l: Levels<A>, ss: List<&2, A>) -> List<&2, A>:
+  match l:
+    case Levels{_, ts}:
+      Trees.list(A, ts, ss)

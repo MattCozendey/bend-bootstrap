@@ -24,28 +24,21 @@ import ../../../Theory/proofs/run_type_conv.bend as RC
 import ../../../Theory/proofs/typed_open.bend as TO
 import ../../../Theory/proofs/typed_subst.bend as TB
 import ../../../Theory/proofs/typed_shift.bend as TS
+import ../../../Shared/proofs/split.bend as Sz
 
 # A λ typed at a ∀
 # ----------------
 
 # its body is typed under a domain that the ∀'s domain fits, at a type that fits the ∀'s codomain
 type LamAt<-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -q: Bk.Quan, -f: Bk.Term, -p: Bk.Quan, -A: Bk.Term, -B: Bk.Term> is Data:
-  LamAt{A1: Bk.Term, B1: Bk.Term, el: {Ev.Quan.lives_as(p, q) == True{} : Bool}, pf: TD.TypedD<ds, Con{A1, G}, f, B1>, fA: TD.FitsD<ds, A, A1>, fB: TD.FitsD<ds, B1, B>}
-
-def lam_at.fits(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -q: Bk.Quan, -f: Bk.Term, -p: Bk.Quan, -A: Bk.Term, -B: Bk.Term, +p1: Bk.Quan, +A1: Bk.Term, +B1: Bk.Term, el: {Ev.Quan.lives_as(p1, q) == True{} : Bool}, pf: TD.TypedD<ds, Con{A1, G}, f, B1>, x: RF.AllFits<ds, p1, A1, B1, p, A, B>) -> LamAt<ds, G, q, f, p, A, B>:
-  match x:
-    case RF.AllFits{e, fA, fB}:
-      LamAt{A1, B1, (%e : {Ev.Quan.lives_as(_, q) == True{} : Bool}; el), pf, fA, fB}
-
-def lam_at.gen(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +f: Bk.Term, +p: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +U: Bk.Term, g: RG.GenLam<ds, G, q, f, U>, fit: TD.FitsD<ds, U, Bk.Term.All{p, A, B}>) -> LamAt<ds, G, q, f, p, A, B>:
-  match g:
-    case RG.GenLam{+p1, +A1, +B1, el, _, pf, eU}:
-      lam_at.fits(ds, G, q, f, p, A, B, p1, A1, B1, el, pf, RF.fits_all(ds, p1, A1, B1, p, A, B, (%eU : TD.FitsD<ds, _, Bk.Term.All{p, A, B}>; fit)))
+  LamAt{A1: Bk.Term, B1: Bk.Term, el: K.Yes(Ev.Quan.lives_as(p, q)), pf: TD.TypedD<ds, Con{A1, G}, f, B1>, fA: TD.FitsD<ds, A, A1>, fB: TD.FitsD<ds, B1, B>}
 
 def lam_at.typed(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +f: Bk.Term, +p: Bk.Quan, +A: Bk.Term, +B: Bk.Term, x: RG.Typed<ds, G, Bk.Term.Lam{q, f}, Bk.Term.All{p, A, B}>) -> LamAt<ds, G, q, f, p, A, B>:
   match x:
     case RG.Typed{+U, g, fit}:
-      lam_at.gen(ds, G, q, f, p, A, B, U, g, fit)
+      match g:
+        case RG.GenLam{+p1, +A1, +B1, el, _, pf, eU}:
+          {\{RF.AllFits: e => fA => fB => LamAt{A1, B1, (%e : K.Yes(Ev.Quan.lives_as(_, q)); el), pf, fA, fB}; \{}} : @x2: RF.AllFits<ds, p1, A1, B1, p, A, B> -> LamAt<ds, G, q, f, p, A, B>}(RF.fits_all(ds, p1, A1, B1, p, A, B, (%eU : TD.FitsD<ds, _, Bk.Term.All{p, A, B}>; fit)))
 
 def lam_at(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +f: Bk.Term, +p: Bk.Quan, +A: Bk.Term, +B: Bk.Term, t: TD.TypedD<ds, G, Bk.Term.Lam{q, f}, Bk.Term.All{p, A, B}>) -> LamAt<ds, G, q, f, p, A, B>:
   lam_at.typed(ds, G, q, f, p, A, B, RG.gen(ds, G, Bk.Term.Lam{q, f}, Bk.Term.All{p, A, B}, t, Bk.Term.All{p, A, B}, {==}))
@@ -105,46 +98,47 @@ type AllAt<-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -q: Bk.Quan, -A: Bk.Ter
 def all_at(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +e0: {t == Bk.Term.All{q, A, B} : Bk.Term}) -> AllAt<ds, G, q, A, B>:
   match p:
     case TD.TypedD.var{+z_i, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Var{z_i}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Var{z_i}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Var{z_i}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Var{z_i}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Var{z_i}, z_et) : {is_all(Bk.Term.Var{z_i}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.ref{+z_k, _, _, _, _, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Ref{z_k}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Ref{z_k}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Ref{z_k}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Ref{z_k}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Ref{z_k}, z_et) : {is_all(Bk.Term.Ref{z_k}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.ann{+z_x, _, _, +z_et}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Ann{z_x, T}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Ann{z_x, T}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Ann{z_x, T}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Ann{z_x, T}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Ann{z_x, T}, z_et) : {is_all(Bk.Term.Ann{z_x, T}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.lett{+z_q, +z_v, _, +z_f, _, _, _, +z_et}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Let{z_q, z_v, z_f}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Let{z_q, z_v, z_f}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Let{z_q, z_v, z_f}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Let{z_q, z_v, z_f}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Let{z_q, z_v, z_f}, z_et) : {is_all(Bk.Term.Let{z_q, z_v, z_f}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.typ{+z_q, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Typ{z_q}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Typ{z_q}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Typ{z_q}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Typ{z_q}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Typ{z_q}, z_et) : {is_all(Bk.Term.Typ{z_q}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.min{+z_a, +z_b, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Min{z_a, z_b}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Min{z_a, z_b}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Min{z_a, z_b}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Min{z_a, z_b}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Min{z_a, z_b}, z_et) : {is_all(Bk.Term.Min{z_a, z_b}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.all{+z_q, +z_A, +z_B, +z_pA, +z_pB, +z_et, _}:
-      %Equal.cong(Bk.Term, Bk.Quan, s => RC.All.q(s), Bk.Term.All{z_q, z_A, z_B}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.All{z_q, z_A, z_B}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.All{z_q, z_A, z_B}, z_et), e0)) : AllAt<ds, G, _, A, B>
-      %Equal.cong(Bk.Term, Bk.Term, s => RC.All.A(s), Bk.Term.All{z_q, z_A, z_B}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.All{z_q, z_A, z_B}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.All{z_q, z_A, z_B}, z_et), e0)) : AllAt<ds, G, z_q, _, B>
-      %Equal.cong(Bk.Term, Bk.Term, s => RC.All.B(s), Bk.Term.All{z_q, z_A, z_B}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.All{z_q, z_A, z_B}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.All{z_q, z_A, z_B}, z_et), e0)) : AllAt<ds, G, z_q, z_A, _>
+      -t1: Bk.Term = Bk.Term.All{q, A, B}
+      %Equal.cong(Bk.Term, Bk.Quan, s => RC.All.q(s), Bk.Term.All{z_q, z_A, z_B}, t1, (%z_et : {_ == t1 : Bk.Term}; e0)) : AllAt<ds, G, _, A, B>
+      %Equal.cong(Bk.Term, Bk.Term, s => RC.All.A(s), Bk.Term.All{z_q, z_A, z_B}, t1, (%z_et : {_ == t1 : Bk.Term}; e0)) : AllAt<ds, G, z_q, _, B>
+      %Equal.cong(Bk.Term, Bk.Term, s => RC.All.B(s), Bk.Term.All{z_q, z_A, z_B}, t1, (%z_et : {_ == t1 : Bk.Term}; e0)) : AllAt<ds, G, z_q, z_A, _>
       AllAt{z_pA, z_pB}
     case TD.TypedD.lam{+z_q, _, _, _, +z_f, _, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Lam{z_q, z_f}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Lam{z_q, z_f}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Lam{z_q, z_f}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Lam{z_q, z_f}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Lam{z_q, z_f}, z_et) : {is_all(Bk.Term.Lam{z_q, z_f}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.app{+z_q, +z_f, +z_x, _, _, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.App{z_q, z_f, z_x}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.App{z_q, z_f, z_x}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.App{z_q, z_f, z_x}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.App{z_q, z_f, z_x}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.App{z_q, z_f, z_x}, z_et) : {is_all(Bk.Term.App{z_q, z_f, z_x}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.sig{+z_q, +z_A, +z_B, _, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Sig{z_q, z_A, z_B}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Sig{z_q, z_A, z_B}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Sig{z_q, z_A, z_B}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Sig{z_q, z_A, z_B}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Sig{z_q, z_A, z_B}, z_et) : {is_all(Bk.Term.Sig{z_q, z_A, z_B}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.tup{+z_q, +z_a, +z_b, _, _, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Tup{z_q, z_a, z_b}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Tup{z_q, z_a, z_b}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Tup{z_q, z_a, z_b}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Tup{z_q, z_a, z_b}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Tup{z_q, z_a, z_b}, z_et) : {is_all(Bk.Term.Tup{z_q, z_a, z_b}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.prj{_, _, +z_h, _, _, _, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Prj{z_h}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Prj{z_h}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Prj{z_h}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Prj{z_h}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Prj{z_h}, z_et) : {is_all(Bk.Term.Prj{z_h}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.enu{+z_ks, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Enu{z_ks}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Enu{z_ks}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Enu{z_ks}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Enu{z_ks}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Enu{z_ks}, z_et) : {is_all(Bk.Term.Enu{z_ks}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.lab{+z_k, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Lab{z_k}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Lab{z_k}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Lab{z_k}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Lab{z_k}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Lab{z_k}, z_et) : {is_all(Bk.Term.Lab{z_k}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.mat{_, +z_k, _, +z_h, +z_m, _, _, _, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Mat{z_k, z_h, z_m}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Mat{z_k, z_h, z_m}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Mat{z_k, z_h, z_m}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Mat{z_k, z_h, z_m}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Mat{z_k, z_h, z_m}, z_et) : {is_all(Bk.Term.Mat{z_k, z_h, z_m}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.efq{_, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Efq{}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Efq{}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Efq{}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Efq{}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Efq{}, z_et) : {is_all(Bk.Term.Efq{}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.eql{+z_a, +z_b, +z_A, _, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Eql{z_a, z_b, z_A}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Eql{z_a, z_b, z_A}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Eql{z_a, z_b, z_A}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Eql{z_a, z_b, z_A}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Eql{z_a, z_b, z_A}, z_et) : {is_all(Bk.Term.Eql{z_a, z_b, z_A}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.rfl{_, _, _, _, +z_et, _}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Rfl{}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Rfl{}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Rfl{}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, z_et) : {is_all(Bk.Term.Rfl{}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.rwt{+z_e, +z_P, +z_f, _, _, _, _, _, _, _, +z_et}:
-      K.ff(AllAt<ds, G, q, A, B>, Equal.cong(Bk.Term, Bool, s => is_all(s), Bk.Term.Rwt{z_e, z_P, z_f}, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, Bk.Term.Rwt{z_e, z_P, z_f}, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, Bk.Term.Rwt{z_e, z_P, z_f}, z_et), e0)))
+      K.ff(AllAt<ds, G, q, A, B>, (%e0 : {is_all(Bk.Term.Rwt{z_e, z_P, z_f}) == is_all(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Rwt{z_e, z_P, z_f}, z_et) : {is_all(Bk.Term.Rwt{z_e, z_P, z_f}) == is_all(_) : Bool}; {==}))
     case TD.TypedD.conv{+U, +p1, _}:
       all_at(ds, G, t, U, p1, q, A, B, e0)
 
@@ -160,45 +154,45 @@ def ref_at.fits(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, +U: Bk.Term, -T: 
 def ref_at(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>, +k: List<&2, Word(8n)>, +e0: {t == Bk.Term.Ref{k} : Bk.Term}) -> RefAt<ds, k, T>:
   match p:
     case TD.TypedD.var{+z_i, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Var{z_i}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Var{z_i}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Var{z_i}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Var{z_i}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Var{z_i}, z_et) : {is_ref(Bk.Term.Var{z_i}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.ref{+z_k, +z_n, +z_D, +z_v, +z_o, +z_eg, _, +z_et, +z_eT}:
-      %Equal.cong(Bk.Term, List<&2, Word(8n)>, s => ref_k(s), Bk.Term.Ref{z_k}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Ref{z_k}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Ref{z_k}, z_et), e0)) : RefAt<ds, _, T>
+      %Equal.cong(Bk.Term, List<&2, Word(8n)>, s => ref_k(s), Bk.Term.Ref{z_k}, Bk.Term.Ref{k}, (%z_et : {_ == Bk.Term.Ref{k} : Bk.Term}; e0)) : RefAt<ds, _, T>
       %Equal.sym(Bk.Term, T, z_D, z_eT) : RefAt<ds, z_k, _>
       RefAt{z_n, z_D, z_v, z_o, z_eg, RC.fits_refl(ds, z_D)}
     case TD.TypedD.ann{+z_x, _, _, +z_et}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Ann{z_x, T}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Ann{z_x, T}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Ann{z_x, T}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Ann{z_x, T}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Ann{z_x, T}, z_et) : {is_ref(Bk.Term.Ann{z_x, T}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.lett{+z_q, +z_v, _, +z_f, _, _, _, +z_et}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Let{z_q, z_v, z_f}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Let{z_q, z_v, z_f}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Let{z_q, z_v, z_f}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Let{z_q, z_v, z_f}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Let{z_q, z_v, z_f}, z_et) : {is_ref(Bk.Term.Let{z_q, z_v, z_f}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.typ{+z_q, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Typ{z_q}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Typ{z_q}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Typ{z_q}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Typ{z_q}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Typ{z_q}, z_et) : {is_ref(Bk.Term.Typ{z_q}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.min{+z_a, +z_b, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Min{z_a, z_b}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Min{z_a, z_b}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Min{z_a, z_b}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Min{z_a, z_b}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Min{z_a, z_b}, z_et) : {is_ref(Bk.Term.Min{z_a, z_b}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.all{+z_q, +z_A, +z_B, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.All{z_q, z_A, z_B}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.All{z_q, z_A, z_B}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.All{z_q, z_A, z_B}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.All{z_q, z_A, z_B}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.All{z_q, z_A, z_B}, z_et) : {is_ref(Bk.Term.All{z_q, z_A, z_B}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.lam{+z_q, _, _, _, +z_f, _, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Lam{z_q, z_f}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Lam{z_q, z_f}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Lam{z_q, z_f}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Lam{z_q, z_f}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Lam{z_q, z_f}, z_et) : {is_ref(Bk.Term.Lam{z_q, z_f}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.app{+z_q, +z_f, +z_x, _, _, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.App{z_q, z_f, z_x}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.App{z_q, z_f, z_x}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.App{z_q, z_f, z_x}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.App{z_q, z_f, z_x}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.App{z_q, z_f, z_x}, z_et) : {is_ref(Bk.Term.App{z_q, z_f, z_x}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.sig{+z_q, +z_A, +z_B, _, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Sig{z_q, z_A, z_B}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Sig{z_q, z_A, z_B}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Sig{z_q, z_A, z_B}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Sig{z_q, z_A, z_B}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Sig{z_q, z_A, z_B}, z_et) : {is_ref(Bk.Term.Sig{z_q, z_A, z_B}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.tup{+z_q, +z_a, +z_b, _, _, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Tup{z_q, z_a, z_b}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Tup{z_q, z_a, z_b}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Tup{z_q, z_a, z_b}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Tup{z_q, z_a, z_b}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Tup{z_q, z_a, z_b}, z_et) : {is_ref(Bk.Term.Tup{z_q, z_a, z_b}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.prj{_, _, +z_h, _, _, _, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Prj{z_h}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Prj{z_h}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Prj{z_h}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Prj{z_h}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Prj{z_h}, z_et) : {is_ref(Bk.Term.Prj{z_h}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.enu{+z_ks, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Enu{z_ks}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Enu{z_ks}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Enu{z_ks}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Enu{z_ks}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Enu{z_ks}, z_et) : {is_ref(Bk.Term.Enu{z_ks}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.lab{+z_k, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Lab{z_k}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Lab{z_k}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Lab{z_k}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Lab{z_k}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Lab{z_k}, z_et) : {is_ref(Bk.Term.Lab{z_k}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.mat{_, +z_k, _, +z_h, +z_m, _, _, _, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Mat{z_k, z_h, z_m}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Mat{z_k, z_h, z_m}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Mat{z_k, z_h, z_m}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Mat{z_k, z_h, z_m}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Mat{z_k, z_h, z_m}, z_et) : {is_ref(Bk.Term.Mat{z_k, z_h, z_m}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.efq{_, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Efq{}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Efq{}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Efq{}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Efq{}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Efq{}, z_et) : {is_ref(Bk.Term.Efq{}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.eql{+z_a, +z_b, +z_A, _, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Eql{z_a, z_b, z_A}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Eql{z_a, z_b, z_A}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Eql{z_a, z_b, z_A}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Eql{z_a, z_b, z_A}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Eql{z_a, z_b, z_A}, z_et) : {is_ref(Bk.Term.Eql{z_a, z_b, z_A}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.rfl{_, _, _, _, +z_et, _}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Rfl{}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Rfl{}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Rfl{}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, z_et) : {is_ref(Bk.Term.Rfl{}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.rwt{+z_e, +z_P, +z_f, _, _, _, _, _, _, _, +z_et}:
-      K.ff(RefAt<ds, k, T>, Equal.cong(Bk.Term, Bool, s => is_ref(s), Bk.Term.Rwt{z_e, z_P, z_f}, Bk.Term.Ref{k}, Equal.trans(Bk.Term, Bk.Term.Rwt{z_e, z_P, z_f}, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, Bk.Term.Rwt{z_e, z_P, z_f}, z_et), e0)))
+      K.ff(RefAt<ds, k, T>, (%e0 : {is_ref(Bk.Term.Rwt{z_e, z_P, z_f}) == is_ref(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Rwt{z_e, z_P, z_f}, z_et) : {is_ref(Bk.Term.Rwt{z_e, z_P, z_f}) == is_ref(_) : Bool}; {==}))
     case TD.TypedD.conv{+U, +p1, +c1}:
       ref_at.fits(ds, k, U, T, ref_at(ds, G, t, U, p1, k, e0), c1)
 
@@ -214,45 +208,45 @@ def var_at.fits(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -j: Nat, +U: Bk.Te
 def var_at(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>, +j: Nat, +e0: {t == Bk.Term.Var{j} : Bk.Term}) -> VarAt<ds, G, j, T>:
   match p:
     case TD.TypedD.var{+z_i, +z_A, +z_eg, +z_et, +z_eT}:
-      %Equal.cong(Bk.Term, Nat, s => var_i(s), Bk.Term.Var{z_i}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Var{z_i}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Var{z_i}, z_et), e0)) : VarAt<ds, G, _, T>
+      %Equal.cong(Bk.Term, Nat, s => var_i(s), Bk.Term.Var{z_i}, Bk.Term.Var{j}, (%z_et : {_ == Bk.Term.Var{j} : Bk.Term}; e0)) : VarAt<ds, G, _, T>
       %Equal.sym(Bk.Term, T, Ev.Term.shift(z_A, 1n+z_i, 0n), z_eT) : VarAt<ds, G, z_i, _>
       VarAt{z_A, z_eg, RC.fits_refl(ds, Ev.Term.shift(z_A, 1n+z_i, 0n))}
     case TD.TypedD.ref{+z_k, _, _, _, _, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Ref{z_k}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Ref{z_k}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Ref{z_k}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Ref{z_k}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Ref{z_k}, z_et) : {is_var(Bk.Term.Ref{z_k}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.ann{+z_x, _, _, +z_et}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Ann{z_x, T}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Ann{z_x, T}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Ann{z_x, T}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Ann{z_x, T}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Ann{z_x, T}, z_et) : {is_var(Bk.Term.Ann{z_x, T}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.lett{+z_q, +z_v, _, +z_f, _, _, _, +z_et}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Let{z_q, z_v, z_f}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Let{z_q, z_v, z_f}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Let{z_q, z_v, z_f}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Let{z_q, z_v, z_f}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Let{z_q, z_v, z_f}, z_et) : {is_var(Bk.Term.Let{z_q, z_v, z_f}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.typ{+z_q, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Typ{z_q}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Typ{z_q}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Typ{z_q}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Typ{z_q}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Typ{z_q}, z_et) : {is_var(Bk.Term.Typ{z_q}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.min{+z_a, +z_b, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Min{z_a, z_b}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Min{z_a, z_b}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Min{z_a, z_b}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Min{z_a, z_b}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Min{z_a, z_b}, z_et) : {is_var(Bk.Term.Min{z_a, z_b}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.all{+z_q, +z_A, +z_B, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.All{z_q, z_A, z_B}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.All{z_q, z_A, z_B}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.All{z_q, z_A, z_B}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.All{z_q, z_A, z_B}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.All{z_q, z_A, z_B}, z_et) : {is_var(Bk.Term.All{z_q, z_A, z_B}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.lam{+z_q, _, _, _, +z_f, _, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Lam{z_q, z_f}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Lam{z_q, z_f}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Lam{z_q, z_f}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Lam{z_q, z_f}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Lam{z_q, z_f}, z_et) : {is_var(Bk.Term.Lam{z_q, z_f}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.app{+z_q, +z_f, +z_x, _, _, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.App{z_q, z_f, z_x}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.App{z_q, z_f, z_x}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.App{z_q, z_f, z_x}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.App{z_q, z_f, z_x}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.App{z_q, z_f, z_x}, z_et) : {is_var(Bk.Term.App{z_q, z_f, z_x}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.sig{+z_q, +z_A, +z_B, _, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Sig{z_q, z_A, z_B}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Sig{z_q, z_A, z_B}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Sig{z_q, z_A, z_B}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Sig{z_q, z_A, z_B}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Sig{z_q, z_A, z_B}, z_et) : {is_var(Bk.Term.Sig{z_q, z_A, z_B}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.tup{+z_q, +z_a, +z_b, _, _, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Tup{z_q, z_a, z_b}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Tup{z_q, z_a, z_b}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Tup{z_q, z_a, z_b}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Tup{z_q, z_a, z_b}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Tup{z_q, z_a, z_b}, z_et) : {is_var(Bk.Term.Tup{z_q, z_a, z_b}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.prj{_, _, +z_h, _, _, _, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Prj{z_h}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Prj{z_h}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Prj{z_h}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Prj{z_h}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Prj{z_h}, z_et) : {is_var(Bk.Term.Prj{z_h}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.enu{+z_ks, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Enu{z_ks}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Enu{z_ks}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Enu{z_ks}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Enu{z_ks}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Enu{z_ks}, z_et) : {is_var(Bk.Term.Enu{z_ks}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.lab{+z_k, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Lab{z_k}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Lab{z_k}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Lab{z_k}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Lab{z_k}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Lab{z_k}, z_et) : {is_var(Bk.Term.Lab{z_k}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.mat{_, +z_k, _, +z_h, +z_m, _, _, _, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Mat{z_k, z_h, z_m}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Mat{z_k, z_h, z_m}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Mat{z_k, z_h, z_m}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Mat{z_k, z_h, z_m}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Mat{z_k, z_h, z_m}, z_et) : {is_var(Bk.Term.Mat{z_k, z_h, z_m}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.efq{_, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Efq{}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Efq{}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Efq{}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Efq{}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Efq{}, z_et) : {is_var(Bk.Term.Efq{}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.eql{+z_a, +z_b, +z_A, _, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Eql{z_a, z_b, z_A}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Eql{z_a, z_b, z_A}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Eql{z_a, z_b, z_A}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Eql{z_a, z_b, z_A}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Eql{z_a, z_b, z_A}, z_et) : {is_var(Bk.Term.Eql{z_a, z_b, z_A}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.rfl{_, _, _, _, +z_et, _}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Rfl{}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Rfl{}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Rfl{}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, z_et) : {is_var(Bk.Term.Rfl{}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.rwt{+z_e, +z_P, +z_f, _, _, _, _, _, _, _, +z_et}:
-      K.ff(VarAt<ds, G, j, T>, Equal.cong(Bk.Term, Bool, s => is_var(s), Bk.Term.Rwt{z_e, z_P, z_f}, Bk.Term.Var{j}, Equal.trans(Bk.Term, Bk.Term.Rwt{z_e, z_P, z_f}, t, Bk.Term.Var{j}, Equal.sym(Bk.Term, t, Bk.Term.Rwt{z_e, z_P, z_f}, z_et), e0)))
+      K.ff(VarAt<ds, G, j, T>, (%e0 : {is_var(Bk.Term.Rwt{z_e, z_P, z_f}) == is_var(_) : Bool}; %Equal.sym(Bk.Term, t, Bk.Term.Rwt{z_e, z_P, z_f}, z_et) : {is_var(Bk.Term.Rwt{z_e, z_P, z_f}) == is_var(_) : Bool}; {==}))
     case TD.TypedD.conv{+U, +p1, +c1}:
       var_at.fits(ds, G, j, U, T, var_at(ds, G, t, U, p1, j, e0), c1)
 
@@ -273,11 +267,6 @@ def into_all.at(-ds: List<&2, Bk.Def>, -U: Bk.Term, -M: Bk.Term, -q: Bk.Quan, -X
     case AllOf{+C, +E, c, f}:
       into_all.trans(ds, U, q, X, C, k(C, E, c), f)
 
-def into_all.same(+ds: List<&2, Bk.Def>, -U: Bk.Term, +q0: Bk.Quan, +A0: Bk.Term, +B0: Bk.Term, +C0: Bk.Term, -D0: Bk.Term, +q: Bk.Quan, +X: Bk.Term, -Y: Bk.Term, pA: TD.FitsD<ds, C0, A0>, eU: {U == Bk.Term.All{q0, A0, B0} : Bk.Term}, s: RC.SameAll<ds, q0, C0, D0, q, X, Y>) -> AllOf<ds, U, q, X>:
-  match s:
-    case RC.SameAll{eq, cA, _}:
-      AllOf{A0, B0, (%Equal.sym(Bk.Term, U, Bk.Term.All{q0, A0, B0}, eU) : TD.ConvD<ds, _, Bk.Term.All{q, A0, B0}>; (%eq : TD.ConvD<ds, Bk.Term.All{q0, A0, B0}, Bk.Term.All{_, A0, B0}>; TD.ConvD.refl(ds, Bk.Term.All{q0, A0, B0}))), TD.FitsD.trans{C0, TD.FitsD.conv{TD.ConvD.sym(ds, C0, X, cA)}, pA}}
-
 def into_all(+ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds, U, T>, +T1: Bk.Term, +t1: {T == T1 : Bk.Term}, +q: Bk.Quan, +X: Bk.Term, +Y: Bk.Term, c1: TD.ConvD<ds, T1, Bk.Term.All{q, X, Y}>) -> AllOf<ds, U, q, X>:
   match p:
     case TD.FitsD.conv{c0}:
@@ -287,12 +276,12 @@ def into_all(+ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds, U,
     case TD.FitsD.enu{_, +js, _, _, eT}:
       RF.apart(AllOf<ds, U, q, X>, ds, Bk.Term.Enu{js}, Bk.Term.All{q, X, Y}, 3n, 1n, (%eT : TD.ConvD<ds, _, Bk.Term.All{q, X, Y}>; (%Equal.sym(Bk.Term, T, T1, t1) : TD.ConvD<ds, _, Bk.Term.All{q, X, Y}>; c1)), {==}, {==}, {==})
     case TD.FitsD.all{+q0, +A0, +B0, +C0, +D0, pA, _, eU, eT}:
-      into_all.same(ds, U, q0, A0, B0, C0, D0, q, X, Y, pA, eU, RC.same_all(ds, q0, C0, D0, q, X, Y, (%eT : TD.ConvD<ds, _, Bk.Term.All{q, X, Y}>; (%Equal.sym(Bk.Term, T, T1, t1) : TD.ConvD<ds, _, Bk.Term.All{q, X, Y}>; c1))))
+      {\{RC.SameAll: eq => cA => _ => AllOf{A0, B0, (%Equal.sym(Bk.Term, U, Bk.Term.All{q0, A0, B0}, eU) : TD.ConvD<ds, _, Bk.Term.All{q, A0, B0}>; (%eq : TD.ConvD<ds, Bk.Term.All{q0, A0, B0}, Bk.Term.All{_, A0, B0}>; TD.ConvD.refl(ds, Bk.Term.All{q0, A0, B0}))), TD.FitsD.trans{C0, TD.FitsD.conv{TD.ConvD.sym(ds, C0, X, cA)}, pA}}; \{}} : @s2: RC.SameAll<ds, q0, C0, D0, q, X, Y> -> AllOf<ds, U, q, X>}(RC.same_all(ds, q0, C0, D0, q, X, Y, (%eT : TD.ConvD<ds, _, Bk.Term.All{q, X, Y}>; (%Equal.sym(Bk.Term, T, T1, t1) : TD.ConvD<ds, _, Bk.Term.All{q, X, Y}>; c1))))
     case TD.FitsD.trans{+M, p1, p2}:
       into_all.at(ds, U, M, q, X, into_all(ds, M, T, p2, T1, t1, q, X, Y, c1), C => E => cM => into_all(ds, U, M, p1, M, {==}, q, C, E, cM))
 
 # what fits a type that converts to a pair type or an equation X converts to X
-def into_same(+ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds, U, T>, +T1: Bk.Term, +t1: {T == T1 : Bk.Term}, +X: Bk.Term, +k: Nat, c1: TD.ConvD<ds, T1, X>, +e: {RC.kind(X) == 1n+k : Nat}, +s: {Bool.or(Nat.is_eq(2n, k), Nat.is_eq(4n, k)) == True{} : Bool}) -> TD.ConvD<ds, U, X>:
+def into_same(+ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds, U, T>, +T1: Bk.Term, +t1: {T == T1 : Bk.Term}, +X: Bk.Term, +k: Nat, c1: TD.ConvD<ds, T1, X>, +e: {RC.kind(X) == 1n+k : Nat}, +s: K.Yes(Bool.or(Nat.is_eq(2n, k), Nat.is_eq(4n, k)))) -> TD.ConvD<ds, U, X>:
   match p:
     case TD.FitsD.conv{c0}:
       RC.conv(ds, U, T1, X, (%t1 : TD.ConvD<ds, U, _>; c0), c1)
@@ -314,18 +303,13 @@ def same_all.cA(-ds: List<&2, Bk.Def>, -q1: Bk.Quan, -A1: Bk.Term, -B1: Bk.Term,
 type SigOf<-ds: List<&2, Bk.Def>, -T: Bk.Term> is Data:
   SigOf{X: Bk.Term, c: TD.ConvD<ds, T, X>, e: {RC.kind(X) == 3n : Nat}}
 
-def sig_of.gen(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +T: Bk.Term, +U: Bk.Term, g: RG.GenTup<ds, G, q, a, b, U>, fit: TD.FitsD<ds, U, T>) -> SigOf<ds, T>:
-  match g:
-    case RG.GenTup{+A, +B, _, _, eU}:
-      SigOf{Bk.Term.Sig{q, A, B}, RF.fits_same(ds, U, T, fit, U, {==}, Bk.Term.Sig{q, A, B}, 2n, (%Equal.sym(Bk.Term, U, Bk.Term.Sig{q, A, B}, eU) : TD.ConvD<ds, _, Bk.Term.Sig{q, A, B}>; TD.ConvD.refl(ds, Bk.Term.Sig{q, A, B})), {==}, {==}), {==}}
-
 def sig_of.typed(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +T: Bk.Term, x: RG.Typed<ds, G, Bk.Term.Tup{q, a, b}, T>) -> SigOf<ds, T>:
   match x:
     case RG.Typed{+U, g, fit}:
-      sig_of.gen(ds, G, q, a, b, T, U, g, fit)
-
-def sig_of(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, G, Bk.Term.Tup{q, a, b}, T>) -> SigOf<ds, T>:
-  sig_of.typed(ds, G, q, a, b, T, RG.gen(ds, G, Bk.Term.Tup{q, a, b}, T, p, T, {==}))
+      match g:
+        case RG.GenTup{+A, +B, _, _, eU}:
+          +t1: Bk.Term = Bk.Term.Sig{q, A, B}
+          SigOf{t1, RF.fits_same(ds, U, T, fit, U, {==}, t1, 2n, (%Equal.sym(Bk.Term, U, t1, eU) : TD.ConvD<ds, _, t1>; TD.ConvD.refl(ds, t1)), {==}, {==}), {==}}
 
 # The terms of the start
 # ----------------------
@@ -365,14 +349,6 @@ def W.ctx() -> List<&2, Bk.Term>:
 def C.body() -> Bk.Term:
   Pg.Program.ctor(Pg.Program.name.con(), [Bk.Term.Var{1n}, Bk.Term.Var{0n}])
 
-# Word's domain
-# -------------
-
-def all.pA(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -q: Bk.Quan, -A: Bk.Term, -B: Bk.Term, x: AllAt<ds, G, q, A, B>) -> TD.TypedD<ds, G, A, Th.Term.kindof(q, Th.Term.T1())>:
-  match x:
-    case AllAt{pA, _}:
-      pA
-
 def all.pB(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -q: Bk.Quan, -A: Bk.Term, -B: Bk.Term, x: AllAt<ds, G, q, A, B>) -> TD.TypedD<ds, Con{A, G}, B, Th.Term.T1()>:
   match x:
     case AllAt{_, pB}:
@@ -387,24 +363,18 @@ def word_def.ref(-ds: List<&2, Bk.Def>, -T: Bk.Term, x: RefAt<ds, F.Name.word(),
     case RefAt{+n, +D, +v, +o, eg, _}:
       WordDef{n, D, v, o, eg}
 
-def word_def.app(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +x: Bk.Term, -U: Bk.Term, g: RG.GenApp<ds, G, Bk.Quan.Q1{}, Bk.Term.Ref{F.Name.word()}, x, U>) -> WordDef<ds>:
-  match g:
-    case RG.GenApp{+A, +B, pf, _, _}:
-      word_def.ref(ds, Bk.Term.All{Bk.Quan.Q1{}, A, B}, ref_at(ds, G, Bk.Term.Ref{F.Name.word()}, Bk.Term.All{Bk.Quan.Q1{}, A, B}, pf, F.Name.word(), {==}))
-
 def word_def.typed(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +x: Bk.Term, -T: Bk.Term, y: RG.Typed<ds, G, W.word(x), T>) -> WordDef<ds>:
   match y:
     case RG.Typed{+U, g, _}:
-      word_def.app(ds, G, x, U, g)
-
-def word_def(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +x: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, G, W.word(x), T>) -> WordDef<ds>:
-  word_def.typed(ds, G, x, T, RG.gen(ds, G, W.word(x), T, p, T, {==}))
+      match g:
+        case RG.GenApp{+A, +B, pf, _, _}:
+          word_def.ref(ds, Bk.Term.All{Bk.Quan.Q1{}, A, B}, ref_at(ds, G, Bk.Term.Ref{F.Name.word()}, Bk.Term.All{Bk.Quan.Q1{}, A, B}, pf, F.Name.word(), {==}))
 
 # a def has one type
 def ref_fits(-ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +n0: List<&2, Word(8n)>, +D0: Bk.Term, +v0: Bk.Term, +o0: Bool, -T: Bk.Term, h0: {Ev.Book.get(ds, k) == Some{Bk.Def{n0, D0, v0, o0}} : Maybe<Bk.Def>}, x: RefAt<ds, k, T>) -> TD.FitsD<ds, D0, T>:
   match x:
     case RefAt{+n, +D, +v, +o, eg, fit}:
-      (%Equal.cong(Maybe<Bk.Def>, Bk.Term, m => RT.Def.type(RT.Def.or(m, Bk.Def{n, D, v, o})), Some{Bk.Def{n, D, v, o}}, Some{Bk.Def{n0, D0, v0, o0}}, Equal.trans(Maybe<Bk.Def>, Some{Bk.Def{n, D, v, o}}, Ev.Book.get(ds, k), Some{Bk.Def{n0, D0, v0, o0}}, Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, k), Some{Bk.Def{n, D, v, o}}, eg), h0)) : TD.FitsD<ds, _, T>; fit)
+      (%Equal.cong(Maybe<Bk.Def>, Bk.Term, m => RT.Def.type(RT.Def.or(m, Bk.Def{n, D, v, o})), Some{Bk.Def{n, D, v, o}}, Some{Bk.Def{n0, D0, v0, o0}}, (%eg : {_ == Some{Bk.Def{n0, D0, v0, o0}} : Maybe<Bk.Def>}; h0)) : TD.FitsD<ds, _, T>; fit)
 
 # where Word is applied to x, x has a domain of Word's type
 type WordDom<-ds: List<&2, Bk.Def>, -D: Bk.Term, -G: List<&2, Bk.Term>, -x: Bk.Term> is Data:
@@ -415,15 +385,13 @@ def word_dom.all(+ds: List<&2, Bk.Def>, -D: Bk.Term, -G: List<&2, Bk.Term>, +x: 
     case AllOf{+C, +E, c, f}:
       WordDom{C, E, c, TO.typed_fits(ds, G, x, A, C, px, f)}
 
-def word_dom.app(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +x: Bk.Term, +n0: List<&2, Word(8n)>, +D0: Bk.Term, +v0: Bk.Term, +o0: Bool, +eg0: {Ev.Book.get(ds, F.Name.word()) == Some{Bk.Def{n0, D0, v0, o0}} : Maybe<Bk.Def>}, -U: Bk.Term, g: RG.GenApp<ds, G, Bk.Quan.Q1{}, Bk.Term.Ref{F.Name.word()}, x, U>) -> WordDom<ds, D0, G, x>:
-  match g:
-    case RG.GenApp{+A, +B, pf, px, _}:
-      word_dom.all(ds, D0, G, x, A, into_all(ds, D0, Bk.Term.All{Bk.Quan.Q1{}, A, B}, ref_fits(ds, F.Name.word(), n0, D0, v0, o0, Bk.Term.All{Bk.Quan.Q1{}, A, B}, eg0, ref_at(ds, G, Bk.Term.Ref{F.Name.word()}, Bk.Term.All{Bk.Quan.Q1{}, A, B}, pf, F.Name.word(), {==})), Bk.Term.All{Bk.Quan.Q1{}, A, B}, {==}, Bk.Quan.Q1{}, A, B, TD.ConvD.refl(ds, Bk.Term.All{Bk.Quan.Q1{}, A, B})), px)
-
 def word_dom.typed(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +x: Bk.Term, +n0: List<&2, Word(8n)>, +D0: Bk.Term, +v0: Bk.Term, +o0: Bool, +eg0: {Ev.Book.get(ds, F.Name.word()) == Some{Bk.Def{n0, D0, v0, o0}} : Maybe<Bk.Def>}, -T: Bk.Term, y: RG.Typed<ds, G, W.word(x), T>) -> WordDom<ds, D0, G, x>:
   match y:
     case RG.Typed{+U, g, _}:
-      word_dom.app(ds, G, x, n0, D0, v0, o0, eg0, U, g)
+      match g:
+        case RG.GenApp{+A, +B, pf, px, _}:
+          +t1: Bk.Term = Bk.Term.All{Bk.Quan.Q1{}, A, B}
+          word_dom.all(ds, D0, G, x, A, into_all(ds, D0, t1, ref_fits(ds, F.Name.word(), n0, D0, v0, o0, t1, eg0, ref_at(ds, G, Bk.Term.Ref{F.Name.word()}, t1, pf, F.Name.word(), {==})), t1, {==}, Bk.Quan.Q1{}, A, B, TD.ConvD.refl(ds, t1)), px)
 
 def word_dom(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +x: Bk.Term, +n0: List<&2, Word(8n)>, +D0: Bk.Term, +v0: Bk.Term, +o0: Bool, +eg0: {Ev.Book.get(ds, F.Name.word()) == Some{Bk.Def{n0, D0, v0, o0}} : Maybe<Bk.Def>}, +T: Bk.Term, p: TD.TypedD<ds, G, W.word(x), T>) -> WordDom<ds, D0, G, x>:
   word_dom.typed(ds, G, x, n0, D0, v0, o0, eg0, T, RG.gen(ds, G, W.word(x), T, p, T, {==}))
@@ -454,7 +422,7 @@ def nat_kit(+es: List<&2, Bk.Def>, +D0: Bk.Term, w0: WordDom<es, D0, Nil{}, F.Te
               +c02 = {same_all.cA(es, Bk.Quan.Q1{}, C0, E0, Bk.Quan.Q1{}, C2, E2, RC.same_all(es, Bk.Quan.Q1{}, C0, E0, Bk.Quan.Q1{}, C2, E2, RC.conv(es, Bk.Term.All{Bk.Quan.Q1{}, C0, E0}, D0, Bk.Term.All{Bk.Quan.Q1{}, C2, E2}, TD.ConvD.sym(es, D0, Bk.Term.All{Bk.Quan.Q1{}, C0, E0}, c0), c2))) : TD.ConvD<es, C0, C2>}
               +c12 = {same_all.cA(es, Bk.Quan.Q1{}, C1, E1, Bk.Quan.Q1{}, C2, E2, RC.same_all(es, Bk.Quan.Q1{}, C1, E1, Bk.Quan.Q1{}, C2, E2, RC.conv(es, Bk.Term.All{Bk.Quan.Q1{}, C1, E1}, D0, Bk.Term.All{Bk.Quan.Q1{}, C2, E2}, TD.ConvD.sym(es, D0, Bk.Term.All{Bk.Quan.Q1{}, C1, E1}, c1), c2))) : TD.ConvD<es, C1, C2>}
               nat_kit.of(es, C0, C1, C2, c02, c12, px0, nat_fit(es, C1, var_at(es, Con{W.bool(), Con{W.nat(), Nil{}}}, Bk.Term.Var{1n}, C1, px1, 1n, {==})), px2,
-                sig_of(es, W.ctx(), Bk.Quan.Q1{}, Bk.Term.Lab{F.Name.succ()}, Pg.Program.fields([Bk.Term.Var{2n}]), C2, px2))
+                sig_of.typed(es, W.ctx(), Bk.Quan.Q1{}, Bk.Term.Lab{F.Name.succ()}, Pg.Program.fields([Bk.Term.Var{2n}]), C2, RG.gen(es, W.ctx(), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{F.Name.succ()}, Pg.Program.fields([Bk.Term.Var{2n}])}, C2, px2, C2, {==})))
 
 def nat_kit.def(+es: List<&2, Bk.Def>, x: WordDef<es>, pTn: TD.TypedD<es, Nil{}, W.word(F.Term.of_nat(0n)), Th.Term.T1()>, pV1: TD.TypedD<es, Con{W.bool(), Con{W.nat(), Nil{}}}, W.word(Bk.Term.Var{1n}), Th.Term.kindof(Bk.Quan.Q1{}, Th.Term.T1())>, pS: TD.TypedD<es, W.ctx(), W.word(W.succ(Bk.Term.Var{2n})), Th.Term.T1()>) -> NatKit<es>:
   match x:
@@ -462,20 +430,6 @@ def nat_kit.def(+es: List<&2, Bk.Def>, x: WordDef<es>, pTn: TD.TypedD<es, Nil{},
       nat_kit(es, D0, word_dom(es, Nil{}, F.Term.of_nat(0n), n0, D0, v0, o0, eg0, Th.Term.T1(), pTn),
         word_dom(es, Con{W.bool(), Con{W.nat(), Nil{}}}, Bk.Term.Var{1n}, n0, D0, v0, o0, eg0, Th.Term.kindof(Bk.Quan.Q1{}, Th.Term.T1()), pV1),
         word_dom(es, W.ctx(), W.succ(Bk.Term.Var{2n}), n0, D0, v0, o0, eg0, Th.Term.T1(), pS))
-
-def nat_kit.at(+es: List<&2, Bk.Def>, +pTn: TD.TypedD<es, Nil{}, W.word(F.Term.of_nat(0n)), Th.Term.T1()>, +a3: AllAt<es, Con{W.bool(), Con{W.nat(), Nil{}}}, Bk.Quan.Q1{}, W.word(Bk.Term.Var{1n}), W.word(W.succ(Bk.Term.Var{2n}))>) -> NatKit<es>:
-  nat_kit.def(es, word_def(es, Nil{}, F.Term.of_nat(0n), Th.Term.T1(), pTn), pTn,
-    all.pA(es, Con{W.bool(), Con{W.nat(), Nil{}}}, Bk.Quan.Q1{}, W.word(Bk.Term.Var{1n}), W.word(W.succ(Bk.Term.Var{2n})), a3),
-    all.pB(es, Con{W.bool(), Con{W.nat(), Nil{}}}, Bk.Quan.Q1{}, W.word(Bk.Term.Var{1n}), W.word(W.succ(Bk.Term.Var{2n})), a3))
-
-def nat_kit.book(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es),
-  +hwn: {Ev.Book.get(es, F.Name.own(Pg.Program.name.wnil())) == Some{F.Def.own(Pg.Program.name.wnil(), F.Type.word(F.Term.of_nat(0n)), Pg.Program.ctor(Pg.Program.name.wnil(), []))} : Maybe<Bk.Def>},
-  +hwc: {Ev.Book.get(es, F.Name.own(Pg.Program.name.wcon())) == Some{F.Def.wcon()} : Maybe<Bk.Def>}) -> NatKit<es>:
-  +pTw = {both.pT(es, W.type(), W.value(), RT.looked(es, es, book, F.Name.own(Pg.Program.name.wcon()), F.Def.wcon(), hwc)) : TD.TypedD<es, Nil{}, W.type(), Th.Term.T1()>}
-  +p1 = {all.pB(es, Nil{}, Bk.Quan.Q0{}, W.nat(), W.R1(), all_at(es, Nil{}, W.type(), Th.Term.T1(), pTw, Bk.Quan.Q0{}, W.nat(), W.R1(), {==})) : TD.TypedD<es, Con{W.nat(), Nil{}}, W.R1(), Th.Term.T1()>}
-  +p2 = {all.pB(es, Con{W.nat(), Nil{}}, Bk.Quan.Q1{}, W.bool(), W.R2(), all_at(es, Con{W.nat(), Nil{}}, W.R1(), Th.Term.T1(), p1, Bk.Quan.Q1{}, W.bool(), W.R2(), {==})) : TD.TypedD<es, Con{W.bool(), Con{W.nat(), Nil{}}}, W.R2(), Th.Term.T1()>}
-  nat_kit.at(es, both.pT(es, W.word(F.Term.of_nat(0n)), Pg.Program.ctor(Pg.Program.name.wnil(), []), RT.looked(es, es, book, F.Name.own(Pg.Program.name.wnil()), F.Def.own(Pg.Program.name.wnil(), F.Type.word(F.Term.of_nat(0n)), Pg.Program.ctor(Pg.Program.name.wnil(), [])), hwn)),
-    all_at(es, Con{W.bool(), Con{W.nat(), Nil{}}}, W.R2(), Th.Term.T1(), p2, Bk.Quan.Q1{}, W.word(Bk.Term.Var{1n}), W.word(W.succ(Bk.Term.Var{2n})), {==}))
 
 def nat_kit.n0(-es: List<&2, Bk.Def>, x: NatKit<es>) -> TD.TypedD<es, Nil{}, F.Term.of_nat(0n), W.nat()>:
   match x:
@@ -505,9 +459,6 @@ def wk.l1(+es: List<&2, Bk.Def>, x: LamAt<es, Nil{}, Bk.Quan.Q0{}, F.Term.lam(F.
     case LamAt{+A1, +B1, _, pf, fA, fB}:
       wk.l2(es, A1, fA, lam_at(es, Con{A1, Nil{}}, Bk.Quan.Q1{}, F.Term.lam(W.body()), Bk.Quan.Q1{}, W.bool(), W.R2(), TO.typed_fits(es, Con{A1, Nil{}}, F.Term.lam(F.Term.lam(W.body())), B1, W.R1(), pf, fB)))
 
-def wkit(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +hwc: {Ev.Book.get(es, F.Name.own(Pg.Program.name.wcon())) == Some{F.Def.wcon()} : Maybe<Bk.Def>}) -> WKit<es>:
-  wk.l1(es, lam_at(es, Nil{}, Bk.Quan.Q0{}, F.Term.lam(F.Term.lam(W.body())), Bk.Quan.Q0{}, W.nat(), W.R1(), both.pv(es, W.type(), W.value(), RT.looked(es, es, book, F.Name.own(Pg.Program.name.wcon()), F.Def.wcon(), hwc))))
-
 # %wcon at a Nat n, a bit and a word of n
 def word_step(+es: List<&2, Bk.Def>, wk: WKit<es>, +w: Bk.Term, +bb: Bk.Term, +n: Bk.Term, pw: TD.TypedD<es, Nil{}, w, W.word(n)>, pb: TD.TypedD<es, Nil{}, bb, W.bool()>, pn: TD.TypedD<es, Nil{}, n, W.nat()>) ->
   TD.TypedD<es, Nil{}, Pg.Program.ctor(Pg.Program.name.wcon(), [bb, w]), W.word(W.succ(n))>:
@@ -534,21 +485,9 @@ def nat_step(+es: List<&2, Bk.Def>, nk: NatKit<es>, +w: Bk.Term, +bb: Bk.Term, +
             {==}, {==}, {==}}),
         TD.FitsD.conv{TD.ConvD.subst(es, C2, W.nat(), cs, [w, bb, n], 0n)}}
 
-def bit_typed(-es: List<&2, Bk.Def>, +pt: TD.TypedD<es, Nil{}, Pg.Program.bit(True{}), W.bool()>, +pf: TD.TypedD<es, Nil{}, Pg.Program.bit(False{}), W.bool()>, b: Bool) -> TD.TypedD<es, Nil{}, Pg.Program.bit(b), W.bool()>:
-  match b:
-    case True{}:
-      pt
-    case False{}:
-      pf
-
 # a word of n is typed at Word of n, and n at Nat
 type WN<-es: List<&2, Bk.Def>, -n: Nat, -w: Word(n)> is Data:
   WN{pw: TD.TypedD<es, Nil{}, Pg.Program.word(n, w), W.word(F.Term.of_nat(n))>, pn: TD.TypedD<es, Nil{}, F.Term.of_nat(n), W.nat()>}
-
-def wn.step(+es: List<&2, Bk.Def>, +wk: WKit<es>, +nk: NatKit<es>, +p: Nat, +b: Bool, +t: Word(p), +pb: TD.TypedD<es, Nil{}, Pg.Program.bit(b), W.bool()>, x: WN<es, p, t>) -> WN<es, 1n+p, WCon{b, t}>:
-  match x:
-    case WN{+pw, +pn}:
-      WN{word_step(es, wk, Pg.Program.word(p, t), Pg.Program.bit(b), F.Term.of_nat(p), pw, pb, pn), nat_step(es, nk, Pg.Program.word(p, t), Pg.Program.bit(b), F.Term.of_nat(p), pw, pb, pn)}
 
 def word_nat(+es: List<&2, Bk.Def>, +wk: WKit<es>, +nk: NatKit<es>, +pt: TD.TypedD<es, Nil{}, Pg.Program.bit(True{}), W.bool()>, +pf: TD.TypedD<es, Nil{}, Pg.Program.bit(False{}), W.bool()>,
   +p0: TD.TypedD<es, Nil{}, Pg.Program.ctor(Pg.Program.name.wnil(), []), W.word(F.Term.of_nat(0n))>, n: Nat, +w: Word(n)) -> WN<es, n, w>:
@@ -558,12 +497,7 @@ def word_nat(+es: List<&2, Bk.Def>, +wk: WKit<es>, +nk: NatKit<es>, +pt: TD.Type
     case 1n++p:
       match w:
         case WCon{+b, +t}:
-          wn.step(es, wk, nk, p, b, t, bit_typed(es, pt, pf, b), word_nat(es, wk, nk, pt, pf, p0, p, t))
-
-def wn.pw(-es: List<&2, Bk.Def>, -n: Nat, -w: Word(n), x: WN<es, n, w>) -> TD.TypedD<es, Nil{}, Pg.Program.word(n, w), W.word(F.Term.of_nat(n))>:
-  match x:
-    case WN{pw, _}:
-      pw
+          {\{WN: +pw => +pn => WN{word_step(es, wk, Pg.Program.word(p, t), Pg.Program.bit(b), F.Term.of_nat(p), pw, Sz.bool(b, b2 => TD.TypedD<es, Nil{}, Pg.Program.bit(b2), W.bool()>, pt, pf), pn), nat_step(es, nk, Pg.Program.word(p, t), Pg.Program.bit(b), F.Term.of_nat(p), pw, Sz.bool(b, b2 => TD.TypedD<es, Nil{}, Pg.Program.bit(b2), W.bool()>, pt, pf), pn)}; \{}} : @x2: WN<es, p, t> -> WN<es, 1n+p, WCon{b, t}>}(word_nat(es, wk, nk, pt, pf, p0, p, t))
 
 # Bytes
 # -----
@@ -582,15 +516,11 @@ def ck.l1(+es: List<&2, Bk.Def>, x: LamAt<es, Nil{}, Bk.Quan.Q1{}, F.Term.lam(C.
     case LamAt{+A1, +B1, _, pf, fA, fB}:
       ck.l2(es, A1, fA, lam_at(es, Con{A1, Nil{}}, Bk.Quan.Q1{}, C.body(), Bk.Quan.Q1{}, F.Type.bytes(), F.Type.bytes(), TO.typed_fits(es, Con{A1, Nil{}}, F.Term.lam(C.body()), B1, F.Term.all(F.Type.bytes(), F.Type.bytes()), pf, fB)))
 
-def ckit(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +hc: {Ev.Book.get(es, F.Name.own(Pg.Program.name.con())) == Some{F.Def.con()} : Maybe<Bk.Def>}) -> CKit<es>:
-  ck.l1(es, lam_at(es, Nil{}, Bk.Quan.Q1{}, F.Term.lam(C.body()), Bk.Quan.Q1{}, F.Type.byte(), F.Term.all(F.Type.bytes(), F.Type.bytes()),
-    both.pv(es, F.Term.all(F.Type.byte(), F.Term.all(F.Type.bytes(), F.Type.bytes())), F.Term.lam(F.Term.lam(C.body())), RT.looked(es, es, book, F.Name.own(Pg.Program.name.con()), F.Def.con(), hc))))
-
 # %con at a byte and bytes
 def con_step(+es: List<&2, Bk.Def>, ck: CKit<es>, +a: Bk.Term, +b: Bk.Term, pa: TD.TypedD<es, Nil{}, a, F.Type.byte()>, pb: TD.TypedD<es, Nil{}, b, F.Type.bytes()>) -> TD.TypedD<es, Nil{}, Pg.Program.ctor(Pg.Program.name.con(), [a, b]), F.Type.bytes()>:
   match ck:
     case CKit{+A1, +A2, pc, f1, f2}:
-      TO.typed_inst2(es, Nil{}, A1, A2, a, b, C.body(), F.Type.bytes(), pc, TO.typed_fits(es, Nil{}, a, F.Type.byte(), A1, pa, f1), TO.typed_fits(es, Nil{}, b, F.Type.bytes(), Ev.Term.inst(A2, a), pb, TD.FitsD.subst(es, F.Type.bytes(), A2, f2, [a], 0n)))
+      TB.typed_subst(es, Con{A2, Con{A1, Nil{}}}, C.body(), F.Type.bytes(), pc, [b, a], 0n, Nil{}, TB.Sub.con{A2, b, [a], Con{A1, Nil{}}, TO.typed_fits(es, Nil{}, b, F.Type.bytes(), Ev.Term.inst(A2, a), pb, TD.FitsD.subst(es, F.Type.bytes(), A2, f2, [a], 0n)), TB.Sub.con{A1, a, Nil{}, Nil{}, (%Sb.subst_nil(A1, 0n) : TD.TypedD<es, Nil{}, a, _>; TO.typed_fits(es, Nil{}, a, F.Type.byte(), A1, pa, f1)), TB.Sub.nil{{==}, {==}, TB.CtxFits.same{{==}}}, {==}, {==}, {==}}, {==}, {==}, {==}})
 
 def bytes.go(+es: List<&2, Bk.Def>, +ck: CKit<es>, +pnil: TD.TypedD<es, Nil{}, Pg.Program.ctor(Pg.Program.name.nil(), []), F.Type.bytes()>, +wk: WKit<es>, +nk: NatKit<es>,
   +pt: TD.TypedD<es, Nil{}, Pg.Program.bit(True{}), W.bool()>, +pf: TD.TypedD<es, Nil{}, Pg.Program.bit(False{}), W.bool()>, +p0: TD.TypedD<es, Nil{}, Pg.Program.ctor(Pg.Program.name.wnil(), []), W.word(F.Term.of_nat(0n))>,
@@ -599,18 +529,7 @@ def bytes.go(+es: List<&2, Bk.Def>, +ck: CKit<es>, +pnil: TD.TypedD<es, Nil{}, P
     case Nil{}:
       pnil
     case Con{+w, +rest}:
-      con_step(es, ck, Pg.Program.word(8n, w), Pg.Program.bytes(rest), wn.pw(es, 8n, w, word_nat(es, wk, nk, pt, pf, p0, 8n, w)), bytes.go(es, ck, pnil, wk, nk, pt, pf, p0, rest))
-
-def bytes.st(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), st: B.Starts<es>, +i: List<&2, Word(8n)>) -> TD.TypedD<es, Nil{}, Pg.Program.bytes(i), F.Type.bytes()>:
-  match st:
-    case B.Starts{+hn, +ht, +hf, +hwn, +hwc, +hc}:
-      bytes.go(es, ckit(es, book, hc),
-        both.pv(es, F.Type.bytes(), Pg.Program.ctor(Pg.Program.name.nil(), []), RT.looked(es, es, book, F.Name.own(Pg.Program.name.nil()), F.Def.own(Pg.Program.name.nil(), F.Type.bytes(), Pg.Program.ctor(Pg.Program.name.nil(), [])), hn)),
-        wkit(es, book, hwc), nat_kit.book(es, book, hwn, hwc),
-        both.pv(es, W.bool(), Pg.Program.bit(True{}), RT.looked(es, es, book, F.Name.own(Pg.Program.name.true()), F.Def.own(Pg.Program.name.true(), Bk.Term.Ref{F.Name.bool()}, Pg.Program.bit(True{})), ht)),
-        both.pv(es, W.bool(), Pg.Program.bit(False{}), RT.looked(es, es, book, F.Name.own(Pg.Program.name.false()), F.Def.own(Pg.Program.name.false(), Bk.Term.Ref{F.Name.bool()}, Pg.Program.bit(False{})), hf)),
-        both.pv(es, W.word(F.Term.of_nat(0n)), Pg.Program.ctor(Pg.Program.name.wnil(), []), RT.looked(es, es, book, F.Name.own(Pg.Program.name.wnil()), F.Def.own(Pg.Program.name.wnil(), F.Type.word(F.Term.of_nat(0n)), Pg.Program.ctor(Pg.Program.name.wnil(), [])), hwn)),
-        i)
+      con_step(es, ck, Pg.Program.word(8n, w), Pg.Program.bytes(rest), {\{WN: pw => _ => pw; \{}} : @x2: WN<es, 8n, w> -> TD.TypedD<es, Nil{}, Pg.Program.word(8n, w), W.word(F.Term.of_nat(8n))>}(word_nat(es, wk, nk, pt, pf, p0, 8n, w)), bytes.go(es, ck, pnil, wk, nk, pt, pf, p0, rest))
 
 # %main
 # -----
@@ -623,24 +542,10 @@ def main.at(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +q: Bk.Quan, +C
   +hm: {Ev.Book.get(es, F.Name.own(Pg.Program.name.main())) == Some{F.Def.main(q, C)} : Maybe<Bk.Def>}) -> LamAt<es, Nil{}, q, Main.body(q), Bk.Quan.Q1{}, F.Type.bytes(), C>:
   lam_at(es, Nil{}, q, Main.body(q), Bk.Quan.Q1{}, F.Type.bytes(), C, both.pv(es, Bk.Term.All{Bk.Quan.Q1{}, F.Type.bytes(), C}, Bk.Term.Lam{q, Main.body(q)}, RT.looked(es, es, book, F.Name.own(Pg.Program.name.main()), F.Def.main(q, C), hm)))
 
-def live.of(q: Bk.Quan, el: {Ev.Quan.lives_as(Bk.Quan.Q1{}, q) == True{} : Bool}) -> {Ev.Quan.live(q) == True{} : Bool}:
-  match q:
-    case Bk.Quan.Q0{}:
-      K.ff({Ev.Quan.live(q) == True{} : Bool}, el)
-    case Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{}:
-      {==}
-
-def main.live.at(-es: List<&2, Bk.Def>, +q: Bk.Quan, -C: Bk.Term, x: LamAt<es, Nil{}, q, Main.body(q), Bk.Quan.Q1{}, F.Type.bytes(), C>) -> {Ev.Quan.live(q) == True{} : Bool}:
+def main.live.at(-es: List<&2, Bk.Def>, +q: Bk.Quan, -C: Bk.Term, x: LamAt<es, Nil{}, q, Main.body(q), Bk.Quan.Q1{}, F.Type.bytes(), C>) -> K.Yes(Ev.Quan.live(q)):
   match x:
     case LamAt{A1, B1, el, _, _, _}:
-      live.of(q, el)
-
-# the quantity at which %main applies main is live
-def main.live(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +q: Bk.Quan, +C: Bk.Term,
-  +hm: {Ev.Book.get(es, F.Name.own(Pg.Program.name.main())) == Some{F.Def.main(q, C)} : Maybe<Bk.Def>}) -> {Ev.Quan.live(q) == True{} : Bool}:
-  main.live.at(es, q, C, main.at(es, book, q, C, hm))
+      {\{Bk.Quan.Q0: el2 => K.ff(K.Yes(Ev.Quan.live(Bk.Quan.Q0{})), el2); \{Bk.Quan.Q1: el2 => {==}; \{Bk.Quan.Q2: el2 => {==}; \{}}}} : @q2: Bk.Quan -> @el2: K.Yes(Ev.Quan.lives_as(Bk.Quan.Q1{}, q2)) -> K.Yes(Ev.Quan.live(q2))}(q, el)
 
 def start.at(+es: List<&2, Bk.Def>, +q: Bk.Quan, +C: Bk.Term, +i: List<&2, Word(8n)>, x: LamAt<es, Nil{}, q, Main.body(q), Bk.Quan.Q1{}, F.Type.bytes(), C>,
   pi: TD.TypedD<es, Nil{}, Pg.Program.bytes(i), F.Type.bytes()>) -> TD.TypedD<es, Nil{}, Sw.Main.at(q, i), Ev.Term.inst(C, Pg.Program.bytes(i))>:
@@ -649,12 +554,19 @@ def start.at(+es: List<&2, Bk.Def>, +q: Bk.Quan, +C: Bk.Term, +i: List<&2, Word(
       TO.typed_inst(es, Nil{}, A1, Pg.Program.bytes(i), Main.body(q), C, TO.typed_fits(es, Con{A1, Nil{}}, Main.body(q), B1, C, pf, fB), TO.typed_fits(es, Nil{}, Pg.Program.bytes(i), F.Type.bytes(), A1, pi, fA))
 
 # the bytes of an input are typed at F.Type.bytes
-def bytes.typed(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +st: B.Starts<es>, +i: List<&2, Word(8n)>) ->
+def bytes.typed(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: K.Yes(Cl.Book.is_live(es)), +st: B.Starts<es>, +i: List<&2, Word(8n)>) ->
   TD.TypedD<es, Nil{}, Pg.Program.bytes(i), F.Type.bytes()>:
-  bytes.st(es, book, st, i)
-
-# main on the bytes of an input has the codomain of %main's type there
-def start.typed(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +st: B.Starts<es>, +q: Bk.Quan, +C: Bk.Term,
-  +hm: {Ev.Book.get(es, F.Name.own(Pg.Program.name.main())) == Some{F.Def.main(q, C)} : Maybe<Bk.Def>}, +i: List<&2, Word(8n)>) ->
-  TD.TypedD<es, Nil{}, Sw.Main.at(q, i), Ev.Term.inst(C, Pg.Program.bytes(i))>:
-  start.at(es, q, C, i, main.at(es, book, q, C, hm), bytes.typed(es, book, live, st, i))
+  match st:
+    case B.Starts{+hn, +ht, +hf, +hwn, +hwc, +hc}:
+      +t5 = Pg.Program.name.nil()
+      +t4 = F.Type.bytes()
+      +t3 = RT.looked(es, es, book, F.Name.own(Pg.Program.name.wcon()), F.Def.wcon(), hwc)
+      +t2 = Pg.Program.ctor(Pg.Program.name.wnil(), [])
+      +t1 = RT.looked(es, es, book, F.Name.own(Pg.Program.name.wnil()), F.Def.own(Pg.Program.name.wnil(), F.Type.word(F.Term.of_nat(0n)), t2), hwn)
+      bytes.go(es, ck.l1(es, lam_at(es, Nil{}, Bk.Quan.Q1{}, F.Term.lam(C.body()), Bk.Quan.Q1{}, F.Type.byte(), F.Term.all(t4, t4), both.pv(es, F.Term.all(F.Type.byte(), F.Term.all(t4, t4)), F.Term.lam(F.Term.lam(C.body())), RT.looked(es, es, book, F.Name.own(Pg.Program.name.con()), F.Def.con(), hc)))),
+        both.pv(es, t4, Pg.Program.ctor(t5, []), RT.looked(es, es, book, F.Name.own(t5), F.Def.own(t5, t4, Pg.Program.ctor(t5, [])), hn)),
+        wk.l1(es, lam_at(es, Nil{}, Bk.Quan.Q0{}, F.Term.lam(F.Term.lam(W.body())), Bk.Quan.Q0{}, W.nat(), W.R1(), both.pv(es, W.type(), W.value(), t3))), (+pTw = {both.pT(es, W.type(), W.value(), t3) : TD.TypedD<es, Nil{}, W.type(), Th.Term.T1()>}; +p1 = {all.pB(es, Nil{}, Bk.Quan.Q0{}, W.nat(), W.R1(), all_at(es, Nil{}, W.type(), Th.Term.T1(), pTw, Bk.Quan.Q0{}, W.nat(), W.R1(), {==})) : TD.TypedD<es, Con{W.nat(), Nil{}}, W.R1(), Th.Term.T1()>}; +p2 = {all.pB(es, Con{W.nat(), Nil{}}, Bk.Quan.Q1{}, W.bool(), W.R2(), all_at(es, Con{W.nat(), Nil{}}, W.R1(), Th.Term.T1(), p1, Bk.Quan.Q1{}, W.bool(), W.R2(), {==})) : TD.TypedD<es, Con{W.bool(), Con{W.nat(), Nil{}}}, W.R2(), Th.Term.T1()>}; (-t12 = W.word(Bk.Term.Var{1n}); nat_kit.def(es, word_def.typed(es, Nil{}, F.Term.of_nat(0n), Th.Term.T1(), RG.gen(es, Nil{}, W.word(F.Term.of_nat(0n)), Th.Term.T1(), both.pT(es, W.word(F.Term.of_nat(0n)), t2, t1), Th.Term.T1(), {==})), both.pT(es, W.word(F.Term.of_nat(0n)), t2, t1), {\{AllAt: pA => _ => pA; \{}} : @x2: AllAt<es, Con{W.bool(), Con{W.nat(), Nil{}}}, Bk.Quan.Q1{}, t12, W.word(W.succ(Bk.Term.Var{2n}))> -> TD.TypedD<es, Con{W.bool(), Con{W.nat(), Nil{}}}, t12, Th.Term.kindof(Bk.Quan.Q1{}, Th.Term.T1())>}(all_at(es, Con{W.bool(), Con{W.nat(), Nil{}}}, W.R2(), Th.Term.T1(), p2, Bk.Quan.Q1{}, W.word(Bk.Term.Var{1n}), W.word(W.succ(Bk.Term.Var{2n})), {==})), all.pB(es, Con{W.bool(), Con{W.nat(), Nil{}}}, Bk.Quan.Q1{}, t12, W.word(W.succ(Bk.Term.Var{2n})), all_at(es, Con{W.bool(), Con{W.nat(), Nil{}}}, W.R2(), Th.Term.T1(), p2, Bk.Quan.Q1{}, W.word(Bk.Term.Var{1n}), W.word(W.succ(Bk.Term.Var{2n})), {==}))))),
+        both.pv(es, W.bool(), Pg.Program.bit(True{}), RT.looked(es, es, book, F.Name.own(Pg.Program.name.true()), F.Def.own(Pg.Program.name.true(), Bk.Term.Ref{F.Name.bool()}, Pg.Program.bit(True{})), ht)),
+        both.pv(es, W.bool(), Pg.Program.bit(False{}), RT.looked(es, es, book, F.Name.own(Pg.Program.name.false()), F.Def.own(Pg.Program.name.false(), Bk.Term.Ref{F.Name.bool()}, Pg.Program.bit(False{})), hf)),
+        both.pv(es, W.word(F.Term.of_nat(0n)), t2, t1),
+        i)

@@ -10,6 +10,8 @@ import ../../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../../../Shared/proofs/bools.bend as Boo
 import ../../../Build/proofs/fun_names.bend as Fun
+import ../../../../Shared/proofs/kit.bend as K
+import ./terms.bend as Te
 
 def Is() -> Data:
   List<&2, Em.Instr>
@@ -20,7 +22,7 @@ def Code.has(xs: List<&2, Em.Instr>, +s: Nt.Side, +k: Fun.Name()) -> Bool:
     case Nil{}:
       False{}
     case Con{Em.Instr.ref{_, t, j, _}, rest}:
-      Bool.or(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Code.has(rest, s, k))
+      Bool.or(Te.is_eq.def(t, j, s, k), Code.has(rest, s, k))
     case Con{Em.Instr.jump{f}, rest}:
       Bool.or(Fun.Fn.is(f, s, k), Code.has(rest, s, k))
     case Con{Em.Instr.loop{a}, rest}:
@@ -31,4 +33,4 @@ def Code.has(xs: List<&2, Em.Instr>, +s: Nt.Side, +k: Fun.Name()) -> Bool:
       Code.has(rest, s, k)
 
 def Has(-xs: List<&2, Em.Instr>, -s: Nt.Side, -k: Fun.Name()) -> Data:
-  Boo.True(Code.has(xs, s, k))
+  K.Yes(Code.has(xs, s, k))

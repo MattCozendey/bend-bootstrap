@@ -18,6 +18,9 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
+import ../../../Shared/proofs/kit.bend as K
+import ../../Wasm/Link/proofs/terms.bend as Te
+import ./terms.bend as Te2
 
 def And(-A: Data, -B: Data) -> Data:
   Sigma<&2, &2, A, _ => B>
@@ -26,10 +29,14 @@ def Alt(-A: Data, -B: Data) -> Data:
   Either<&2, &2, A, B>
 
 def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
+  K.Yes(Nat.is_le(a, b))
+
+def le.words(y: Nat, pages: Nat) -> Data:
+  Le(y, Te2.mul.of2(pages))
+
 
 def Lt(a: Nat, b: Nat) -> Data:
-  {Nat.is_lt(a, b) == True{} : Bool}
+  K.Yes(Nat.is_lt(a, b))
 
 # Trees
 # -----
@@ -161,7 +168,7 @@ def Holds.leaves(xs: Tree, +m: List<&2, Nt.Wd>, +a: Nat) -> Data:
     case Tree.nil{}:
       Unit
     case Tree.con{Tree.leaf{w}, rest}:
-      And({w == Nt.Mem.get(m, a) : Nt.Wd}, And({Wd.is_arr(w) == False{} : Bool}, Holds.leaves(rest, m, 1n+a)))
+      And({w == Nt.Mem.get(m, a) : Nt.Wd}, And(K.No(Wd.is_arr(w)), Holds.leaves(rest, m, 1n+a)))
     case _:
       Empty
 
@@ -177,7 +184,7 @@ type At is Data:
 def Holds.at(x: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, Spot>, p: At) -> Data:
   match x p:
     case Tree.leaf{v} At.word{+u}:
-      And({v == u : Nt.Wd}, {Wd.is_plain(u) == True{} : Bool})
+      And({v == u : Nt.Wd}, K.Yes(Wd.is_plain(u)))
     case Tree.cell{t, d, +xs} At.word{Nt.Wd.ptr{+u, e, +a, _}}:
       +n = Tree.count(xs)
       And({t == u : Nt.Cell}, And({d == e : Bool},
@@ -217,6 +224,10 @@ def Holds.all(xs: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2
 type Regs is Data:
   Regs{hp: Nat, lim: Nat, from: Nt.Wd, to: Nt.Wd, top: Nat, full: Nat, end: Nat, next: Nt.Wd}
 
+def Regs.adr(hp: Nat, lim: Nat, lo: Nat, hi: Nat, top: Nat, full: Nat, en: Nat, next: Nt.Wd) -> Regs:
+  Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}
+
+
 def Regs.words(r: Regs) -> List<&2, Nt.Wd>:
   match r:
     case Regs{hp, lim, from, to, top, full, end, next}:
@@ -226,6 +237,10 @@ def Regs.hp(r: Regs) -> Nat:
   match r:
     case Regs{hp, _, _, _, _, _, _, _}:
       hp
+
+def add.hp(r: Regs) -> Nat:
+  Nat.add(Fl.Split.room(), Regs.hp(r))
+
 
 def Regs.end(r: Regs) -> Nat:
   match r:
@@ -272,11 +287,15 @@ def Regs.fit(+y: Rt.Layout, +r: Regs, +new: List<&2, Spot>, +old: List<&2, Spot>
 # n is at most l, a word: Le(n, U32.to_nat(l)) (gc_fits.bend: upto.le, upto.of). Bend compares
 # two such types by the 32 bits of l, and does not count up to l
 def Upto(+n: Nat, +l: U32) -> Data:
-  And({Nt.Nat.fits(n) == True{} : Bool}, {U32.is_le(U32.from_nat(n), l) == True{} : Bool})
+  And(K.Yes(Nt.Nat.fits(n)), K.Yes(U32.is_le(U32.from_nat(n), l)))
 
 # the most pages of a memory: its addresses have 32 bits
 def Pages.most() -> U32:
   65536
+
+def le.most(max: Nat) -> Data:
+  Le(max, U32.to_nat(Pages.most()))
+
 
 # the state s between two functions: its registers are r, and its heap has the
 # cells new in the nursery and the cells old in the old space
@@ -284,7 +303,7 @@ def Heap(+y: Rt.Layout, s: Nt.State, +r: Regs, +new: List<&2, Spot>, +old: List<
   match s:
     case Nt.State{_, gs, +pages, +max, _}:
       And({gs == Regs.words(r) : List<&2, Nt.Wd>}, And(Regs.fit(y, r, new, old),
-        And({Regs.end(r) == Nat.mul(pages, Nt.Page.words()) : Nat}, And(Le(pages, max), Upto(max, Pages.most())))))
+        And({Regs.end(r) == Te2.mul.of2(pages) : Nat}, And(Le(pages, max), Upto(max, Pages.most())))))
 
 def State.mem(s: Nt.State) -> List<&2, Nt.Wd>:
   match s:
@@ -307,6 +326,10 @@ def Start.regs(+y: Rt.Layout) -> Regs:
 def Start.state(+y: Rt.Layout, max: Nat, oks: List<&2, Bool>) -> Nt.State:
   Nt.State{Nil{}, Regs.words(Start.regs(y)), Rt.Layout.pages(y), max, oks}
 
+def state.main(max: Nat, oks: List<&2, Bool>) -> Nt.State:
+  Start.state(Rt.Layout.main(), max, oks)
+
+
 # Memory
 # ------
 
@@ -321,16 +344,11 @@ type Lim is Data:
 def Roots.most() -> Nat:
   40n
 
-# the largest Reg.full
-def Full.most(+y: Rt.Layout, l: Nat) -> Nat:
-  +x = Nat.add(Roots.most(), l)
-  Nat.add(Rt.Layout.old(y), Nat.add(x, Nat.add(Nt.Nat.half(x), Rt.Layout.slack(y))))
-
 # the words of memory for such a run. Rt.major asks for room for a second copy
 # of the old space, which can have 3/2 l words, before it knows what is garbage
 def Need.fixed(+y: Rt.Layout) -> Nat:
   Nat.add(Rt.Layout.old(y), Nat.add(Nat.mul(2n, Nat.add(Rt.Layout.slack(y), Nat.add(Rt.Layout.nursery(y), Rt.Layout.spare(y)))),
-    Nat.add(Nat.mul(6n, Roots.most()), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()))))
+    Nat.add(Nat.mul(6n, Roots.most()), Te2.mul.words(y))))
 
 def Need.words(+y: Rt.Layout, +l: Nat, +m: Nat) -> Nat:
   Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, m), Need.fixed(y)))
@@ -355,7 +373,7 @@ def Lim.bounds(+y: Rt.Layout, q: Lim, r: Regs) -> Data:
     case Lim.none{} _:
       Unit
     case Lim.most{l, +m} Regs{_, +lim, _, _, +top, +full, +end, _}:
-      And(Le(full, Full.most(y, l)), Alt(And(Le(top, Nat.add(m, full)), Le(lim, Nat.add(m, full))), And(Regs.ready(y, top, end), Regs.ready(y, lim, end))))
+      And(Le(full, (+x = Nat.add(Roots.most(), l); Nat.add(Rt.Layout.old(y), Nat.add(x, Nat.add(Nt.Nat.half(x), Rt.Layout.slack(y)))))), Alt(And(Le(top, Nat.add(m, full)), Le(lim, Nat.add(m, full))), And(Regs.ready(y, top, end), Regs.ready(y, lim, end))))
 
 def Lim.fits(+y: Rt.Layout, +q: Lim, s: Nt.State, r: Regs) -> Data:
   match s:
@@ -383,7 +401,7 @@ def Answers.refuse(oks: List<&2, Bool>) -> Bool:
 def Lim.passed(+y: Rt.Layout, q: Lim, s: Nt.State, t: Nt.State) -> Data:
   match q s t:
     case Lim.none{} Nt.State{_, _, _, _, oks} Nt.State{_, _, pages, max, _}:
-      Alt({Answers.refuse(oks) == True{} : Bool}, Lt(max, Nat.add(Rt.Layout.grow(y), pages)))
+      Alt(K.Yes(Answers.refuse(oks)), Lt(max, Nat.add(Rt.Layout.grow(y), pages)))
     case Lim.most{_, _} _ _:
       Empty
 
@@ -398,10 +416,14 @@ def Funs.in(ds: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>) -> Data:
     case Con{Nt.Fun{+f, n, c}, rest}:
       And({Nt.Fun.find(fs, f) == Some{Nt.Fun{f, n, c}} : Maybe<&2, Nt.Fun>}, Funs.in(rest, fs))
 
+def in.of(y: Rt.Layout, fs: List<&2, Nt.Fun>) -> Data:
+  Funs.in(Rt.Runtime.funs.of(y), fs)
+
+
 # the function f of the program fs with the words ws, as Ins.jump, Ins.call and
 # the host run it
 def Fn.run(+p: Nat, f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
-  Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), c => Nt.Ins.run(p, c, ws, s, fs))
+  Nt.Res.code(Te.code.find(fs, f, ws), c => Nt.Ins.run(p, c, ws, s, fs))
 
 # the function that the word x names, as Ins.goto runs it
 def Wd.run(+p: Nat, x: Nt.Wd, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
@@ -420,6 +442,10 @@ def Runs(+p: Nat, max: Nat, +r: Nt.Res, e: Nt.Res) -> Data:
 # these has 32 bits
 def Ask.most() -> U32:
   1073741824
+
+def le.most2(n: Nat) -> Data:
+  Le(n, U32.to_nat(Ask.most()))
+
 
 # how a collection ends
 type End is Data:
@@ -462,6 +488,10 @@ def End.next(e: End) -> Data:
 def Alloc.words(+b: Nat) -> Nat:
   Nat.add(Nt.Byte.words(b), Nat.add(b, b))
 
+def words.of2(bs: List<&2, Word(8n)>) -> Nat:
+  Alloc.words(List.length(&2, Word(8n), bs))
+
+
 # the most words that Layout.again may count: with them the sums of Rt.gather have 32
 # bits
 def Again.most() -> U32:
@@ -477,7 +507,7 @@ def Layout.fine(+y: Rt.Layout) -> Data:
     And(Le(Rt.Layout.old(y), Nat.mul(Rt.Layout.pages(y), Nt.Page.words())), And(Lt(0n, Rt.Layout.grow(y)),
       And(Le(Rt.Layout.slack(y), U32.to_nat(Ask.most())), And(Le(Alloc.words(Rt.Layout.input(y)), U32.to_nat(Ask.most())),
         And(Le(Nat.mul(U32.to_nat(Pages.most()), Nt.Page.words()), Nat.mul(4n, 1n+Rt.Layout.input(y))),
-          And(Le(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.mul(2n, Rt.Layout.nursery(y))), Le(Rt.Layout.again(y), U32.to_nat(Again.most())))))))))))
+          And(Le(Te2.mul.words(y), Nat.mul(2n, Rt.Layout.nursery(y))), Le(Rt.Layout.again(y), U32.to_nat(Again.most())))))))))))
 
 # Laws
 # ----

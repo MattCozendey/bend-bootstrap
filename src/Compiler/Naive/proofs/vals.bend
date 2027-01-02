@@ -74,7 +74,8 @@ def at.new(X: Cd.Val, +w: Cd.Val) -> {Cd.Val.at(Cd.Val.snoc(X, w), len(X)) == So
 def len.snoc(X: Cd.Val, +w: Cd.Val) -> {len(Cd.Val.snoc(X, w)) == 1n+len(X) : Nat}:
   match X:
     case Cd.Val.con{_, +b}:
-      Equal.cong(Nat, Nat, n => 1n+n, len(Cd.Val.snoc(b, w)), 1n+len(b), len.snoc(b, w))
+      %len.snoc(b, w) : {1n+len(Cd.Val.snoc(b, w)) == 1n+_ : Nat}
+      {==}
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -155,6 +156,3 @@ def ext.refl(-X: Cd.Val) -> Ext(X, X):
 def ext.con(-X: Cd.Val, +w: Cd.Val, -Y: Cd.Val, x: Ext(Cd.Val.snoc(X, w), Y)) -> Ext(X, Y):
   (W, e) = x
   (Con{w, W}, e)
-
-def ext.con2(-X: Cd.Val, +v: Cd.Val, +w: Cd.Val, -Y: Cd.Val, x: Ext(Cd.Val.snoc(Cd.Val.snoc(X, v), w), Y)) -> Ext(X, Y):
-  ext.con(X, v, Y, ext.con(Cd.Val.snoc(X, v), w, Y, x))

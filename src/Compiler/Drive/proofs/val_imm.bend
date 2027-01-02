@@ -15,6 +15,8 @@ import ./rel.bend as R
 import ./val_spec.bend as S
 import ./val_kit.bend as K
 import ./call_defs.bend as Df
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
 
 # Functions
 # ---------
@@ -30,24 +32,16 @@ def glo.use(m: Maybe<&2, Cd.Def>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(Cd.Val
     case None{}:
       K.no.use(G(x), x, h)
 
-# the function that the def k is on no arguments
-def part.den(d: Bool, +k: List<&2, Word(8n)>, +rest: List<&2, Bool>, +kd: List<&2, Cd.Def>) ->
-  R.Is(D.Fun.den(Some{Dr.Def.part(k, d, 0n, Con{d, rest})}, kd, D.Fit.terms{}, Fl.Val.nil{}, Some{Cd.Val.nil{}}), Cd.Val.pap{k, d, Cd.Val.nil{}}):
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # what K finds for the name k is the function j, whose first argument is dead (d) or not
-def glo.den(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, -j: List<&2, Word(8n)>, +d: Bool, h: R.P2({j == k : List<&2, Word(8n)>}, Df.Starts(Fc.Info.args(D.Info.of(ds, k)), d))) ->
+def glo.den(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, -j: List<&2, Word(8n)>, +d: Bool, h: K1.P2({j == k : List<&2, Word(8n)>}, Df.Starts(D.args.of(ds, k), d))) ->
   S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, Cd.Val.pap{j, d, Cd.Val.nil{}}):
   (e, +rest, g) = h
-  %Equal.sym(List<&2, Word(8n)>, j, k, e) : S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, Cd.Val.pap{_, d, Cd.Val.nil{}})
-  %Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(ds, k)), Con{d, rest}, g) :
-    R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, 0n), z => D.Spec.find(ts, Nt.Fn.def{Nt.Side.value{}, k, 0n})), D.Env.defs(D.Env{ds, ts}), D.Fn.gets(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.value{}, k, 0n}),
+  -t1: Nt.Fn = Nt.Fn.def{Nt.Side.value{}, k, 0n}
+  %Equal.sym(List<&2, Word(8n)>, j, k, e) : S.Is(D.Env{ds, ts}, Fl.Val.fun{t1, Fl.Val.nil{}}, Cd.Val.pap{_, d, Cd.Val.nil{}})
+  %Equal.sym(List<&2, Bool>, D.args.of(ds, k), Con{d, rest}, g) :
+    R.Is(D.Fun.den(D.Tpl.or(D.Value.tpl(_, k, 0n), z => D.Spec.find(ts, t1)), D.Env.defs(D.Env{ds, ts}), D.Fn.gets(D.Env{ds, ts}, t1),
       Fl.Val.nil{}, Some{Cd.Val.nil{}}), Cd.Val.pap{k, d, Cd.Val.nil{}})
-  part.den(d, k, rest, D.Env.defs(D.Env{ds, ts}))
+  By.bool(d, d2 => R.Is(D.Fun.den(Some{Dr.Def.part(k, d2, 0n, Con{d2, rest})}, D.Env.defs(D.Env{ds, ts}), D.Fit.terms{}, Fl.Val.nil{}, Some{Cd.Val.nil{}}), Cd.Val.pap{k, d2, Cd.Val.nil{}}), {==}, {==})
 
 # Thunks
 # ------
@@ -79,7 +73,7 @@ def thunk.den(u: Nat, -ds: List<&2, Bk.Def>, -ts: List<&2, D.Spec>, -x: Cd.Val, 
 def S.val.imm(E, v, x, h):
   match E v:
     case D.Env{+ds, +ts} Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, +k, 0n}, Fl.Val.nil{}}:
-      glo.use(Cd.Def.find(Bw.Book.made(ds), k), z => S.Is(E, v, z), x, h, +j => +d => +c => e => glo.den(ds, ts, k, j, d, Df.fun.flags(ds, k, j, d, c, e)))
+      glo.use(Cd.Def.find(Bw.Book.made(ds), k), z => S.Is(E, v, z), x, h, +j => +d => c => e => glo.den(ds, ts, k, j, d, Df.fun.flags(ds, k, j, d, c, e)))
     case D.Env{+ds, +ts} Fl.Val.exp{Nt.Fn.rt{+u}, Fl.Val.nil{}}:
       thunk.den(u, ds, ts, x, h)
     case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.nil{}}:

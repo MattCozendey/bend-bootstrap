@@ -27,6 +27,8 @@ import ./codes.bend as Cd
 import ./bodies.bend as Bo
 import ./slots.bend as Sl
 import ../../../Native/proofs/same.bend as Sam
+import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/lin.bend as L
 
 # Labels
 # ------
@@ -40,7 +42,7 @@ def Exps.labs(es: List<&2, Nt.Exp>, +n: Nu.Nums) -> Data:
 
 # of a test of x and y
 def Test.labs(+o: Nt.Test, x: Nt.Exp, y: Nt.Exp, +n: Nu.Nums) -> Data:
-  K.P2(La.Labs(x, n), K.P2(Us.Knows(Em.Test.mid(o, 0, Nil{}), n), K.P2(La.Opt(Em.Test.is_two(o), La.Labs(y, n)), Us.Knows(Em.Test.fin(o, 0, Nil{}), n))))
+  K.P2(La.Labs(x, n), K.P2(Us.Knows(Em.Test.mid(o, 0, Nil{}), n), K.P2(L.When(Em.Test.is_two(o), La.Labs(y, n)), Us.Knows(Em.Test.fin(o, 0, Nil{}), n))))
 
 # the program uses each label that the code of c names
 def Ins.labs(c: Nt.Ins, +n: Nu.Nums) -> Data:
@@ -78,6 +80,14 @@ def Ins.labs(c: Nt.Ins, +n: Nu.Nums) -> Data:
     case Nt.Ins.flat_get{e, c2}:
       K.P2(La.Labs(e, n), Ins.labs(c2, n))
 
+def p2.labs(-es: List<&2, Nt.Exp>, -n: Nu.Nums, -d: Nt.Ins) -> Data:
+  K.P2(Exps.labs(es, n), Ins.labs(d, n))
+
+
+def p2.Labs(-e: Nt.Exp, -n: Nu.Nums, -d: Nt.Ins) -> Data:
+  K.P2(La.Labs(e, n), Ins.labs(d, n))
+
+
 # Functions
 # ---------
 
@@ -85,6 +95,10 @@ def Body.ls(b: Em.Body) -> Maybe<&2, U32>:
   match b:
     case Em.Body{_, ls, _}:
       ls
+
+def types.ls(f: Nt.Fn, k0: Nat, c: Nt.Ins) -> List<&2, Sx.Wasm.Valtype>:
+  F.Locals.types(Body.ls(Em.Fun.put(Nt.Fun{f, k0, c})))
+
 
 # the code of the function d in the module
 def Code(d: Nt.Fun, +n: Nu.Nums) -> List<&2, C.As>:
@@ -109,7 +123,7 @@ def Upto(d: Nat, -fx: Ex.Wasm.Fixed, +k: Nat, +m: Nat) -> Data:
     case 1n+e:
       K.P2(Arity(fx, k, m), Upto(e, fx, k, 1n+m))
 
-def upto(d: Nat, i: Nat, -fx: Ex.Wasm.Fixed, +k: Nat, +m: Nat, h: Upto(d, fx, k, m), l: {Nat.is_le(i, d) == True{} : Bool}) -> Arity(fx, k, Nat.add(i, m)):
+def upto(d: Nat, i: Nat, -fx: Ex.Wasm.Fixed, +k: Nat, +m: Nat, h: Upto(d, fx, k, m), l: K.Yes(Nat.is_le(i, d))) -> Arity(fx, k, Nat.add(i, m)):
   match d i:
     case 0n 0n:
       h
@@ -131,21 +145,13 @@ def Kinds(fs: List<&2, Nt.Fun>, -fx: Ex.Wasm.Fixed, +k: Nat) -> Data:
     case Con{Nt.Fun{_, m, _}, rest}:
       K.P2(Upto(m, fx, k, 0n), Kinds(rest, fx, k))
 
-def kinds.if(b: Bool, +k: Nat, +m: Nat, +j: Nat, -fx: Ex.Wasm.Fixed, -more: Bool, eb: {Nat.is_le(m, j) == b : Bool}, h: {Bool.or(b, more) == True{} : Bool}, g: Upto(j, fx, k, 0n), ih: {more == True{} : Bool} -> Arity(fx, k, m)) -> Arity(fx, k, m):
-  match b:
-    case True{}:
-      %K.add.zero(m) : Arity(fx, k, _)
-      upto(j, m, fx, k, 0n, g, eb)
-    case False{}:
-      ih(h)
-
-def kinds(fs: List<&2, Nt.Fun>, -fx: Ex.Wasm.Fixed, +k: Nat, +m: Nat, h: Kinds(fs, fx, k), e: {Nt.Fun.any_takes(fs, m) == True{} : Bool}) -> Arity(fx, k, m):
+def kinds(fs: List<&2, Nt.Fun>, -fx: Ex.Wasm.Fixed, +k: Nat, +m: Nat, h: Kinds(fs, fx, k), e: K.Yes(Nt.Fun.any_takes(fs, m))) -> Arity(fx, k, m):
   match fs:
     case Nil{}:
       K.ff(Arity(fx, k, m), e)
     case Con{Nt.Fun{_, +j, _}, +rest}:
       (a, b) = h
-      kinds.if(Nat.is_le(m, j), k, m, j, fx, Nt.Fun.any_takes(rest, m), {==}, e, a, e2 => kinds(rest, fx, k, m, b, e2))
+      By.bool.of(Nat.is_le(m, j), b2 => @h2: K.Yes(Bool.or(b2, Nt.Fun.any_takes(rest, m))) -> Arity(fx, k, m), eb => h2 => (%K.add.zero(m) : Arity(fx, k, _); upto(j, m, fx, k, 0n, a, eb)), eb => h2 => kinds(rest, fx, k, m, b, h2))(e)
 
 def Here(d: Nt.Fun, -fx: Ex.Wasm.Fixed, -o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Data:
   match d:
@@ -154,8 +160,8 @@ def Here(d: Nt.Fun, -fx: Ex.Wasm.Fixed, -o: Ms.Out, +n: Nu.Nums, +fs: List<&2, N
       +b = {d : Nt.Fun}
       # its number is in each word that names it
       K.P2(Ca.Is(fx, i, Em.Type.words(k), Words(k), F.Locals.types(Body.ls(Em.Fun.put(b))), C.As.code(Code(b, n), Nil{})), K.P2(K.P2(Entry(o, i), {Re.Lw(n, Nt.Wd.fun{f}) == i : U32}),
-        K.P2(Kinds(fs, fx, k), K.P2({Nt.Ins.is_valid(c, k, fs, ds, Nt.Fn.depth(f, ds)) == True{} : Bool},
-          K.P2({N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+k)) == True{} : Bool}, Ins.labs(c, n))))))
+        K.P2(Kinds(fs, fx, k), K.P2(K.Yes(Nt.Ins.is_valid(c, k, fs, ds, Nt.Fn.depth(f, ds))),
+          K.P2(K.Yes(N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+k))), Ins.labs(c, n))))))
 
 def World(gs: List<&2, Nt.Fun>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Data:
   match gs:
@@ -207,20 +213,6 @@ def world.same(gs: List<&2, Nt.Fun>, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +q: Ms.Out,
 def Fun.name(d: Nt.Fun) -> Nt.Fn:
   Sl.Fun.name(d)
 
-def name.at(g: Nt.Fun, +f: Nt.Fn, h: {Nt.Fun.is_at(g, f) == True{} : Bool}) -> {Fun.name(g) == f : Nt.Fn}:
-  match g:
-    case Nt.Fun{+f2, _, _}:
-      Sam.fn.eq(f2, f, h)
-
-def find.if(b: Bool, +g: Nt.Fun, -rest: Maybe<&2, Nt.Fun>, +d: Nt.Fun, +f: Nt.Fn, -fx: Ex.Wasm.Fixed, -o: Ms.Out, -n: Nu.Nums, -fs: List<&2, Nt.Fun>, -ds: List<&2, Nat>, +eb: {Nt.Fun.is_at(g, f) == b : Bool}, h: Here(g, fx, o, n, fs, ds),
-  e: {Nt.Fun.find.if(b, g, u => rest) == Some{d} : Maybe<&2, Nt.Fun>}, ih: {rest == Some{d} : Maybe<&2, Nt.Fun>} -> K.P2({Fun.name(d) == f : Nt.Fn}, Here(d, fx, o, n, fs, ds))) -> K.P2({Fun.name(d) == f : Nt.Fn}, Here(d, fx, o, n, fs, ds)):
-  match b:
-    case True{}:
-      %K.some.inj(Nt.Fun, g, d, e) : K.P2({Fun.name(_) == f : Nt.Fn}, Here(_, fx, o, n, fs, ds))
-      (name.at(g, f, eb), h)
-    case False{}:
-      ih(e)
-
 # the function f of the program
 def find(gs: List<&2, Nt.Fun>, +f: Nt.Fn, +d: Nt.Fun, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h: World(gs, fx, o, n, fs, ds), +e: {Nt.Fun.find(gs, f) == Some{d} : Maybe<&2, Nt.Fun>}) ->
   K.P2({Fun.name(d) == f : Nt.Fn}, Here(d, fx, o, n, fs, ds)):
@@ -229,21 +221,12 @@ def find(gs: List<&2, Nt.Fun>, +f: Nt.Fn, +d: Nt.Fun, +fx: Ex.Wasm.Fixed, +o: Ms
       K.none.some(Nt.Fun, K.P2({Fun.name(d) == f : Nt.Fn}, Here(d, fx, o, n, fs, ds)), d, e)
     case Con{+g, +rest}:
       (h1, h2) = h
-      find.if(Nt.Fun.is_at(g, f), g, Nt.Fun.find(rest, f), d, f, fx, o, n, fs, ds, {==}, h1, e, e2 => find(rest, f, d, fx, o, n, fs, ds, h2, e2))
-
-def cost.if(b: Bool, +g: Nt.Fun, +rest: List<&2, Nt.Fun>, +f: Nt.Fn, +d: Nt.Fun, +n: Nu.Nums, +z: Nat, e: {Nt.Fun.find.if(b, g, u => Nt.Fun.find(rest, f)) == Some{d} : Maybe<&2, Nt.Fun>},
-  ih: {Nt.Fun.find(rest, f) == Some{d} : Maybe<&2, Nt.Fun>} -> {Nat.is_le(Co.Cost(Code(d, n), z), Sum(rest, n, z)) == True{} : Bool}) -> {Nat.is_le(Co.Cost(Code(d, n), z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z))) == True{} : Bool}:
-  match b:
-    case True{}:
-      %K.some.inj(Nt.Fun, g, d, e) : {Nat.is_le(Co.Cost(Code(_, n), z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z))) == b : Bool}
-      K.le.add(Co.Cost(Code(g, n), z), Sum(rest, n, z))
-    case False{}:
-      K.le.trans(Co.Cost(Code(d, n), z), Sum(rest, n, z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z)), ih(e), Co.add.r(Co.Cost(Code(g, n), z), Sum(rest, n, z)))
+      By.bool.of(Nt.Fun.is_at(g, f), b => @e3: {Nt.Fun.find.if(b, g, u => Nt.Fun.find(rest, f)) == Some{d} : Maybe<&2, Nt.Fun>} -> K.P2({Fun.name(d) == f : Nt.Fn}, Here(d, fx, o, n, fs, ds)), +eb => e3 => (%K.some.inj(Nt.Fun, g, d, e3) : K.P2({Fun.name(_) == f : Nt.Fn}, Here(_, fx, o, n, fs, ds)); ({\{Nt.Fun: f2 => _ => _ => h3 => Sam.fn.eq(f2, f, h3); \{}} : @g2: Nt.Fun -> @h3: K.Yes(Nt.Fun.is_at(g2, f)) -> {Fun.name(g2) == f : Nt.Fn}}(g, eb), h1)), eb => e3 => find(rest, f, d, fx, o, n, fs, ds, h2, e3))(e)
 
 # it costs no more than all of them
-def cost(gs: List<&2, Nt.Fun>, +f: Nt.Fn, +d: Nt.Fun, +n: Nu.Nums, +z: Nat, +e: {Nt.Fun.find(gs, f) == Some{d} : Maybe<&2, Nt.Fun>}) -> {Nat.is_le(Co.Cost(Code(d, n), z), Sum(gs, n, z)) == True{} : Bool}:
+def cost(gs: List<&2, Nt.Fun>, +f: Nt.Fn, +d: Nt.Fun, +n: Nu.Nums, +z: Nat, +e: {Nt.Fun.find(gs, f) == Some{d} : Maybe<&2, Nt.Fun>}) -> K.Yes(Nat.is_le(Co.Cost(Code(d, n), z), Sum(gs, n, z))):
   match gs:
     case Nil{}:
-      K.none.some(Nt.Fun, {Nat.is_le(Co.Cost(Code(d, n), z), Sum(gs, n, z)) == True{} : Bool}, d, e)
+      K.none.some(Nt.Fun, K.Yes(Nat.is_le(Co.Cost(Code(d, n), z), Sum(gs, n, z))), d, e)
     case Con{+g, +rest}:
-      cost.if(Nt.Fun.is_at(g, f), g, rest, f, d, n, z, e, e2 => cost(rest, f, d, n, z, e2))
+      By.bool(Nt.Fun.is_at(g, f), b => @e3: {Nt.Fun.find.if(b, g, u => Nt.Fun.find(rest, f)) == Some{d} : Maybe<&2, Nt.Fun>} -> K.Yes(Nat.is_le(Co.Cost(Code(d, n), z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z)))), e3 => (%K.some.inj(Nt.Fun, g, d, e3) : K.Yes(Nat.is_le(Co.Cost(Code(_, n), z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z)))); K.le.add(Co.Cost(Code(g, n), z), Sum(rest, n, z))), e3 => K.le.trans(Co.Cost(Code(d, n), z), Sum(rest, n, z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z)), cost(rest, f, d, n, z, e3), L.le.up(Co.Cost(Code(g, n), z), Sum(rest, n, z))))(e)

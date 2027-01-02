@@ -12,6 +12,7 @@ import ../../Core/solver_laws.bend as Sl
 import ../../Core/solver_spec.bend as Sp
 import ../../Core/proofs/part_proof.bend as Pp
 import ../spec.bend as W
+import ../../../Shared/proofs/split.bend as By
 
 # Law.Whole: when each def of a book is found, the book is good as a whole, and no name is there twice
 
@@ -48,29 +49,15 @@ def Get(ds: Defs(), i: Nat, d: Bk.Def) -> Data:
   {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}
 
 def no_def(-G: Type, -d: Bk.Def, h: {None{} == Some{d} : Maybe<&2, Bk.Def>}) -> G:
-  K.ff(G, Equal.cong(Maybe<&2, Bk.Def>, Bool, m => Maybe.is_some(&2, Bk.Def, m), None{}, Some{d}, h))
-
-def Name.or(m: Maybe<&2, Bk.Def>) -> Name():
-  match m:
-    case Some{d}:
-      L.Def.name(d)
-    case None{}:
-      Nil{}
+  K.ff(G, (%h : {Maybe.is_some(&2, Bk.Def, None{}) == Maybe.is_some(&2, Bk.Def, _) : Bool}; {==}))
 
 def name_of(-a: Bk.Def, -b: Bk.Def, h: {Some{a} == Some{b} : Maybe<&2, Bk.Def>}) -> {L.Def.name(a) == L.Def.name(b) : Name()}:
-  Equal.cong(Maybe<&2, Bk.Def>, Name(), m => Name.or(m), Some{a}, Some{b}, h)
-
-def Num.zero(n: Nat) -> Bool:
-  match n:
-    case 0n:
-      True{}
-    case 1n+_:
-      False{}
+  Equal.cong(Maybe<&2, Bk.Def>, Name(), m => By.maybe(Bk.Def, m, m2 => Name(), Nil{}, d => L.Def.name(d)), Some{a}, Some{b}, h)
 
 def zero_if(b: Bool, -c: Nat, h: {Sl.Defs.count.if(b, c) == 0n : Nat}) -> {c == 0n : Nat}:
   match b:
     case True{}:
-      K.ff({c == 0n : Nat}, Equal.cong(Nat, Bool, x => Num.zero(x), 1n+c, 0n, h))
+      K.ff({c == 0n : Nat}, Equal.cong(Nat, Bool, x => Sd.Nat.is_zero(x), 1n+c, 0n, h))
     case False{}:
       h
 
@@ -84,46 +71,27 @@ def counted(ds: Defs(), i: Nat, +d: Bk.Def, h: Get(ds, i, d), +z: {Sl.Defs.count
     case Con{Bk.Def{+n, +T, +v, +o}, +r} 0n:
       +e : {n == L.Def.name(d) : Name()} = name_of(Bk.Def{n, T, v, o}, d, h)
       +z2 : {Sl.Defs.count.if(Sd.Name.is_eq(n, n), Sl.Defs.count(r, n)) == 0n : Nat} = (%Equal.sym(Name(), n, L.Def.name(d), e) : {Sl.Defs.count.if(Sd.Name.is_eq(n, _), Sl.Defs.count(r, _)) == 0n : Nat}; z)
-      K.ff(Empty, Equal.cong(Nat, Bool, x => Num.zero(x), 1n+Sl.Defs.count(r, n), 0n, (%Np.name.refl(n) : {Sl.Defs.count.if(_, Sl.Defs.count(r, n)) == 0n : Nat}; z2)))
+      K.ff(Empty, Equal.cong(Nat, Bool, x => Sd.Nat.is_zero(x), 1n+Sl.Defs.count(r, n), 0n, (%Np.name.refl(n) : {Sl.Defs.count.if(_, Sl.Defs.count(r, n)) == 0n : Nat}; z2)))
     case Con{Bk.Def{+n, +T, _, _}, +r} 1n+p:
       counted(r, p, d, h, zero_if(Sd.Name.is_eq(n, L.Def.name(d)), Sl.Defs.count(r, L.Def.name(d)), z))
 
-def Num.pred(n: Nat) -> Nat:
-  match n:
-    case 0n:
-      0n
-    case 1n+p:
-      p
-
-def at_step(b: Bool, +r: Defs(), +p: Nat, +d: Bk.Def, h: Get(r, p, d), c: {Sl.Defs.count.if(b, Sl.Defs.count(r, L.Def.name(d))) == 1n : Nat},
-  ih: Get(r, p, d) -> {Sl.Defs.count(r, L.Def.name(d)) == 1n : Nat} -> {Lv.Book.index(r, L.Def.name(d)) == Some{p} : Maybe<&2, Nat>}) -> {Lv.Book.index.if(b, Lv.Book.index(r, L.Def.name(d))) == Some{1n+p} : Maybe<&2, Nat>}:
-  match b:
-    case True{}:
-      Empty.absurd({Lv.Book.index.if(b, Lv.Book.index(r, L.Def.name(d))) == Some{1n+p} : Maybe<&2, Nat>}, counted(r, p, d, h, Equal.cong(Nat, Nat, x => Num.pred(x), 1n+Sl.Defs.count(r, L.Def.name(d)), 1n, c)))
-    case False{}:
-      %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(r, L.Def.name(d)), Some{p}, ih(h, c)) : {Lv.Book.index.if(b, _) == Some{1n+p} : Maybe<&2, Nat>}
-      {==}
-
 # the only def of its name is the first one
-def at(ds: Defs(), i: Nat, +d: Bk.Def, h: Get(ds, i, d), c: {Sl.Defs.count(ds, L.Def.name(d)) == 1n : Nat}) -> {Lv.Book.index(ds, L.Def.name(d)) == Some{i} : Maybe<&2, Nat>}:
+def at(ds: Defs(), i: Nat, +d: Bk.Def, +h: Get(ds, i, d), c: {Sl.Defs.count(ds, L.Def.name(d)) == 1n : Nat}) -> {Lv.Book.index(ds, L.Def.name(d)) == Some{i} : Maybe<&2, Nat>}:
   match ds i:
-    case Nil{} 0n:
-      no_def({None{} == Some{0n} : Maybe<&2, Nat>}, d, h)
-    case Nil{} 1n+p:
-      no_def({None{} == Some{1n+p} : Maybe<&2, Nat>}, d, h)
+    case Nil{} +v0:
+      no_def({None{} == Some{v0} : Maybe<&2, Nat>}, d, h)
     case Con{Bk.Def{+n, +T, +v, +o}, +r} 0n:
       %name_of(Bk.Def{n, T, v, o}, d, h) : {Lv.Book.index.if(Sd.Name.is_eq(n, _), Lv.Book.index(r, _)) == Some{0n} : Maybe<&2, Nat>}
       %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Lv.Book.index.if(_, Lv.Book.index(r, n)) == Some{0n} : Maybe<&2, Nat>}
       {==}
     case Con{Bk.Def{+n, +T, _, _}, +r} 1n++p:
-      at_step(Sd.Name.is_eq(n, L.Def.name(d)), r, p, d, h, c, a => b => at(r, p, d, a, b))
+      -t1 = Lv.Book.index(r, L.Def.name(d))
+      By.bool(Sd.Name.is_eq(n, L.Def.name(d)), b2 => @c2: {Sl.Defs.count.if(b2, Sl.Defs.count(r, L.Def.name(d))) == 1n : Nat} -> {Lv.Book.index.if(b2, t1) == Some{1n+p} : Maybe<&2, Nat>}, c2 => Empty.absurd({Lv.Book.index.if(True{}, t1) == Some{1n+p} : Maybe<&2, Nat>}, counted(r, p, d, h, Equal.cong(Nat, Nat, x => By.nat(x, n2 => Nat, 0n, p2 => p2), 1n+Sl.Defs.count(r, L.Def.name(d)), 1n, c2))), c2 => (%Equal.sym(Maybe<&2, Nat>, t1, Some{p}, at(r, p, d, h, c2)) : {Lv.Book.index.if(False{}, _) == Some{1n+p} : Maybe<&2, Nat>}; {==}))(c)
 
 # the count of the def at the index i, which stands at i in the names too
 def one_at(rest: Defs(), i: Nat, -ds: Defs(), +d: Bk.Def, h: Get(rest, i, d), os: Ones(ds, Sl.Defs.names(rest))) -> {Sl.Defs.count(ds, L.Def.name(d)) == 1n : Nat}:
   match rest i os:
-    case Nil{} 0n _:
-      no_def({Sl.Defs.count(ds, L.Def.name(d)) == 1n : Nat}, d, h)
-    case Nil{} 1n+_ _:
+    case Nil{} _ _:
       no_def({Sl.Defs.count(ds, L.Def.name(d)) == 1n : Nat}, d, h)
     case Con{Bk.Def{+n, +T, +v, +o}, _} 0n Sp.And{c, _}:
       %name_of(Bk.Def{n, T, v, o}, d, h) : {Sl.Defs.count(ds, _) == 1n : Nat}
@@ -131,30 +99,13 @@ def one_at(rest: Defs(), i: Nat, -ds: Defs(), +d: Bk.Def, h: Get(rest, i, d), os
     case Con{Bk.Def{_, +T, _, _}, +r} 1n+p Sp.And{_, more}:
       one_at(r, p, ds, d, h, more)
 
-def Num.of(m: Maybe<&2, Nat>) -> Nat:
-  match m:
-    case Some{n}:
-      n
-    case None{}:
-      0n
-
-def some_nat(+a: Nat, +b: Nat, e: {Some{a} == Some{b} : Maybe<&2, Nat>}) -> {a == b : Nat}:
-  Equal.cong(Maybe<&2, Nat>, Nat, m => Num.of(m), Some{a}, Some{b}, e)
-
-def Def.or(m: Maybe<&2, Bk.Def>) -> Bk.Def:
-  match m:
-    case Some{d}:
-      d
-    case None{}:
-      Bk.Def{Nil{}, Bk.Term.Efq{}, Bk.Term.Efq{}, False{}}
-
 # the proof of the def at the index i, which is the only one of its name, is of that def
 def good_at(+ds: Defs(), +i: Nat, +d: Bk.Def, +h: Get(ds, i, d), +c: {Sl.Defs.count(ds, L.Def.name(d)) == 1n : Nat}, p: D.Proven<ds, L.Def.name(d)>) -> D.Def.Good(ds, i, d):
   match p:
     case D.Proven{+j, +e, +ga, first, good}:
-      +ej : {j == i : Nat} = some_nat(j, i, Equal.trans(Maybe<&2, Nat>, Some{j}, Lv.Book.index(ds, L.Def.name(d)), Some{i}, Equal.sym(Maybe<&2, Nat>, Lv.Book.index(ds, L.Def.name(d)), Some{j}, first), at(ds, i, d, h, c)))
+      +ej : {j == i : Nat} = Equal.cong(Maybe<&2, Nat>, Nat, m => By.maybe(Nat, m, m2 => Nat, 0n, n => n), Some{j}, Some{i}, (%first : {_ == Some{i} : Maybe<&2, Nat>}; at(ds, i, d, h, c)))
       +ed : {Some{e} == Some{d} : Maybe<&2, Bk.Def>} = Equal.trans(Maybe<&2, Bk.Def>, Some{e}, List.get(&2, Bk.Def, ds, i), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{e}, (%ej : {List.get(&2, Bk.Def, ds, _) == Some{e} : Maybe<&2, Bk.Def>}; ga)), h)
-      (%Equal.cong(Maybe<&2, Bk.Def>, Bk.Def, m => Def.or(m), Some{e}, Some{d}, ed) : D.Def.Good(ds, i, _); %ej : D.Def.Good(ds, _, e); good)
+      (%ed : D.Def.Good(ds, i, By.maybe(Bk.Def, _, m2 => Bk.Def, Bk.Def{Nil{}, Bk.Term.Efq{}, Bk.Term.Efq{}, False{}}, d2 => d2)); %ej : D.Def.Good(ds, _, e); good)
 
 # each def from the index i on is good, by the proof of its name
 def goods(+ds: Defs(), rest: Defs(), +i: Nat, +e: {Pa.drop(ds, i) == rest : Defs()}, p: Sl.Goals.Proven(ds, Sl.Defs.names(rest)), os: Ones(ds, Sl.Defs.names(rest))) -> D.Defs.Good(ds, i, rest):

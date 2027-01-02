@@ -4,92 +4,18 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../spec.bend as Sp
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/arith.bend as A
 
 # Pairs
 # -----
 
-def P2(-A: Data, -B: Data) -> Data:
-  Sigma<&2, &2, A, _ => B>
-
-def p2.fst(-A: Data, -B: Data, p: P2(A, B)) -> A:
-  (x, _) = p
-  x
-
-def p2.snd(-A: Data, -B: Data, p: P2(A, B)) -> B:
-  (_, y) = p
-  y
-
 # Booleans
 # --------
 
-def is_t(b: Bool) -> Type:
-  match b:
-    case True{}:
-      Unit
-    case False{}:
-      Empty
-
-def is_f(b: Bool) -> Type:
-  match b:
-    case True{}:
-      Empty
-    case False{}:
-      Unit
-
-def ff(-G: Type, e: {False{} == True{} : Bool}) -> G:
-  Empty.absurd(G, (%Equal.sym(Bool, False{}, True{}, e) : is_t(_); Unit{} : Empty))
-
-def ft(-G: Type, e: {True{} == False{} : Bool}) -> G:
-  Empty.absurd(G, (%Equal.sym(Bool, True{}, False{}, e) : is_f(_); Unit{} : Empty))
-
-def and.l(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def and.r(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      ff({b == True{} : Bool}, h)
-
-def and.i(a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      g
-    case False{}:
-      h
-
 # Numbers
 # -------
-
-def add_succ(+a: Nat, +b: Nat) -> {Nat.add(a, 1n+b) == 1n+Nat.add(a, b) : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, 1n+b), 1n+Nat.add(p, b), add_succ(p, b))
-
-def add_zero(+a: Nat) -> {Nat.add(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, 0n), p, add_zero(p))
-
-def max.assoc(+a: Nat, +b: Nat, +c: Nat) -> {Nat.max(Nat.max(a, b), c) == Nat.max(a, Nat.max(b, c)) : Nat}:
-  match a b c:
-    case 0n _ _:
-      {==}
-    case 1n+_ 0n _:
-      {==}
-    case 1n+_ 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q 1n+r:
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.max(Nat.max(p, q), r), Nat.max(p, Nat.max(q, r)), max.assoc(p, q, r))
 
 # Paths of the code machine
 # -------------------------
@@ -129,85 +55,46 @@ def path.on(p: At, b: Nat, +kd: List<&2, Cd.Def>) -> At:
     case At{s, w}:
       At.max(w, path(b, kd, s))
 
-def path.done(b: Nat, -kd: List<&2, Cd.Def>, +v: Cd.Val) -> {At{Cd.Step.done{v}, 0n} == path(b, kd, Cd.Step.done{v}) : At}:
-  match b:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def path.stuck(b: Nat, -kd: List<&2, Cd.Def>) -> {At{Cd.Step.stuck{}, 0n} == path(b, kd, Cd.Step.stuck{}) : At}:
-  match b:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def path.wrong(b: Nat, -kd: List<&2, Cd.Def>) -> {At{Cd.Step.wrong{}, 0n} == path(b, kd, Cd.Step.wrong{}) : At}:
-  match b:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def max.zero(v: Nat) -> {Nat.max(v, 0n) == v : Nat}:
-  match v:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def at.max.at(w: Nat, -s: Cd.Step, +v: Nat) -> {At.max(w, At{s, v}) == At{s, Nat.max(v, w)} : At}:
   match w:
     case 0n:
-      %Equal.sym(Nat, Nat.max(v, 0n), v, max.zero(v)) : {At{s, v} == At{s, _} : At}
+      %Equal.sym(Nat, Nat.max(v, 0n), v, A.max.zero(v)) : {At{s, v} == At{s, _} : At}
       {==}
     case 1n+_:
       {==}
-
-def at.add.max(+n: Nat, +v: Nat, p: At) -> {At.add(Some{n}, At.max(v, p)) == At.max(Nat.max(v, n), p) : At}:
-  match p:
-    case At{+x, +y}:
-      %Equal.sym(At, At.max(v, p), At{x, Nat.max(y, v)}, at.max.at(v, x, y)) : {At.add(Some{n}, _) == At.max(Nat.max(v, n), p) : At}
-      %Equal.sym(At, At.max(Nat.max(v, n), p), At{x, Nat.max(y, Nat.max(v, n))}, at.max.at(Nat.max(v, n), x, y)) : {At{x, Nat.max(Nat.max(y, v), n)} == _ : At}
-      Equal.cong(Nat, At, k => At{x, k}, Nat.max(Nat.max(y, v), n), Nat.max(y, Nat.max(v, n)), max.assoc(y, v, n))
-
-def at.add.on(w: Maybe<&2, Nat>, p: At, +b: Nat, +kd: List<&2, Cd.Def>) -> {At.add(w, path.on(p, b, kd)) == path.on(At.add(w, p), b, kd) : At}:
-  match w p:
-    case None{} _:
-      {==}
-    case Some{+n} At{+s, +v}:
-      at.add.max(n, v, path(b, kd, s))
 
 def path.add(a: Nat, +b: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {path(Nat.add(a, b), kd, s) == path.on(path(a, kd, s), b, kd) : At}:
   match a s:
     case 0n _:
       {==}
     case 1n+ +p Cd.Step.next{+t}:
-      %Equal.sym(At, path(Nat.add(p, b), kd, Cd.State.step(kd, t)), path.on(path(p, kd, Cd.State.step(kd, t)), b, kd), path.add(p, b, kd, Cd.State.step(kd, t))) :
-        {At.add(Sp.State.words(kd, t), _) == path.on(At.add(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t))), b, kd) : At}
-      at.add.on(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t)), b, kd)
+      +t1 = Cd.State.step(kd, t)
+      %Equal.sym(At, path(Nat.add(p, b), kd, t1), path.on(path(p, kd, t1), b, kd), path.add(p, b, kd, t1)) :
+        {At.add(Sp.State.words(kd, t), _) == path.on(At.add(Sp.State.words(kd, t), path(p, kd, t1)), b, kd) : At}
+      {\{None: _ => {==}; \{Some: +n => \{At: s2 => +v2 => {\{At: +x => +y => (%Equal.sym(At, At.max(v2, At{x, y}), At{x, Nat.max(y, v2)}, at.max.at(v2, x, y)) : {At.add(Some{n}, _) == At.max(Nat.max(v2, n), At{x, y}) : At}; %Equal.sym(At, At.max(Nat.max(v2, n), At{x, y}), At{x, Nat.max(y, Nat.max(v2, n))}, at.max.at(Nat.max(v2, n), x, y)) : {At{x, Nat.max(Nat.max(y, v2), n)} == _ : At}; (%A.max.assoc(y, v2, n) : {At{x, Nat.max(Nat.max(y, v2), n)} == At{x, _} : At}; {==})); \{}} : @p2: At -> {At.add(Some{n}, At.max(v2, p2)) == At.max(Nat.max(v2, n), p2) : At}}(path(b, kd, s2)); \{}}; \{}}} : @w2: Maybe<&2, Nat> -> @p3: At -> {At.add(w2, path.on(p3, b, kd)) == path.on(At.add(w2, p3), b, kd) : At}}(Sp.State.words(kd, t), path(p, kd, t1))
     case 1n+p Cd.Step.done{+v}:
-      path.done(b, kd, v)
+      By.nat(b, b2 => {At{Cd.Step.done{v}, 0n} == path(b2, kd, Cd.Step.done{v}) : At}, {==}, _ => {==})
     case 1n+p Cd.Step.stuck{}:
-      path.stuck(b, kd)
+      By.nat(b, b3 => {At{Cd.Step.stuck{}, 0n} == path(b3, kd, Cd.Step.stuck{}) : At}, {==}, _ => {==})
     case 1n+p Cd.Step.wrong{}:
-      path.wrong(b, kd)
+      By.nat(b, b4 => {At{Cd.Step.wrong{}, 0n} == path(b4, kd, Cd.Step.wrong{}) : At}, {==}, _ => {==})
 
 # a path, then one of j steps
 def path.then(+i: Nat, +j: Nat, +kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, +w: Nat, -c: Cd.Step, +v: Nat, e: {path(i, kd, a) == At{b, w} : At}, g: {path(j, kd, b) == At{c, v} : At}) ->
   {path(Nat.add(i, j), kd, a) == At{c, Nat.max(v, w)} : At}:
-  Equal.trans(At, path(Nat.add(i, j), kd, a), path.on(path(i, kd, a), j, kd), At{c, Nat.max(v, w)}, path.add(i, j, kd, a),
-    (%Equal.sym(At, path(i, kd, a), At{b, w}, e) : {path.on(_, j, kd) == At{c, Nat.max(v, w)} : At};
-      (%Equal.sym(At, path(j, kd, b), At{c, v}, g) : {At.max(w, _) == At{c, Nat.max(v, w)} : At}; at.max.at(w, c, v)
-        : {path.on(At{b, w}, j, kd) == At{c, Nat.max(v, w)} : At})
-      : {path.on(path(i, kd, a), j, kd) == At{c, Nat.max(v, w)} : At}))
+  -t1: At = At{c, Nat.max(v, w)}
+  Equal.trans(At, path(Nat.add(i, j), kd, a), path.on(path(i, kd, a), j, kd), t1, path.add(i, j, kd, a),
+    (%Equal.sym(At, path(i, kd, a), At{b, w}, e) : {path.on(_, j, kd) == t1 : At};
+      (%Equal.sym(At, path(j, kd, b), At{c, v}, g) : {At.max(w, _) == t1 : At}; at.max.at(w, c, v)
+        : {path.on(At{b, w}, j, kd) == t1 : At})
+      : {path.on(path(i, kd, a), j, kd) == t1 : At}))
 
 # one step in the middle of a block
 def one(-kd: List<&2, Cd.Def>, +t: Cd.State, -u: Cd.Step, e: {Cd.State.run(1n, kd, Cd.Step.next{t}) == u : Cd.Step}, m: {Sp.State.words(kd, t) == None{} : Maybe<&2, Nat>}) ->
   {path(1n, kd, Cd.Step.next{t}) == At{u, 0n} : At}:
   %Equal.sym(Maybe<&2, Nat>, Sp.State.words(kd, t), None{}, m) : {At.add(_, At{Cd.State.step(kd, t), 0n}) == At{u, 0n} : At}
-  Equal.cong(Cd.Step, At, x => At{x, 0n}, Cd.State.step(kd, t), u, e)
+  %e : {At{Cd.State.step(kd, t), 0n} == At{_, 0n} : At}
+  {==}
 
 # s goes to t in some number of steps, and holds at most w words where a block
 # ends
@@ -268,11 +155,11 @@ def ke.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: N
 def kp.ke(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat, +v: Nat, p: KP(kd, a, b, w), q: KE(kd, b, c, v)) -> KE(kd, a, c, Nat.max(v, w)):
   (+i, e) = p
   (+j, g) = q
-  (Nat.add(i, j), (%add_succ(i, j) : {path(_, kd, a) == At{c, Nat.max(v, w)} : At}; path.then(i, 1n+j, kd, a, b, w, c, v, e, g) : {path(1n+Nat.add(i, j), kd, a) == At{c, Nat.max(v, w)} : At}))
+  (Nat.add(i, j), (%Kt.add.succ(i, j) : {path(_, kd, a) == At{c, Nat.max(v, w)} : At}; path.then(i, 1n+j, kd, a, b, w, c, v, e, g) : {path(1n+Nat.add(i, j), kd, a) == At{c, Nat.max(v, w)} : At}))
 
 # no step
 def kr.at(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, e: {a == b : Cd.Step}) -> KR(kd, a, b):
-  (0n, Equal.cong(Cd.Step, At, z => At{z, 0n}, a, b, e))
+  (0n, (%e : {At{a, 0n} == At{_, 0n} : At}; {==}))
 
 def ke.kp(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -w: Nat, p: KE(kd, a, b, w)) -> KP(kd, a, b, w):
   (j, e) = p
@@ -283,8 +170,8 @@ def ke.pre(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, +w: Nat
   (+i, e) = p
   (+j, g) = q
   (Nat.add(i, j),
-    (%add_succ(i, j) : {path(_, kd, a) == At{c, w} : At};
-      (%max.zero(w) : {path(Nat.add(i, 1n+j), kd, a) == At{c, _} : At};
+    (%Kt.add.succ(i, j) : {path(_, kd, a) == At{c, w} : At};
+      (%A.max.zero(w) : {path(Nat.add(i, 1n+j), kd, a) == At{c, _} : At};
         path.then(i, 1n+j, kd, a, b, 0n, c, w, e, g) : {path(Nat.add(i, 1n+j), kd, a) == At{c, w} : At})
       : {path(1n+Nat.add(i, j), kd, a) == At{c, w} : At}))
 
@@ -296,22 +183,12 @@ def ke.eq(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -c: Cd.Step, -w: Nat,
   %e : KE(kd, a, _, w)
   p
 
-# The machine's own run
-# ---------------------
-
-def at.add.step(w: Maybe<&2, Nat>, p: At) -> {At.step(p) == At.step(At.add(w, p)) : Cd.Step}:
-  match w p:
-    case None{} _:
-      {==}
-    case Some{_} At{_, _}:
-      {==}
-
 def path.run(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {At.step(path(n, kd, s)) == Cd.State.run(n, kd, s) : Cd.Step}:
   match n s:
     case 0n _:
       {==}
     case 1n+ +p Cd.Step.next{+t}:
-      %at.add.step(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t))) : {_ == Cd.State.run(p, kd, Cd.State.step(kd, t)) : Cd.Step}
+      %{\{None: _ => {==}; \{Some: _ => \{At: _ => _ => {==}; \{}}; \{}}} : @w2: Maybe<&2, Nat> -> @p2: At -> {At.step(p2) == At.step(At.add(w2, p2)) : Cd.Step}}(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t))) : {_ == Cd.State.run(p, kd, Cd.State.step(kd, t)) : Cd.Step}
       path.run(p, kd, Cd.State.step(kd, t))
     case 1n+_ Cd.Step.done{_}:
       {==}
@@ -323,7 +200,8 @@ def path.run(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {At.step(path(n, kd, 
 # a path is a run
 def run.of(+n: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, -t: Cd.Step, -w: Nat, e: {path(n, kd, s) == At{t, w} : At}) -> {Cd.State.run(n, kd, s) == t : Cd.Step}:
   %path.run(n, kd, s) : {_ == t : Cd.Step}
-  Equal.cong(At, Cd.Step, p => At.step(p), path(n, kd, s), At{t, w}, e)
+  %e : {At.step(path(n, kd, s)) == At.step(_) : Cd.Step}
+  {==}
 
 def run_done(b: Nat, +kd: List<&2, Cd.Def>, +v: Cd.Val) -> {Cd.State.run(b, kd, Cd.Step.done{v}) == Cd.Step.done{v} : Cd.Step}:
   match b:
@@ -358,3 +236,47 @@ def run_add(a: Nat, +b: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {Cd.State.run
       Equal.sym(Cd.Step, Cd.State.run(b, kd, s), s, run_stuck(b, kd))
     case 1n+p Cd.Step.wrong{}:
       Equal.sym(Cd.Step, Cd.State.run(b, kd, s), s, run_wrong(b, kd))
+
+def is_f(b: Bool) -> Type:
+  match b:
+    case True{}:
+      Empty
+    case False{}:
+      Unit
+
+def ft(-G: Type, e: {True{} == False{} : Bool}) -> G:
+  Empty.absurd(G, (%Equal.sym(Bool, True{}, False{}, e) : is_f(_); Unit{} : Empty))
+
+# Booleans
+# --------
+
+def is_t(b: Bool) -> Type:
+  match b:
+    case True{}:
+      Unit
+    case False{}:
+      Empty
+
+def ff(-G: Type, e: {False{} == True{} : Bool}) -> G:
+  Empty.absurd(G, (%Equal.sym(Bool, False{}, True{}, e) : is_t(_); Unit{} : Empty))
+
+def and.i(a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
+  match a:
+    case True{}:
+      g
+    case False{}:
+      h
+
+def and.r(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      ff({b == True{} : Bool}, h)
+
+def and.l(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h

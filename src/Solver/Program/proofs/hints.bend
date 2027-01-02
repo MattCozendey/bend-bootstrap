@@ -45,57 +45,22 @@ def state_hint(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~hi: Sl.Law.
     case W.State.asked{z} P.Cmd.page{+fuel, +limits} r l:
       M.work(~s, ~edit, rs, z, e, fuel, limits, w => Sl.Hints.Of(s, rows, i, batch, w) -> Page.Lists(M.Solved.page(s, rows, w), at, h) -> Page.Hint(i, batch, M.Solved.page(s, rows, w), at, h),
         w => o => l => solved_hint(~s, ~rows, w, i, batch, at, h, o, l))(hi(i, batch, implied, z, r, fuel, limits), l)
-    case W.State.bytes{_} P.Cmd.begin{} _ l:
+    case _ P.Cmd.begin{} _ l:
       l
-    case W.State.bytes{_} P.Cmd.more{_} _ l:
+    case _ P.Cmd.more{_} _ l:
       l
-    case W.State.bytes{_} P.Cmd.open{_, _} _ l:
+    case _ P.Cmd.open{_, _} _ l:
       l
-    case W.State.bytes{_} P.Cmd.edit{_} _ l:
+    case _ P.Cmd.edit{_} _ l:
       l
-    case W.State.bytes{_} P.Cmd.ask{_, _} _ l:
+    case _ P.Cmd.ask{_, _} _ l:
       l
     case W.State.bytes{_} P.Cmd.page{_, _} _ l:
       l
-    case W.State.bytes{_} P.Cmd.bad{} _ l:
-      l
-    case W.State.book{_} P.Cmd.begin{} _ l:
-      l
-    case W.State.book{_} P.Cmd.more{_} _ l:
-      l
-    case W.State.book{_} P.Cmd.open{_, _} _ l:
-      l
-    case W.State.book{_} P.Cmd.edit{_} _ l:
-      l
-    case W.State.book{_} P.Cmd.ask{_, _} _ l:
+    case _ P.Cmd.bad{} _ l:
       l
     case W.State.book{_} P.Cmd.page{_, _} _ l:
       l
-    case W.State.book{_} P.Cmd.bad{} _ l:
-      l
-    case W.State.asked{_} P.Cmd.begin{} _ l:
-      l
-    case W.State.asked{_} P.Cmd.more{_} _ l:
-      l
-    case W.State.asked{_} P.Cmd.open{_, _} _ l:
-      l
-    case W.State.asked{_} P.Cmd.edit{_} _ l:
-      l
-    case W.State.asked{_} P.Cmd.ask{_, _} _ l:
-      l
-    case W.State.asked{_} P.Cmd.bad{} _ l:
-      l
-
-# the state after the commands has what was sent
-def has_sent(~s: Sl.Solver(), ~edit: W.Edit(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), +rs: List<&2, P.Cmd>, -y: P.Sent, ey: {M.Sent.at(rs) == y : P.Sent}) -> M.State.Has(s, M.At(~s, ~edit, rs), y):
-  %ey : M.State.Has(s, M.At(~s, ~edit, rs), _)
-  M.has(~s, ~edit, ~me, ~ed, rs)
-
-def page_hint(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~hi: Sl.Law.Hints(s, rows), +rs: List<&2, P.Cmd>, +c: P.Cmd, +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict, +ey: {M.Sent.at(rs) == P.Sent.asked{i, batch, implied} : P.Sent},
-  -page: Maybe<&2, P.Reply>, +ep: {M.Said(~s, ~rows, M.At(~s, ~edit, rs), c) == page : Maybe<&2, P.Reply>}, +at: Nat, +h: Sl.Hint, l: Page.Lists(page, at, h)) -> Page.Hint(i, batch, page, at, h):
-  %ep : Page.Hint(i, batch, _, at, h)
-  state_hint(~s, ~edit, ~rows, ~hi, rs, M.At(~s, ~edit, rs), c, {==}, i, batch, implied, has_sent(~s, ~edit, ~me, ~ed, rs, P.Sent.asked{i, batch, implied}, ey), at, h,
-    (%Equal.sym(Maybe<&2, P.Reply>, M.Said(~s, ~rows, M.At(~s, ~edit, rs), c), page, ep) : Page.Lists(_, at, h); l))
 
 # All hints
 # ---------
@@ -128,8 +93,7 @@ def row_hints(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.M
     case Nil{} _:
       Unit{}
     case Con{+h, +rest} +sh:
-      Tuple{page_hint(~s, ~edit, ~rows, ~me, ~ed, ~hi, rs, c, i, batch, implied, ey, Some{P.Reply{all, left, done}}, ep, at, h,
-          Tuple{Sl.Row{at, v, ws, hs}, Tuple{sub_head(Sl.Row, all, Sl.Row{at, v, ws, hs}, more, sr), Tuple{{==}, sub_head(Sl.Hint, hs, h, rest, sh)}}}),
+      Tuple{(%ep : Page.Hint(i, batch, _, at, h); state_hint(~s, ~edit, ~rows, ~hi, rs, M.At(~s, ~edit, rs), c, {==}, i, batch, implied, (%ey : M.State.Has(s, M.At(~s, ~edit, rs), _); M.has(~s, ~edit, ~me, ~ed, rs)), at, h, (%Equal.sym(Maybe<&2, P.Reply>, M.Said(~s, ~rows, M.At(~s, ~edit, rs), c), Some{P.Reply{all, left, done}}, ep) : Page.Lists(_, at, h); Tuple{Sl.Row{at, v, ws, hs}, Tuple{sub_head(Sl.Row, all, Sl.Row{at, v, ws, hs}, more, sr), Tuple{{==}, sub_head(Sl.Hint, hs, h, rest, sh)}}}))),
         row_hints(~s, ~edit, ~rows, ~me, ~ed, ~hi, rs, c, i, batch, implied, ey, all, left, done, ep, at, v, ws, hs, more, sr, rest, sub_tail(Sl.Hint, hs, h, rest, sh))}
 
 def rows_hints(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~hi: Sl.Law.Hints(s, rows), +rs: List<&2, P.Cmd>, +c: P.Cmd, +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict, +ey: {M.Sent.at(rs) == P.Sent.asked{i, batch, implied} : P.Sent},
@@ -159,15 +123,3 @@ def Page.True(page: Maybe<&2, P.Reply>, i: D.Instance, batch: List<&2, D.Questio
 # a page with Q, whose founds and hints are true of the instance and the batch
 def Answer(i: D.Instance, batch: List<&2, D.Question>, -Q: Maybe<&2, P.Reply> -> Type) -> Type:
   Sigma<Maybe<&2, P.Reply>, page => Sigma<Q(page), _ => Sigma<Page.True(page, i, batch), _ => W.Page.True(i, batch, page)>>>
-
-def with_hints(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~rd: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), +rs: List<&2, P.Cmd>, +a: P.Cmd, +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict,
-  +ey: {M.Sent.at(rs) == P.Sent.asked{i, batch, implied} : P.Sent}, -Q: Maybe<&2, P.Reply> -> Type, q: Q(M.Said(~s, ~rows, M.At(~s, ~edit, rs), a))) -> Answer(i, batch, Q):
-  Tuple{M.Said(~s, ~rows, M.At(~s, ~edit, rs), a), Tuple{q, Tuple{
-    +at => +w => f => +k => asks => M.found(~s, ~edit, ~rows, ~me, ~ed, ~rd, ~on, rs, a, i, batch, implied, ey, at, w, k, f, asks),
-    page_hints(~s, ~edit, ~rows, ~me, ~ed, ~hi, rs, a, i, batch, implied, ey, M.Said(~s, ~rows, M.At(~s, ~edit, rs), a), {==})}}}
-
-# for any solver with these laws
-def answer(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), ~rd: Sl.Law.Reads(s, rows), ~on: O.Law.Only(s), ~hi: Sl.Law.Hints(s, rows), +cs: List<&2, P.Cmd>, +a: P.Cmd, +i: D.Instance, +batch: List<&2, D.Question>, +implied: Contract.ImpliedVerdict,
-  +ey: {P.Sent.after(cs, P.Sent.bytes{Nil{}}) == P.Sent.asked{i, batch, implied} : P.Sent}, -Q: Maybe<&2, P.Reply> -> Type, h: W.Machine.Says(s, edit, rows, cs, W.State.bytes{Nil{}}, a, Q)) -> Answer(i, batch, Q):
-  with_hints(~s, ~edit, ~rows, ~me, ~ed, ~rd, ~on, ~hi, M.Back(cs, Nil{}), a, i, batch, implied,
-    Equal.trans(P.Sent, M.Sent.at(M.Back(cs, Nil{})), P.Sent.after(cs, P.Sent.bytes{Nil{}}), P.Sent.asked{i, batch, implied}, M.sent(cs, Nil{}), ey), Q, M.says(~s, ~edit, ~rows, cs, Nil{}, a, Q, h))

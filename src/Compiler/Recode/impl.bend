@@ -445,7 +445,7 @@ def Is.open(ls: Levels(), a: Fl.Atom, d: Fl.Code) -> Bool:
 def Is.split(ls: Levels(), q: Bool, a: Fl.Atom, d: Fl.Code) -> Bool:
   match d:
     case Fl.Code.split{q1, a1, _}:
-      Nt.Bool.is_eq(q, q1) && Atom.is(ls, a, a1)
+      Sd.Bool.is_eq(q, q1) && Atom.is(ls, a, a1)
     case _:
       False{}
 
@@ -459,7 +459,7 @@ def Is.unpair(ls: Levels(), a: Fl.Atom, d: Fl.Code) -> Bool:
 def Is.pair(ls: Levels(), q: Bool, a: Fl.Atom, d: Fl.Code) -> Bool:
   match d:
     case Fl.Code.pair{q1, a1, _}:
-      Nt.Bool.is_eq(q, q1) && Atom.is(ls, a, a1)
+      Sd.Bool.is_eq(q, q1) && Atom.is(ls, a, a1)
     case _:
       False{}
 
@@ -557,14 +557,14 @@ def Is.eval(ls: Levels(), a: Fl.Atom, d: Fl.Code) -> Bool:
 def Is.app(+ls: Levels(), q: Bool, a: Fl.Atom, b: Fl.Atom, d: Fl.Code) -> Bool:
   match d:
     case Fl.Code.app{q1, a1, b1}:
-      Nt.Bool.is_eq(q, q1) && (Atom.is(ls, a, a1) && Atom.is(ls, b, b1))
+      Sd.Bool.is_eq(q, q1) && (Atom.is(ls, a, a1) && Atom.is(ls, b, b1))
     case _:
       False{}
 
 def Is.apply(+ls: Levels(), q: Bool, a: Fl.Atom, b: Fl.Atom, d: Fl.Code) -> Bool:
   match d:
     case Fl.Code.apply{q1, a1, b1}:
-      Nt.Bool.is_eq(q, q1) && (Atom.is(ls, a, a1) && Atom.is(ls, b, b1))
+      Sd.Bool.is_eq(q, q1) && (Atom.is(ls, a, a1) && Atom.is(ls, b, b1))
     case _:
       False{}
 

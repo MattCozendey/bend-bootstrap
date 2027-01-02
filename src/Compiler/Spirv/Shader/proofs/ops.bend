@@ -7,6 +7,8 @@ import ./tree.bend as Tt
 import ./meaning.bend as Me
 import ./steps.bend as Sp
 import ./spot.bend as Pl
+import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/kit.bend as K
 
 # The operations of SPIR-V are those of a shader
 # ==============================================
@@ -35,20 +37,6 @@ def Gives(is_test: Bool, o: Sh.Bin, +x: U32, +y: U32) -> Maybe<&2, Sx.Val>:
     case False{}:
       Lits(Me.Bin.eval(o, x, y))
 
-def div.no(b: Bool, -x: Word(32n), -k: Nat) -> {Vl.Int.shift.if(32n, b, Sx.Opc.UDiv{}, x, k) == None{} : Maybe<&2, Word(32n)>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def mod.no(b: Bool, -x: Word(32n), -k: Nat) -> {Vl.Int.shift.if(32n, b, Sx.Opc.UMod{}, x, k) == None{} : Maybe<&2, Word(32n)>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # what an operation on integers gives, when nothing else would
 def only(m: Maybe<&2, Word(32n)>, -s: Maybe<&2, Word(32n)>, h: {s == None{} : Maybe<&2, Word(32n)>}) ->
   {Maybe.or(&2, Sx.Val, Vl.Val.of_word32(m), Maybe.or(&2, Sx.Val, Vl.Val.of_bool(None{}), Vl.Val.of_word32(s))) == Lits(Me.Of(m)) : Maybe<&2, Sx.Val>}:
@@ -76,9 +64,9 @@ def bin(o: Sh.Bin, x: U32, y: U32, -t: Sx.Ty, -exact: Bool) ->
     case Sh.Bin.mul{} U32{_} U32{_}:
       {==}
     case Sh.Bin.div{} U32{+a} U32{+b}:
-      only(I.Int.div_u(32n, a, b), Vl.Int.shift(32n, Sx.Opc.UDiv{}, a, Word.to_nat(32n, b)), div.no(Nat.is_lt(Word.to_nat(32n, b), 32n), a, Word.to_nat(32n, b)))
+      only(I.Int.div_u(32n, a, b), Vl.Int.shift(32n, Sx.Opc.UDiv{}, a, Word.to_nat(32n, b)), By.bool(Nat.is_lt(Word.to_nat(32n, b), 32n), b2 => {Vl.Int.shift.if(32n, b2, Sx.Opc.UDiv{}, a, Word.to_nat(32n, b)) == None{} : Maybe<&2, Word(32n)>}, {==}, {==}))
     case Sh.Bin.mod{} U32{+a} U32{+b}:
-      only(I.Int.rem_u(32n, a, b), Vl.Int.shift(32n, Sx.Opc.UMod{}, a, Word.to_nat(32n, b)), mod.no(Nat.is_lt(Word.to_nat(32n, b), 32n), a, Word.to_nat(32n, b)))
+      only(I.Int.rem_u(32n, a, b), Vl.Int.shift(32n, Sx.Opc.UMod{}, a, Word.to_nat(32n, b)), By.bool(Nat.is_lt(Word.to_nat(32n, b), 32n), b3 => {Vl.Int.shift.if(32n, b3, Sx.Opc.UMod{}, a, Word.to_nat(32n, b)) == None{} : Maybe<&2, Word(32n)>}, {==}, {==}))
     case Sh.Bin.and{} U32{_} U32{_}:
       {==}
     case Sh.Bin.or{} U32{_} U32{_}:
@@ -99,7 +87,7 @@ def bin(o: Sh.Bin, x: U32, y: U32, -t: Sx.Ty, -exact: Bool) ->
       {==}
 
 # a test gives 1 or 0
-def test(o: Sh.Bin, -x: U32, -y: U32, h: {Sh.Bin.is_test(o) == True{} : Bool}) -> {Me.Bin.eval(o, x, y) == Some{Me.Bit(Test(o, x, y))} : Maybe<&2, U32>}:
+def test(o: Sh.Bin, -x: U32, -y: U32, h: K.Yes(Sh.Bin.is_test(o))) -> {Me.Bin.eval(o, x, y) == Some{Me.Bit(Test(o, x, y))} : Maybe<&2, U32>}:
   match o:
     case Sh.Bin.eq{}:
       {==}
@@ -142,10 +130,6 @@ def ones(x: U32, -k: Sx.Ty, -exact: Bool) -> {Vl.Val.apply(Sx.Opc.BitCount{}, [S
   match x:
     case U32{_}:
       {==}
-
-def extract(-v: Sx.Val, -more: List<&2, Sx.Val>, -t: Sx.Ty, -exact: Bool) ->
-  {Vl.Val.apply(Sx.Opc.CompositeExtract{}, [Sx.Val.parts{Con{v, more}}], [0], t, exact) == Some{v} : Maybe<&2, Sx.Val>}:
-  {==}
 
 # whether a word is not 0
 def not_zero(x: U32, -t: Sx.Ty, -exact: Bool) ->

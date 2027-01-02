@@ -7,6 +7,9 @@ import ../solver.bend as V
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ./checks_go.bend as Go
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/bools.bend as Bo
+import ./terms.bend as Te
 
 # When a question is settled, it is proven, or there is a run that is the last one for it
 # =======================================================================================
@@ -53,7 +56,7 @@ type Side<-a: Bool, -b: Bool> is Data:
   Side.l{h: {a == True{} : Bool}}
   Side.r{h: {b == True{} : Bool}}
 
-def or_of(a: Bool, -b: Bool, h: {Bool.or(a, b) == True{} : Bool}) -> Side<a, b>:
+def or_of(a: Bool, -b: Bool, h: K.Yes(Bool.or(a, b))) -> Side<a, b>:
   match a:
     case True{}:
       Side.l{{==}}
@@ -71,17 +74,6 @@ def both(-G: Type, -A: Data, -B: Data, x: Sp.And<A, B>, k: A -> B -> G) -> G:
   match x:
     case Sp.And{a, b}:
       k(a, b)
-
-def not_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      K.ff({b == False{} : Bool}, h)
-    case False{}:
-      {==}
-
-def true_not(-G: Type, -b: Bool, h: {b == True{} : Bool}, e: {b == False{} : Bool}) -> G:
-  K.ft(G, Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, h), e))
-
 # A step of three
 # ---------------
 
@@ -116,185 +108,78 @@ def step_last(fs: Go.Fs(), +ks: Names(), +c: V.Part, +open: Names(), h: Go.Le(3n
 # ------------------------
 
 type One<-f: V.Failed, -ks: Names(), -c: V.Part, -open: Names()> is Data:
-  One{hs: {V.Job.serves(V.Failed.j(f), ks, c, open) == True{} : Bool}, kind: Ends<f, c>}
+  One{hs: K.Yes(V.Job.serves(V.Failed.j(f), ks, c, open)), kind: Ends<f, c>}
 
 def last_one(+f: V.Failed, +rest: Go.Fs(), -ks: Names(), -c: V.Part, -open: Names(), o: One<f, ks, c, open>) -> Last<Con{f, rest}, ks, c, open>:
   match o:
     case One{hs, kind}:
       Last{f, Among.here{rest, {==}}, hs, kind}
 
-def one_last(f: V.Failed, +ks: Names(), +c: V.Part, +open: Names(), +hm: {V.Part.meets(c, open) == False{} : Bool}, h: {V.Failed.is_last(f, ks, c, open) == True{} : Bool}) -> One<f, ks, c, open>:
-  match f:
-    case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure}:
-      +f = {V.Failed{V.Job{asked, p, old, step, choices, fit}, why, sure} : V.Failed}
-      +sv = V.Job.serves(V.Job{asked, p, old, step, choices, fit}, ks, c, open)
-      +gu = V.Whys.gave_up(why, V.Part.s(c))
-      +st = V.Job.stays(V.Job{asked, p, old, step, choices, fit})
-      +al = Bool.and(V.Part.is_empty(old), Bool.not(st))
-      +w = Bool.and(sure, Bool.and(al, Bool.not(gu)))
-      +r = Bool.and(V.Part.meets(c, open), V.Whys.refuse(why, V.Part.s(c)))
-      +h = h
-      +hs = K.and.l(sv, Bool.or(Nat.is_le(2n, step), Bool.or(w, r)), h)
-      side(One<f, ks, c, open>, Nat.is_le(2n, step), Bool.or(w, r), or_of(Nat.is_le(2n, step), Bool.or(w, r), K.and.r(sv, Bool.or(Nat.is_le(2n, step), Bool.or(w, r)), h)),
-        +a => (One{hs, Ends.large{a}}),
-        +b => (side(One<f, ks, c, open>, w, r, or_of(w, r, b),
-            +a => (One{hs, Ends.whole{K.and.l(V.Part.is_empty(old), Bool.not(st), K.and.l(al, Bool.not(gu), K.and.r(sure, Bool.and(al, Bool.not(gu)), a))),
-                (%Equal.sym(Bool, sure, True{}, K.and.l(sure, Bool.and(al, Bool.not(gu)), a)) : {Bool.or(_, fit) == True{} : Bool}; {==}), not_true(gu, K.and.r(al, Bool.not(gu), K.and.r(sure, Bool.and(al, Bool.not(gu)), a))),
-                not_true(st, K.and.r(V.Part.is_empty(old), Bool.not(st), K.and.l(al, Bool.not(gu), K.and.r(sure, Bool.and(al, Bool.not(gu)), a))))}}),
-            +a => (true_not(One<f, ks, c, open>, V.Part.meets(c, open), K.and.l(V.Part.meets(c, open), V.Whys.refuse(why, V.Part.s(c)), a), hm)))))
-
-def are_last(fs: Go.Fs(), +ks: Names(), +c: V.Part, +open: Names(), +hm: {V.Part.meets(c, open) == False{} : Bool}, h: {V.Fails.are_last(fs, ks, c, open) == True{} : Bool}) -> Last<fs, ks, c, open>:
+def are_last(fs: Go.Fs(), +ks: Names(), +c: V.Part, +open: Names(), +hm: K.No(V.Part.meets(c, open)), h: K.Yes(V.Fails.are_last(fs, ks, c, open))) -> Last<fs, ks, c, open>:
   match fs:
     case Nil{}:
       K.ff(Last<fs, ks, c, open>, h)
     case Con{+f, +rest}:
       side(Last<fs, ks, c, open>, V.Failed.is_last(f, ks, c, open), V.Fails.are_last(rest, ks, c, open), or_of(V.Failed.is_last(f, ks, c, open), V.Fails.are_last(rest, ks, c, open), h),
-        +a => (last_one(f, rest, ks, c, open, one_last(f, ks, c, open, hm, a))),
-        +b => (last_next(f, rest, ks, c, open, are_last(rest, ks, c, open, hm, b))))
-
-# A run that told enough
-# ----------------------
-
-def give_or(a: Bool, g: Bool, r: Bool, -r2: Bool, h: {Bool.or(g, r) == False{} : Bool}, go: {r == False{} : Bool} -> {r2 == False{} : Bool}) -> {Bool.or(Bool.and(a, g), r2) == False{} : Bool}:
-  match a g:
-    case True{} True{}:
-      K.ft({a == False{} : Bool}, h)
-    case False{} True{}:
-      K.ft({r2 == a : Bool}, h)
-    case True{} False{}:
-      go(h)
-    case False{} False{}:
-      go(h)
-
-def or_false(a: Bool, h: {Bool.or(a, False{}) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def or_end(a: Bool, -r: Bool) -> {Bool.or(a, r) == Bool.or(Bool.or(a, False{}), r) : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def or_right(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def or_left(a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      K.ff({b == True{} : Bool}, h)
-
-def no_give(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, h: {V.Whys.give_up(why) == False{} : Bool}) -> {V.Whys.gave_up(why, s) == False{} : Bool}:
+        a => (last_one(f, rest, ks, c, open, {\{V.Failed: \{V.Job: +asked => +p => +old => +step => +choices => +fit => +why => +sure => h3 => (+t2: V.Job = V.Job{asked, p, old, step, choices, fit}; (+f2 = {V.Failed{t2, why, sure} : V.Failed}; +sv = V.Job.serves(t2, ks, c, open); +gu = V.Whys.gave_up(why, V.Part.s(c)); +st = V.Job.stays(t2); +al = Bool.and(V.Part.is_empty(old), Bool.not(st)); +w = Bool.and(sure, Bool.and(al, Bool.not(gu))); +r = Bool.and(V.Part.meets(c, open), V.Whys.refuse(why, V.Part.s(c))); -t3 = Bool.or(Nat.is_le(2n, step), Bool.or(w, r)); +h2 = h3; +hs = K.and.l(sv, t3, h2); side(One<f2, ks, c, open>, Nat.is_le(2n, step), Bool.or(w, r), or_of(Nat.is_le(2n, step), Bool.or(w, r), K.and.r(sv, t3, h2)), +a2 => (One{hs, Ends.large{a2}}), b2 => (side(One<f2, ks, c, open>, w, r, or_of(w, r, b2), +a2 => (+t1 = K.and.r(sure, Bool.and(al, Bool.not(gu)), a2); (One{hs, Ends.whole{K.and.l(V.Part.is_empty(old), Bool.not(st), K.and.l(al, Bool.not(gu), t1)), (%Equal.sym(Bool, sure, True{}, K.and.l(sure, Bool.and(al, Bool.not(gu)), a2)) : K.Yes(Bool.or(_, fit)); {==}), K.not.t(gu, K.and.r(al, Bool.not(gu), t1)), K.not.t(st, K.and.r(V.Part.is_empty(old), Bool.not(st), K.and.l(al, Bool.not(gu), t1)))}})), a2 => (K.ft(One<f2, ks, c, open>, (%K.and.l(V.Part.meets(c, open), V.Whys.refuse(why, V.Part.s(c)), a2) : {_ == False{} : Bool}; hm)))))))); \{}}; \{}} : @f3: V.Failed -> @h3: K.Yes(V.Failed.is_last(f3, ks, c, open)) -> One<f3, ks, c, open>}(f, a))),
+        b => (last_next(f, rest, ks, c, open, are_last(rest, ks, c, open, hm, b))))
+def no_give(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, h: K.No(V.Whys.give_up(why))) -> K.No(V.Whys.gave_up(why, s)):
   match why:
     case Nil{}:
       {==}
     case Con{V.Why{_, +k, +b}, +rest}:
-      give_or(Y.Marks.has(k, s), Sl.Letter.gives_up(Sd.Byte.to_u32(b)), V.Whys.give_up(rest), V.Whys.gave_up(rest, s), h, y => no_give(rest, s, y))
+      {\{True: \{True: h2 => K.ft(K.No(True{}), h2); \{False: h2 => no_give(rest, s, h2); \{}}}; \{False: \{True: h2 => K.ft(K.No(V.Whys.gave_up(rest, s)), h2); \{False: h2 => no_give(rest, s, h2); \{}}}; \{}}} : @a2: Bool -> @g2: Bool -> @h2: K.No(Bool.or(g2, V.Whys.give_up(rest))) -> K.No(Bool.or(Bool.and(a2, g2), V.Whys.gave_up(rest, s)))}(Y.Marks.has(k, s), Sl.Letter.gives_up(Sd.Byte.to_u32(b)), h)
 
-def none_of(a: Bool, b: Bool, +g: Bool, h: {Bool.not(Bool.or(Bool.or(Bool.not(a), b), g)) == True{} : Bool}) -> Sp.And<{a == True{} : Bool}, Sp.And<{b == False{} : Bool}, {g == False{} : Bool}>>:
+def none_of(a: Bool, b: Bool, +g: Bool, h: K.Yes(Bool.not(Bool.or(Bool.or(Bool.not(a), b), g)))) -> Sp.And<K.Yes(a), Sp.And<K.No(b), K.No(g)>>:
   match a b:
     case True{} False{}:
-      Sp.And{{==}, Sp.And{{==}, not_true(g, h)}}
+      Sp.And{{==}, Sp.And{{==}, K.not.t(g, h)}}
     case True{} True{}:
-      K.ff(Sp.And<{a == a : Bool}, Sp.And<{a == False{} : Bool}, {g == False{} : Bool}>>, h)
+      K.ff(Sp.And<{a == a : Bool}, Sp.And<K.No(a), K.No(g)>>, h)
     case False{} b:
-      K.ff(Sp.And<{a == True{} : Bool}, Sp.And<{b == a : Bool}, {g == a : Bool}>>, h)
+      K.ff(Sp.And<K.Yes(a), Sp.And<{b == a : Bool}, {g == a : Bool}>>, h)
 
 def one_enough(f: V.Failed, +ks: Names(), +c: V.Part, +open: Names(),
-  h: {V.Fails.enough(True{}, [f], ks, False{}) == True{} : Bool}) -> One<f, ks, c, open>:
+  h: K.Yes(V.Fails.enough(True{}, [f], ks, False{}))) -> One<f, ks, c, open>:
   match f:
     case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure}:
+      +t1 = V.Whys.give_up(why)
       +none = Bool.not(V.Choices.any(choices))
       +inside = Y.Names.in(ks, V.Part.s(p))
       +st = V.Job.stays(V.Job{asked, p, old, step, choices, fit})
-      +big = Bool.not(Bool.or(Bool.or(Bool.not(V.Part.is_empty(old)), st), V.Whys.give_up(why)))
-      +a = or_false(Bool.and(Bool.and(fit, none), Bool.and(inside, big)), h)
+      +big = Bool.not(Bool.or(Bool.or(Bool.not(V.Part.is_empty(old)), st), t1))
+      +a = By.bool(Bool.and(Bool.and(fit, none), Bool.and(inside, big)), a2 => @h2: K.Yes(Bool.or(a2, False{})) -> K.Yes(a2), h2 => {==}, h2 => h2)(h)
       +l = K.and.l(Bool.and(fit, none), Bool.and(inside, big), a)
       +r = K.and.r(Bool.and(fit, none), Bool.and(inside, big), a)
       +any = Bool.or(none, V.Part.meets(c, open))
-      both(One<f, ks, c, open>, {V.Part.is_empty(old) == True{} : Bool}, Sp.And<{st == False{} : Bool}, {V.Whys.give_up(why) == False{} : Bool}>, none_of(V.Part.is_empty(old), st, V.Whys.give_up(why), K.and.r(inside, big, r)), eo => sg => both(One<f, ks, c, open>, {st == False{} : Bool}, {V.Whys.give_up(why) == False{} : Bool}, sg, ns => eg => One{or_right(V.Names.same(asked, ks), Bool.and(fit, Bool.and(inside, any)), K.and.i(fit, Bool.and(inside, any), K.and.l(fit, none, l), K.and.i(inside, any, K.and.l(inside, big, r), or_left(none, V.Part.meets(c, open), K.and.r(fit, none, l))))),
-            Ends.whole{eo, or_right(sure, fit, K.and.l(fit, none, l)), no_give(why, V.Part.s(c), eg), ns}}))
+      both(One<f, ks, c, open>, K.Yes(V.Part.is_empty(old)), Sp.And<K.No(st), K.No(t1)>, none_of(V.Part.is_empty(old), st, t1, K.and.r(inside, big, r)), eo => sg => both(One<f, ks, c, open>, K.No(st), K.No(t1), sg, ns => eg => One{Bo.or.r(V.Names.same(asked, ks), Bool.and(fit, Bool.and(inside, any)), K.and.i(fit, Bool.and(inside, any), K.and.l(fit, none, l), K.and.i(inside, any, K.and.l(inside, big, r), Bo.or.l(none, V.Part.meets(c, open), K.and.r(fit, none, l))))),
+            Ends.whole{eo, Bo.or.r(sure, fit, K.and.l(fit, none, l)), no_give(why, V.Part.s(c), eg), ns}}))
 
-def head_enough(f: V.Failed, +rest: Go.Fs(), +ks: Names()) -> {V.Fails.enough(True{}, Con{f, rest}, ks, False{}) == Bool.or(V.Fails.enough(True{}, [f], ks, False{}), V.Fails.enough(True{}, rest, ks, False{})) : Bool}:
-  match f:
-    case V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, _}:
-      +each = Bool.or(Bool.not(V.Part.is_empty(old)), V.Job.stays(V.Job{asked, p, old, step, choices, fit}))
-      or_end(Bool.and(Bool.and(fit, Bool.or(False{}, Bool.not(V.Choices.any(choices)))), Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.not(Bool.and(True{}, Bool.or(each, V.Whys.give_up(why)))))), V.Fails.enough(True{}, rest, ks, False{}))
-
-def enough_last(fs: Go.Fs(), +ks: Names(), +c: V.Part, +open: Names(), h: {V.Fails.enough(True{}, fs, ks, False{}) == True{} : Bool}) -> Last<fs, ks, c, open>:
+def enough_last(fs: Go.Fs(), +ks: Names(), +c: V.Part, +open: Names(), h: K.Yes(V.Fails.enough(True{}, fs, ks, False{}))) -> Last<fs, ks, c, open>:
   match fs:
     case Nil{}:
       K.ff(Last<fs, ks, c, open>, h)
     case Con{+f, +rest}:
-      side(Last<fs, ks, c, open>, V.Fails.enough(True{}, [f], ks, False{}), V.Fails.enough(True{}, rest, ks, False{}), or_of(V.Fails.enough(True{}, [f], ks, False{}), V.Fails.enough(True{}, rest, ks, False{}), (%head_enough(f, rest, ks) : {_ == True{} : Bool}; h)),
-        +a => (last_one(f, rest, ks, c, open, one_enough(f, ks, c, open, a))),
-        +b => (last_next(f, rest, ks, c, open, enough_last(rest, ks, c, open, b))))
+      -t1 = V.Fails.enough(True{}, rest, ks, False{})
+      side(Last<fs, ks, c, open>, V.Fails.enough(True{}, [f], ks, False{}), t1, or_of(V.Fails.enough(True{}, [f], ks, False{}), t1, (%{\{V.Failed: \{V.Job: asked => +p => +old => step => +choices => +fit => why => _ => (+each = Bool.or(Bool.not(V.Part.is_empty(old)), V.Job.stays(V.Job{asked, p, old, step, choices, fit})); By.bool(Bool.and(Bool.and(fit, Bool.or(False{}, Bool.not(V.Choices.any(choices)))), Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.not(Bool.and(True{}, Bool.or(each, V.Whys.give_up(why)))))), a2 => {Bool.or(a2, t1) == Bool.or(Bool.or(a2, False{}), t1) : Bool}, {==}, {==})); \{}}; \{}} : @f2: V.Failed -> {V.Fails.enough(True{}, Con{f2, rest}, ks, False{}) == Bool.or(V.Fails.enough(True{}, [f2], ks, False{}), t1) : Bool}}(f) : K.Yes(_); h)),
+        a => (last_one(f, rest, ks, c, open, one_enough(f, ks, c, open, a))),
+        b => (last_next(f, rest, ks, c, open, enough_last(rest, ks, c, open, b))))
 
 # What a question has at the end
 # ------------------------------
 
 type End<-t: V.Tried, -ks: Names(), -open: Names()> is Data:
-  End.all{h: {V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)) == True{} : Bool}}
-  End.clear{h: {V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))) == True{} : Bool}}
+  End.all{h: K.Yes(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)))}
+  End.clear{h: K.Yes(V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))))}
   End.last{l: Last<V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open>}
 
 def no_want(-G: Type, -w: V.Want, -ws: List<&2, V.Want>, h: {Con{w, ws} == Nil{} : List<&2, V.Want>}) -> G:
-  K.ft(G, Equal.cong(List<&2, V.Want>, Bool, x => V.Wants.any(x), Con{w, ws}, Nil{}, h))
+  K.ft(G, (%h : {V.Wants.any(Con{w, ws}) == V.Wants.any(_) : Bool}; {==}))
 
-def want_done(done: Bool, -ks: Names(), -s: Nat, h: {V.Want.if(done, ks, s, Nil{}) == Nil{} : List<&2, V.Want>}) -> {done == True{} : Bool}:
-  match done:
-    case True{}:
-      {==}
-    case False{}:
-      no_want({done == True{} : Bool}, V.Want{ks, s}, Nil{}, h)
-
-def read_end(enough: Bool, near: Bool, +t: V.Tried, +ks: Names(), +open: Names(), +hm: {V.Part.meets(V.Names.part(ks, V.Tried.x(t)), open) == False{} : Bool}, ee: {V.Fails.enough(True{}, V.Tried.fails(t), ks, False{}) == enough : Bool},
-  h: {V.Want.read(enough, near, True{}, V.Tried.x(t), V.Tried.fails(t), ks, open, Nil{}) == Nil{} : List<&2, V.Want>}) -> End<t, ks, open>:
-  match enough near:
-    case True{} _:
-      End.last{enough_last(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open, ee)}
-    case False{} False{}:
-      no_want(End<t, ks, open>, V.Want{ks, 0n}, Nil{}, h)
-    case False{} True{}:
-      +fs = V.Tried.fails(t)
-      +c = V.Names.part(ks, V.Tried.x(t))
-      side(End<t, ks, open>, V.Fails.clear(fs, ks, c), V.Fails.are_last(fs, ks, c, open), or_of(V.Fails.clear(fs, ks, c), V.Fails.are_last(fs, ks, c, open), want_done(Bool.or(V.Fails.clear(fs, ks, c), V.Fails.are_last(fs, ks, c, open)), ks, V.Fails.step(fs, ks, c, open), h)),
-        +a => (End.clear{a}),
-        +b => (End.last{are_last(fs, ks, c, open, hm, b)}))
-
-def look_end(proven: Bool, +t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {V.Part.meets(V.Names.part(ks, V.Tried.x(t)), open) == False{} : Bool}, +nh: {Y.Names.meet(ks, over) == False{} : Bool}, ep: {V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)) == proven : Bool},
-  h: {V.Want.look(proven, True{}, V.Tried.x(t), V.Tried.fails(t), ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>}) -> End<t, ks, open>:
-  match proven:
-    case True{}:
-      End.all{ep}
-    case False{}:
-      +fs = V.Tried.fails(t)
-      read_end(V.Fails.enough(True{}, fs, ks, proven), V.Fails.near(fs, ks), t, ks, open, hm, {==},
-        (%nh : {V.Want.read(V.Fails.enough(True{}, fs, ks, _), V.Fails.near(fs, ks), True{}, V.Tried.x(t), fs, ks, open, Nil{}) == Nil{} : List<&2, V.Want>}; h))
-
-def settled_look(t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, h: Go.Settled(ks, open, over, t)) -> {Go.Wanted(True{}, V.Tried.x(t), V.Tried.parts(t), V.Tried.ones(t), V.Tried.fails(t), ks, open, over) == Nil{} : List<&2, V.Want>}:
-  match t h:
-    case V.Tried{_, _, _, _, _, _, _} Sp.And{_, b}:
-      b
-
-def kept_step(t: V.Tried, +ks: Names(), +open: Names(), h: Go.Kept(3n, ks, open, t)) -> Go.Le(3n, V.Fails.step(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open)):
-  match t:
-    case V.Tried{_, _, _, _, _, _, _}:
-      h
-
-def end_of(+t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {V.Part.meets(V.Names.part(ks, V.Tried.x(t)), open) == False{} : Bool}, +nh: {Y.Names.meet(ks, over) == False{} : Bool}, s: Go.Stage<ks, open, over, 3n, t>) -> End<t, ks, open>:
+def end_of(+t: V.Tried, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: K.No(V.Part.meets(Te.part.x(ks, t), open)), +nh: K.No(Y.Names.meet(ks, over)), s: Go.Stage<ks, open, over, 3n, t>) -> End<t, ks, open>:
   match s:
     case Go.Stage.done{h}:
-      look_end(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), t, ks, open, over, hm, nh, {==}, settled_look(t, ks, open, over, h))
+      +t1 = V.Tried.fails(t)
+      By.bool.of(Te.all.parts(ks, t), proven => @h2: {V.Want.look(proven, True{}, V.Tried.x(t), t1, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>} -> End<t, ks, open>, ep => h2 => End.all{ep}, ep => h2 => (+fs = t1; {\{True: _ => ee2 => h3 => End.last{enough_last(t1, ks, Te.part.x(ks, t), open, ee2)}; \{False: \{False: ee2 => h3 => no_want(End<t, ks, open>, V.Want{ks, 0n}, Nil{}, h3); \{True: ee2 => h3 => (+fs2 = t1; +c = Te.part.x(ks, t); +t5 = V.Fails.clear(fs2, ks, c); +t4 = V.Fails.are_last(fs2, ks, c, open); side(End<t, ks, open>, t5, t4, or_of(t5, t4, By.bool(Bool.or(t5, t4), done => @h22: {V.Want.if(done, ks, V.Fails.step(fs2, ks, c, open), Nil{}) == Nil{} : List<&2, V.Want>} -> K.Yes(done), h22 => {==}, h22 => no_want(K.Yes(False{}), V.Want{ks, V.Fails.step(fs2, ks, c, open)}, Nil{}, h22))(h3)), a => (End.clear{a}), b => (End.last{are_last(fs2, ks, c, open, hm, b)}))); \{}}}; \{}}} : @enough2: Bool -> @near2: Bool -> @ee2: {V.Fails.enough(True{}, t1, ks, False{}) == enough2 : Bool} -> @h3: {V.Want.read(enough2, near2, True{}, V.Tried.x(t), t1, ks, open, Nil{}) == Nil{} : List<&2, V.Want>} -> End<t, ks, open>}(V.Fails.enough(True{}, fs, ks, False{}), V.Fails.near(fs, ks), {==}, (%nh : {V.Want.read(V.Fails.enough(True{}, fs, ks, _), V.Fails.near(fs, ks), True{}, V.Tried.x(t), fs, ks, open, Nil{}) == Nil{} : List<&2, V.Want>}; h2))))({\{V.Tried: _ => _ => _ => _ => _ => _ => _ => \{Sp.And: _ => b2 => b2; \{}}; \{}} : @t2: V.Tried -> @h4: Go.Settled(ks, open, over, t2) -> {Go.Wanted(True{}, V.Tried.x(t2), V.Tried.parts(t2), V.Tried.ones(t2), V.Tried.fails(t2), ks, open, over) == Nil{} : List<&2, V.Want>}}(t, h))
     case Go.Stage.at{h}:
-      End.last{step_last(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open, kept_step(t, ks, open, h))}
+      End.last{step_last(V.Tried.fails(t), ks, Te.part.x(ks, t), open, {\{V.Tried: _ => _ => _ => _ => _ => _ => _ => h5 => h5; \{}} : @t3: V.Tried -> @h5: Go.Kept(3n, ks, open, t3) -> Go.Le(3n, V.Fails.step(V.Tried.fails(t3), ks, Te.part.x(ks, t3), open))}(t, h))}

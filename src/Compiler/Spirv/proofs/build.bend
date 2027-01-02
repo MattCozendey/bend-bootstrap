@@ -17,6 +17,7 @@ import ../Link/spec.bend as Ls
 import ../Build/impl.bend as Sb
 import ../Build/program.bend as Spb
 import ../Build/proofs/walk_prog.bend as Wp
+import ./terms.bend as Te
 
 def Bytes() -> Data:
   List<&2, Word(8n)>
@@ -81,12 +82,6 @@ def form.known(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.of.in(n, ds, Bd.Defs
 def form.plain(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.plain(Bd.Known.of(n, ds)) == Bd.Known.of(0n, ds) : Bd.Known}:
   {==}
 
-def form.big(+b: Lk.Box, +o: Bd.Own, +n: Nat, -r: Maybe<List<&2, Bk.Def>>) -> {Sb.Status.bytes.of(b, Bd.Own.funs(o), Nt.Status.memory()) == Sb.Bytes.build.of(b, o, False{}, n, r) : List<&2, Word(8n)>}:
-  {==}
-
-def form.none(+b: Lk.Box, +o: Bd.Own, +n: Nat) -> {Sb.Status.bytes.of(b, Bd.Own.funs(o), Nt.Status.none()) == Sb.Bytes.build.of(b, o, True{}, n, None{}) : List<&2, Word(8n)>}:
-  {==}
-
 def form.book(+b: Lk.Box, +o: Bd.Own, +n: Nat, +ds: List<&2, Bk.Def>) ->
   {Bd.Module.first(Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Bd.Own.funs(o), Bd.Defs.of(ds), Bd.Known.of(n, ds)), Sb.Locals.few()),
     u => Bd.Module.first(Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Bd.Own.funs(o), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most.of(b)), v => Sb.Status.bytes.of(b, Bd.Own.funs(o), Nt.Status.memory()))) ==
@@ -101,9 +96,6 @@ def form.book(+b: Lk.Box, +o: Bd.Own, +n: Nat, +ds: List<&2, Bk.Def>) ->
      Sb.Bytes.build.of(b, o, True{}, n, Some{ds}) : List<&2, Word(8n)>}
   {==}
 
-def locals.most.def() -> {Sb.Locals.most.of(Lk.Box{}) == Sb.Locals.most() : U32}:
-  {==}
-
 def own.same() -> So.Same(Rt.Runtime.funs(), Bd.Own.funs(Bd.Own{})):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 
@@ -113,7 +105,7 @@ def own.is() -> {Rt.Runtime.funs() == Bd.Own.funs(Bd.Own{}) : List<&2, Nt.Fun>}:
 def status.big() -> {Ss.Status.word(False{}) == Nt.Status.memory() : Nt.Wd}:
   {==}
 
-def status.none() -> {Ss.Status.word(True{}) == Nt.Status.none() : Nt.Wd}:
+def form.big(+b: Lk.Box, +o: Bd.Own, +n: Nat, -r: Maybe<List<&2, Bk.Def>>) -> {Sb.Status.bytes.of(b, Bd.Own.funs(o), Nt.Status.memory()) == Sb.Bytes.build.of(b, o, False{}, n, r) : List<&2, Word(8n)>}:
   {==}
 
 # Compiles
@@ -126,12 +118,23 @@ def case.big(+b: Lk.Box, -P: Bytes() -> Type, +n: Nat, -r: Maybe<List<&2, Bk.Def
   %status.big() : P(Sb.Status.bytes.of(b, Rt.Runtime.funs(), _))
   h
 
+def status.none() -> {Ss.Status.word(True{}) == Nt.Status.none() : Nt.Wd}:
+  {==}
+
+def form.none(+b: Lk.Box, +o: Bd.Own, +n: Nat) -> {Sb.Status.bytes.of(b, Bd.Own.funs(o), Nt.Status.none()) == Sb.Bytes.build.of(b, o, True{}, n, None{}) : List<&2, Word(8n)>}:
+  {==}
+
+
 def case.none(+b: Lk.Box, -P: Bytes() -> Type, +n: Nat, h: P(Sb.Status.bytes.of(b, Rt.Runtime.funs(), Ss.Status.word(True{})))) ->
   P(Sb.Bytes.build.of(b, Bd.Own{}, True{}, n, None{})):
   %form.none(b, Bd.Own{}, n) : P(_)
   %own.is() : P(Sb.Status.bytes.of(b, _, Nt.Status.none()))
   %status.none() : P(Sb.Status.bytes.of(b, Rt.Runtime.funs(), _))
   h
+
+def locals.most.def() -> {Sb.Locals.most.of(Lk.Box{}) == Sb.Locals.most() : U32}:
+  {==}
+
 
 def case.book(+b: Lk.Box, -P: Bytes() -> Type, +n: Nat, +ds: List<&2, Bk.Def>, progs: Progs(ds, P),
   quick: @no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>} -> P(Sb.Status.bytes.of(b, Rt.Runtime.funs(), Ss.Status.word(False{})))) ->
@@ -152,3 +155,4 @@ def case.book(+b: Lk.Box, -P: Bytes() -> Type, +n: Nat, +ds: List<&2, Bk.Def>, p
       %Wp.bodies.bytes.def(bs0, Sb.Locals.most()) : P(Bd.Module.first(Sb.Bodies.bytes(bsn, Sb.Locals.few()),
         u => Bd.Module.first(_, v => Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})))))
       book.all(ds, P, n, Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), progs, no => quick(no))
+

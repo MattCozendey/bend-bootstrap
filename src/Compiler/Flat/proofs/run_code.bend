@@ -22,6 +22,9 @@ import ./specs.bend as Ps
 import ./run_kind.bend as K
 import ./run_env.bend as Re
 import ./run_spec.bend as Pr
+import ../../../Shared/proofs/kit.bend as K1
+import ../../Drive/proofs/terms.bend as Te
+import ./terms.bend as Te2
 
 # Atoms
 # -----
@@ -52,6 +55,10 @@ def Held.atoms(ls: List<&2, Ps.Lv>) -> List<&2, Fl.Atom>:
     case Con{l, rest}:
       Held.atoms.con(Ps.Lv.at(l), Held.atoms(rest))
 
+def atoms.lvs(ls: List<&2, Ps.Lv>, as: List<&2, Cd.Atom>) -> List<&2, Fl.Atom>:
+  Held.atoms(Ps.Atoms.lvs(ls, as))
+
+
 # Instructions
 # ------------
 
@@ -61,7 +68,7 @@ def Open.code(l: Ps.Lv, +n: Nat, body: List<&2, Ps.Lv> -> Nat -> Fl.Code) -> Fl.
     case Ps.Lv.con{_, a, b}:
       body([a, b], n)
     case Ps.Lv.list{+a, m}:
-      Fa.Code.with(body([Ps.Lv.term{Fl.Atom.loc{n}}, Ps.Lv.list{Fl.Atom.loc{1n+n}, Ps.Nat.less(m)}], 2n+n), d => Fl.Code.open{a, d})
+      Fa.Code.with(body([Ps.Lv.term{Fl.Atom.loc{n}}, Ps.Lv.list{Fl.Atom.loc{1n+n}, K1.pred(m)}], 2n+n), d => Fl.Code.open{a, d})
     case Ps.Lv.term{+a}:
       Fa.Code.with(body([Ps.Lv.term{Fl.Atom.loc{n}}, Ps.Lv.list{Fl.Atom.loc{1n+n}, 0n}], 2n+n), d => Fl.Code.open{a, d})
 
@@ -140,6 +147,10 @@ def Hold.code(as: List<&2, Fl.Atom>, w: Fl.Val, o: Fl.Op, n: Nat) -> Fl.Code:
 def Sites.count(c: Cd.Code, +ls: List<&2, Ps.Lv>, +n: Nat) -> Nat:
   List.length(&2, Ps.Site, Ps.Code.sites(c, ls, n))
 
+def add.terms(h1: Cd.Code, ls: List<&2, Ps.Lv>, +r0: Nat, +n: Nat, u: Nat) -> Nat:
+  Nat.add(Sites.count(h1, Ps.append.terms(ls, r0, n), Nat.add(r0, 1n+n)), u)
+
+
 # the plain code of c. o: the home of the block, and what is known of the defs; ls: what the
 # levels of K's environment are; n: how many values the block has; u: the number of its
 # first site
@@ -161,25 +172,25 @@ def Code.plain(c: Cd.Code, +o: Fa.Place, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat)
     case Cd.Code.jump{k}:
       Fl.Code.jump{Nt.Fn.call(k), Nil{}}
     case Cd.Code.push{+f, +as, +c2}:
-      +xs = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n)
+      +xs = Ps.levels.lvs(ls, as)
       +v = Nat.add(Sites.count(f, Ps.Lvs.append(xs, [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(xs)), u)
-      Fa.Code.with(Code.plain(c2, o, ls, n, 1n+v), d => Fl.Code.push{Fa.Place.fn(o, v), Held.atoms(Ps.Atoms.lvs(ls, as)), d})
+      Fa.Code.with(Code.plain(c2, o, ls, n, 1n+v), d => Fl.Code.push{Fa.Place.fn(o, v), atoms.lvs(ls, as), d})
     case Cd.Code.clo{_, +f, +as, _}:
-      +xs = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n)
-      +g = Fa.Place.fn(o, Nat.add(Sites.count(f, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs)), u))
-      +cs = Held.atoms(Ps.Atoms.lvs(ls, as))
+      +xs = Ps.levels.lvs(ls, as)
+      +g = Fa.Place.fn(o, Nat.add(Sites.count(f, Ps.append.first(xs), 1n+Ps.Held.count(xs)), u))
+      +cs = atoms.lvs(ls, as)
       Hold.code(cs, Fl.Val.fun{g, Fl.Val.nil{}}, Fl.Op.fun{g, cs}, n)
     case Cd.Code.exp{+f, +as, _}:
-      +xs = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n)
+      +xs = Ps.levels.lvs2(ls, as)
       +g = Fa.Place.fn(o, Nat.add(Sites.count(f, xs, Ps.Held.count(xs)), u))
-      +cs = Held.atoms(Ps.Atoms.lvs(ls, as))
+      +cs = atoms.lvs(ls, as)
       Hold.code(cs, Fl.Val.exp{g, Fl.Val.nil{}}, Fl.Op.exp{g, cs}, n)
     case Cd.Code.tup{+q, +a, +b, d}:
-      Fa.Code.with(Code.plain(d, o, Ps.Lvs.append(ls, Ps.Lvs.terms(1n, n)), 1n+n, u), e => Fl.Code.op{Fl.Op.tup{q, Atom.at(ls, a), Atom.at(ls, b)}, e})
+      Fa.Code.with(Code.plain(d, o, Ps.append.terms2(ls, n), 1n+n, u), e => Fl.Code.op{Fl.Op.tup{q, Atom.at(ls, a), Atom.at(ls, b)}, e})
     case Cd.Code.con{+a, +b, d}:
-      Fa.Code.with(Code.plain(d, o, Ps.Lvs.append(ls, [Ps.Lv.con{n, Ps.Atom.lv(ls, a), Ps.Atom.lv(ls, b)}]), 1n+n, u), e => Fl.Code.op{Fl.Op.con{Atom.at(ls, a), Atom.at(ls, b)}, e})
+      Fa.Code.with(Code.plain(d, o, Ps.append.con(ls, n, a, b), 1n+n, u), e => Fl.Code.op{Fl.Op.con{Atom.at(ls, a), Atom.at(ls, b)}, e})
     case Cd.Code.pap{+k, +q, +a, d}:
-      Fa.Code.with(Code.plain(d, o, Ps.Lvs.append(ls, Ps.Lvs.terms(1n, n)), 1n+n, u), e => Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(k, q), [Atom.at(ls, a)]}, e})
+      Fa.Code.with(Code.plain(d, o, Ps.append.terms2(ls, n), 1n+n, u), e => Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(k, q), [Atom.at(ls, a)]}, e})
     case Cd.Code.more{+a, +h, m}:
       +hs = Ps.Atom.fill(ls, a)
       More.code(Ps.Atom.lv(ls, a), z => Code.plain(h, o, hs, n, u), z => Code.plain(m, o, ls, n, More.next(Ps.Atom.lv(ls, a), Sites.count(h, hs, n), u)))
@@ -187,10 +198,10 @@ def Code.plain(c: Cd.Code, +o: Fa.Place, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat)
       Open.code(Ps.Atom.lv(ls, a), n, es => m => Code.plain(d, o, Ps.Lvs.append(ls, es), m, u))
     case Cd.Code.split{+q, +a, d}:
       +x = Atom.at(ls, a)
-      Apart.code(x, z => Fa.Code.with(Code.plain(d, o, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u), e => Fa.Split.code(q, x, n, e)))
+      Apart.code(x, z => Fa.Code.with(Code.plain(d, o, Ps.append.terms3(ls, n), 2n+n, u), e => Fa.Split.code(q, x, n, e)))
     case Cd.Code.unpair{+a, d}:
       +x = Atom.at(ls, a)
-      Apart.code(x, z => Fa.Code.with(Code.plain(d, o, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u), e => Fl.Code.unpair{x, e}))
+      Apart.code(x, z => Fa.Code.with(Code.plain(d, o, Ps.append.terms4(ls, n), 3n+n, u), e => Fl.Code.unpair{x, e}))
     case Cd.Code.data{+a, d}:
       +x = Atom.at(ls, a)
       Test.code(x, v => Fl.Val.is_data(v), z => Code.plain(d, o, ls, n, u), e => Fl.Code.data{x, e})
@@ -198,9 +209,9 @@ def Code.plain(c: Cd.Code, +o: Fa.Place, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat)
       Mat.code(Atom.at(ls, a), k, z => Code.plain(h, o, ls, n, u), z => Code.plain(m, o, ls, n, Mat.next(Atom.at(ls, a), Sites.count(h, ls, n), u)))
     case Cd.Code.case{+a, +k, +r, +h, m}:
       +x = Atom.at(ls, a)
-      +hs = Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n))
+      +hs = Ps.append.terms(ls, r, n)
       Apart.code(x, z => Fa.Code.or(Code.plain(h, o, hs, Nat.add(r, 1n+n), u), Code.plain(m, o, ls, 1n+n, Nat.add(Sites.count(h, hs, Nat.add(r, 1n+n)), u)),
-        ch => cm => Fl.Code.norm{x, Fl.Code.arm{Fl.Atom.loc{n}, k, r, ch, Fl.Code.stuck{}, cm}}))
+        ch => cm => Fl.Code.norm{x, Te2.arm.loc(n, k, r, ch, cm)}))
     case Cd.Code.rfl{+a, d}:
       +x = Atom.at(ls, a)
       Test.code(x, v => Fa.Val.is_rfl(v), z => Code.plain(d, o, ls, n, u), e => Fl.Code.rfl{x, e})
@@ -211,6 +222,14 @@ def Code.plain(c: Cd.Code, +o: Fa.Place, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat)
     case Cd.Code.stuck{}:
       Fl.Code.stuck{}
 
+def plain.terms(h1: Cd.Code, h: Nt.Home, ns: Nm.Trie<Fc.Info>, ls: List<&2, Ps.Lv>, +r0: Nat, +n: Nat, u: Nat) -> Fl.Code:
+  Code.plain(h1, Fa.Place{h, ns}, Ps.append.terms(ls, r0, n), Nat.add(r0, 1n+n), u)
+
+
+def plain.Place(c: Cd.Code, h: Nt.Home, ns: Nm.Trie<Fc.Info>, ls: List<&2, Ps.Lv>, n: Nat, u: Nat) -> Fl.Code:
+  Code.plain(c, Fa.Place{h, ns}, ls, n, u)
+
+
 # The code of a block does what K does
 # ------------------------------------
 
@@ -219,7 +238,7 @@ def Code.plain(c: Cd.Code, +o: Fa.Place, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat)
 # was after n0 steps
 def Here(-c: Cd.Code, +ls: List<&2, Ps.Lv>, -n: Nat, -g: Bool, -x: R.Cx, -n0: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
   Sigma<&2, &2, Nat, m => Sigma<&2, &2, Cd.Val, xs => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-    R.P5(R.True(Nat.is_le(n0, m)), {R.Cx.at(x, m) == Cd.Step.next{Cd.State{c, xs, kf}} : Cd.Step}, Re.Lvs.are(ls, R.Cx.env(x), env, xs), {Fl.Val.length(env) == n : Nat}, N.Below(R.Cx.env(x), g, fs, kf))>>>
+    R.P5(K1.Yes(Nat.is_le(n0, m)), {R.Cx.at(x, m) == Te.next.State(c, xs, kf) : Cd.Step}, Re.Lvs.are(ls, R.Cx.env(x), env, xs), {Fl.Val.length(env) == n : Nat}, N.Below(R.Cx.env(x), g, fs, kf))>>>
 
 # LAW: from there, the plain code of c comes to an end that is right
 law code.right:
@@ -238,7 +257,7 @@ law code.right:
   for +g: Bool
   for kd: K.Kd(c, R.Cx.defs(x), Re.Lvs.shs(ls), g)
   for own: Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, ls, n), h, u), R.Cx.env(x))
-  for within: R.True(H.Code.in(Code.plain(c, Fa.Place{h, ns}, ls, n, u), S.Env.names(R.Cx.env(x)), S.Prog.parts(p)))
+  for within: K1.Yes(H.Code.in(Code.plain(c, Fa.Place{h, ns}, ls, n, u), S.Env.names(R.Cx.env(x)), S.Prog.parts(p)))
   for +n0: Nat
   for +q: Nat
   for +env: Fl.Val

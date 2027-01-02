@@ -1,13 +1,16 @@
 import Base
-import ../../Shared/shared.bend as Sd
-import ../../Compiler/Names/impl.bend as Nm
-import ../../Compiler/Names/proof.bend as Np
-import ../Text/impl.bend as X
-import ../Parse/state.bend as S
-import ../Parse/impl.bend as P
-import ./index.bend as I
-import ./reach.bend as R
-import ./impl.bend as L
+import ../../../Shared/shared.bend as Sd
+import ../../../Compiler/Names/impl.bend as Nm
+import ../../../Compiler/Names/proof.bend as Np
+import ../../../Shared/proofs/numop.bend as Q
+import ../../Text/impl.bend as X
+import ../../Parse/state.bend as S
+import ../../Parse/impl.bend as P
+import ../index.bend as I
+import ../reach.bend as R
+import ../impl.bend as L
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/bools.bend as Sbools
 
 # Two walks of an index
 # =====================
@@ -59,12 +62,12 @@ def Cf.m(c: Cf) -> Mp:
 def Cf.had(c: Cf) -> Data:
   match c:
     case Cf.edit{al, _, path, _, _}:
-      {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)) == True{} : Bool}
+      K.Yes(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)))
 
 def Cf.same(c: Cf) -> Data:
   match c:
     case Cf.edit{_, fx, path, _, x}:
-      {L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x) == True{} : Bool}
+      K.Yes(L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x))
 
 def Mp.at(m: Mp, s: R.Scan) -> R.Scan:
   match m s:
@@ -225,9 +228,9 @@ def host.irr(n: Nat, s: Maybe<&2, Bool>, t: Maybe<&2, X.Pack>, u: Maybe<&2, X.Pa
     case 1n+_ None{} Some{_} Some{_}:
       {==}
     case 1n+_ None{} None{} Some{_}:
-      Np.ft({L.Load.go(n, L.Job.host{s, t}, l) == L.Load.go(n, L.Job.host{s, u}, l) : L.Res}, e)
+      K.ff({L.Load.go(n, L.Job.host{s, t}, l) == L.Load.go(n, L.Job.host{s, u}, l) : L.Res}, e)
     case 1n+_ None{} Some{_} None{}:
-      Np.ft({L.Load.go(n, L.Job.host{s, t}, l) == L.Load.go(n, L.Job.host{s, u}, l) : L.Res}, Equal.sym(Bool, True{}, False{}, e))
+      K.ff({L.Load.go(n, L.Job.host{s, t}, l) == L.Load.go(n, L.Job.host{s, u}, l) : L.Res}, Equal.sym(Bool, True{}, False{}, e))
     case 1n+_ Some{_} _ _:
       {==}
 
@@ -240,13 +243,13 @@ def Fits(+c: Cf, +k: X.Bytes, -ns: X.Bytes) -> Type:
 # The jobs of a file
 # ------------------
 
-def jr.ne(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, +x: L.Fix, +k: X.Bytes, +ns: X.Bytes, +path: X.Bytes, +e: {Sd.Name.is_eq(k, path) == False{} : Bool}, h: L.Head)
+def jr.ne(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, +x: L.Fix, +k: X.Bytes, +ns: X.Bytes, +path: X.Bytes, +e: K.No(Sd.Name.is_eq(k, path)), h: L.Head)
   -> Jr(Cf.edit{al, fx, path, bs, x}, L.Job.of.head(k, ns, h), L.Job.of.head(k, ns, h)):
   match h:
     case L.Head{_, +cc, _}:
       ({==}, +al => (%Equal.sym(Bool, Sd.Name.is_eq(k, path), False{}, e) : {R.Scan{k, ns, al, L.Items.pick(_, L.Fix.xs(x), L.Cur.items(cc)), 4294967295} == R.Scan{k, ns, al, L.Cur.items(cc), 4294967295} : R.Scan}; {==}))
 
-def jr.ne.fix(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, +x: L.Fix, +k: X.Bytes, +ns: X.Bytes, +path: X.Bytes, +e: {Sd.Name.is_eq(k, path) == False{} : Bool}, y: L.Fix, -a: X.Pack, -a2: X.Pack)
+def jr.ne.fix(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, +x: L.Fix, +k: X.Bytes, +ns: X.Bytes, +path: X.Bytes, +e: K.No(Sd.Name.is_eq(k, path)), y: L.Fix, -a: X.Pack, -a2: X.Pack)
   -> Jr(Cf.edit{al, fx, path, bs, x}, L.Job.of.fix(Some{y}, k, ns, a), L.Job.of.fix(Some{y}, k, ns, a2)):
   match y:
     case L.Fix{_, +ys}:
@@ -255,76 +258,58 @@ def jr.ne.fix(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, +x: L.Fix, +k: X.Bytes, +ns:
 # The edit
 # --------
 
-def u32.eq(+a: U32, +b: U32, +h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b : U32}:
-  match a b:
-    case U32{+x} U32{+y}:
-      %Np.word.eq(32n, x, y, h) : {a == U32{_} : U32}
-      {==}
-
-def imp.eq(+i: L.Import, +j: L.Import, +h: {L.Import.is_eq(i, j) == True{} : Bool}) -> {i == j : L.Import}:
+def imp.eq(+i: L.Import, +j: L.Import, +h: K.Yes(L.Import.is_eq(i, j))) -> {i == j : L.Import}:
   match i j:
     case L.Import.base{} L.Import.base{}:
       {==}
     case L.Import.bad{} L.Import.bad{}:
       {==}
     case L.Import.file{+k, +a} L.Import.file{+k2, +a2}:
-      %Np.name.eq(k, k2, Np.and.l(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {i == L.Import.file{_, a2} : L.Import}
-      %Np.name.eq(a, a2, Np.and.r(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {i == L.Import.file{k, _} : L.Import}
+      %Np.name.eq(k, k2, K.and.l(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {i == L.Import.file{_, a2} : L.Import}
+      %Np.name.eq(a, a2, K.and.r(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {i == L.Import.file{k, _} : L.Import}
       {==}
     case L.Import.base{} L.Import.bad{}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
     case L.Import.base{} L.Import.file{_, _}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
     case L.Import.bad{} L.Import.base{}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
     case L.Import.bad{} L.Import.file{_, _}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
     case L.Import.file{_, _} L.Import.base{}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
     case L.Import.file{_, _} L.Import.bad{}:
-      Np.ft({i == j : L.Import}, h)
+      K.ff({i == j : L.Import}, h)
 
-def at.l(x: Bool, -f: Unit -> Bool, +e: {X.Bool.and_then(x, f) == True{} : Bool}) -> {x == True{} : Bool}:
-  match x:
-    case True{}:
-      {==}
-    case False{}:
-      e
-
-def at.r(x: Bool, -f: Unit -> Bool, +e: {X.Bool.and_then(x, f) == True{} : Bool}) -> {f(Unit{}) == True{} : Bool}:
-  match x:
-    case True{}:
-      e
-    case False{}:
-      Np.ft({f(Unit{}) == True{} : Bool}, e)
-
-def ims.eq(+a: List<&2, L.Item>, +b: List<&2, L.Item>, +e: {L.Ims.is_eq(a, b) == True{} : Bool}) -> {a == b : List<&2, L.Item>}:
+def ims.eq(+a: List<&2, L.Item>, +b: List<&2, L.Item>, +e: K.Yes(L.Ims.is_eq(a, b))) -> {a == b : List<&2, L.Item>}:
   match a b:
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{_, _}:
-      Np.ft({a == b : List<&2, L.Item>}, e)
+      K.ff({a == b : List<&2, L.Item>}, e)
     case Con{_, _} Nil{}:
-      Np.ft({a == b : List<&2, L.Item>}, e)
+      K.ff({a == b : List<&2, L.Item>}, e)
     case Con{L.Item{+i, +at}, +r} Con{L.Item{+j, +bt}, +q}:
-      +ab = at.l(Bool.and(U32.is_eq(at, bt), L.Import.is_eq(i, j)), u => L.Ims.is_eq(r, q), e)
-      %u32.eq(at, bt, Np.and.l(U32.is_eq(at, bt), L.Import.is_eq(i, j), ab)) : {a == Con{L.Item{j, _}, q} : List<&2, L.Item>}
-      %imp.eq(i, j, Np.and.r(U32.is_eq(at, bt), L.Import.is_eq(i, j), ab)) : {a == Con{L.Item{_, at}, q} : List<&2, L.Item>}
-      %ims.eq(r, q, at.r(Bool.and(U32.is_eq(at, bt), L.Import.is_eq(i, j)), u => L.Ims.is_eq(r, q), e)) : {a == Con{L.Item{i, at}, _} : List<&2, L.Item>}
+      +t1 = L.Import.is_eq(i, j)
+      +ab = Sbools.then.l(Bool.and(U32.is_eq(at, bt), t1), u => L.Ims.is_eq(r, q), e)
+      %Q.eq.of(at, bt, K.and.l(U32.is_eq(at, bt), t1, ab)) : {a == Con{L.Item{j, _}, q} : List<&2, L.Item>}
+      %imp.eq(i, j, K.and.r(U32.is_eq(at, bt), t1, ab)) : {a == Con{L.Item{_, at}, q} : List<&2, L.Item>}
+      %ims.eq(r, q, Sbools.then.r(Bool.and(U32.is_eq(at, bt), t1), u => L.Ims.is_eq(r, q), e)) : {a == Con{L.Item{i, at}, _} : List<&2, L.Item>}
       {==}
 
-def has.edit(b: Bool, +k: X.Bytes, +path: X.Bytes, +al: Txs(), +bs: X.Bytes, +had: {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)) == True{} : Bool}, +e: {Sd.Name.is_eq(k, path) == b : Bool})
+def has.edit(b: Bool, +k: X.Bytes, +path: X.Bytes, +al: Txs(), +bs: X.Bytes, +had: K.Yes(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al))), +e: {Sd.Name.is_eq(k, path) == b : Bool})
   -> {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, al)) == Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al))) : Bool}:
   match b:
     case True{}:
-      %Equal.sym(X.Bytes, k, path, Np.name.eq(k, path, e)) : {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, _, al)) == Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, _, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al))) : Bool}
-      %Equal.sym(Maybe<&2, X.Pack>, Nm.Trie.get(X.Pack, path, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al)), Some{X.Pack.of(bs)}, Np.get.same(X.Pack, path, Some{X.Pack.of(bs)}, al)) : {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)) == Maybe.is_some(&2, X.Pack, _) : Bool}
+      -t1 = Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al)
+      %Equal.sym(X.Bytes, k, path, Np.name.eq(k, path, e)) : {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, _, al)) == Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, _, t1)) : Bool}
+      %Equal.sym(Maybe<&2, X.Pack>, Nm.Trie.get(X.Pack, path, t1), Some{X.Pack.of(bs)}, Np.get.same(X.Pack, path, Some{X.Pack.of(bs)}, al)) : {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)) == Maybe.is_some(&2, X.Pack, _) : Bool}
       had
     case False{}:
       %Equal.sym(Maybe<&2, X.Pack>, Nm.Trie.get(X.Pack, k, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al)), Nm.Trie.get(X.Pack, k, al), Np.get.other(X.Pack, k, path, Some{X.Pack.of(bs)}, al, e)) : {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, al)) == Maybe.is_some(&2, X.Pack, _) : Bool}
       {==}
 
-def fits.ne(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, +x: L.Fix, f: Maybe<&2, L.Fix>, t: Maybe<&2, X.Pack>, +k: X.Bytes, +ns: X.Bytes, +path: X.Bytes, +e: {Sd.Name.is_eq(k, path) == False{} : Bool})
+def fits.ne(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, +x: L.Fix, f: Maybe<&2, L.Fix>, t: Maybe<&2, X.Pack>, +k: X.Bytes, +ns: X.Bytes, +path: X.Bytes, +e: K.No(Sd.Name.is_eq(k, path)))
   -> Trel(Cf.edit{al, fx, path, bs, x}, k, ns, f, f, t, t):
   match f t:
     case _ None{}:
@@ -334,35 +319,42 @@ def fits.ne(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, +x: L.Fix, f: Maybe<&2, L.Fix>
     case Some{+y} Some{+a}:
       jr.ne.fix(al, fx, bs, x, k, ns, path, e, y, a, a)
 
-def fits.here(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, f: Maybe<&2, L.Fix>, t: Maybe<&2, X.Pack>, x: L.Fix, +had: {Maybe.is_some(&2, X.Pack, t) == True{} : Bool}, +same: {L.Fix.same(f, x) == True{} : Bool}, +path: X.Bytes, +ns: X.Bytes)
+def fits.here(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, f: Maybe<&2, L.Fix>, t: Maybe<&2, X.Pack>, x: L.Fix, +had: K.Yes(Maybe.is_some(&2, X.Pack, t)), +same: K.Yes(L.Fix.same(f, x)), +path: X.Bytes, +ns: X.Bytes)
   -> Trel(Cf.edit{al, fx, path, bs, x}, path, ns, f, Some{x}, t, Some{X.Pack.of(bs)}):
   match f t x:
     case None{} _ _:
-      Np.ft(Trel(Cf.edit{al, fx, path, bs, x}, path, ns, f, Some{x}, t, Some{X.Pack.of(bs)}), same)
+      K.ff(Trel(Cf.edit{al, fx, path, bs, x}, path, ns, f, Some{x}, t, Some{X.Pack.of(bs)}), same)
     case Some{_} None{} _:
-      Np.ft(Trel(Cf.edit{al, fx, path, bs, x}, path, ns, f, Some{x}, t, Some{X.Pack.of(bs)}), had)
+      K.ff(Trel(Cf.edit{al, fx, path, bs, x}, path, ns, f, Some{x}, t, Some{X.Pack.of(bs)}), had)
     case Some{L.Fix{+ims0, +xs0}} Some{_} L.Fix{+ims1, +xs1}:
       ((%ims.eq(ims0, ims1, same) : {L.Job.head{path, ns, ims0, Nil{}, L.Body.ix{xs1}} == L.Job.head{path, ns, _, Nil{}, L.Body.ix{xs1}} : L.Job}; {==}),
         +al => (%Equal.sym(Bool, Sd.Name.is_eq(path, path), True{}, Np.name.refl(path)) : {R.Scan{path, ns, al, L.Items.pick(_, xs1, xs0), 4294967295} == R.Scan{path, ns, al, xs1, 4294967295} : R.Scan}; {==}))
 
 def fits.edit(b: Bool, +k: X.Bytes, +ns: X.Bytes, +path: X.Bytes, +al: Txs(), +fx: Fxs(), +bs: X.Bytes, +x: L.Fix,
-  +had: {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)) == True{} : Bool}, +same: {L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x) == True{} : Bool}, +e: {Sd.Name.is_eq(k, path) == b : Bool})
+  +had: K.Yes(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al))), +same: K.Yes(L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x)), +e: {Sd.Name.is_eq(k, path) == b : Bool})
   -> Trel(Cf.edit{al, fx, path, bs, x}, k, ns, Nm.Trie.get(L.Fix, k, fx), Nm.Trie.get(L.Fix, k, Nm.Trie.set(L.Fix, path, Some{x}, fx)), Nm.Trie.get(X.Pack, k, al), Nm.Trie.get(X.Pack, k, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al))):
   match b:
     case True{}:
+      -t4: Cf = Cf.edit{al, fx, path, bs, x}
+      +t3 = Nm.Trie.get(L.Fix, path, fx)
+      +t2 = Nm.Trie.get(X.Pack, path, al)
+      -t1 = Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al)
       %Equal.sym(X.Bytes, k, path, Np.name.eq(k, path, e)) :
-        Trel(Cf.edit{al, fx, path, bs, x}, _, ns, Nm.Trie.get(L.Fix, _, fx), Nm.Trie.get(L.Fix, _, Nm.Trie.set(L.Fix, path, Some{x}, fx)), Nm.Trie.get(X.Pack, _, al), Nm.Trie.get(X.Pack, _, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al)))
+        Trel(t4, _, ns, Nm.Trie.get(L.Fix, _, fx), Nm.Trie.get(L.Fix, _, Nm.Trie.set(L.Fix, path, Some{x}, fx)), Nm.Trie.get(X.Pack, _, al), Nm.Trie.get(X.Pack, _, t1))
       %Equal.sym(Maybe<&2, L.Fix>, Nm.Trie.get(L.Fix, path, Nm.Trie.set(L.Fix, path, Some{x}, fx)), Some{x}, Np.get.same(L.Fix, path, Some{x}, fx)) :
-        Trel(Cf.edit{al, fx, path, bs, x}, path, ns, Nm.Trie.get(L.Fix, path, fx), _, Nm.Trie.get(X.Pack, path, al), Nm.Trie.get(X.Pack, path, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al)))
-      %Equal.sym(Maybe<&2, X.Pack>, Nm.Trie.get(X.Pack, path, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al)), Some{X.Pack.of(bs)}, Np.get.same(X.Pack, path, Some{X.Pack.of(bs)}, al)) :
-        Trel(Cf.edit{al, fx, path, bs, x}, path, ns, Nm.Trie.get(L.Fix, path, fx), Some{x}, Nm.Trie.get(X.Pack, path, al), _)
-      fits.here(al, fx, bs, Nm.Trie.get(L.Fix, path, fx), Nm.Trie.get(X.Pack, path, al), x, had, same, path, ns)
+        Trel(t4, path, ns, t3, _, t2, Nm.Trie.get(X.Pack, path, t1))
+      %Equal.sym(Maybe<&2, X.Pack>, Nm.Trie.get(X.Pack, path, t1), Some{X.Pack.of(bs)}, Np.get.same(X.Pack, path, Some{X.Pack.of(bs)}, al)) :
+        Trel(t4, path, ns, t3, Some{x}, t2, _)
+      fits.here(al, fx, bs, t3, t2, x, had, same, path, ns)
     case False{}:
-      %Equal.sym(Maybe<&2, L.Fix>, Nm.Trie.get(L.Fix, k, Nm.Trie.set(L.Fix, path, Some{x}, fx)), Nm.Trie.get(L.Fix, k, fx), Np.get.other(L.Fix, k, path, Some{x}, fx, e)) :
-        Trel(Cf.edit{al, fx, path, bs, x}, k, ns, Nm.Trie.get(L.Fix, k, fx), _, Nm.Trie.get(X.Pack, k, al), Nm.Trie.get(X.Pack, k, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al)))
-      %Equal.sym(Maybe<&2, X.Pack>, Nm.Trie.get(X.Pack, k, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al)), Nm.Trie.get(X.Pack, k, al), Np.get.other(X.Pack, k, path, Some{X.Pack.of(bs)}, al, e)) :
-        Trel(Cf.edit{al, fx, path, bs, x}, k, ns, Nm.Trie.get(L.Fix, k, fx), Nm.Trie.get(L.Fix, k, fx), Nm.Trie.get(X.Pack, k, al), _)
-      fits.ne(al, fx, bs, x, Nm.Trie.get(L.Fix, k, fx), Nm.Trie.get(X.Pack, k, al), k, ns, path, e)
+      -t7 = Nm.Trie.get(X.Pack, k, Nm.Trie.set(X.Pack, path, Some{X.Pack.of(bs)}, al))
+      +t6 = Nm.Trie.get(X.Pack, k, al)
+      +t5 = Nm.Trie.get(L.Fix, k, fx)
+      %Equal.sym(Maybe<&2, L.Fix>, Nm.Trie.get(L.Fix, k, Nm.Trie.set(L.Fix, path, Some{x}, fx)), t5, Np.get.other(L.Fix, k, path, Some{x}, fx, e)) :
+        Trel(Cf.edit{al, fx, path, bs, x}, k, ns, t5, _, t6, t7)
+      %Equal.sym(Maybe<&2, X.Pack>, t7, t6, Np.get.other(X.Pack, k, path, Some{X.Pack.of(bs)}, al, e)) :
+        Trel(Cf.edit{al, fx, path, bs, x}, k, ns, t5, t5, t6, _)
+      fits.ne(al, fx, bs, x, t5, t6, k, ns, path, e)
 
 # what each pair of walks has
 def has(+c: Cf, +had: Cf.had(c), +k: X.Bytes) -> {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, Cf.A(c))) == Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, Cf.B(c))) : Bool}:
@@ -395,9 +387,10 @@ def open.at(+c: Cf, -q: Nat, +path: X.Bytes, +ns: X.Bytes, sv: Maybe<&2, Bool>, 
       Empty.absurd(Sim(c, L.Load.go(1n+q, L.Job.open{path, ns, sv, t1}, Ld.one(c, w, seen, top, hooks, ss)), L.Load.go(1n+q, L.Job.open{path, ns, sv, t2}, Ld.two(c, w, seen, top, hooks, ss))), tr)
     case None{} Some{+a} Some{+a2}:
       (e, hh) = tr
-      %e : Sim(c, L.Load.go(q, L.Job.of.fix(Nm.Trie.get(L.Fix, path, Cf.X(c)), path, ns, a), Ld.one(c, w, Nm.Trie.set(Bool, path, Some{False{}}, seen), top, hooks, ss)),
+      +t3 = L.Job.of.fix(Nm.Trie.get(L.Fix, path, Cf.X(c)), path, ns, a)
+      %e : Sim(c, L.Load.go(q, t3, Ld.one(c, w, Nm.Trie.set(Bool, path, Some{False{}}, seen), top, hooks, ss)),
         L.Load.go(q, _, Ld.two(c, w, Nm.Trie.set(Bool, path, Some{False{}}, seen), top, hooks, ss)))
-      ih(w, Nm.Trie.set(Bool, path, Some{False{}}, seen), top, hooks, ss, L.Job.of.fix(Nm.Trie.get(L.Fix, path, Cf.X(c)), path, ns, a),
+      ih(w, Nm.Trie.set(Bool, path, Some{False{}}, seen), top, hooks, ss, t3,
         Jbody(L.Job.of.fix(Nm.Trie.get(L.Fix, path, Cf.Y(c)), path, ns, a2)), hh)
 
 def hosted.k(+c: Cf, +w: S.World, +seen: Nm.Trie<Bool>, +top: L.Segs(), +hooks: Maybe<&2, L.Hooks>, +ss: List<&2, L.Step>, l: L.Load)
@@ -415,7 +408,7 @@ def host.at(+c: Cf, +p: Nat, s: Maybe<&2, Bool>, t: Maybe<&2, X.Pack>, +w: S.Wor
       then.sim(c, L.Load.go(p, L.Job.hosts{L.Path.hosts}, L.Load.hosting(Ld.one(c, w, seen, top, hooks, ss))), L.Load.go(p, L.Job.hosts{L.Path.hosts}, L.Load.hosting(Ld.two(c, w, seen, top, hooks, ss))),
         mm => L.Res.ok{L.Load.hosted(Ld.one(c, w, seen, top, hooks, ss), mm)}, mm => L.Res.ok{L.Load.hosted(Ld.two(c, w, seen, top, hooks, ss), mm)},
         ih(L.World.over(w, True{}), seen, Nil{}, hooks, Con{L.Step.host{}, ss}, L.Job.hosts{L.Path.hosts}, L.Body.ix{Nil{}}, Unit{}),
-        +l => hosted.k(c, w, seen, top, hooks, ss, l))
+        l => hosted.k(c, w, seen, top, hooks, ss, l))
     case None{} None{}:
       ({==}, {==})
     case Some{_} _:
@@ -425,14 +418,16 @@ def base.at(+c: Cf, +had: Cf.had(c), +p: Nat, +path: X.Bytes, +ns: X.Bytes, +ims
   ih1: Ihc(c, p), ih2: Ihc(c, p), +w: S.World, +seen: Nm.Trie<Bool>, +top: L.Segs(), +hooks: Maybe<&2, L.Hooks>, +ss: List<&2, L.Step>)
   -> Sim(c, L.Res.then(L.Load.go(p, L.Job.host{Nm.Trie.get(Bool, L.Path.host, seen), Nm.Trie.get(X.Pack, L.Path.host, Cf.A(c))}, Ld.one(c, w, seen, top, hooks, ss)), m2 => L.Load.go(p, L.Job.head{path, ns, ims, al, cb}, m2)),
     L.Res.then(L.Load.go(p, L.Job.host{Nm.Trie.get(Bool, L.Path.host, seen), Nm.Trie.get(X.Pack, L.Path.host, Cf.B(c))}, Ld.two(c, w, seen, top, hooks, ss)), m2 => L.Load.go(p, L.Job.head{path, ns, ims, al, b}, m2))):
-  %host.irr(p, Nm.Trie.get(Bool, L.Path.host, seen), Nm.Trie.get(X.Pack, L.Path.host, Cf.A(c)), Nm.Trie.get(X.Pack, L.Path.host, Cf.B(c)), has(c, had, L.Path.host), Ld.two(c, w, seen, top, hooks, ss)) :
-    Sim(c, L.Res.then(L.Load.go(p, L.Job.host{Nm.Trie.get(Bool, L.Path.host, seen), Nm.Trie.get(X.Pack, L.Path.host, Cf.A(c))}, Ld.one(c, w, seen, top, hooks, ss)), m2 => L.Load.go(p, L.Job.head{path, ns, ims, al, cb}, m2)),
+  +t2: L.Job = L.Job.head{path, ns, ims, al, cb}
+  +t1 = Nm.Trie.get(X.Pack, L.Path.host, Cf.A(c))
+  %host.irr(p, Nm.Trie.get(Bool, L.Path.host, seen), t1, Nm.Trie.get(X.Pack, L.Path.host, Cf.B(c)), has(c, had, L.Path.host), Ld.two(c, w, seen, top, hooks, ss)) :
+    Sim(c, L.Res.then(L.Load.go(p, L.Job.host{Nm.Trie.get(Bool, L.Path.host, seen), t1}, Ld.one(c, w, seen, top, hooks, ss)), m2 => L.Load.go(p, t2, m2)),
       L.Res.then(_, m2 => L.Load.go(p, L.Job.head{path, ns, ims, al, b}, m2)))
-  then.sim(c, L.Load.go(p, L.Job.host{Nm.Trie.get(Bool, L.Path.host, seen), Nm.Trie.get(X.Pack, L.Path.host, Cf.A(c))}, Ld.one(c, w, seen, top, hooks, ss)),
-    L.Load.go(p, L.Job.host{Nm.Trie.get(Bool, L.Path.host, seen), Nm.Trie.get(X.Pack, L.Path.host, Cf.A(c))}, Ld.two(c, w, seen, top, hooks, ss)),
-    m2 => L.Load.go(p, L.Job.head{path, ns, ims, al, cb}, m2), m2 => L.Load.go(p, L.Job.head{path, ns, ims, al, b}, m2),
-    ih1(w, seen, top, hooks, ss, L.Job.host{Nm.Trie.get(Bool, L.Path.host, seen), Nm.Trie.get(X.Pack, L.Path.host, Cf.A(c))}, L.Body.ix{Nil{}}, Unit{}),
-    +l => ih.any(c, p, ih2, L.Job.head{path, ns, ims, al, cb}, b, h, l))
+  then.sim(c, L.Load.go(p, L.Job.host{Nm.Trie.get(Bool, L.Path.host, seen), t1}, Ld.one(c, w, seen, top, hooks, ss)),
+    L.Load.go(p, L.Job.host{Nm.Trie.get(Bool, L.Path.host, seen), t1}, Ld.two(c, w, seen, top, hooks, ss)),
+    m2 => L.Load.go(p, t2, m2), m2 => L.Load.go(p, L.Job.head{path, ns, ims, al, b}, m2),
+    ih1(w, seen, top, hooks, ss, L.Job.host{Nm.Trie.get(Bool, L.Path.host, seen), t1}, L.Body.ix{Nil{}}, Unit{}),
+    l => ih.any(c, p, ih2, t2, b, h, l))
 
 def base.k(+c: Cf, +had: Cf.had(c), +p: Nat, +path: X.Bytes, +ns: X.Bytes, +ims: List<&2, L.Item>, +al: List<&2, S.Alias>, +cb: L.Body, +b: L.Body, h: Brel(Cf.m(c), path, ns, cb, b),
   ih1: Ihc(c, p), ih2: Ihc(c, p), l: L.Load)
@@ -454,22 +449,27 @@ def go.at(+c: Cf, +had: Cf.had(c), +same: Cf.same(c), +n: Nat, +j: L.Job, +b: L.
       %Equal.sym(Maybe<&2, X.Pack>, t, Nm.Trie.get(X.Pack, path, Cf.A(c)), h) :
         Sim(c, L.Load.go(1n+p, L.Job.open{path, ns, sv, _}, Ld.one(c, w, seen, top, hooks, ss)), L.Load.go(1n+p, L.Job.open{path, ns, sv, Nm.Trie.get(X.Pack, path, Cf.B(c))}, Ld.two(c, w, seen, top, hooks, ss)))
       open.at(c, p, path, ns, sv, Nm.Trie.get(X.Pack, path, Cf.A(c)), Nm.Trie.get(X.Pack, path, Cf.B(c)), fits(c, had, same, path, ns),
-        w, seen, top, hooks, ss, (+w2 => +s2 => +t2 => +k2 => +ss2 => +j2 => +b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)))
+        w, seen, top, hooks, ss, (w2 => s2 => t2 => k2 => ss2 => j2 => b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)))
     case 1n+p L.Job.file{+path, +ns}:
       go.at(c, had, same, p, L.Job.open{path, ns, Nm.Trie.get(Bool, path, seen), Nm.Trie.get(X.Pack, path, Cf.A(c))}, L.Body.ix{Nil{}}, {==}, w, seen, top, hooks, ss)
     case 1n+p L.Job.host{s, t}:
-      host.at(c, p, s, t, w, seen, top, hooks, ss, (+w2 => +s2 => +t2 => +k2 => +ss2 => +j2 => +b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)))
+      host.at(c, p, s, t, w, seen, top, hooks, ss, (w2 => s2 => t2 => k2 => ss2 => j2 => b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)))
     case 1n+_ L.Job.hosts{Nil{}}:
       ({==}, {==})
     case 1n+p L.Job.hosts{Con{+k, +ks}}:
-      %has(c, had, k) : Sim(c, L.Res.then(L.Res.if(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, Cf.A(c))), u => L.Res.ok{Ld.one(c, w, seen, top, hooks, ss)}, u => L.Load.go(p, L.Job.file{k, Nil{}}, Ld.one(c, w, seen, top, hooks, ss))), mm => L.Load.go(p, L.Job.hosts{ks}, mm)),
-        L.Res.then(L.Res.if(_, u => L.Res.ok{Ld.two(c, w, seen, top, hooks, ss)}, u => L.Load.go(p, L.Job.file{k, Nil{}}, Ld.two(c, w, seen, top, hooks, ss))), mm => L.Load.go(p, L.Job.hosts{ks}, mm)))
-      then.sim(c, L.Res.if(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, Cf.A(c))), u => L.Res.ok{Ld.one(c, w, seen, top, hooks, ss)}, u => L.Load.go(p, L.Job.file{k, Nil{}}, Ld.one(c, w, seen, top, hooks, ss))),
-        L.Res.if(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, Cf.A(c))), u => L.Res.ok{Ld.two(c, w, seen, top, hooks, ss)}, u => L.Load.go(p, L.Job.file{k, Nil{}}, Ld.two(c, w, seen, top, hooks, ss))),
-        mm => L.Load.go(p, L.Job.hosts{ks}, mm), mm => L.Load.go(p, L.Job.hosts{ks}, mm),
-        if.sim(c, Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, Cf.A(c))), u => L.Res.ok{Ld.one(c, w, seen, top, hooks, ss)}, u => L.Res.ok{Ld.two(c, w, seen, top, hooks, ss)}, u => L.Load.go(p, L.Job.file{k, Nil{}}, Ld.one(c, w, seen, top, hooks, ss)), u => L.Load.go(p, L.Job.file{k, Nil{}}, Ld.two(c, w, seen, top, hooks, ss)),
-          ({==}, {==}), go.at(c, had, same, p, L.Job.file{k, Nil{}}, L.Body.ix{Nil{}}, Unit{}, w, seen, top, hooks, ss)),
-        +l => ih.any(c, p, (+w2 => +s2 => +t2 => +k2 => +ss2 => +j2 => +b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)), L.Job.hosts{ks}, L.Body.ix{Nil{}}, Unit{}, l))
+      +t6: L.Job = L.Job.hosts{ks}
+      +t5 = Nm.Trie.get(X.Pack, k, Cf.A(c))
+      +t4: L.Job = L.Job.file{k, Nil{}}
+      -t3 = Ld.two(c, w, seen, top, hooks, ss)
+      +t1 = Ld.one(c, w, seen, top, hooks, ss)
+      %has(c, had, k) : Sim(c, L.Res.then(L.Res.if(Maybe.is_some(&2, X.Pack, t5), u => L.Res.ok{t1}, u => L.Load.go(p, t4, t1)), mm => L.Load.go(p, t6, mm)),
+        L.Res.then(L.Res.if(_, u => L.Res.ok{t3}, u => L.Load.go(p, t4, t3)), mm => L.Load.go(p, t6, mm)))
+      then.sim(c, L.Res.if(Maybe.is_some(&2, X.Pack, t5), u => L.Res.ok{t1}, u => L.Load.go(p, t4, t1)),
+        L.Res.if(Maybe.is_some(&2, X.Pack, t5), u => L.Res.ok{t3}, u => L.Load.go(p, t4, t3)),
+        mm => L.Load.go(p, t6, mm), mm => L.Load.go(p, t6, mm),
+        if.sim(c, Maybe.is_some(&2, X.Pack, t5), u => L.Res.ok{t1}, u => L.Res.ok{t3}, u => L.Load.go(p, t4, t1), u => L.Load.go(p, t4, t3),
+          ({==}, {==}), go.at(c, had, same, p, t4, L.Body.ix{Nil{}}, Unit{}, w, seen, top, hooks, ss)),
+        l => ih.any(c, p, (w2 => s2 => t2 => k2 => ss2 => j2 => b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)), t6, L.Body.ix{Nil{}}, Unit{}, l))
     case 1n+_ L.Job.head{+path, +ns, Nil{}, +al, +cb}:
       ({==}, (%h(al) : {L.Res.ok{L.Load{w, Nm.Trie.set(Bool, path, Some{True{}}, seen), Cf.B(c), top, hooks, L.Ix.collect{Con{L.Step.file{Mp.at(Cf.m(c), R.Scan{path, ns, al, L.Body.items(cb), 4294967295})}, Ms(Cf.m(c), ss)}, Cf.Y(c)}}} ==
         L.Res.ok{L.Load{w, Nm.Trie.set(Bool, path, Some{True{}}, seen), Cf.B(c), top, hooks, L.Ix.collect{Con{L.Step.file{_}, Ms(Cf.m(c), ss)}, Cf.Y(c)}}} : L.Res}; {==}))
@@ -479,16 +479,23 @@ def go.at(+c: Cf, +had: Cf.had(c), +same: Cf.same(c), +n: Nat, +j: L.Job, +b: L.
       then.sim(c, L.Load.go(p, L.Job.file{X.Bytes.of("Base"), Nil{}}, Ld.one(c, w, seen, top, hooks, ss)), L.Load.go(p, L.Job.file{X.Bytes.of("Base"), Nil{}}, Ld.two(c, w, seen, top, hooks, ss)),
         +mm => L.Res.then(L.Load.go(p, L.Job.host{L.Load.seen(mm, L.Path.host), L.Load.text(mm, L.Path.host)}, mm), m2 => L.Load.go(p, L.Job.head{path, ns, ims, al, cb}, m2)), +mm => L.Res.then(L.Load.go(p, L.Job.host{L.Load.seen(mm, L.Path.host), L.Load.text(mm, L.Path.host)}, mm), m2 => L.Load.go(p, L.Job.head{path, ns, ims, al, b}, m2)),
         go.at(c, had, same, p, L.Job.file{X.Bytes.of("Base"), Nil{}}, L.Body.ix{Nil{}}, Unit{}, w, seen, top, hooks, ss),
-        +l => base.k(c, had, p, path, ns, ims, al, cb, b, h, (+w2 => +s2 => +t2 => +k2 => +ss2 => +j2 => +b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)), (+w2 => +s2 => +t2 => +k2 => +ss2 => +j2 => +b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)), l))
+        l => base.k(c, had, p, path, ns, ims, al, cb, b, h, (w2 => s2 => t2 => k2 => ss2 => j2 => b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)), (w2 => s2 => t2 => k2 => ss2 => j2 => b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)), l))
     case 1n+p L.Job.head{+path, +ns, Con{L.Item{L.Import.file{+k, +a}, +at}, +ims}, +al, +cb}:
       go.at(c, had, same, p, L.Job.import{path, ns, ims, al, cb, at, a, L.Segs.resolve(L.Segs.start(L.Path.parts(L.Bytes.stem(k))), L.Path.dir(path)), Bool.and(P.Bytes.ends(k, ".bend"), Bool.and(L.Alias.fresh(al, a), L.Segs.is_path(L.Segs.start(L.Path.parts(L.Bytes.stem(k))))))}, b, h, w, seen, top, hooks, ss)
     case 1n+_ L.Job.import{_, _, _, _, _, _, _, _, False{}}:
       ({==}, {==})
     case 1n+p L.Job.import{+path, +ns, +ims, +al, +cb, +at, +a, +to, True{}}:
-      if.sim(c, L.Segs.is_ok(L.Segs.relative(top, to), True{}), u => L.Res.bad{path, at, X.Bytes.of("a path of plain names from the folder of the program")}, u => L.Res.bad{path, at, X.Bytes.of("a path of plain names from the folder of the program")},
-        u => L.Res.then(L.Load.go(p, L.Job.file{X.Bytes.cat(L.Path.join(to), X.Bytes.of(".bend")), L.Path.join(L.Segs.relative(top, to))}, Ld.one(c, w, seen, top, hooks, ss)), mm => L.Load.go(p, L.Job.head{path, ns, ims, Con{S.Alias{a, L.Path.join(L.Segs.relative(top, to))}, al}, cb}, mm)),
-        u => L.Res.then(L.Load.go(p, L.Job.file{X.Bytes.cat(L.Path.join(to), X.Bytes.of(".bend")), L.Path.join(L.Segs.relative(top, to))}, Ld.two(c, w, seen, top, hooks, ss)), mm => L.Load.go(p, L.Job.head{path, ns, ims, Con{S.Alias{a, L.Path.join(L.Segs.relative(top, to))}, al}, b}, mm)),
+      +t13 = L.Segs.relative(top, to)
+      -t9: L.Res = L.Res.bad{path, at, X.Bytes.of("a path of plain names from the folder of the program")}
+      +t8: S.Alias = S.Alias{a, L.Path.join(t13)}
+      +t10: L.Job = L.Job.head{path, ns, ims, Con{t8, al}, cb}
+      +t7: L.Job = L.Job.file{X.Bytes.cat(L.Path.join(to), X.Bytes.of(".bend")), L.Path.join(t13)}
+      -t12 = L.Load.go(p, t7, Ld.two(c, w, seen, top, hooks, ss))
+      +t11 = L.Load.go(p, t7, Ld.one(c, w, seen, top, hooks, ss))
+      if.sim(c, L.Segs.is_ok(t13, True{}), u => t9, u => t9,
+        u => L.Res.then(t11, mm => L.Load.go(p, t10, mm)),
+        u => L.Res.then(t12, mm => L.Load.go(p, L.Job.head{path, ns, ims, Con{t8, al}, b}, mm)),
         ({==}, {==}),
-        then.sim(c, L.Load.go(p, L.Job.file{X.Bytes.cat(L.Path.join(to), X.Bytes.of(".bend")), L.Path.join(L.Segs.relative(top, to))}, Ld.one(c, w, seen, top, hooks, ss)), L.Load.go(p, L.Job.file{X.Bytes.cat(L.Path.join(to), X.Bytes.of(".bend")), L.Path.join(L.Segs.relative(top, to))}, Ld.two(c, w, seen, top, hooks, ss)), mm => L.Load.go(p, L.Job.head{path, ns, ims, Con{S.Alias{a, L.Path.join(L.Segs.relative(top, to))}, al}, cb}, mm), mm => L.Load.go(p, L.Job.head{path, ns, ims, Con{S.Alias{a, L.Path.join(L.Segs.relative(top, to))}, al}, b}, mm),
-          go.at(c, had, same, p, L.Job.file{X.Bytes.cat(L.Path.join(to), X.Bytes.of(".bend")), L.Path.join(L.Segs.relative(top, to))}, L.Body.ix{Nil{}}, Unit{}, w, seen, top, hooks, ss),
-          +l => ih.any(c, p, (+w2 => +s2 => +t2 => +k2 => +ss2 => +j2 => +b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)), L.Job.head{path, ns, ims, Con{S.Alias{a, L.Path.join(L.Segs.relative(top, to))}, al}, cb}, b, h, l)))
+        then.sim(c, t11, t12, mm => L.Load.go(p, t10, mm), mm => L.Load.go(p, L.Job.head{path, ns, ims, Con{t8, al}, b}, mm),
+          go.at(c, had, same, p, t7, L.Body.ix{Nil{}}, Unit{}, w, seen, top, hooks, ss),
+          l => ih.any(c, p, (w2 => s2 => t2 => k2 => ss2 => j2 => b2 => h2 => go.at(c, had, same, p, j2, b2, h2, w2, s2, t2, k2, ss2)), t10, b, h, l)))

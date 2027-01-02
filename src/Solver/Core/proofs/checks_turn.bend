@@ -1,13 +1,9 @@
 import Base
 import ../../../solver_contract/spec.bend as Contract
-import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as Q
-import ../../../Shared/proofs/num.bend as Nu
 import ../../spec.bend as S
 import ../solver_laws.bend as Sl
-import ../proposal.bend as Pr
 import ../rest.bend as Y
 import ../solver.bend as V
 import ../turns.bend as T
@@ -16,6 +12,10 @@ import ../solver_spec.bend as Sp
 import ./solver_page.bend as P
 import ./checks_bare.bend as B
 import ./checks_go.bend as Go
+import ../../../Shared/proofs/split.bend as By
+import ./maker.bend as Mk
+import ../../../Shared/shared.bend as Sd
+import ./terms.bend as Te
 
 # A page of one question that rests on no hole
 # ============================================
@@ -65,81 +65,55 @@ def none_if(whole: Bool, i: S.Instance, +q: S.Question, +names: Marks(), +over: 
 def Plain(q: S.Question, +ks: Names(), c: V.Compiled) -> Data:
   match c:
     case V.Compiled{_, names, _, _, over, _, _, _}:
-      Sp.And<Go.Asks(q, names, ks), {Y.Names.meet(ks, over) == False{} : Bool}>
+      Sp.And<Go.Asks(q, names, ks), K.No(Y.Names.meet(ks, over))>
 
-def no_asks(c: V.Compiled, +q: S.Question, +ks: Names(), h: Plain(q, ks, c)) -> {T.Compiled.asks(c, [q]) == Nil{} : List<&2, Names()>}:
-  match c h:
-    case V.Compiled{i, +names, _, whole, +over, +t, +more, _} Sp.And{ea, nh}:
-      none_if(whole, i, q, names, over, t, more, ks, ea, nh)
-
-def steps_false(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m: Nat, -qs: List<&2, S.Question>, -asks: List<&2, Names()>, -n: Nat, -c: V.Compiled, -held: P.Held(X), -fuel: U32) ->
-  {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, F.Step{c, held, fuel, False{}}) == F.Step{c, held, fuel, False{}} : F.Step<X>}:
+def steps_false(~X: Type, ~ma: Mk.Maker<X>, m: Nat, -qs: List<&2, S.Question>, -asks: List<&2, Names()>, -n: Nat, -c: V.Compiled, -held: P.Held(X), -fuel: U32) ->
+  {Mk.steps_go(~X, ~ma, m, qs, asks, n, F.Step{c, held, fuel, False{}}) == F.Step{c, held, fuel, False{}} : F.Step<X>}:
   match m:
     case 0n:
       {==}
     case 1n+_:
       {==}
 
-# there was nothing to find, and a new look says so too
-def now_none(same: Bool, -c: V.Compiled, -qs: List<&2, S.Question>, no: {T.Compiled.asks(c, qs) == Nil{} : List<&2, Names()>}) -> {F.Asks.now(same, Nil{}, c, qs) == Nil{} : List<&2, Names()>}:
-  match same:
-    case True{}:
-      {==}
-    case False{}:
-      no
-
 # the one step says that there is nothing to do
-def step_none(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, -c: V.Compiled, -held: P.Held(X), +sh: Shape<X, held>, -fuel: U32) ->
-  {F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, Nil{}, fuel) == F.Step{c, held, fuel, False{}} : F.Step<X>}:
+def step_none(~X: Type, ~ma: Mk.Maker<X>, -c: V.Compiled, -held: P.Held(X), +sh: Shape<X, held>, -fuel: U32) ->
+  {Mk.step(~X, ~ma, c, held, Nil{}, fuel) == F.Step{c, held, fuel, False{}} : F.Step<X>}:
   match sh:
     case Shape.none{+e}:
-      %Equal.sym(P.Held(X), held, None{}, e) : {F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, _, Nil{}, fuel) == F.Step{c, _, fuel, False{}} : F.Step<X>}
+      %Equal.sym(P.Held(X), held, None{}, e) : {Mk.step(~X, ~ma, c, _, Nil{}, fuel) == F.Step{c, _, fuel, False{}} : F.Step<X>}
       {==}
     case Shape.some{h, +e}:
-      %Equal.sym(P.Held(X), held, Some{h}, e) : {F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, _, Nil{}, fuel) == F.Step{c, _, fuel, False{}} : F.Step<X>}
+      %Equal.sym(P.Held(X), held, Some{h}, e) : {Mk.step(~X, ~ma, c, _, Nil{}, fuel) == F.Step{c, _, fuel, False{}} : F.Step<X>}
       {==}
 
-def steps_none(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, again: Bool, m: Nat, +c: V.Compiled, -held: P.Held(X), +sh: Shape<X, held>, +q: S.Question, -fuel: U32,
-  +no: {T.Compiled.asks(c, [q]) == Nil{} : List<&2, Names()>}) -> {F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, again, m, c, held, [q], fuel) == F.Step{c, held, fuel, False{}} : F.Step<X>}:
+def steps_none(~X: Type, ~ma: Mk.Maker<X>, again: Bool, m: Nat, +c: V.Compiled, -held: P.Held(X), +sh: Shape<X, held>, +q: S.Question, -fuel: U32,
+  +no: {T.Compiled.asks(c, [q]) == Nil{} : List<&2, Names()>}) -> {Mk.steps_all(~X, ~ma, again, m, c, held, [q], fuel) == F.Step{c, held, fuel, False{}} : F.Step<X>}:
   match again m:
     case True{} 1n++m:
       +n = F.Compiled.found(c)
-      %Equal.sym(List<&2, Names()>, T.Compiled.asks(c, [q]), Nil{}, no) : {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, 1n+m, [q], _, n, F.Step{c, held, fuel, again}) == F.Step{c, held, fuel, False{}} : F.Step<X>}
-      %Equal.sym(List<&2, Names()>, F.Asks.now(Nat.is_eq(n, n), Nil{}, c, [q]), Nil{}, now_none(Nat.is_eq(n, n), c, [q], no)) :
-        {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, [q], _, n, F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, _, fuel)) == F.Step{c, held, fuel, False{}} : F.Step<X>}
-      %Equal.sym(F.Step<X>, F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, Nil{}, fuel), F.Step{c, held, fuel, False{}}, step_none(~X, ~make, ~edit, ~propose, ~steps, c, held, sh, fuel)) :
-        {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, [q], Nil{}, n, _) == F.Step{c, held, fuel, False{}} : F.Step<X>}
-      steps_false(~X, ~make, ~edit, ~propose, ~steps, m, [q], Nil{}, n, c, held, fuel)
+      %Equal.sym(List<&2, Names()>, T.Compiled.asks(c, [q]), Nil{}, no) : {Mk.steps_go(~X, ~ma, 1n+m, [q], _, n, F.Step{c, held, fuel, again}) == F.Step{c, held, fuel, False{}} : F.Step<X>}
+      %Equal.sym(List<&2, Names()>, F.Asks.now(Nat.is_eq(n, n), Nil{}, c, [q]), Nil{}, By.bool(Nat.is_eq(n, n), same => {F.Asks.now(same, Nil{}, c, [q]) == Nil{} : List<&2, Names()>}, {==}, no)) :
+        {Mk.steps_go(~X, ~ma, m, [q], _, n, Mk.step(~X, ~ma, c, held, _, fuel)) == F.Step{c, held, fuel, False{}} : F.Step<X>}
+      %Equal.sym(F.Step<X>, Mk.step(~X, ~ma, c, held, Nil{}, fuel), F.Step{c, held, fuel, False{}}, step_none(~X, ~ma, c, held, sh, fuel)) :
+        {Mk.steps_go(~X, ~ma, m, [q], Nil{}, n, _) == F.Step{c, held, fuel, False{}} : F.Step<X>}
+      steps_false(~X, ~ma, m, [q], Nil{}, n, c, held, fuel)
     case True{} 0n:
       {==}
     case False{} _:
       {==}
 
-def work_none(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Paid, -held: P.Held(X), +sh: Shape<X, held>, +q: S.Question, +again: Bool,
-  +no: {T.Compiled.asks(P.Paid.c(p), [q]) == Nil{} : List<&2, Names()>}) -> {P.Work(~X, ~make, ~edit, ~propose, ~steps, p, held, [q], again) == F.Step{P.Paid.c(p), held, P.Paid.fuel(p), False{}} : F.Step<X>}:
+def work_none(~X: Type, ~ma: Mk.Maker<X>, p: V.Paid, -held: P.Held(X), +sh: Shape<X, held>, +q: S.Question, +again: Bool,
+  +no: {T.Compiled.asks(P.Paid.c(p), [q]) == Nil{} : List<&2, Names()>}) -> {P.Work(~X, ~ma, p, held, [q], again) == F.Step{P.Paid.c(p), held, P.Paid.fuel(p), False{}} : F.Step<X>}:
   match p:
     case V.Paid{+c, +fuel}:
-      steps_none(~X, ~make, ~edit, ~propose, ~steps, again, U32.to_nat(fuel), c, held, sh, q, fuel, no)
+      steps_none(~X, ~ma, again, U32.to_nat(fuel), c, held, sh, q, fuel, no)
 
-# The page
-# --------
-
-def Drops(-m: Nat) -> Data:
-  {S.Questions.drop(m, Nil{}) == Nil{} : List<&2, S.Question>}
-
-def drop_none(m: Nat) -> Drops(m):
-  match m:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def drop_one(m: Nat, -q: S.Question, h: {Nat.is_eq(m, 0n) == False{} : Bool}) -> {S.Questions.drop(m, [q]) == Nil{} : List<&2, S.Question>}:
+def drop_one(m: Nat, -q: S.Question, h: K.No(Nat.is_eq(m, 0n))) -> {S.Questions.drop(m, [q]) == Nil{} : List<&2, S.Question>}:
   match m:
     case 0n:
       K.ft({S.Questions.drop(0n, [q]) == Nil{} : List<&2, S.Question>}, h)
     case 1n+m:
-      drop_none(m)
+      By.nat(m, m2 => {S.Questions.drop(m2, Nil{}) == Nil{} : List<&2, S.Question>}, {==}, _ => {==})
 
 # what c is after the page. st: the core that stays
 def Then(c: V.Compiled, +fuel: U32, +q: S.Question, again: Bool, limits: Contract.Limits, st: V.Stay) -> V.Compiled:
@@ -148,38 +122,30 @@ def Then(c: V.Compiled, +fuel: U32, +q: S.Question, again: Bool, limits: Contrac
 def Open(-X: Type, c: V.Compiled, held: P.Held(X), +q: S.Question, again: Bool, st: V.Stay) -> F.Session<X>:
   F.Session{V.Session{c, [q], [q], 0n, again}, held, st}
 
-def given_one(-X: Type, -c: V.Compiled, -held: P.Held(X), -q: S.Question, -again: Bool, -limits: Contract.Limits, -fuel: U32, -st: V.Stay, +hm: {S.Questions.drop(P.Limits.m(limits), [q]) == Nil{} : List<&2, S.Question>}) ->
-  {P.Given(X, c, held, [q], [q], 0n, again, limits, fuel, st) == Contract.Solved{P.The(c, [q], 0n, limits), Open(X, c, held, q, True{}, st), fuel, True{}} : P.Solved(X)}:
-  %Equal.sym(List<&2, S.Question>, S.Questions.drop(P.Limits.m(limits), [q]), Nil{}, hm) :
-    {F.Solved.held(X, V.Session.of(_, c, [q], Nat.add(0n, P.Limits.m(limits)), again, P.The(c, [q], 0n, limits), fuel), held, st) == Contract.Solved{P.The(c, [q], 0n, limits), Open(X, c, held, q, True{}, st), fuel, True{}} : P.Solved(X)}
-  {==}
-
-def after_one(-X: Type, -c: V.Compiled, -held: P.Held(X), -fuel: U32, -q: S.Question, -again: Bool, limits: Contract.Limits, -st: V.Stay) -> {P.After(X, F.Step{c, held, fuel, False{}}, [q], [q], 0n, again, limits, st) == P.Given(X, P.Seen(c, [q], limits), held, [q], [q], 0n, again, limits, fuel, st) : P.Solved(X)}:
-  match limits:
-    case Contract.Limits{_, _, _, _}:
-      {==}
-
 # the page after the work r. The core that stays is linear, so r is split once
-def paid(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, r: V.Paid & V.Stay, -held: P.Held(X), +sh: Shape<X, held>, +q: S.Question, +again: Bool, +limits: Contract.Limits,
-  +hm: {S.Questions.drop(P.Limits.m(limits), [q]) == Nil{} : List<&2, S.Question>}, +ks: Names(), +pl: Plain(q, ks, P.Paid.c(Pair.fst(V.Paid, V.Stay, r)))) ->
-  {F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, r, held, P.Limits.m(limits), P.Limits.room(limits), [q], [q], 0n, again)
-    == Contract.Solved{P.The(P.Seen(P.Paid.c(Pair.fst(V.Paid, V.Stay, r)), [q], limits), [q], 0n, limits), Open(X, P.Seen(P.Paid.c(Pair.fst(V.Paid, V.Stay, r)), [q], limits), held, q, True{}, Pair.snd(V.Paid, V.Stay, r)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, r)), True{}} : P.Solved(X)}:
+def paid(~X: Type, ~ma: Mk.Maker<X>, r: V.Paid & V.Stay, -held: P.Held(X), +sh: Shape<X, held>, +q: S.Question, +again: Bool, +limits: Contract.Limits,
+  +hm: {S.Questions.drop(P.Limits.m(limits), [q]) == Nil{} : List<&2, S.Question>}, +ks: Names(), +pl: Plain(q, ks, P.c.of2(r))) ->
+  {Mk.paid(~X, ~ma, r, held, P.Limits.m(limits), P.Limits.room(limits), [q], [q], 0n, again)
+    == Contract.Solved{P.The(P.Seen(P.c.of2(r), [q], limits), [q], 0n, limits), Open(X, P.Seen(P.c.of2(r), [q], limits), held, q, True{}, Pair.snd(V.Paid, V.Stay, r)), P.fuel.of2(r), True{}} : P.Solved(X)}:
   match r limits:
     case (+p, st) Contract.Limits{+a, +w, +n, +o}:
+      -t1 = P.Paid.fuel(p)
       +l = {limits : Contract.Limits}
       +c2 = P.Seen(P.Paid.c(p), [q], l)
-      Equal.trans(P.Solved(X), F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, (p, st), held, P.Limits.m(l), P.Limits.room(l), [q], [q], 0n, again), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, p, held, [q], again), [q], [q], 0n, again, l, st),
-        Contract.Solved{P.The(c2, [q], 0n, l), Open(X, c2, held, q, True{}, st), P.Paid.fuel(p), True{}},
-        P.paid(~X, ~make, ~edit, ~propose, ~steps, (p, st), held, [q], [q], 0n, again, P.Limits.m(l), P.Limits.room(l)),
-        (%Equal.sym(F.Step<X>, P.Work(~X, ~make, ~edit, ~propose, ~steps, p, held, [q], again), F.Step{P.Paid.c(p), held, P.Paid.fuel(p), False{}}, work_none(~X, ~make, ~edit, ~propose, ~steps, p, held, sh, q, again, no_asks(P.Paid.c(p), q, ks, pl))) :
-           {P.After(X, _, [q], [q], 0n, again, l, st) == Contract.Solved{P.The(c2, [q], 0n, l), Open(X, c2, held, q, True{}, st), P.Paid.fuel(p), True{}} : P.Solved(X)};
-         Equal.trans(P.Solved(X), P.After(X, F.Step{P.Paid.c(p), held, P.Paid.fuel(p), False{}}, [q], [q], 0n, again, l, st), P.Given(X, c2, held, [q], [q], 0n, again, l, P.Paid.fuel(p), st),
-           Contract.Solved{P.The(c2, [q], 0n, l), Open(X, c2, held, q, True{}, st), P.Paid.fuel(p), True{}}, after_one(X, P.Paid.c(p), held, P.Paid.fuel(p), q, again, l, st), given_one(X, c2, held, q, again, l, P.Paid.fuel(p), st, hm))))
+      -t3 = P.The(c2, [q], 0n, l)
+      -t2 = Open(X, c2, held, q, True{}, st)
+      Equal.trans(P.Solved(X), Mk.paid(~X, ~ma, (p, st), held, P.Limits.m(l), P.Limits.room(l), [q], [q], 0n, again), P.After(X, P.Work(~X, ~ma, p, held, [q], again), [q], [q], 0n, again, l, st),
+        Contract.Solved{t3, t2, t1, True{}},
+        P.paid(~X, ~ma, (p, st), held, [q], [q], 0n, again, P.Limits.m(l), P.Limits.room(l)),
+        (%Equal.sym(F.Step<X>, P.Work(~X, ~ma, p, held, [q], again), F.Step{P.Paid.c(p), held, t1, False{}}, work_none(~X, ~ma, p, held, sh, q, again, {\{V.Compiled: i => names => _ => whole => over => t => more => _ => \{Sp.And: ea => nh => none_if(whole, i, q, names, over, t, more, ks, ea, nh); \{}}; \{}} : @c3: V.Compiled -> @h2: Plain(q, ks, c3) -> {T.Compiled.asks(c3, [q]) == Nil{} : List<&2, Names()>}}(P.Paid.c(p), pl))) :
+           {P.After(X, _, [q], [q], 0n, again, l, st) == Contract.Solved{t3, t2, t1, True{}} : P.Solved(X)};
+         Equal.trans(P.Solved(X), P.After(X, F.Step{P.Paid.c(p), held, t1, False{}}, [q], [q], 0n, again, l, st), P.Given(X, c2, held, [q], [q], 0n, again, l, t1, st),
+           Contract.Solved{t3, t2, t1, True{}}, {\{Contract.Limits: _ => _ => _ => _ => {==}; \{}} : @limits2: Contract.Limits -> {P.After(X, F.Step{P.Paid.c(p), held, t1, False{}}, [q], [q], 0n, again, limits2, st) == P.Given(X, P.Seen(P.Paid.c(p), [q], limits2), held, [q], [q], 0n, again, limits2, t1, st) : P.Solved(X)}}(l), (%Equal.sym(List<&2, S.Question>, S.Questions.drop(P.Limits.m(l), [q]), Nil{}, hm) : {F.Solved.held(X, V.Session.of(_, c2, [q], Nat.add(0n, P.Limits.m(l)), again, t3, t1), held, st) == Contract.Solved{t3, t2, t1, True{}} : P.Solved(X)}; {==}))))
 
-def page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -held: P.Held(X), +sh: Shape<X, held>, +q: S.Question, +again: Bool, +fuel: U32, +limits: Contract.Limits, st: V.Stay,
+def page(~X: Type, ~ma: Mk.Maker<X>, +c: V.Compiled, -held: P.Held(X), +sh: Shape<X, held>, +q: S.Question, +again: Bool, +fuel: U32, +limits: Contract.Limits, st: V.Stay,
   +hm: {S.Questions.drop(P.Limits.m(limits), [q]) == Nil{} : List<&2, S.Question>}, +ks: Names(), +pl: Plain(q, ks, B.Worked(c, fuel, [q], again, st))) ->
-  {F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, Open(X, c, held, q, again, st), fuel, limits)
+  {Mk.page(~X, ~ma, Open(X, c, held, q, again, st), fuel, limits)
     == Contract.Solved{P.The(Then(c, fuel, q, again, limits, st), [q], 0n, limits), Open(X, Then(c, fuel, q, again, limits, st), held, q, True{}, P.Stays(c, fuel, [q], again, st)), P.Paid.fuel(P.Ran(c, fuel, [q], again, st)), True{}} : P.Solved(X)}:
   match limits:
     case Contract.Limits{+a, +w, +n, +o}:
-      paid(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, [q], again, st), held, sh, q, again, limits, hm, ks, pl)
+      paid(~X, ~ma, V.Compiled.work(c, fuel, [q], again, st), held, sh, q, again, limits, hm, ks, pl)

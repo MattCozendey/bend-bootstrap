@@ -10,7 +10,6 @@ import ../../../Shared/f32.bend as F32
 import ../../../Book/impl.bend as Bk
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/calc.bend as Nc
 import ../../Prims/impl.bend as Pm
@@ -24,6 +23,8 @@ import ../../../Shared/proofs/kit.bend as Kt
 import ./den.bend as D
 import ./call_num.bend as Nu
 import ./call_prim.bend as Pr
+import ../../../Shared/proofs/sized.bend as Zsized
+import ../../../Shared/proofs/split.bend as Spl
 
 # The defs
 # --------
@@ -172,7 +173,8 @@ def def.is(f: Pm.Flt, +o: F32.Flo, h: {Fc.Flt.flo(f) == Some{o} : Maybe<&2, F32.
     case Pm.Flt.add{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.f32_add{}:
-      Equal.cong(F32.Flo, Pm.Flt, x => Def(x), F32.Flo.add{}, o, Kt.some.inj(F32.Flo, F32.Flo.add{}, o, h))
+      %Kt.some.inj(F32.Flo, F32.Flo.add{}, o, h) : {Def(F32.Flo.add{}) == Def(_) : Pm.Flt}
+      {==}
     case Pm.Flt.with_sign{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.width{}:
@@ -182,7 +184,8 @@ def def.is(f: Pm.Flt, +o: F32.Flo, h: {Fc.Flt.flo(f) == Some{o} : Maybe<&2, F32.
     case Pm.Flt.sub{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.f32_sub{}:
-      Equal.cong(F32.Flo, Pm.Flt, x => Def(x), F32.Flo.sub{}, o, Kt.some.inj(F32.Flo, F32.Flo.sub{}, o, h))
+      %Kt.some.inj(F32.Flo, F32.Flo.sub{}, o, h) : {Def(F32.Flo.sub{}) == Def(_) : Pm.Flt}
+      {==}
     case Pm.Flt.real_mul{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.mul_of{}:
@@ -194,7 +197,8 @@ def def.is(f: Pm.Flt, +o: F32.Flo, h: {Fc.Flt.flo(f) == Some{o} : Maybe<&2, F32.
     case Pm.Flt.mul{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.f32_mul{}:
-      Equal.cong(F32.Flo, Pm.Flt, x => Def(x), F32.Flo.mul{}, o, Kt.some.inj(F32.Flo, F32.Flo.mul{}, o, h))
+      %Kt.some.inj(F32.Flo, F32.Flo.mul{}, o, h) : {Def(F32.Flo.mul{}) == Def(_) : Pm.Flt}
+      {==}
     case Pm.Flt.real_div_of{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.sd_divmod_fin{}:
@@ -214,7 +218,8 @@ def def.is(f: Pm.Flt, +o: F32.Flo, h: {Fc.Flt.flo(f) == Some{o} : Maybe<&2, F32.
     case Pm.Flt.div{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.f32_div{}:
-      Equal.cong(F32.Flo, Pm.Flt, x => Def(x), F32.Flo.div{}, o, Kt.some.inj(F32.Flo, F32.Flo.div{}, o, h))
+      %Kt.some.inj(F32.Flo, F32.Flo.div{}, o, h) : {Def(F32.Flo.div{}) == Def(_) : Pm.Flt}
+      {==}
     case Pm.Flt.real_sqrt_of{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.isqrt_step{}:
@@ -230,7 +235,8 @@ def def.is(f: Pm.Flt, +o: F32.Flo, h: {Fc.Flt.flo(f) == Some{o} : Maybe<&2, F32.
     case Pm.Flt.sqrt{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.f32_sqrt{}:
-      Equal.cong(F32.Flo, Pm.Flt, x => Def(x), F32.Flo.sqrt{}, o, Kt.some.inj(F32.Flo, F32.Flo.sqrt{}, o, h))
+      %Kt.some.inj(F32.Flo, F32.Flo.sqrt{}, o, h) : {Def(F32.Flo.sqrt{}) == Def(_) : Pm.Flt}
+      {==}
     case Pm.Flt.lsb{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.real_integral_of{}:
@@ -242,88 +248,98 @@ def def.is(f: Pm.Flt, +o: F32.Flo, h: {Fc.Flt.flo(f) == Some{o} : Maybe<&2, F32.
     case Pm.Flt.integral{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.f32_floor{}:
-      Equal.cong(F32.Flo, Pm.Flt, x => Def(x), F32.Flo.floor{}, o, Kt.some.inj(F32.Flo, F32.Flo.floor{}, o, h))
+      %Kt.some.inj(F32.Flo, F32.Flo.floor{}, o, h) : {Def(F32.Flo.floor{}) == Def(_) : Pm.Flt}
+      {==}
     case Pm.Flt.f32_ceil{}:
-      Equal.cong(F32.Flo, Pm.Flt, x => Def(x), F32.Flo.ceil{}, o, Kt.some.inj(F32.Flo, F32.Flo.ceil{}, o, h))
+      %Kt.some.inj(F32.Flo, F32.Flo.ceil{}, o, h) : {Def(F32.Flo.ceil{}) == Def(_) : Pm.Flt}
+      {==}
     case Pm.Flt.f32_trunc{}:
-      Equal.cong(F32.Flo, Pm.Flt, x => Def(x), F32.Flo.trunc{}, o, Kt.some.inj(F32.Flo, F32.Flo.trunc{}, o, h))
+      %Kt.some.inj(F32.Flo, F32.Flo.trunc{}, o, h) : {Def(F32.Flo.trunc{}) == Def(_) : Pm.Flt}
+      {==}
     case Pm.Flt.convert_u{}:
       Kt.none.some(F32.Flo, {f == Def(o) : Pm.Flt}, o, h)
     case Pm.Flt.f32_convert{}:
-      Equal.cong(F32.Flo, Pm.Flt, x => Def(x), F32.Flo.convert{}, o, Kt.some.inj(F32.Flo, F32.Flo.convert{}, o, h))
+      %Kt.some.inj(F32.Flo, F32.Flo.convert{}, o, h) : {Def(F32.Flo.convert{}) == Def(_) : Pm.Flt}
+      {==}
 
 # The calls
 # ---------
 
-def two(o: F32.Flo, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, P(o)), +a: Word(32n), +b: Word(32n), g: {F32.Flo.is_two(o) == True{} : Bool}) ->
+def two(o: F32.Flo, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, P(o)), +a: Word(32n), +b: Word(32n), g: Kt.Yes(F32.Flo.is_two(o))) ->
   Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))):
   match o:
     case F32.Flo.add{}:
-      Pr.two(P(o), ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, b), Ps.T.word(32n, F32.Float32.add(a, b)), D.K.word(32n, a), D.K.word(32n, b), D.K.word(32n, F32.Float32.add(a, b)), Nu.val.word(32n, a), Nu.val.word(32n, b), Nu.val.word(32n, F32.Float32.add(a, b)), Nu.dat.word(32n, a), Nu.dat.word(32n, b), Nu.dat.word(32n, F32.Float32.add(a, b)),
+      +t1 = F32.Float32.add(a, b)
+      Pr.two(P(o), ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, b), Ps.T.word(32n, t1), D.K.word(32n, a), D.K.word(32n, b), D.K.word(32n, t1), Nu.val.word(32n, a), Nu.val.word(32n, b), Nu.val.word(32n, t1), Nu.dat.word(32n, a), Nu.dat.word(32n, b), Nu.dat.word(32n, t1),
         Po.f32_add(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, P(o), h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, a, b))
     case F32.Flo.sub{}:
-      Pr.two(P(o), ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, b), Ps.T.word(32n, F32.Float32.sub(a, b)), D.K.word(32n, a), D.K.word(32n, b), D.K.word(32n, F32.Float32.sub(a, b)), Nu.val.word(32n, a), Nu.val.word(32n, b), Nu.val.word(32n, F32.Float32.sub(a, b)), Nu.dat.word(32n, a), Nu.dat.word(32n, b), Nu.dat.word(32n, F32.Float32.sub(a, b)),
+      +t2 = F32.Float32.sub(a, b)
+      Pr.two(P(o), ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, b), Ps.T.word(32n, t2), D.K.word(32n, a), D.K.word(32n, b), D.K.word(32n, t2), Nu.val.word(32n, a), Nu.val.word(32n, b), Nu.val.word(32n, t2), Nu.dat.word(32n, a), Nu.dat.word(32n, b), Nu.dat.word(32n, t2),
         Po.f32_sub(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, P(o), h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, a, b))
     case F32.Flo.mul{}:
-      Pr.two(P(o), ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, b), Ps.T.word(32n, F32.Float32.mul(a, b)), D.K.word(32n, a), D.K.word(32n, b), D.K.word(32n, F32.Float32.mul(a, b)), Nu.val.word(32n, a), Nu.val.word(32n, b), Nu.val.word(32n, F32.Float32.mul(a, b)), Nu.dat.word(32n, a), Nu.dat.word(32n, b), Nu.dat.word(32n, F32.Float32.mul(a, b)),
+      +t3 = F32.Float32.mul(a, b)
+      Pr.two(P(o), ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, b), Ps.T.word(32n, t3), D.K.word(32n, a), D.K.word(32n, b), D.K.word(32n, t3), Nu.val.word(32n, a), Nu.val.word(32n, b), Nu.val.word(32n, t3), Nu.dat.word(32n, a), Nu.dat.word(32n, b), Nu.dat.word(32n, t3),
         Po.f32_mul(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, P(o), h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, a, b))
     case F32.Flo.div{}:
-      Pr.two(P(o), ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, b), Ps.T.word(32n, F32.Float32.div(a, b)), D.K.word(32n, a), D.K.word(32n, b), D.K.word(32n, F32.Float32.div(a, b)), Nu.val.word(32n, a), Nu.val.word(32n, b), Nu.val.word(32n, F32.Float32.div(a, b)), Nu.dat.word(32n, a), Nu.dat.word(32n, b), Nu.dat.word(32n, F32.Float32.div(a, b)),
+      +t4 = F32.Float32.div(a, b)
+      Pr.two(P(o), ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, b), Ps.T.word(32n, t4), D.K.word(32n, a), D.K.word(32n, b), D.K.word(32n, t4), Nu.val.word(32n, a), Nu.val.word(32n, b), Nu.val.word(32n, t4), Nu.dat.word(32n, a), Nu.dat.word(32n, b), Nu.dat.word(32n, t4),
         Po.f32_div(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, P(o), h), Bk.Quan.Q1{}, {==}, Bk.Quan.Q1{}, {==}, a, b))
     case F32.Flo.sqrt{}:
-      K.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))), g)
+      Kt.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))), g)
     case F32.Flo.floor{}:
-      K.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))), g)
+      Kt.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))), g)
     case F32.Flo.ceil{}:
-      K.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))), g)
+      Kt.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))), g)
     case F32.Flo.trunc{}:
-      K.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))), g)
+      Kt.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))), g)
     case F32.Flo.convert{}:
-      K.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))), g)
+      Kt.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.li(D.K.word(32n, b), Pr.nil())), D.K.word(32n, F32.Flo.run(o, a, b))), g)
 
-def one(o: F32.Flo, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, P(o)), +a: Word(32n), g: {F32.Flo.is_two(o) == False{} : Bool}) ->
+def one(o: F32.Flo, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, P(o)), +a: Word(32n), g: Kt.No(F32.Flo.is_two(o))) ->
   Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.nil()), D.K.word(32n, F32.Flo.run(o, a, a))):
   match o:
     case F32.Flo.add{}:
-      K.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.nil()), D.K.word(32n, F32.Flo.run(o, a, a))), Equal.sym(Bool, True{}, False{}, g))
+      Kt.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.nil()), D.K.word(32n, F32.Flo.run(o, a, a))), Equal.sym(Bool, True{}, False{}, g))
     case F32.Flo.sub{}:
-      K.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.nil()), D.K.word(32n, F32.Flo.run(o, a, a))), Equal.sym(Bool, True{}, False{}, g))
+      Kt.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.nil()), D.K.word(32n, F32.Flo.run(o, a, a))), Equal.sym(Bool, True{}, False{}, g))
     case F32.Flo.mul{}:
-      K.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.nil()), D.K.word(32n, F32.Flo.run(o, a, a))), Equal.sym(Bool, True{}, False{}, g))
+      Kt.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.nil()), D.K.word(32n, F32.Flo.run(o, a, a))), Equal.sym(Bool, True{}, False{}, g))
     case F32.Flo.div{}:
-      K.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.nil()), D.K.word(32n, F32.Flo.run(o, a, a))), Equal.sym(Bool, True{}, False{}, g))
+      Kt.ff(Pr.Calls(ds, k, kf, Pr.li(D.K.word(32n, a), Pr.nil()), D.K.word(32n, F32.Flo.run(o, a, a))), Equal.sym(Bool, True{}, False{}, g))
     case F32.Flo.sqrt{}:
-      Pr.one(P(o), ds, k, kf, h, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, F32.Float32.sqrt(a)), D.K.word(32n, a), D.K.word(32n, F32.Float32.sqrt(a)), Nu.val.word(32n, a), Nu.val.word(32n, F32.Float32.sqrt(a)), Nu.dat.word(32n, a), Nu.dat.word(32n, F32.Float32.sqrt(a)),
+      +t1 = F32.Float32.sqrt(a)
+      Pr.one(P(o), ds, k, kf, h, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, t1), D.K.word(32n, a), D.K.word(32n, t1), Nu.val.word(32n, a), Nu.val.word(32n, t1), Nu.dat.word(32n, a), Nu.dat.word(32n, t1),
         Po.f32_sqrt(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, P(o), h), Bk.Quan.Q1{}, {==}, a))
     case F32.Flo.floor{}:
-      Pr.one(P(o), ds, k, kf, h, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, F32.Float32.floor(a)), D.K.word(32n, a), D.K.word(32n, F32.Float32.floor(a)), Nu.val.word(32n, a), Nu.val.word(32n, F32.Float32.floor(a)), Nu.dat.word(32n, a), Nu.dat.word(32n, F32.Float32.floor(a)),
+      +t2 = F32.Float32.floor(a)
+      Pr.one(P(o), ds, k, kf, h, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, t2), D.K.word(32n, a), D.K.word(32n, t2), Nu.val.word(32n, a), Nu.val.word(32n, t2), Nu.dat.word(32n, a), Nu.dat.word(32n, t2),
         Po.f32_floor(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, P(o), h), Bk.Quan.Q1{}, {==}, a))
     case F32.Flo.ceil{}:
-      Pr.one(P(o), ds, k, kf, h, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, F32.Float32.ceil(a)), D.K.word(32n, a), D.K.word(32n, F32.Float32.ceil(a)), Nu.val.word(32n, a), Nu.val.word(32n, F32.Float32.ceil(a)), Nu.dat.word(32n, a), Nu.dat.word(32n, F32.Float32.ceil(a)),
+      +t3 = F32.Float32.ceil(a)
+      Pr.one(P(o), ds, k, kf, h, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, t3), D.K.word(32n, a), D.K.word(32n, t3), Nu.val.word(32n, a), Nu.val.word(32n, t3), Nu.dat.word(32n, a), Nu.dat.word(32n, t3),
         Po.f32_ceil(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, P(o), h), Bk.Quan.Q1{}, {==}, a))
     case F32.Flo.trunc{}:
-      Pr.one(P(o), ds, k, kf, h, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, F32.Float32.trunc(a)), D.K.word(32n, a), D.K.word(32n, F32.Float32.trunc(a)), Nu.val.word(32n, a), Nu.val.word(32n, F32.Float32.trunc(a)), Nu.dat.word(32n, a), Nu.dat.word(32n, F32.Float32.trunc(a)),
+      +t4 = F32.Float32.trunc(a)
+      Pr.one(P(o), ds, k, kf, h, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, t4), D.K.word(32n, a), D.K.word(32n, t4), Nu.val.word(32n, a), Nu.val.word(32n, t4), Nu.dat.word(32n, a), Nu.dat.word(32n, t4),
         Po.f32_trunc(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, P(o), h), Bk.Quan.Q1{}, {==}, a))
     case F32.Flo.convert{}:
-      Pr.one(P(o), ds, k, kf, h, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, F32.Float32.convert(a)), D.K.word(32n, a), D.K.word(32n, F32.Float32.convert(a)), Nu.val.word(32n, a), Nu.val.word(32n, F32.Float32.convert(a)), Nu.dat.word(32n, a), Nu.dat.word(32n, F32.Float32.convert(a)),
+      +t5 = F32.Float32.convert(a)
+      Pr.one(P(o), ds, k, kf, h, ns => {==}, Ps.T.word(32n, a), Ps.T.word(32n, t5), D.K.word(32n, a), D.K.word(32n, t5), Nu.val.word(32n, a), Nu.val.word(32n, t5), Nu.dat.word(32n, a), Nu.dat.word(32n, t5),
         Po.f32_convert(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, P(o), h), Bk.Quan.Q1{}, {==}, a))
 
 # The numbers
 # -----------
 
-def whole(n: Nat, w: Word(n)) -> {Sd.Word.resize(n, n, w) == w : Word(n)}:
-  match n w:
-    case 0n WNil{}:
-      {==}
-    case 1n++p WCon{+b, +t}:
-      Equal.cong(Word(p), Word(1n+p), x => WCon{b, x}, Sd.Word.resize(p, p, t), t, whole(p, t))
-
 def float(+a: Word(32n)) -> {Nt.Number.float(Nt.Number.word{32n, a}) == Some{a} : Maybe<&2, Word(32n)>}:
-  Equal.cong(Word(32n), Maybe<&2, Word(32n)>, x => Some{x}, Sd.Word.resize(32n, 32n, a), a, whole(32n, a))
+  %Zsized.same(32n, a) : {Some{Sd.Word.resize(32n, 32n, a)} == Some{_} : Maybe<&2, Word(32n)>}
+  {==}
 
 def run(two: Bool, +o: F32.Flo, +a: Word(32n), +b: Word(32n), h: {F32.Flo.is_two(o) == two : Bool}) ->
   {Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, a}, Nt.Number.word{32n, b}) == Nt.Flo.number(two, o, Some{a}, Some{b}) : Maybe<&2, Nt.Number>}:
-  %h : {Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, a}, Nt.Number.word{32n, b}) == Nt.Flo.number(_, o, Some{a}, Some{b}) : Maybe<&2, Nt.Number>}
-  %float(a) : {Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, a}, Nt.Number.word{32n, b}) == Nt.Flo.number(F32.Flo.is_two(o), o, _, Some{b}) : Maybe<&2, Nt.Number>}
-  %float(b) : {Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, a}, Nt.Number.word{32n, b}) == Nt.Flo.number(F32.Flo.is_two(o), o, Nt.Number.float(Nt.Number.word{32n, a}), _) : Maybe<&2, Nt.Number>}
-  Nc.flo(o, Nt.Number.word{32n, a}, Nt.Number.word{32n, b})
+  -t4: Nt.Number = Nt.Number.word{32n, b}
+  +t2 = Nt.Number.float(Nt.Number.word{32n, a})
+  -t1 = Nt.Prim.run(Nt.Prim.f32{o}, Nt.Number.word{32n, a}, t4)
+  %h : {t1 == Nt.Flo.number(_, o, Some{a}, Some{b}) : Maybe<&2, Nt.Number>}
+  %float(a) : {t1 == Nt.Flo.number(F32.Flo.is_two(o), o, _, Some{b}) : Maybe<&2, Nt.Number>}
+  %float(b) : {t1 == Nt.Flo.number(F32.Flo.is_two(o), o, t2, _) : Maybe<&2, Nt.Number>}
+  Spl.bool(F32.Flo.is_two(o), two => (-t3 = Bool.pick(Nt.Arg, two, Nt.Arg.number{}, Nt.Arg.none{}); {Maybe.bind(&2, Nt.Arg.Of(t3), Nt.Number, Nt.Number.as(t3, t4), b2 => Nt.Flo.value(two, o, Nt.Number.word{32n, a}, b2)) == Nt.Flo.number(two, o, t2, Nt.Number.float(t4)) : Maybe<&2, Nt.Number>}), {==}, Spl.maybe(Word(32n), t2, x2 => {Nt.Flo.number(False{}, o, x2, None{}) == Nt.Flo.number(False{}, o, x2, Nt.Number.float(t4)) : Maybe<&2, Nt.Number>}, {==}, _ => {==}))

@@ -64,78 +64,11 @@ def Check.old(k: Nat) -> Nat:
     case _:
       14n
 
-def check_w5(c0: Bool, c1: Bool, c2: Bool, c3: Bool, c4: Bool) -> {Ch.Check.way(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})) == Check.old(U32.to_nat(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))) : Nat}:
-  match c0 c1 c2 c3 c4:
-    case True{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      {==}
-
 def check_way(t: U32) -> {Ch.Check.way(S.Ref.kind(t)) == Check.old(U32.to_nat(S.Ref.kind(t))) : Nat}:
   match t:
     case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      %Equal.sym(U32, S.Ref.kind(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.W(b24, b25, b26, b27, b28, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.kind_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {Ch.Check.way(_) == Check.old(U32.to_nat(_)) : Nat}
-      check_w5(b24, b25, b26, b27, b28)
+      %Equal.sym(U32, S.Ref.kind(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.w.of2(b24, b25, b26, b27, b28), B.kind_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {Ch.Check.way(_) == Check.old(U32.to_nat(_)) : Nat}
+      {\{True: \{True: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{}}} : @c02: Bool -> @c12: Bool -> @c22: Bool -> @c32: Bool -> @c42: Bool -> {Ch.Check.way(B.w.of2(c02, c12, c22, c32, c42)) == Check.old(U32.to_nat(B.w.of2(c02, c12, c22, c32, c42))) : Nat}}(b24, b25, b26, b27, b28)
 
 # Ch.Infer.way, by the kind as a Nat
 def Infer.old(k: Nat) -> Nat:
@@ -191,78 +124,11 @@ def Infer.old(k: Nat) -> Nat:
     case _:
       12n
 
-def infer_w5(c0: Bool, c1: Bool, c2: Bool, c3: Bool, c4: Bool) -> {Ch.Infer.way(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})) == Infer.old(U32.to_nat(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))) : Nat}:
-  match c0 c1 c2 c3 c4:
-    case True{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      {==}
-
 def infer_way(t: U32) -> {Ch.Infer.way(S.Ref.kind(t)) == Infer.old(U32.to_nat(S.Ref.kind(t))) : Nat}:
   match t:
     case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      %Equal.sym(U32, S.Ref.kind(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.W(b24, b25, b26, b27, b28, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.kind_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {Ch.Infer.way(_) == Infer.old(U32.to_nat(_)) : Nat}
-      infer_w5(b24, b25, b26, b27, b28)
+      %Equal.sym(U32, S.Ref.kind(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.w.of2(b24, b25, b26, b27, b28), B.kind_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {Ch.Infer.way(_) == Infer.old(U32.to_nat(_)) : Nat}
+      {\{True: \{True: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{}}} : @c02: Bool -> @c12: Bool -> @c22: Bool -> @c32: Bool -> @c42: Bool -> {Ch.Infer.way(B.w.of2(c02, c12, c22, c32, c42)) == Infer.old(U32.to_nat(B.w.of2(c02, c12, c22, c32, c42))) : Nat}}(b24, b25, b26, b27, b28)
 
 # E.At.way, by the kind as a Nat
 def At.old(k: Nat) -> Nat:
@@ -318,78 +184,11 @@ def At.old(k: Nat) -> Nat:
     case _:
       7n
 
-def at_w5(c0: Bool, c1: Bool, c2: Bool, c3: Bool, c4: Bool) -> {E.At.way(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})) == At.old(U32.to_nat(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))) : Nat}:
-  match c0 c1 c2 c3 c4:
-    case True{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      {==}
-
 def at_way(t: U32) -> {E.At.way(S.Ref.kind(t)) == At.old(U32.to_nat(S.Ref.kind(t))) : Nat}:
   match t:
     case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      %Equal.sym(U32, S.Ref.kind(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.W(b24, b25, b26, b27, b28, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.kind_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {E.At.way(_) == At.old(U32.to_nat(_)) : Nat}
-      at_w5(b24, b25, b26, b27, b28)
+      %Equal.sym(U32, S.Ref.kind(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.w.of2(b24, b25, b26, b27, b28), B.kind_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {E.At.way(_) == At.old(U32.to_nat(_)) : Nat}
+      {\{True: \{True: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{}}} : @c02: Bool -> @c12: Bool -> @c22: Bool -> @c32: Bool -> @c42: Bool -> {E.At.way(B.w.of2(c02, c12, c22, c32, c42)) == At.old(U32.to_nat(B.w.of2(c02, c12, c22, c32, c42))) : Nat}}(b24, b25, b26, b27, b28)
 
 # E.Tree.way, by the kind as a Nat
 def Tree.old(k: Nat) -> Nat:
@@ -445,78 +244,11 @@ def Tree.old(k: Nat) -> Nat:
     case _:
       5n
 
-def tree_w5(c0: Bool, c1: Bool, c2: Bool, c3: Bool, c4: Bool) -> {E.Tree.way(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})) == Tree.old(U32.to_nat(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))) : Nat}:
-  match c0 c1 c2 c3 c4:
-    case True{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      {==}
-
 def tree_way(t: U32) -> {E.Tree.way(S.Ref.kind(t)) == Tree.old(U32.to_nat(S.Ref.kind(t))) : Nat}:
   match t:
     case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      %Equal.sym(U32, S.Ref.kind(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.W(b24, b25, b26, b27, b28, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.kind_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {E.Tree.way(_) == Tree.old(U32.to_nat(_)) : Nat}
-      tree_w5(b24, b25, b26, b27, b28)
+      %Equal.sym(U32, S.Ref.kind(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.w.of2(b24, b25, b26, b27, b28), B.kind_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {E.Tree.way(_) == Tree.old(U32.to_nat(_)) : Nat}
+      {\{True: \{True: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{}}} : @c02: Bool -> @c12: Bool -> @c22: Bool -> @c32: Bool -> @c42: Bool -> {E.Tree.way(B.w.of2(c02, c12, c22, c32, c42)) == Tree.old(U32.to_nat(B.w.of2(c02, c12, c22, c32, c42))) : Nat}}(b24, b25, b26, b27, b28)
 
 # E.Shape.of, by the kind as a Nat
 def Shape.old(k: Nat) -> Nat:
@@ -572,75 +304,8 @@ def Shape.old(k: Nat) -> Nat:
     case _:
       0n
 
-def shape_w5(c0: Bool, c1: Bool, c2: Bool, c3: Bool, c4: Bool) -> {E.Shape.of(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})) == Shape.old(U32.to_nat(B.W(c0, c1, c2, c3, c4, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))) : Nat}:
-  match c0 c1 c2 c3 c4:
-    case True{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      {==}
-
 def shape_way(t: U32) -> {E.Shape.of(S.Ref.kind(t)) == Shape.old(U32.to_nat(S.Ref.kind(t))) : Nat}:
   match t:
     case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      %Equal.sym(U32, S.Ref.kind(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.W(b24, b25, b26, b27, b28, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), B.kind_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {E.Shape.of(_) == Shape.old(U32.to_nat(_)) : Nat}
-      shape_w5(b24, b25, b26, b27, b28)
+      %Equal.sym(U32, S.Ref.kind(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)), B.w.of2(b24, b25, b26, b27, b28), B.kind_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31)) : {E.Shape.of(_) == Shape.old(U32.to_nat(_)) : Nat}
+      {\{True: \{True: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{False: \{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{}}} : @c02: Bool -> @c12: Bool -> @c22: Bool -> @c32: Bool -> @c42: Bool -> {E.Shape.of(B.w.of2(c02, c12, c22, c32, c42)) == Shape.old(U32.to_nat(B.w.of2(c02, c12, c22, c32, c42))) : Nat}}(b24, b25, b26, b27, b28)

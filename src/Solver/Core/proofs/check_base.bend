@@ -20,13 +20,6 @@ import ./subst.bend as Su
 # While there are steps
 # ---------------------
 
-def may_map(-m: St.M, -P: Data, -Q: Data, f: P -> Q, p: St.May<m, P>) -> St.May<m, Q>:
-  match p:
-    case St.May.dead{_}:
-      p
-    case St.May.yes{p}:
-      St.May.yes{f(p)}
-
 def may_two(-m: St.M, -P: Data, -Q: Data, -R: Data, f: P -> Q -> R, p: St.May<m, P>, q: St.May<m, Q>) -> St.May<m, R>:
   match p q:
     case St.May.dead{_} _:
@@ -35,17 +28,6 @@ def may_two(-m: St.M, -P: Data, -Q: Data, -R: Data, f: P -> Q -> R, p: St.May<m,
       q
     case St.May.yes{p} St.May.yes{q}:
       St.May.yes{f(p, q)}
-
-def may_three(-m: St.M, -P: Data, -Q: Data, -R: Data, -V: Data, f: P -> Q -> R -> V, p: St.May<m, P>, q: St.May<m, Q>, r: St.May<m, R>) -> St.May<m, V>:
-  match p q r:
-    case St.May.dead{_} _ _:
-      p
-    case St.May.yes{_} St.May.dead{_} _:
-      q
-    case St.May.yes{_} St.May.yes{_} St.May.dead{_}:
-      r
-    case St.May.yes{p} St.May.yes{q} St.May.yes{r}:
-      St.May.yes{f(p, q, r)}
 
 # Types
 # -----

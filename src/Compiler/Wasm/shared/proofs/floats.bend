@@ -35,28 +35,11 @@ def from(-fx: Ex.Wasm.Fixed, +e: S.Env, -t: U32, -w: Word(32n), -k: Code(), -st:
     case S.Env{+labels, +results, +callers, +cs}:
       S.kept(e, k, Con{F(w), st}, ls, s, R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.from{}, t), k}, Con{S.I(U32{w}), st}, ls, s)), {==})
 
-def bits(-fx: Ex.Wasm.Fixed, +e: S.Env, -t: U32, -w: Word(32n), -k: Code(), -st: Lc.Values(), -ls: Lc.Values(), +s: Ex.Wasm.Store) ->
-  {R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.bits{}, t), k}, Con{F(w), st}, ls, s)) == S.At(e, k, Con{S.I(U32{w}), st}, ls, s) : R.Cfg}:
-  match e:
-    case S.Env{+labels, +results, +callers, +cs}:
-      S.kept(e, k, Con{S.I(U32{w}), st}, ls, s, R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.bits{}, t), k}, Con{F(w), st}, ls, s)), {==})
-
-def convert(-fx: Ex.Wasm.Fixed, +e: S.Env, -t: U32, -w: Word(32n), -k: Code(), -st: Lc.Values(), -ls: Lc.Values(), +s: Ex.Wasm.Store) ->
-  {R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.op{F32.Flo.convert{}}, t), k}, Con{S.I(U32{w}), st}, ls, s)) == S.At(e, k, Con{F(F32.Float32.convert(w)), st}, ls, s) : R.Cfg}:
-  match e:
-    case S.Env{+labels, +results, +callers, +cs}:
-      S.kept(e, k, Con{F(F32.Float32.convert(w)), st}, ls, s, R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.op{F32.Flo.convert{}}, t), k}, Con{S.I(U32{w}), st}, ls, s)), {==})
-
 # the low half of a word
 def low(-fx: Ex.Wasm.Fixed, +e: S.Env, -t: U32, +h: U32, +l: U32, -k: Code(), -st: Lc.Values(), -ls: Lc.Values(), +s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.wrap{}, t), k}, Con{S.V(H.W64(h, l)), st}, ls, s)) == S.At(e, k, Con{S.I(l), st}, ls, s) : R.Cfg}:
   %H.lo.of(h, l) : {R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.wrap{}, t), k}, Con{S.V(H.W64(h, l)), st}, ls, s)) == S.At(e, k, Con{S.I(_), st}, ls, s) : R.Cfg}
   S.wrap(fx, e, H.W64(h, l), k, st, ls, s)
-
-def nop(-fx: Ex.Wasm.Fixed, e: S.Env, -k: Code(), -st: Lc.Values(), -ls: Lc.Values(), -s: Ex.Wasm.Store) -> {R.Cfg.step(fx, S.At(e, Con{Sx.Wasm.Instr.nop{}, k}, st, ls, s)) == S.At(e, k, st, ls, s) : R.Cfg}:
-  match e:
-    case S.Env{_, _, _, _}:
-      {==}
 
 def nops(n: Nat, -fx: Ex.Wasm.Fixed, +e: S.Env, -k: Code(), -st: Lc.Values(), -ls: Lc.Values(), -s: Ex.Wasm.Store, +z: Nat) -> R.Goes(fx, S.At(e, Bl.Nops(n, k), st, ls, s), S.At(e, k, st, ls, s), Nat.add(n, z), z):
   match n:
@@ -64,36 +47,7 @@ def nops(n: Nat, -fx: Ex.Wasm.Fixed, +e: S.Env, -k: Code(), -st: Lc.Values(), -l
       R.here(fx, S.At(e, k, st, ls, s), z)
     case 1n++p:
       R.then(fx, S.At(e, Con{Sx.Wasm.Instr.nop{}, Bl.Nops(p, k)}, st, ls, s), S.At(e, Bl.Nops(p, k), st, ls, s), S.At(e, k, st, ls, s), Nat.add(p, z), z,
-        nop(fx, e, Bl.Nops(p, k), st, ls, s), nops(p, fx, e, k, st, ls, s, z))
-
-# The instruction and Canon
-# -------------------------
-
-def canon.found(+t: U32, -k: Code()) -> {Bl.After(Fo.Canon(), t, Bl.Is.code(Fo.Canon(), t, k)) == Some{k} : Maybe<&2, Code()>}:
-  %Equal.sym(Bool, U32.is_eq(t, t), True{}, Q.eq.same(t)) :
-    {Bl.After.if(_, Bl.After.if(_, Bl.After.if(_, Some{k}))) == Some{k} : Maybe<&2, Code()>}
-  {==}
-
-# a step at an instruction on floats that gives the word w
-def step(-fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +w: Word(32n), -v: Sx.Wasm.Value, +x: Sx.Wasm.Instr, +k: Code(), +st: Lc.Values(), +us: Lc.Values(), +ls: Lc.Values(), +s: Ex.Wasm.Store,
-  hw: {Bl.How.of(x, us) == Bl.How.float{w, st} : Bl.How}, hv: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == Some{v} : Maybe<&2, Sx.Wasm.Value>}) ->
-  {R.Cfg.step(fx, S.At(e, Con{x, Bl.Is.code(Fo.Canon(), t, k)}, us, ls, s)) == S.At(e, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s) : R.Cfg}:
-  match e:
-    case S.Env{+labels, +results, +callers, +cs}:
-      %Equal.sym(Bl.How, Bl.How.of(x, us), Bl.How.float{w, st}, hw) :
-        {R.Cfg.blind(Bl.Blind.instr(_, fx, x, Bl.Is.code(Fo.Canon(), t, k), labels, results, us, ls, s), s, callers, cs) == S.At(e, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s) : R.Cfg}
-      %Equal.sym(Maybe<&2, Code()>, Bl.After(Fo.Canon(), t, Bl.Is.code(Fo.Canon(), t, k)), Some{k}, canon.found(t, k)) :
-        {R.Cfg.blind(Bl.Blind.float(_, Ex.Wasm.at(Sx.Wasm.Value, ls, t), t, w, labels, results, st, ls, s), s, callers, cs) == S.At(e, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s) : R.Cfg}
-      %Equal.sym(Maybe<&2, Sx.Wasm.Value>, Ex.Wasm.at(Sx.Wasm.Value, ls, t), Some{v}, hv) :
-        {R.Cfg.blind(Bl.Blind.float(Some{k}, _, t, w, labels, results, st, ls, s), s, callers, cs) == S.At(e, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s) : R.Cfg}
-      {==}
-
-# the same, up to the end of Canon
-def ran(-fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +w: Word(32n), -v: Sx.Wasm.Value, +x: Sx.Wasm.Instr, +k: Code(), +st: Lc.Values(), +us: Lc.Values(), +ls: Lc.Values(), +s: Ex.Wasm.Store, +z: Nat,
-  hw: {Bl.How.of(x, us) == Bl.How.float{w, st} : Bl.How}, hv: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == Some{v} : Maybe<&2, Sx.Wasm.Value>}) ->
-  R.Goes(fx, S.At(e, Con{x, Bl.Is.code(Fo.Canon(), t, k)}, us, ls, s), S.At(e, k, Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s), 12n+z, z):
-  R.then(fx, S.At(e, Con{x, Bl.Is.code(Fo.Canon(), t, k)}, us, ls, s), S.At(e, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s), S.At(e, k, Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s), 11n+z, z,
-    step(fx, e, t, w, v, x, k, st, us, ls, s, hw, hv), nops(11n, fx, e, k, Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s, z))
+        {\{S.Env: _ => _ => _ => _ => {==}; \{}} : @e2: S.Env -> {R.Cfg.step(fx, S.At(e2, Con{Sx.Wasm.Instr.nop{}, Bl.Nops(p, k)}, st, ls, s)) == S.At(e2, Bl.Nops(p, k), st, ls, s) : R.Cfg}}(e), nops(p, fx, e, k, st, ls, s, z))
 
 # The code of an operation
 # ------------------------
@@ -105,14 +59,18 @@ def W(w: Word(32n)) -> Sx.Wasm.Value:
 def one(-fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +o: F32.Flo, +w: Word(32n), -v: Sx.Wasm.Value, +h: U32, +a: Word(32n), +k: Code(), +st: Lc.Values(), +us: Lc.Values(), +ls: Lc.Values(), +s: Ex.Wasm.Store, +z: Nat,
   hw: {Bl.How.of(Bl.Flo.instr(o), Con{F(a), us}) == Bl.How.float{w, st} : Bl.How}, hv: {Ex.Wasm.at(Sx.Wasm.Value, ls, t) == Some{v} : Maybe<&2, Sx.Wasm.Value>}) ->
   R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.one(o), t, k), Con{S.V(H.W64(h, U32{a})), us}, ls, s), S.At(e, k, Con{W(w), st}, Lc.put(ls, t, W(w)), s), 14n+z, z):
+  +t3 = Bl.Is.code(Fo.Canon(), t, k)
+  -t2 = Bl.Canon.value(w)
+  -t4 = Lc.put(ls, t, t2)
   +x = Bl.Flo.instr(o)
-  +k1 = {Con{x, Bl.Is.code(Fo.Canon(), t, k)} : Code()}
+  +k1 = {Con{x, t3} : Code()}
   +k2 = {Con{Bl.Is.instr(Fo.Is.from{}, t), k1} : Code()}
+  -t5 = S.At(e, k2, Con{S.I(U32{a}), us}, ls, s)
   +d = {S.At(e, k, Con{W(w), st}, Lc.put(ls, t, W(w)), s) : R.Cfg}
-  R.then(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.wrap{}, t), k2}, Con{S.V(H.W64(h, U32{a})), us}, ls, s), S.At(e, k2, Con{S.I(U32{a}), us}, ls, s), d, 13n+z, z,
+  R.then(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.wrap{}, t), k2}, Con{S.V(H.W64(h, U32{a})), us}, ls, s), t5, d, 13n+z, z,
     low(fx, e, t, h, U32{a}, k2, us, ls, s),
-    R.then(fx, S.At(e, k2, Con{S.I(U32{a}), us}, ls, s), S.At(e, k1, Con{F(a), us}, ls, s), d, 12n+z, z,
-      from(fx, e, t, a, k1, us, ls, s), ran(fx, e, t, w, v, x, k, st, Con{F(a), us}, ls, s, z, hw, hv)))
+    R.then(fx, t5, S.At(e, k1, Con{F(a), us}, ls, s), d, 12n+z, z,
+      from(fx, e, t, a, k1, us, ls, s), R.then(fx, S.At(e, Con{x, t3}, Con{F(a), us}, ls, s), S.At(e, Bl.Nops(11n, k), Con{t2, st}, t4, s), S.At(e, k, Con{t2, st}, t4, s), 11n+z, z, {\{S.Env: +labels => +results => +callers => +cs => (-t1 = S.At(S.Env{labels, results, callers, cs}, Bl.Nops(11n, k), Con{t2, st}, t4, s); (%Equal.sym(Bl.How, Bl.How.of(x, Con{F(a), us}), Bl.How.float{w, st}, hw) : {R.Cfg.blind(Bl.Blind.instr(_, fx, x, t3, labels, results, Con{F(a), us}, ls, s), s, callers, cs) == t1 : R.Cfg}; %Equal.sym(Maybe<&2, Code()>, Bl.After(Fo.Canon(), t, t3), Some{k}, (%Equal.sym(Bool, U32.is_eq(t, t), True{}, Q.eq.same(t)) : {Bl.After.if(Bool.and(_, True{}), Bl.After.if(Bool.and(_, True{}), Bl.After.if(Bool.and(_, True{}), Some{k}))) == Some{k} : Maybe<&2, Code()>}; {==})) : {R.Cfg.blind(Bl.Blind.float(_, Ex.Wasm.at(Sx.Wasm.Value, ls, t), t, w, labels, results, st, ls, s), s, callers, cs) == t1 : R.Cfg}; %Equal.sym(Maybe<&2, Sx.Wasm.Value>, Ex.Wasm.at(Sx.Wasm.Value, ls, t), Some{v}, hv) : {R.Cfg.blind(Bl.Blind.float(Some{k}, _, t, w, labels, results, st, ls, s), s, callers, cs) == t1 : R.Cfg}; {==})); \{}} : @+e2: S.Env -> {R.Cfg.step(fx, S.At(e2, Con{x, t3}, Con{F(a), us}, ls, s)) == S.At(e2, Bl.Nops(11n, k), Con{t2, st}, t4, s) : R.Cfg}}(e), nops(11n, fx, e, k, Con{t2, st}, t4, s, z))))
 
 def two(-fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +o: F32.Flo, +w: Word(32n), +h: U32, +a: Word(32n), +g: U32, +b: Word(32n), +k: Code(), +st: Lc.Values(), +ls: Lc.Values(), +s: Ex.Wasm.Store, +z: Nat,
   hw: {Bl.How.of(Bl.Flo.instr(o), Con{F(b), Con{F(a), st}}) == Bl.How.float{w, st} : Bl.How}, +ht: Lc.InLocals(t, ls)) ->
@@ -122,27 +80,34 @@ def two(-fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +o: F32.Flo, +w: Word(32n), +h: 
   +k4 = {Bl.Is.code(Fo.Flo.one(o), t, k) : Code()}
   +k3 = {Con{Bl.Is.instr(Fo.Is.get{}, t), k4} : Code()}
   +k2 = {Con{Bl.Is.instr(Fo.Is.from{}, t), k3} : Code()}
+  -t2 = S.At(e, k2, Con{S.I(U32{a}), st}, l1, s)
   +k1 = {Con{Bl.Is.instr(Fo.Is.wrap{}, t), k2} : Code()}
   +x = {S.V(H.W64(h, U32{a})) : Sx.Wasm.Value}
-  %Lc.put.put(ls, t, y, W(w)) : R.Goes(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.set{}, t), k1}, Con{y, Con{x, st}}, ls, s), S.At(e, k, Con{W(w), st}, _, s), 18n+z, z)
+  -t1 = S.At(e, Con{Bl.Is.instr(Fo.Is.set{}, t), k1}, Con{y, Con{x, st}}, ls, s)
+  %Lc.put.put(ls, t, y, W(w)) : R.Goes(fx, t1, S.At(e, k, Con{W(w), st}, _, s), 18n+z, z)
   +d = {S.At(e, k, Con{W(w), st}, Lc.put(l1, t, W(w)), s) : R.Cfg}
-  R.then(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.set{}, t), k1}, Con{y, Con{x, st}}, ls, s), S.At(e, k1, Con{x, st}, l1, s), d, 17n+z, z, S.set(fx, e, t, y, k1, Con{x, st}, ls, s),
-    R.then(fx, S.At(e, k1, Con{x, st}, l1, s), S.At(e, k2, Con{S.I(U32{a}), st}, l1, s), d, 16n+z, z, low(fx, e, t, h, U32{a}, k2, st, l1, s),
-      R.then(fx, S.At(e, k2, Con{S.I(U32{a}), st}, l1, s), S.At(e, k3, Con{F(a), st}, l1, s), d, 15n+z, z, from(fx, e, t, a, k3, st, l1, s),
+  R.then(fx, t1, S.At(e, k1, Con{x, st}, l1, s), d, 17n+z, z, S.set(fx, e, t, y, k1, Con{x, st}, ls, s),
+    R.then(fx, S.At(e, k1, Con{x, st}, l1, s), t2, d, 16n+z, z, low(fx, e, t, h, U32{a}, k2, st, l1, s),
+      R.then(fx, t2, S.At(e, k3, Con{F(a), st}, l1, s), d, 15n+z, z, from(fx, e, t, a, k3, st, l1, s),
         R.then(fx, S.At(e, k3, Con{F(a), st}, l1, s), S.At(e, k4, Con{y, Con{F(a), st}}, l1, s), d, 14n+z, z, S.get(fx, e, t, y, k4, Con{F(a), st}, l1, s, Lc.at.put(ls, t, y, ht)),
           one(fx, e, t, o, w, y, g, b, k, st, Con{F(a), st}, l1, s, z, hw, Lc.at.put(ls, t, y, ht))))))
 
 # w: the bits of the float that the number a gives
 def number(-fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +w: Word(32n), +h: U32, +a: Word(32n), +k: Code(), +st: Lc.Values(), +ls: Lc.Values(), +s: Ex.Wasm.Store, +z: Nat, hc: {F32.Float32.convert(a) == w : Word(32n)}) ->
   R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(F32.Flo.convert{}), t, k), Con{S.V(H.W64(h, U32{a})), st}, ls, s), S.At(e, k, Con{W(w), st}, Lc.put(ls, t, W(w)), s), 5n+z, z):
+  +t4 = Bl.Is.instr(Fo.Is.bits{}, t)
+  +t2 = Bl.Is.instr(Fo.Is.op{F32.Flo.convert{}}, t)
   +k4 = {Con{Sx.Wasm.Instr.local_tee{t}, k} : Code()}
   +k3 = {Con{Bl.Is.instr(Fo.Is.wide{}, t), k4} : Code()}
-  +k2 = {Con{Bl.Is.instr(Fo.Is.bits{}, t), k3} : Code()}
-  +k1 = {Con{Bl.Is.instr(Fo.Is.op{F32.Flo.convert{}}, t), k2} : Code()}
+  -t5 = S.At(e, k3, Con{S.I(U32{w}), st}, ls, s)
+  +k2 = {Con{t4, k3} : Code()}
+  -t3 = S.At(e, k2, Con{F(w), st}, ls, s)
+  +k1 = {Con{t2, k2} : Code()}
+  -t1 = S.At(e, k1, Con{S.I(U32{a}), st}, ls, s)
   +d = {S.At(e, k, Con{W(w), st}, Lc.put(ls, t, W(w)), s) : R.Cfg}
-  R.then(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.wrap{}, t), k1}, Con{S.V(H.W64(h, U32{a})), st}, ls, s), S.At(e, k1, Con{S.I(U32{a}), st}, ls, s), d, 4n+z, z, low(fx, e, t, h, U32{a}, k1, st, ls, s),
-    R.then(fx, S.At(e, k1, Con{S.I(U32{a}), st}, ls, s), S.At(e, k2, Con{F(w), st}, ls, s), d, 3n+z, z,
-        (%hc : {R.Cfg.step(fx, S.At(e, k1, Con{S.I(U32{a}), st}, ls, s)) == S.At(e, k2, Con{F(_), st}, ls, s) : R.Cfg}; convert(fx, e, t, a, k2, st, ls, s) : {R.Cfg.step(fx, S.At(e, k1, Con{S.I(U32{a}), st}, ls, s)) == S.At(e, k2, Con{F(w), st}, ls, s) : R.Cfg}),
-      R.then(fx, S.At(e, k2, Con{F(w), st}, ls, s), S.At(e, k3, Con{S.I(U32{w}), st}, ls, s), d, 2n+z, z, bits(fx, e, t, w, k3, st, ls, s),
-        R.then(fx, S.At(e, k3, Con{S.I(U32{w}), st}, ls, s), S.At(e, k4, Con{W(w), st}, ls, s), d, 1n+z, z, S.extend(fx, e, U32{w}, k4, st, ls, s),
+  R.then(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.wrap{}, t), k1}, Con{S.V(H.W64(h, U32{a})), st}, ls, s), t1, d, 4n+z, z, low(fx, e, t, h, U32{a}, k1, st, ls, s),
+    R.then(fx, t1, t3, d, 3n+z, z,
+        (%hc : {R.Cfg.step(fx, t1) == S.At(e, k2, Con{F(_), st}, ls, s) : R.Cfg}; {\{S.Env: +labels2 => +results2 => +callers2 => +cs2 => S.kept(S.Env{labels2, results2, callers2, cs2}, k2, Con{F(F32.Float32.convert(a)), st}, ls, s, R.Cfg.step(fx, S.At(S.Env{labels2, results2, callers2, cs2}, Con{t2, k2}, Con{S.I(U32{a}), st}, ls, s)), {==}); \{}} : @+e3: S.Env -> {R.Cfg.step(fx, S.At(e3, Con{t2, k2}, Con{S.I(U32{a}), st}, ls, s)) == S.At(e3, k2, Con{F(F32.Float32.convert(a)), st}, ls, s) : R.Cfg}}(e) : {R.Cfg.step(fx, t1) == t3 : R.Cfg}),
+      R.then(fx, t3, t5, d, 2n+z, z, {\{S.Env: +labels => +results => +callers => +cs => S.kept(S.Env{labels, results, callers, cs}, k3, Con{S.I(U32{w}), st}, ls, s, R.Cfg.step(fx, S.At(S.Env{labels, results, callers, cs}, Con{t4, k3}, Con{F(w), st}, ls, s)), {==}); \{}} : @+e2: S.Env -> {R.Cfg.step(fx, S.At(e2, Con{t4, k3}, Con{F(w), st}, ls, s)) == S.At(e2, k3, Con{S.I(U32{w}), st}, ls, s) : R.Cfg}}(e),
+        R.then(fx, t5, S.At(e, k4, Con{W(w), st}, ls, s), d, 1n+z, z, S.extend(fx, e, U32{w}, k4, st, ls, s),
           R.one(fx, S.At(e, k4, Con{W(w), st}, ls, s), d, z, S.tee(fx, e, t, W(w), k, st, ls, s))))))

@@ -11,14 +11,15 @@ import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./arr_spec.bend as A
+import ../../../Shared/proofs/kit.bend as K
 
 # the word v is no array, or it stands for a part of one of ds
 def Fine(+ds: List<&2, A.Blk>, +v: Nt.Wd) -> Data:
-  Sp.Alt({Sp.Wd.is_arr(v) == False{} : Bool}, Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Bool, u => Hp.Ex(Sp.Tree, z => Sp.And({v == Nt.Wd.arr{a, s, k, u} : Nt.Wd}, A.Arr(ds, a, s, k, z))))))))
+  Sp.Alt(K.No(Sp.Wd.is_arr(v)), Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Bool, u => Hp.Ex(Sp.Tree, z => Sp.And({v == Nt.Wd.arr{a, s, k, u} : Nt.Wd}, A.Arr(ds, a, s, k, z))))))))
 
 # the word v is no array and w is v, or v stands in ds for what w stands for in es
 def Same(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +v: Nt.Wd, +w: Nt.Wd) -> Data:
-  Sp.Alt(Sp.And({Sp.Wd.is_arr(v) == False{} : Bool}, {w == v : Nt.Wd}), Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Nat, c => Hp.Ex(Nat, j => Hp.Ex(Bool, u => Hp.Ex(Bool, u2 => Hp.Ex(Sp.Tree, z =>
+  Sp.Alt(Sp.And(K.No(Sp.Wd.is_arr(v)), {w == v : Nt.Wd}), Hp.Ex(Nat, a => Hp.Ex(Nat, s => Hp.Ex(Nat, k => Hp.Ex(Nat, c => Hp.Ex(Nat, j => Hp.Ex(Bool, u => Hp.Ex(Bool, u2 => Hp.Ex(Sp.Tree, z =>
     Sp.And({v == Nt.Wd.arr{a, s, k, u} : Nt.Wd}, Sp.And({w == Nt.Wd.arr{c, j, k, u2} : Nt.Wd}, Sp.And(A.Arr(ds, a, s, k, z), A.Arr(es, c, j, k, z)))))))))))))
 
 # each word of an array in the tree stands for a part of an array of ds
@@ -105,7 +106,7 @@ def Turned.is(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +ds: List<&2, A.Blk>, +xs: Sp
       Hp.Ex(Sp.Tree, ys => Sp.And(Hp.Live(y, q, max, r, g, new, old), Sp.And(Sp.Holds.all(ys, m, new, old, ws),
         Sp.And({List.length(&2, Nt.Wd, ws) == n : Nat}, Sp.And(Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), max, ds, xs, ys), Sp.Regs.room(r, a))))))
     case Hp.Turned.full{_}:
-      {Hp.Lim.is_none(q) == True{} : Bool}
+      K.Yes(Hp.Lim.is_none(q))
 
 # LAW: a function that takes 1 + a words for cells runs its code c with room for them,
 # at once or after a collection, which takes k <= 2 steps for the calls
@@ -180,7 +181,7 @@ def Input.is(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +ds: List<&2, A.Blk>, +x: Sp.
       Hp.Ex(Sp.Tree, z => Sp.And(Hp.Live(y, q, max, r, g, new, old), Sp.And(Sp.Holds(z, m, new, old, Sp.Regs.next(r)), Sp.And({ws == [Nt.Wd.adr{a}] : List<&2, Nt.Wd>},
         Sp.And({Hp.Mem.words(Nt.Byte.words(b), m, a) == Nt.Bytes.words(bs) : List<&2, Nt.Wd>}, Sp.And(Sp.Regs.room(r, Nat.add(b, b)), Sp.And(Sp.Le(Nat.add(Nt.Byte.words(b), a), Sp.Regs.hp(r)), Sp.And(Flat.kept(Nt.Mem.get(m, Nt.Flat.at()), max, ds, x, z), Sp.Le(Nat.add(2n, Rt.Bottom.frame()), a)))))))))
     case Hp.Turned.full{_}:
-      {Hp.Lim.is_none(q) == True{} : Bool}
+      K.Yes(Hp.Lim.is_none(q))
 
 # LAW: a turn starts with the host's input: Rt.alloc gives an address a and the state t,
 # and the host writes its bytes bs there; or Rt.alloc gives none
@@ -203,7 +204,7 @@ law input:
   for +holds: Sp.Holds(x, m, new, old, Sp.Regs.next(r))
   for +valid: Valid(x, ds)
   for +bs: List<&2, Word(8n)>
-  for +fits: {Nt.Nat.fits(List.length(&2, Word(8n), bs)) == True{} : Bool}
+  for +fits: K.Yes(Nt.Nat.fits(List.length(&2, Word(8n), bs)))
   for +asks: Sp.Lim.asks(q, x, Sp.Alloc.words(List.length(&2, Word(8n), bs)))
   exs e: Hp.Turned
   exs a: Nat

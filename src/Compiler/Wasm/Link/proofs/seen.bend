@@ -25,7 +25,7 @@ def Test.is_kind(o: Nt.Test) -> Bool:
     case _:
       True{}
 
-def raw.no(o: Nt.Test) -> {Nt.Test.is_ok(o, Nt.Sort.raw{}) == False{} : Bool}:
+def raw.no(o: Nt.Test) -> K.No(Nt.Test.is_ok(o, Nt.Sort.raw{})):
   match o:
     case Nt.Test.eq{}:
       {==}
@@ -82,12 +82,12 @@ def raw.no(o: Nt.Test) -> {Nt.Test.is_ok(o, Nt.Sort.raw{}) == False{} : Bool}:
     case Nt.Test.unique{}:
       {==}
 
-def other.no(o: Nt.Test, h: {Test.is_kind(o) == True{} : Bool}) -> {Nt.Test.is_ok(o, Nt.Sort.other{}) == False{} : Bool}:
+def other.no(o: Nt.Test, h: K.Yes(Test.is_kind(o))) -> K.No(Nt.Test.is_ok(o, Nt.Sort.other{})):
   match o:
     case Nt.Test.eq{}:
-      K.ff({Nt.Test.is_ok(o, Nt.Sort.other{}) == False{} : Bool}, h)
+      K.ff(K.No(Nt.Test.is_ok(o, Nt.Sort.other{})), h)
     case Nt.Test.lt{}:
-      K.ff({Nt.Test.is_ok(o, Nt.Sort.other{}) == False{} : Bool}, h)
+      K.ff(K.No(Nt.Test.is_ok(o, Nt.Sort.other{})), h)
     case Nt.Test.is_ctor{}:
       {==}
     case Nt.Test.ctor{_}:
@@ -119,7 +119,7 @@ def other.no(o: Nt.Test, h: {Test.is_kind(o) == True{} : Bool}) -> {Nt.Test.is_o
     case Nt.Test.con{}:
       {==}
     case Nt.Test.none{}:
-      K.ff({Nt.Test.is_ok(o, Nt.Sort.other{}) == False{} : Bool}, h)
+      K.ff(K.No(Nt.Test.is_ok(o, Nt.Sort.other{})), h)
     case Nt.Test.small{}:
       {==}
     case Nt.Test.bits{}:
@@ -139,7 +139,7 @@ def other.no(o: Nt.Test, h: {Test.is_kind(o) == True{} : Bool}) -> {Nt.Test.is_o
     case Nt.Test.unique{}:
       {==}
 
-def not_ok(-G: Type, b: Bool, -r: Maybe<&2, Bool>, -c: Bool, h: {b == False{} : Bool}, e: {Nt.Test.run.if(b, r) == Some{c} : Maybe<&2, Bool>}) -> G:
+def not_ok(-G: Type, b: Bool, -r: Maybe<&2, Bool>, -c: Bool, h: K.No(b), e: {Nt.Test.run.if(b, r) == Some{c} : Maybe<&2, Bool>}) -> G:
   match b:
     case True{}:
       K.ft(G, h)
@@ -192,7 +192,7 @@ def whole(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +b:
     case Nt.Wd.arr{_, _, _, _}:
       r
 
-def tagged(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +b: Bool, +h: {Test.is_kind(o) == True{} : Bool}, e: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Lk.Wd.is_tagged(x) == True{} : Bool}:
+def tagged(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +b: Bool, +h: K.Yes(Test.is_kind(o)), e: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>}) -> K.Yes(Lk.Wd.is_tagged(x)):
   match x:
     case Nt.Wd.ptr{_, _, _, _}:
       {==}
@@ -225,15 +225,15 @@ def tagged(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +b: Bool, +h: {Test.is_kind(o) == T
     case Nt.Wd.fwd{_}:
       {==}
     case Nt.Wd.adr{+a}:
-      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, x, y), b, other.no(o, h), e)
+      not_ok(K.Yes(False{}), Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, x, y), b, other.no(o, h), e)
     case Nt.Wd.num{+c}:
-      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, x, y), b, other.no(o, h), e)
+      not_ok(K.Yes(False{}), Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, x, y), b, other.no(o, h), e)
     case Nt.Wd.slot{+a, +c}:
-      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, x, y), b, other.no(o, h), e)
+      not_ok(K.Yes(False{}), Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, x, y), b, other.no(o, h), e)
     case Nt.Wd.raw{+bs}:
-      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, x, y), b, raw.no(o), e)
+      not_ok(K.Yes(False{}), Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, x, y), b, raw.no(o), e)
     case Nt.Wd.flat{+ws, +pg}:
-      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, x, y), b, raw.no(o), e)
+      not_ok(K.Yes(False{}), Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, x, y), b, raw.no(o), e)
     case Nt.Wd.arr{_, _, _, _}:
       {==}
 
@@ -244,14 +244,15 @@ def Whole.ok(-n: Nu.Nums, -x: Nt.Wd, -hx: U32, -lx: U32, w: Re.Whole(n, x, hx, l
   (a, _) = w
   a
 
-def kind(+n: Nu.Nums, +x: Nt.Wd, +hx: U32, -lx: U32, +m: Nu.Made(n), w: Re.Whole(n, x, hx, lx), +t: {Lk.Wd.is_tagged(x) == True{} : Bool}) -> {U32.shrn(hx, 7n) == Lk.Wd.kind(n, x) : U32}:
+def kind(+n: Nu.Nums, +x: Nt.Wd, +hx: U32, -lx: U32, +m: Nu.Made(n), w: Re.Whole(n, x, hx, lx), +t: K.Yes(Lk.Wd.is_tagged(x))) -> {U32.shrn(hx, 7n) == Lk.Wd.kind(n, x) : U32}:
   (+k, r) = w
   (eh, _) = r
   %Equal.sym(U32, hx, Re.Hi(n, x), eh) : {U32.shrn(_, 7n) == Lk.Wd.kind(n, x) : U32}
-  %Equal.sym(U32, Re.Hi(n, x), Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)), Lk.hi(x, n, t)) : {U32.shrn(_, 7n) == Lk.Wd.kind(n, x) : U32}
+  %Equal.sym(U32, Re.Hi(n, x), Lk.hi.kind(n, x), Lk.hi(x, n, t)) : {U32.shrn(_, 7n) == Lk.Wd.kind(n, x) : U32}
   Tg.kind(Lk.Wd.kind(n, x), Lk.Wd.flags(x), Lk.few(x, n, m, k), Lk.seven(x, n, k))
 
-def high(+n: Nu.Nums, +x: Nt.Wd, +hx: U32, -lx: U32, w: Re.Whole(n, x, hx, lx), +t: {Lk.Wd.is_tagged(x) == True{} : Bool}) -> {hx == Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)) : U32}:
+def high(+n: Nu.Nums, +x: Nt.Wd, +hx: U32, -lx: U32, w: Re.Whole(n, x, hx, lx), +t: K.Yes(Lk.Wd.is_tagged(x))) -> {hx == Lk.hi.kind(n, x) : U32}:
   (_, r) = w
   (eh, _) = r
-  Equal.trans(U32, hx, Re.Hi(n, x), Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)), eh, Lk.hi(x, n, t))
+  %Lk.hi(x, n, t) : {hx == _ : U32}
+  eh

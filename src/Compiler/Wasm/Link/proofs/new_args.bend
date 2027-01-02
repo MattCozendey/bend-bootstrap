@@ -34,7 +34,8 @@ def Off(i: Nat) -> U32:
   U32.from_nat(Q.times2(3n, i))
 
 def off.next(+i: Nat) -> {U32.add(Off(i), 8) == Off(1n+i) : U32}:
-  Equal.trans(U32, U32.add(U.U(Q.times2(3n, i)), U.U(8n)), U.U(Nat.add(Q.times2(3n, i), 8n)), U.U(Nat.add(8n, Q.times2(3n, i))), U.add(Q.times2(3n, i), 8n), Equal.cong(Nat, U32, x => U.U(x), Nat.add(Q.times2(3n, i), 8n), Nat.add(8n, Q.times2(3n, i)), K.add.comm(Q.times2(3n, i), 8n)))
+  %K.add.comm(Q.times2(3n, i), 8n) : {U32.add(U.U(Q.times2(3n, i)), U.U(8n)) == U.U(_) : U32}
+  U.add(Q.times2(3n, i), 8n)
 
 # The words on the stack
 # ----------------------
@@ -51,42 +52,16 @@ def Pairs(xs: Pc.Els(), +u: U32, st: Pc.Els()) -> Pc.Els():
 def Args(+es: List<&2, Nt.Exp>, +p: Pc.Pl, +j: U32, +hp: Em.Hp, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +us: Sa.Wds(), +a: Nat) -> Data:
   Sigma<&2, &2, Pc.Els(), xs => K.P2(Nm.Fit(Pc.Pl.n(p), es, us, xs), Pc.Runs(p, Em.Args.put(es, j, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, ps, Pairs(xs, Op.Al(a), st)))>
 
-def args.last(+e: Nt.Exp, +rest: List<&2, Nt.Exp>, +w: Nt.Wd, +vs: Sa.Wds(), +p: Pc.Pl, +j: U32, +hp: Em.Hp, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +a: Nat, +hi: U32, +lo: U32, +h2: U32, +l2: U32, ri: Re.Is(Pc.Pl.n(p), w, hi, lo), to: Pc.To(p, Em.Args.put(Con{e, rest}, j, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Op.Al(a)}, st}}, h2, l2),
-  b: Args(rest, p, j, hp, ps, Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Op.Al(a)}, st}}, h2, l2, vs, a)) -> Args(Con{e, rest}, p, j, hp, ps, st, h, l, Con{w, vs}, a):
-  (+xr, b1) = b
-  (row, runs) = b1
-  (Con{Fg.El.w{hi, lo}, xr}, ((ri, row), Pc.then.of(p, Em.Args.put(Con{e, rest}, j, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Op.Al(a)}, st}}, h2, l2, ps, Pairs(xr, Op.Al(a), Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Op.Al(a)}, st}}), to, runs)))
-
-# the address, then the word of e
-def args.then(+e: Nt.Exp, +rest: List<&2, Nt.Exp>, +w: Nt.Wd, +vs: Sa.Wds(), +p: Pc.Pl, +j: U32, +hp: Em.Hp, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +a: Nat, +h1: U32, +l1: U32, before: Pc.To(p, Em.Args.put(Con{e, rest}, j, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps)), Con{Fg.El.u{Op.Al(a)}, st}, h1, l1), g: Sr.Gets(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps)), Con{Fg.El.u{Op.Al(a)}, st}, h1, l1, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.u{Op.Al(a)}, st}, w),
-  ih: @+st2: Pc.Els() -> @+h2: U32 -> @+l2: U32 -> Args(rest, p, j, hp, ps, st2, h2, l2, vs, a)) -> Args(Con{e, rest}, p, j, hp, ps, st, h, l, Con{w, vs}, a):
-  (+hi, g1) = g
-  (+lo, g2) = g1
-  (ri, g3) = g2
-  (+h2, g4) = g3
-  (+l2, to) = g4
-  args.last(e, rest, w, vs, p, j, hp, ps, st, h, l, a, hi, lo, h2, l2, ri, Pc.to.then(p, Em.Args.put(Con{e, rest}, j, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps)), Con{Fg.El.u{Op.Al(a)}, st}, h1, l1, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Op.Al(a)}, st}}, h2, l2, before, to), ih(Con{Fg.El.w{hi, lo}, Con{Fg.El.u{Op.Al(a)}, st}}, h2, l2))
-
-def args.con(+e: Nt.Exp, +rest: List<&2, Nt.Exp>, +p: Pc.Pl, +j: U32, +hp: Em.Hp, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +us: Sa.Wds(), +a: Nat, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Sa.Wds()>, +r: Pc.Ready(p), q: Sigma<&2, &2, Nt.Wd, w => Sigma<&2, &2, Sa.Wds(), vs => K.P2({x0 == Some{w} : Maybe<&2, Nt.Wd>}, K.P2({y0 == Some{vs} : Maybe<&2, Sa.Wds()>}, {Con{w, vs} == us : Sa.Wds()}))>>, b: Pc.Runs(p, Em.Args.put(Con{e, rest}, j, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, Em.Put.wrap(Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps))), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}),
-  g: @+w: Nt.Wd -> @ew: {x0 == Some{w} : Maybe<&2, Nt.Wd>} -> @+h1: U32 -> @+l1: U32 -> Sr.Gets(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps)), Con{Fg.El.u{Op.Al(a)}, st}, h1, l1, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.u{Op.Al(a)}, st}, w),
-  ih: @+vs: Sa.Wds() -> @ev: {y0 == Some{vs} : Maybe<&2, Sa.Wds()>} -> @+st2: Pc.Els() -> @+h2: U32 -> @+l2: U32 -> Args(rest, p, j, hp, ps, st2, h2, l2, vs, a)) -> Args(Con{e, rest}, p, j, hp, ps, st, h, l, us, a):
-  (+w, q1) = q
-  (+vs, q2) = q1
-  (ea, q3) = q2
-  (eb, c) = q3
-  (+h1, b1) = b
-  (+l1, to) = b1
-  %c : Args(Con{e, rest}, p, j, hp, ps, st, h, l, _, a)
-  args.then(e, rest, w, vs, p, j, hp, ps, st, h, l, a, h1, l1,
-    Pc.to.then(p, Em.Args.put(Con{e, rest}, j, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, Em.Put.wrap(Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps))), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h1, l1, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps)), Con{Fg.El.u{Op.Al(a)}, st}, h1, l1, to, Pa.frag(p, Em.Put.wrap(Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps))), Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps)), [Fg.Fr.as{C.As.op{C.Op.wrap{}}}], Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h1, l1, Con{Fg.El.u{Op.Al(a)}, st}, h1, l1, r, {==}, {==})), g(w, ea, h1, l1), ih(vs, eb))
-
-def args(es: List<&2, Nt.Exp>, +p: Pc.Pl, +j: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +us: Sa.Wds(), +a: Nat, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +at: Sa.At(Pc.Pl.ls(p), U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), U32.to_nat(j)) == False{} : Bool}, +g: Wl.Exps.labs(es, Pc.Pl.n(p)), +v: {Nt.Exp.all_valid(es, Sa.Len(ws)) == True{} : Bool},
+def args(es: List<&2, Nt.Exp>, +p: Pc.Pl, +j: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +us: Sa.Wds(), +a: Nat, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +at: Sa.At(Pc.Pl.ls(p), U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: K.No(Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), U32.to_nat(j))), +g: Wl.Exps.labs(es, Pc.Pl.n(p)), +v: K.Yes(Sa.all_valid.Len(es, ws)),
   +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Args(es, p, j, hp, ps, st, h, l, us, a):
   match es:
     case Nil{}:
       %K.some.inj(Sa.Wds(), es, us, eu) : Args(es, p, j, hp, ps, st, h, l, _, a)
       (es, (Unit{}, Pc.none(p, ps, st, h, l)))
     case Con{+e, +rest}:
-      args.con(e, rest, p, j, hp, ps, st, h, l, us, a, Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), r, Ie.cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu), Sr.get.reg(p, j, Em.Put.wrap(Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps))), st, h, l, Op.Ah(a), Op.Al(a), ap, at),
-        w => ew => h1 => l1 => Se.exp(e, p, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.u{Op.Al(a)}, st}, h1, l1, w, r, md, hp, ws, m, gs, pages, few, s, K.p2.fst(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.l(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(rest, Sa.Len(ws)), v), ew),
-        vs => ev => st2 => h2 => l2 => args(rest, p, j, ps, st2, h2, l2, vs, a, r, md, hp, ws, m, gs, pages, few, s, at, ap, K.p2.snd(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.r(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(rest, Sa.Len(ws)), v), ev))
+      +t4: Fg.El = Fg.El.u{Op.Al(a)}
+      +t3 = Em.Args.put(Con{e, rest}, j, Em.At{Pc.Pl.t(p), hp}, ps)
+      +t2 = Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps)
+      +t1 = Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, t2)
+      +t7 = Em.Put.wrap(t1)
+      {\{Tuple: +w2 => \{Tuple: +vs2 => (-t5 = Args(Con{e, rest}, p, j, hp, ps, st, h, l, Con{w2, vs2}, a); \{Tuple: ea => \{Tuple: eb => c => \{Tuple: +h12 => \{Tuple: +l12 => to => (%c : Args(Con{e, rest}, p, j, hp, ps, st, h, l, _, a); {\{Tuple: +hi => \{Tuple: +lo => (+t6: Fg.El = Fg.El.w{hi, lo}; \{Tuple: ri => \{Tuple: +h22 => \{Tuple: +l22 => to2 => {\{Tuple: +xr => \{Tuple: row => runs => (Con{t6, xr}, ((ri, row), Pc.then.of(p, t3, st, h, l, t2, Con{t6, Con{t4, st}}, h22, l22, ps, Pairs(xr, Op.Al(a), Con{t6, Con{t4, st}}), Pc.to.then(p, t3, st, h, l, t1, Con{t4, st}, h12, l12, t2, Con{t6, Con{t4, st}}, h22, l22, Pc.to.then(p, t3, st, h, l, t7, Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h12, l12, t1, Con{t4, st}, h12, l12, to, Pa.frag(p, t7, t1, [Fg.as.wrap()], Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h12, l12, Con{t4, st}, h12, l12, r, {==}, {==})), to2), runs))); \{}}; \{}} : @b2: Args(rest, p, j, hp, ps, Con{t6, Con{t4, st}}, h22, l22, vs2, a) -> t5}(args(rest, p, j, ps, Con{t6, Con{t4, st}}, h22, l22, vs2, a, r, md, hp, ws, m, gs, pages, few, s, at, ap, K.p2.snd(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.r(Sa.is_valid.Len(e, ws), Sa.all_valid.Len(rest, ws), v), eb)); \{}}; \{}}; \{}}); \{}}; \{}} : @g5: Sr.Gets(p, t1, Con{t4, st}, h12, l12, t2, Con{t4, st}, w2) -> t5}(Se.exp(e, p, t2, Con{t4, st}, h12, l12, w2, r, md, hp, ws, m, gs, pages, few, s, K.p2.fst(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.l(Sa.is_valid.Len(e, ws), Sa.all_valid.Len(rest, ws), v), ea))); \{}}; \{}}; \{}}; \{}}); \{}}; \{}} : @q4: Sigma<&2, &2, Nt.Wd, w3 => Sigma<&2, &2, Sa.Wds(), vs3 => K.P2({Nt.Exp.run(e, ws, m, gs, pages) == Some{w3} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Exp.runs(rest, ws, m, gs, pages) == Some{vs3} : Maybe<&2, Sa.Wds()>}, {Con{w3, vs3} == us : Sa.Wds()}))>> -> @b3: Pc.Runs(p, t3, st, h, l, t7, Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}) -> Args(Con{e, rest}, p, j, hp, ps, st, h, l, us, a)}(Ie.cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu), Sr.get.reg(p, j, t7, st, h, l, Op.Ah(a), Op.Al(a), ap, at))

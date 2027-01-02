@@ -10,6 +10,8 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../Names/proof.bend as Np
 import ../../../Shared/proofs/lin.bend as L
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/divide.bend as Dv
 
 def Key() -> Data:
   List<&2, Word(8n)>
@@ -20,15 +22,8 @@ def Keys() -> Data:
 # Names in a list
 # ---------------
 
-def has(xs: Keys(), +k: Key()) -> Bool:
-  match xs:
-    case Nil{}:
-      False{}
-    case Con{x, rest}:
-      Bool.or(Sd.Name.is_eq(x, k), has(rest, k))
-
 def In(xs: Keys(), +k: Key()) -> Data:
-  {has(xs, k) == True{} : Bool}
+  K.Yes(Sd.Names.has(xs, k))
 
 # each name of ys is in xs
 def Sub(ys: Keys(), +xs: Keys()) -> Data:
@@ -38,18 +33,8 @@ def Sub(ys: Keys(), +xs: Keys()) -> Data:
     case Con{+y, rest}:
       K.P2(In(xs, y), Sub(rest, xs))
 
-def or.r(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def in.more(+x: Key(), +xs: Keys(), +k: Key(), h: In(xs, k)) -> In(Con{x, xs}, k):
-  or.r(Sd.Name.is_eq(x, k), has(xs, k), h)
-
 def in.first(+x: Key(), -xs: Keys()) -> In(Con{x, xs}, x):
-  %Equal.sym(Bool, Sd.Name.is_eq(x, x), True{}, Np.name.refl(x)) : {Bool.or(_, has(xs, x)) == True{} : Bool}
+  %Equal.sym(Bool, Sd.Name.is_eq(x, x), True{}, Np.name.refl(x)) : K.Yes(Bool.or(_, Sd.Names.has(xs, x)))
   {==}
 
 def sub.more(ys: Keys(), +x: Key(), +xs: Keys(), h: Sub(ys, xs)) -> Sub(ys, Con{x, xs}):
@@ -58,7 +43,7 @@ def sub.more(ys: Keys(), +x: Key(), +xs: Keys(), h: Sub(ys, xs)) -> Sub(ys, Con{
       Unit{}
     case Con{+y, +rest}:
       (a, b) = h
-      (in.more(x, xs, y, a), sub.more(rest, x, xs, b))
+      (Bo.or.r(Sd.Name.is_eq(x, y), Sd.Names.has(xs, y), a), sub.more(rest, x, xs, b))
 
 def sub.refl(xs: Keys()) -> Sub(xs, xs):
   match xs:
@@ -70,29 +55,12 @@ def sub.refl(xs: Keys()) -> Sub(xs, xs):
 # Entries that a table has
 # ------------------------
 
-def One(b: Bool) -> Nat:
-  match b:
-    case True{}:
-      1n
-    case False{}:
-      0n
-
-def one.most(b: Bool) -> {Nat.is_le(One(b), 1n) == True{} : Bool}:
+def one.most(b: Bool) -> K.Yes(Nat.is_le(Dv.one(b), 1n)):
   match b:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def one.true(b: Bool, -c: Bool, e: {c == True{} : Bool}) -> {Nat.is_le(One(b), One(c)) == True{} : Bool}:
-  %Equal.sym(Bool, c, True{}, e) : {Nat.is_le(One(b), One(_)) == True{} : Bool}
-  one.most(b)
-
-def later(+a: Nat, +a2: Nat, +b: Nat, +b2: Nat, h: {Nat.is_le(a, a2) == True{} : Bool}, g: {Nat.is_le(1n+b, b2) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, b), Nat.add(a2, b2)) == True{} : Bool}:
-  L.le([a, a2, b, b2], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{1n}, L.V{3n}}, (h, (g, {==})))
-
-def size.lo(+a: Nat, +a2: Nat, +b: Nat, h: {Nat.is_le(a2, 1n+a) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a2, b), 2n+Nat.add(a, b)) == True{} : Bool}:
-  L.le([a, a2, b], [L.F{L.V{1n}, L.P{L.C{1n}, L.V{0n}}}], L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, (h, {==}))
-
-def size.hi(+a: Nat, +b: Nat, +b2: Nat, h: {Nat.is_le(b2, 1n+b) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, b2), 2n+Nat.add(a, b)) == True{} : Bool}:
-  L.le([a, b, b2], [L.F{L.V{2n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, (h, {==}))
+def later(+a: Nat, +a2: Nat, +b: Nat, +b2: Nat, h: K.Yes(Nat.is_le(a, a2)), g: K.Yes(Nat.is_le(1n+b, b2))) -> K.Yes(Nat.is_le(1n+Nat.add(a, b), Nat.add(a2, b2))):
+  L.le([a, a2, b, b2], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], L.p.C12(), L.P{L.V{1n}, L.V{3n}}, (h, (g, {==})))

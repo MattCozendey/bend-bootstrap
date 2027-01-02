@@ -17,6 +17,7 @@ import ../impl.bend as En
 import ../spec.bend as Sp
 import ./moves.bend as Mv
 import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ./terms.bend as Te
 
 type Op is Data:
   Op.move{m: Mv.Move}
@@ -42,6 +43,10 @@ def Seed.runtime(n: Seed) -> Ob.Obj:
     case Seed{_, rt}:
       rt
 
+def build.runtime(+n: Seed, bk: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  Bui.Book.build(Seed.runtime(n), Seed.fuel(n), bk)
+
+
 def Got.state(g: Bui.Got<En.Engine>) -> En.Engine:
   match g:
     case Bui.Got{_, st}:
@@ -58,6 +63,18 @@ def run(h: Ops(), +n: Seed) -> En.Engine:
       Got.state(En.Engine.made(run(rest, n), s, k))
     case Con{Op.last{pl, la}, rest}:
       En.Engine.linked(En.Engine.with(run(rest, n), la), pl)
+
+def found.known(h: Ops(), n: Seed) -> Bool:
+  Bd.Known.found(En.Engine.known(run(h, n)))
+
+
+def with.run(g: Ops(), n: Seed, la: En.Last) -> En.Engine:
+  En.Engine.with(run(g, n), la)
+
+
+def compile.run(h: Ops(), n: Seed) -> En.Compiled:
+  En.Engine.compile(run(h, n))
+
 
 # the book that it has then
 def book(h: Ops()) -> List<&2, Bk.Def>:
@@ -103,6 +120,18 @@ def Same(+ds: List<&2, Bk.Def>, +h: Ops()) -> Data:
 # what a fresh compile of ds knows, with the fuel f
 def Fresh(f: Nat, +ds: List<&2, Bk.Def>) -> Bd.Known:
   Bd.Known.of(f, ds)
+
+def first.module(+rt: Ob.Obj, +ds: List<&2, Bk.Def>) -> List<&2, Word(8n)>:
+  Bd.Module.first(Bui.Book.module(rt, Bd.Defs.of(ds), Fresh(0n, ds)), v => Te.module.memory(rt))
+
+
+def module.of(rt: Ob.Obj, +ds: List<&2, Bk.Def>, f: Nat) -> Maybe<&2, List<&2, Word(8n)>>:
+  Bui.Book.module(rt, Bd.Defs.of(ds), Fresh(f, ds))
+
+
+def module.runtime(+n: Seed, +ds: List<&2, Bk.Def>) -> Maybe<&2, List<&2, Word(8n)>>:
+  Bui.Book.module(Seed.runtime(n), Bd.Defs.of(ds), Fresh(Seed.fuel(n), ds))
+
 
 def Fresh.book(f: Nat, +ds: List<&2, Bk.Def>) -> Bd.Book:
   Bd.Book{Bd.Defs.of(ds), Fresh(f, ds)}

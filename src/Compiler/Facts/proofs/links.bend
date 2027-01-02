@@ -9,6 +9,10 @@ import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../impl.bend as F
+import ../../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
+import ../../../Incremental/Engine/proofs/terms.bend as Te2
+import ../../../Demand/terms.bend as Te3
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
@@ -18,19 +22,20 @@ def on.assoc(a: Names(), -b: Names(), -c: Names()) -> {F.Names.join(F.Names.join
     case Nil{}:
       {==}
     case Con{+k, +r}:
-      Equal.cong(Names(), Names(), l => Con{k, l}, F.Names.join(F.Names.join(r, b), c), F.Names.join(r, F.Names.join(b, c)), on.assoc(r, b, c))
+      %on.assoc(r, b, c) : {Con{k, F.Names.join(F.Names.join(r, b), c)} == Con{k, _} : Names()}
+      {==}
 
 # The names of a term stand before those that come later
 # ------------------------------------------------------
 
 def on.two(+t: Bk.Term, +m: F.Part, +x: Names(), +y: Names(), +ks: Names(), h: {F.Term.names(t, m, x) == F.Names.join(F.Term.names(t, m, Nil{}), x) : Names()}, e: {x == F.Names.join(y, ks) : Names()},
   g: {F.Term.names(t, m, y) == F.Names.join(F.Term.names(t, m, Nil{}), y) : Names()}) -> {F.Term.names(t, m, x) == F.Names.join(F.Term.names(t, m, y), ks) : Names()}:
+  -t1 = F.Term.names(t, m, x)
   +n = F.Term.names(t, m, Nil{})
-  Equal.trans(Names(), F.Term.names(t, m, x), F.Names.join(n, x), F.Names.join(F.Term.names(t, m, y), ks), h,
-    Equal.trans(Names(), F.Names.join(n, x), F.Names.join(n, F.Names.join(y, ks)), F.Names.join(F.Term.names(t, m, y), ks), Equal.cong(Names(), Names(), l => F.Names.join(n, l), x, F.Names.join(y, ks), e),
-      Equal.trans(Names(), F.Names.join(n, F.Names.join(y, ks)), F.Names.join(F.Names.join(n, y), ks), F.Names.join(F.Term.names(t, m, y), ks),
-        Equal.sym(Names(), F.Names.join(F.Names.join(n, y), ks), F.Names.join(n, F.Names.join(y, ks)), on.assoc(n, y, ks)),
-        Equal.cong(Names(), Names(), l => F.Names.join(l, ks), F.Names.join(n, y), F.Term.names(t, m, y), Equal.sym(Names(), F.Term.names(t, m, y), F.Names.join(n, y), g)))))
+  %Equal.sym(Names(), F.Term.names(t, m, y), F.Names.join(n, y), g) : {t1 == F.Names.join(_, ks) : Names()}
+  %Equal.sym(Names(), F.Names.join(F.Names.join(n, y), ks), F.Names.join(n, F.Names.join(y, ks)), on.assoc(n, y, ks)) : {t1 == _ : Names()}
+  %e : {t1 == F.Names.join(n, _) : Names()}
+  h
 
 def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == F.Names.join(F.Term.names(t, m, Nil{}), ks) : Names()}:
   match t m:
@@ -51,9 +56,9 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.Ref{_} F.Part.none{}:
       {==}
     case Bk.Term.Ann{+x, +A} F.Part.runs{}:
-      on.two(x, m, F.Term.names(A, F.Part.none{}, ks), F.Term.names(A, F.Part.none{}, Nil{}), ks, names.on(x, m, F.Term.names(A, F.Part.none{}, ks)), names.on(A, F.Part.none{}, ks), names.on(x, m, F.Term.names(A, F.Part.none{}, Nil{})))
+      on.two(x, m, Te.names.none(A, ks), F.Term.names(A, F.Part.none{}, Nil{}), ks, names.on(x, m, Te.names.none(A, ks)), names.on(A, F.Part.none{}, ks), names.on(x, m, F.Term.names(A, F.Part.none{}, Nil{})))
     case Bk.Term.Ann{+x, +A} F.Part.rest{}:
-      on.two(x, m, F.Term.names(A, F.Part.all{}, ks), F.Term.names(A, F.Part.all{}, Nil{}), ks, names.on(x, m, F.Term.names(A, F.Part.all{}, ks)), names.on(A, F.Part.all{}, ks), names.on(x, m, F.Term.names(A, F.Part.all{}, Nil{})))
+      on.two(x, m, Te.names.all(A, ks), F.Term.names(A, F.Part.all{}, Nil{}), ks, names.on(x, m, Te.names.all(A, ks)), names.on(A, F.Part.all{}, ks), names.on(x, m, F.Term.names(A, F.Part.all{}, Nil{})))
     case Bk.Term.Ann{+x, +A} F.Part.all{}:
       on.two(x, m, F.Term.names(A, m, ks), F.Term.names(A, m, Nil{}), ks, names.on(x, m, F.Term.names(A, m, ks)), names.on(A, m, ks), names.on(x, m, F.Term.names(A, m, Nil{})))
     case Bk.Term.Ann{_, _} F.Part.none{}:
@@ -83,9 +88,9 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.Min{_, _} F.Part.none{}:
       {==}
     case Bk.Term.All{_, +A, +B} F.Part.runs{}:
-      on.two(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, ks), F.Term.names(B, F.Part.none{}, Nil{}), ks, names.on(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, ks)), names.on(B, F.Part.none{}, ks), names.on(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, Nil{})))
+      on.two(A, F.Part.none{}, Te.names.none(B, ks), F.Term.names(B, F.Part.none{}, Nil{}), ks, names.on(A, F.Part.none{}, Te.names.none(B, ks)), names.on(B, F.Part.none{}, ks), names.on(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, Nil{})))
     case Bk.Term.All{_, +A, +B} F.Part.rest{}:
-      on.two(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), F.Term.names(B, F.Part.all{}, Nil{}), ks, names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks)), names.on(B, F.Part.all{}, ks), names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, Nil{})))
+      on.two(A, F.Part.all{}, Te.names.all(B, ks), F.Term.names(B, F.Part.all{}, Nil{}), ks, names.on(A, F.Part.all{}, Te.names.all(B, ks)), names.on(B, F.Part.all{}, ks), names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, Nil{})))
     case Bk.Term.All{_, +A, +B} F.Part.all{}:
       on.two(A, m, F.Term.names(B, m, ks), F.Term.names(B, m, Nil{}), ks, names.on(A, m, F.Term.names(B, m, ks)), names.on(B, m, ks), names.on(A, m, F.Term.names(B, m, Nil{})))
     case Bk.Term.All{_, _, _} F.Part.none{}:
@@ -107,9 +112,9 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.App{_, _, _} F.Part.none{}:
       {==}
     case Bk.Term.Sig{_, +A, +B} F.Part.runs{}:
-      on.two(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, ks), F.Term.names(B, F.Part.none{}, Nil{}), ks, names.on(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, ks)), names.on(B, F.Part.none{}, ks), names.on(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, Nil{})))
+      on.two(A, F.Part.none{}, Te.names.none(B, ks), F.Term.names(B, F.Part.none{}, Nil{}), ks, names.on(A, F.Part.none{}, Te.names.none(B, ks)), names.on(B, F.Part.none{}, ks), names.on(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, Nil{})))
     case Bk.Term.Sig{_, +A, +B} F.Part.rest{}:
-      on.two(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), F.Term.names(B, F.Part.all{}, Nil{}), ks, names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks)), names.on(B, F.Part.all{}, ks), names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, Nil{})))
+      on.two(A, F.Part.all{}, Te.names.all(B, ks), F.Term.names(B, F.Part.all{}, Nil{}), ks, names.on(A, F.Part.all{}, Te.names.all(B, ks)), names.on(B, F.Part.all{}, ks), names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, Nil{})))
     case Bk.Term.Sig{_, +A, +B} F.Part.all{}:
       on.two(A, m, F.Term.names(B, m, ks), F.Term.names(B, m, Nil{}), ks, names.on(A, m, F.Term.names(B, m, ks)), names.on(B, m, ks), names.on(A, m, F.Term.names(B, m, Nil{})))
     case Bk.Term.Sig{_, _, _} F.Part.none{}:
@@ -163,9 +168,12 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.Efq{} F.Part.none{}:
       {==}
     case Bk.Term.Eql{+a, +b, +A} F.Part.runs{}:
-      on.two(a, F.Part.none{}, F.Term.names(b, F.Part.none{}, F.Term.names(A, F.Part.none{}, ks)), F.Term.names(b, F.Part.none{}, F.Term.names(A, F.Part.none{}, Nil{})), ks, names.on(a, F.Part.none{}, F.Term.names(b, F.Part.none{}, F.Term.names(A, F.Part.none{}, ks))), on.two(b, F.Part.none{}, F.Term.names(A, F.Part.none{}, ks), F.Term.names(A, F.Part.none{}, Nil{}), ks, names.on(b, F.Part.none{}, F.Term.names(A, F.Part.none{}, ks)), names.on(A, F.Part.none{}, ks), names.on(b, F.Part.none{}, F.Term.names(A, F.Part.none{}, Nil{}))), names.on(a, F.Part.none{}, F.Term.names(b, F.Part.none{}, F.Term.names(A, F.Part.none{}, Nil{}))))
+      +t2 = Te.names.none(A, ks)
+      +t1 = F.Term.names(A, F.Part.none{}, Nil{})
+      on.two(a, F.Part.none{}, F.Term.names(b, F.Part.none{}, t2), F.Term.names(b, F.Part.none{}, t1), ks, names.on(a, F.Part.none{}, F.Term.names(b, F.Part.none{}, t2)), on.two(b, F.Part.none{}, t2, t1, ks, names.on(b, F.Part.none{}, t2), names.on(A, F.Part.none{}, ks), names.on(b, F.Part.none{}, t1)), names.on(a, F.Part.none{}, F.Term.names(b, F.Part.none{}, t1)))
     case Bk.Term.Eql{+a, +b, +A} F.Part.rest{}:
-      on.two(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks)), F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, Nil{})), ks, names.on(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks))), on.two(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks), F.Term.names(A, F.Part.all{}, Nil{}), ks, names.on(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks)), names.on(A, F.Part.all{}, ks), names.on(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, Nil{}))), names.on(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, Nil{}))))
+      +t3 = F.Term.names(A, F.Part.all{}, Nil{})
+      on.two(a, F.Part.all{}, Te.names.all2(b, A, ks), F.Term.names(b, F.Part.all{}, t3), ks, names.on(a, F.Part.all{}, Te.names.all2(b, A, ks)), on.two(b, F.Part.all{}, Te.names.all(A, ks), t3, ks, names.on(b, F.Part.all{}, Te.names.all(A, ks)), names.on(A, F.Part.all{}, ks), names.on(b, F.Part.all{}, t3)), names.on(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, t3)))
     case Bk.Term.Eql{+a, +b, +A} F.Part.all{}:
       on.two(a, m, F.Term.names(b, m, F.Term.names(A, m, ks)), F.Term.names(b, m, F.Term.names(A, m, Nil{})), ks, names.on(a, m, F.Term.names(b, m, F.Term.names(A, m, ks))), on.two(b, m, F.Term.names(A, m, ks), F.Term.names(A, m, Nil{}), ks, names.on(b, m, F.Term.names(A, m, ks)), names.on(A, m, ks), names.on(b, m, F.Term.names(A, m, Nil{}))), names.on(a, m, F.Term.names(b, m, F.Term.names(A, m, Nil{}))))
     case Bk.Term.Eql{_, _, _} F.Part.none{}:
@@ -190,7 +198,7 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
 def rest.on(d: Bk.Def, +ks: Names()) -> {F.Def.rest(d, ks) == F.Names.join(F.Def.rest(d, Nil{}), ks) : Names()}:
   match d:
     case Bk.Def{_, +T, +v, _}:
-      on.two(T, F.Part.all{}, F.Term.names(v, F.Part.rest{}, ks), F.Term.names(v, F.Part.rest{}, Nil{}), ks, names.on(T, F.Part.all{}, F.Term.names(v, F.Part.rest{}, ks)), names.on(v, F.Part.rest{}, ks),
+      on.two(T, F.Part.all{}, Te.names.rest(v, ks), F.Term.names(v, F.Part.rest{}, Nil{}), ks, names.on(T, F.Part.all{}, Te.names.rest(v, ks)), names.on(v, F.Part.rest{}, ks),
         names.on(T, F.Part.all{}, F.Term.names(v, F.Part.rest{}, Nil{})))
 
 # The link of a name
@@ -199,26 +207,15 @@ def rest.on(d: Bk.Def, +ks: Names()) -> {F.Def.rest(d, ks) == F.Names.join(F.Def
 def Found() -> Data:
   Maybe<&2, F.Link>
 
-def find.if(has: Bool, zero: Bool, -v: Maybe<&2, Bk.Def>, -lo: Maybe<&2, Bk.Def>, -hi: Maybe<&2, Bk.Def>, -a: Found(), -b: Found(), el: {a == F.Link.may(lo) : Found()}, eh: {b == F.Link.may(hi) : Found()}) ->
-  {Nm.Find.if(F.Link, has, zero, F.Link.may(v), u => a, u => b) == F.Link.may(Nm.Find.if(Bk.Def, has, zero, v, u => lo, u => hi)) : Found()}:
-  match has zero:
-    case True{} _:
-      {==}
-    case False{} True{}:
-      el
-    case False{} False{}:
-      eh
-
 def find.links(t: Nm.Trie<Bk.Def>, +b: U32, +h: U32, +k: List<&2, Word(8n)>) -> {Nm.Trie.find(F.Link, F.Trie.links(t), b, h, k) == F.Link.may(Nm.Trie.find(Bk.Def, t, b, h, k)) : Found()}:
   match t:
     case Nm.Trie.empty{}:
       {==}
     case Nm.Trie.node{+i, +j, +v, +lo, +hi}:
-      find.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), v, Nm.Trie.find(Bk.Def, lo, U32.shr(b), h, k), Nm.Trie.find(Bk.Def, hi, U32.shr(b), h, k),
-        Nm.Trie.find(F.Link, F.Trie.links(lo), U32.shr(b), h, k), Nm.Trie.find(F.Link, F.Trie.links(hi), U32.shr(b), h, k), find.links(lo, U32.shr(b), h, k), find.links(hi, U32.shr(b), h, k))
+      {\{True: _ => {==}; \{False: \{True: find.links(lo, U32.shr(b), h, k); \{False: find.links(hi, U32.shr(b), h, k); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> {Nm.Find.if(F.Link, has2, zero2, F.Link.may(v), u => Nm.Trie.find(F.Link, F.Trie.links(lo), U32.shr(b), h, k), u => Nm.Trie.find(F.Link, F.Trie.links(hi), U32.shr(b), h, k)) == F.Link.may(Nm.Find.if(Bk.Def, has2, zero2, v, u => Nm.Trie.find(Bk.Def, lo, U32.shr(b), h, k), u => Nm.Trie.find(Bk.Def, hi, U32.shr(b), h, k))) : Found()}}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b))
 
 # FACT: each name has the link of its def
-def get.links(t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> {Nm.Trie.get(F.Link, k, F.Trie.links(t)) == F.Link.may(Nm.Trie.get(Bk.Def, k, t)) : Found()}:
+def get.links(t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> {Nm.Trie.get(F.Link, k, F.Trie.links(t)) == Te2.may.get(k, t) : Found()}:
   match t:
     case Nm.Trie.empty{}:
       {==}
@@ -237,84 +234,43 @@ def Stop.at(l: F.Look) -> F.Stop:
     case F.Look.new{+d}:
       F.Stop.new{d, F.Def.runs(d), F.Def.rest(d, Nil{})}
 
-def stop.may(m: Maybe<&2, Bk.Def>) -> {F.Stop.of(F.Link.may(m)) == Stop.at(F.Look.of(m)) : F.Stop}:
-  match m:
-    case None{}:
-      {==}
-    case Some{Bk.Def{_, _, _, _}}:
-      {==}
-
-def stop.if(b: Bool, +k: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>) -> {F.Stop.if(b, k, F.Trie.links(t)) == Stop.at(F.Look.if(b, k, t)) : F.Stop}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      %Equal.sym(Found(), Nm.Trie.get(F.Link, k, F.Trie.links(t)), F.Link.may(Nm.Trie.get(Bk.Def, k, t)), get.links(t, k)) : {F.Stop.of(_) == Stop.at(F.Look.of(Nm.Trie.get(Bk.Def, k, t))) : F.Stop}
-      stop.may(Nm.Trie.get(Bk.Def, k, t))
-
-def stop.runs(l: F.Look) -> {F.Stop.runs(Stop.at(l)) == F.Look.names(l) : Names()}:
-  match l:
-    case F.Look.old{}:
-      {==}
-    case F.Look.none{}:
-      {==}
-    case F.Look.new{_}:
-      {==}
-
-def stop.enter(l: F.Look, +k: List<&2, Word(8n)>, w: F.Walk) -> {F.Stop.enter(Stop.at(l), k, w) == F.Walk.enter(l, k, w) : F.Walk}:
-  match l w:
-    case F.Look.old{} F.Walk{_, _, _, _}:
-      {==}
-    case F.Look.none{} F.Walk{_, _, _, _}:
-      {==}
-    case F.Look.new{+d} F.Walk{+s, +o, +more, +ok}:
-      Equal.cong(Names(), F.Walk, l => F.Walk{Nm.Trie.set(Unit, k, Some{Unit{}}, s), o, l, ok}, F.Names.join(F.Def.rest(d, Nil{}), more), F.Def.rest(d, more), Equal.sym(Names(), F.Def.rest(d, more), F.Names.join(F.Def.rest(d, Nil{}), more), rest.on(d, more)))
-
-def stop.leave(l: F.Look, w: F.Walk) -> {F.Stop.leave(Stop.at(l), w) == F.Walk.leave(l, w) : F.Walk}:
-  match l w:
-    case F.Look.old{} F.Walk{_, _, _, _}:
-      {==}
-    case F.Look.none{} F.Walk{_, _, _, _}:
-      {==}
-    case F.Look.new{_} F.Walk{_, _, _, _}:
-      {==}
-
 def go(n: Nat, ks: Names(), +t: Nm.Trie<Bk.Def>, +w: F.Walk) -> {F.Links.go(n, ks, F.Trie.links(t), w) == F.Walk.go(n, ks, t, w) : F.Walk}:
   match n ks:
-    case 0n Nil{}:
-      {==}
-    case 1n+_ Nil{}:
+    case _ Nil{}:
       {==}
     case 0n Con{_, _}:
       {==}
     case 1n++p Con{+k, +rest}:
       +g = F.Trie.links(t)
       +l = F.Walk.look(w, k, t)
-      +z = F.Walk.leave(l, F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)))
-      %Equal.sym(F.Stop, F.Stop.if(F.Walk.seen(w, k), k, g), Stop.at(l), stop.if(F.Walk.seen(w, k), k, t)) :
-        {F.Links.go(1n+p, rest, g, F.Stop.leave(_, F.Links.go(p, F.Stop.runs(_), g, F.Stop.enter(_, k, w)))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
-      %Equal.sym(Names(), F.Stop.runs(Stop.at(l)), F.Look.names(l), stop.runs(l)) :
-        {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), F.Links.go(p, _, g, F.Stop.enter(Stop.at(l), k, w)))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
-      %Equal.sym(F.Walk, F.Stop.enter(Stop.at(l), k, w), F.Walk.enter(l, k, w), stop.enter(l, k, w)) :
-        {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), F.Links.go(p, F.Look.names(l), g, _))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
-      %Equal.sym(F.Walk, F.Links.go(p, F.Look.names(l), g, F.Walk.enter(l, k, w)), F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)), go(p, F.Look.names(l), t, F.Walk.enter(l, k, w))) :
-        {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), _)) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
-      %Equal.sym(F.Walk, F.Stop.leave(Stop.at(l), F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w))), z, stop.leave(l, F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)))) :
-        {F.Links.go(1n+p, rest, g, _) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
+      +t4 = F.Look.names(l)
+      +t3 = F.Walk.enter(l, k, w)
+      +t1 = F.Walk.go(p, t4, t, t3)
+      +z = F.Walk.leave(l, t1)
+      -t2 = F.Walk.go(1n+p, rest, t, z)
+      %Equal.sym(F.Stop, F.Stop.if(F.Walk.seen(w, k), k, g), Stop.at(l), By.bool(F.Walk.seen(w, k), b => {F.Stop.if(b, k, F.Trie.links(t)) == Stop.at(F.Look.if(b, k, t)) : F.Stop}, {==}, (%Equal.sym(Found(), Nm.Trie.get(F.Link, k, F.Trie.links(t)), Te2.may.get(k, t), get.links(t, k)) : {F.Stop.of(_) == Stop.at(F.Look.of(Nm.Trie.get(Bk.Def, k, t))) : F.Stop}; {\{None: {==}; \{Some: \{Bk.Def: _ => _ => _ => _ => {==}; \{}}; \{}}} : @m2: Maybe<&2, Bk.Def> -> {F.Stop.of(F.Link.may(m2)) == Stop.at(F.Look.of(m2)) : F.Stop}}(Nm.Trie.get(Bk.Def, k, t))))) :
+        {F.Links.go(1n+p, rest, g, F.Stop.leave(_, F.Links.go(p, F.Stop.runs(_), g, F.Stop.enter(_, k, w)))) == t2 : F.Walk}
+      %Equal.sym(Names(), F.Stop.runs(Stop.at(l)), t4, {\{F.Look.old: {==}; \{F.Look.none: {==}; \{F.Look.new: _ => {==}; \{}}}} : @l2: F.Look -> {F.Stop.runs(Stop.at(l2)) == F.Look.names(l2) : Names()}}(l)) :
+        {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), F.Links.go(p, _, g, F.Stop.enter(Stop.at(l), k, w)))) == t2 : F.Walk}
+      %Equal.sym(F.Walk, F.Stop.enter(Stop.at(l), k, w), t3, {\{F.Look.old: \{F.Walk: _ => _ => _ => _ => {==}; \{}}; \{F.Look.none: \{F.Walk: _ => _ => _ => _ => {==}; \{}}; \{F.Look.new: +d => \{F.Walk: s => o => +more => ok => (-t5 = F.Names.join(F.Def.rest(d, Nil{}), more); Equal.cong(Names(), F.Walk, l3 => F.Walk{Te3.set.of2(k, s), o, l3, ok}, t5, F.Def.rest(d, more), Equal.sym(Names(), F.Def.rest(d, more), t5, rest.on(d, more)))); \{}}; \{}}}} : @l4: F.Look -> @w2: F.Walk -> {F.Stop.enter(Stop.at(l4), k, w2) == F.Walk.enter(l4, k, w2) : F.Walk}}(l, w)) :
+        {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), F.Links.go(p, t4, g, _))) == t2 : F.Walk}
+      %Equal.sym(F.Walk, F.Links.go(p, t4, g, t3), t1, go(p, t4, t, t3)) :
+        {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), _)) == t2 : F.Walk}
+      %Equal.sym(F.Walk, F.Stop.leave(Stop.at(l), t1), z, {\{F.Look.old: \{F.Walk: _ => _ => _ => _ => {==}; \{}}; \{F.Look.none: \{F.Walk: _ => _ => _ => _ => {==}; \{}}; \{F.Look.new: _ => \{F.Walk: _ => _ => _ => _ => {==}; \{}}; \{}}}} : @l5: F.Look -> @w3: F.Walk -> {F.Stop.leave(Stop.at(l5), w3) == F.Walk.leave(l5, w3) : F.Walk}}(l, t1)) :
+        {F.Links.go(1n+p, rest, g, _) == t2 : F.Walk}
       go(1n+p, rest, t, z)
 
 def rounds(m: Nat, +n: Nat, +t: Nm.Trie<Bk.Def>, w: F.Walk) -> {F.Links.rounds(m, n, F.Trie.links(t), w) == F.Walk.rounds(m, n, t, w) : F.Walk}:
   match m w:
-    case 0n F.Walk{_, _, Nil{}, _}:
-      {==}
-    case 1n+_ F.Walk{_, _, Nil{}, _}:
+    case _ F.Walk{_, _, Nil{}, _}:
       {==}
     case 0n F.Walk{_, _, Con{_, _}, _}:
       {==}
     case 1n++l F.Walk{+seen, +out, Con{+k, +ks}, +ok}:
-      %Equal.sym(F.Walk, F.Links.go(n, Con{k, ks}, F.Trie.links(t), F.Walk{seen, out, Nil{}, ok}), F.Walk.go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok}), go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok})) :
-        {F.Links.rounds(l, n, F.Trie.links(t), _) == F.Walk.rounds(l, n, t, F.Walk.go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok})) : F.Walk}
-      rounds(l, n, t, F.Walk.go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok}))
+      +t1 = F.Walk.go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok})
+      %Equal.sym(F.Walk, F.Links.go(n, Con{k, ks}, F.Trie.links(t), F.Walk{seen, out, Nil{}, ok}), t1, go(n, Con{k, ks}, t, F.Walk{seen, out, Nil{}, ok})) :
+        {F.Links.rounds(l, n, F.Trie.links(t), _) == F.Walk.rounds(l, n, t, t1) : F.Walk}
+      rounds(l, n, t, t1)
 
 # FACT: the walk on the links of the defs t is the walk on t
 def walk(+n: Nat, +t: Nm.Trie<Bk.Def>) -> {F.Links.walk(n, F.Trie.links(t)) == F.Used.walk(n, t) : F.Walk}:

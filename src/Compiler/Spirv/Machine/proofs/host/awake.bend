@@ -1,7 +1,6 @@
 import Base
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Spirv/shared/memory.bend as Mm
-import ../../../../../Shared/proofs/nat.bend as N
 import ../../../../../Shared/proofs/num.bend as Nm
 import ../../../../../Shared/proofs/u32.bend as U
 import ../../../Shader/proofs/meaning.bend as Me
@@ -14,6 +13,8 @@ import ./live.bend as Li
 import ./low.bend as Lo
 import ./over.bend as Ov
 import ./act.bend as Ac
+import ../../../../../Shared/proofs/split.bend as By
+import ../../../../../Shared/proofs/double.bend as Dou
 
 # The machine from turn to turn
 # =============================
@@ -34,24 +35,9 @@ def At(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two
   Sigma<&2, &2, Bool, up => Sigma<&2, &2, U32, left => Sigma<&2, &2, Nat, b => Sigma<&2, &2, List<&2, Nat>, ts =>
     K.P2(Li.Live(c, T.Kept{Bool.pick(U32, up, 1, 0), left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs}), Bool.pick(Data, up, L.Le(1n+U32.to_nat(left), b), Unit))>>>>
 
-# Waking up
-# ---------
-
-def word.of(+m: Mm.Buffers, +i: U32, h: Sigma<&2, &2, Mm.Buffer, d => K.P2({Mm.Buffers.at(m, 0) == Some{d} : Maybe<&2, Mm.Buffer>}, {Me.Has(d, i) == True{} : Bool})>) -> Sigma<&2, &2, U32, x => Ov.Reads(m, 0, i, x)>:
-  (+d, h1) = h
-  (a, g) = h1
-  (U32{Mm.Buffer.word(d, i)}, (%Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 0), Some{d}, a) : {Maybe.bind(&2, Mm.Buffer, U32, _, c => Me.Read.of(c, i)) == Some{U32{Mm.Buffer.word(d, i)}} : Maybe<&2, U32>};
-    %Equal.sym(Bool, Me.Has(d, i), True{}, g) : {Bool.pick(Maybe<&2, U32>, _, Some{U32{Mm.Buffer.word(d, i)}}, None{}) == Some{U32{Mm.Buffer.word(d, i)}} : Maybe<&2, U32>};
-    {==}))
-
-def word.in(+m: Mm.Buffers, +i: U32, h: W.In(m, 0, i)) -> Sigma<&2, &2, U32, x => Ov.Reads(m, 0, i, x)>:
-  (+n, h1) = h
-  (e, l) = h1
-  word.of(m, i, W.in.of(Mm.Buffers.at(m, 0), i, n, e, l))
-
 # control has the word i
-def word(+m: Mm.Buffers, +i: U32, g: Lo.Big(m), l: Ov.Yes(U32.is_lt(i, 16383))) -> Sigma<&2, &2, U32, x => Ov.Reads(m, 0, i, x)>:
-  word.in(m, i, Lo.big.in(m, i, g, l))
+def word(+m: Mm.Buffers, +i: U32, g: Lo.Big(m), l: K.Yes(U32.is_lt(i, 16383))) -> Sigma<&2, &2, U32, x => Ov.Reads(m, 0, i, x)>:
+  {\{Tuple: n => \{Tuple: e => l2 => {\{Tuple: +d => (+t1 = Mm.Buffer.word(d, i); \{Tuple: a => g2 => (U32{t1}, (%Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 0), Some{d}, a) : {Maybe.bind(&2, Mm.Buffer, U32, _, c => Me.Read.of(c, i)) == Some{U32{t1}} : Maybe<&2, U32>}; %Equal.sym(Bool, Me.Has(d, i), True{}, g2) : {Bool.pick(Maybe<&2, U32>, _, Some{U32{t1}}, None{}) == Some{U32{t1}} : Maybe<&2, U32>}; {==})); \{}}); \{}} : @h2: Sigma<&2, &2, Mm.Buffer, d2 => K.P2({Mm.Buffers.at(m, 0) == Some{d2} : Maybe<&2, Mm.Buffer>}, K.Yes(Me.Has(d2, i)))> -> Sigma<&2, &2, U32, x3 => Ov.Reads(m, 0, i, x3)>}(W.in.of(Mm.Buffers.at(m, 0), i, n, e, l2)); \{}}; \{}} : @h3: W.In(m, 0, i) -> Sigma<&2, &2, U32, x4 => Ov.Reads(m, 0, i, x4)>}(Lo.big.in(m, i, g, l))
 
 def kept.move(+c: Md.Cfg, +d: Md.Cfg, +z: T.Kept, +b: Nat, +q: Md.Rest, e: {c == d : Md.Cfg}, l: Li.Live(d, z, b, q)) -> Li.Live(c, z, b, q):
   %Equal.sym(Md.Cfg, c, d, e) : Li.Live(_, z, b, q)
@@ -62,42 +48,16 @@ def kept.move(+c: Md.Cfg, +d: Md.Cfg, +z: T.Kept, +b: Nat, +q: Md.Rest, e: {c ==
 
 def from(+left: U32, +n: Nat, e: {U32.to_nat(left) == n : Nat}) -> {U32.from_nat(n) == left : U32}:
   %e : {U32.from_nat(_) == left : U32}
-  N.from.to(left)
+  U.back(left)
 
-def down.of(+n: Nat, +left: U32, +e: {U32.to_nat(left) == 1n+n : Nat}) -> {1n+U32.to_nat(U32.sub(left, 1)) == U32.to_nat(left) : Nat}:
-  %Equal.sym(Nat, U32.to_nat(left), 1n+n, e) : {1n+U32.to_nat(U32.sub(left, 1)) == _ : Nat}
-  Equal.cong(Nat, Nat, x => 1n+x, U32.to_nat(U32.sub(left, 1)), n, Equal.trans(Nat, U32.to_nat(U32.sub(left, 1)), U32.to_nat(U32.from_nat(n)), n,
-    Equal.cong(U32, Nat, x => U32.to_nat(x), U32.sub(left, 1), U32.from_nat(n), (%from(left, 1n+n, e) : {U32.sub(_, 1) == U32.from_nat(n) : U32}; U.succ.pred(n))),
-    U.to.from(n, Nm.fits.pred(32n, n, (%e : {Nm.fits(32n, _) == True{} : Bool}; N.to.fits(left))))))
-
-# one turn less for the machine and for the driver
-def fewer(n: Nat, +left: U32, +b: Nat, +e: {U32.to_nat(left) == n : Nat}, h: L.Le(1n+U32.to_nat(left), 1n+b), nz: Ov.Yes(U32.is_ne(left, 0))) -> L.Le(1n+U32.to_nat(U32.sub(left, 1)), b):
-  match n:
-    case 0n:
-      K.ff(L.Le(1n+U32.to_nat(U32.sub(left, 1)), b), (%Equal.sym(U32, U32.from_nat(0n), left, from(left, 0n, e)) : Ov.Yes(U32.is_ne(_, 0)); nz))
-    case 1n++k:
-      %Equal.sym(Nat, 1n+U32.to_nat(U32.sub(left, 1)), U32.to_nat(left), down.of(k, left, e)) : L.Le(_, b)
-      h
-
-def going.if(on: Bool, -c: Md.Cfg, +left: U32, +two: U32, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +e: {U32.is_ne(left, 0) == on : Bool}, h: L.Le(1n+U32.to_nat(left), 1n+b),
-  l: Li.Live(c, T.Kept{Bool.pick(U32, on, 1, 0), Bool.pick(U32, on, U32.sub(left, 1), left), pc2, fp2, alt2, sp2, two, acc2, m2}, b, Md.Rest{ts, gs, xs, qs})) -> At(c, m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
-  match on:
-    case True{}:
-      (on, (U32.sub(left, 1), (b, (ts, (l, fewer(U32.to_nat(left), left, b, {==}, h, e))))))
-    case False{}:
-      (on, (left, (b, (ts, (l, Unit{})))))
-
-def going.of(b: Nat, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: S.Turns(two, pc, fp, alt, sp, acc, m, False{}, pc2, fp2, alt2, sp2, acc2, m2)) -> At(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
+# LAW: a turn that is not the last one is one step, and leads between two turns
+def going(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: S.Turns(two, pc, fp, alt, sp, acc, m, False{}, pc2, fp2, alt2, sp2, acc2, m2)) -> At(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
   match b u:
     case 0n Tuple{_, h}:
       K.ff(At(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs), h)
     case 1n++p Tuple{l, h}:
-      going.if(U32.is_ne(left, 0), Md.Step(c, most), left, two, pc2, fp2, alt2, sp2, acc2, m2, p, ts, gs, xs, qs, {==}, h,
-        Ac.act(c, left, two, pc, fp, alt, sp, acc, m, False{}, pc2, fp2, alt2, sp2, acc2, m2, p, Md.Rest{ts, gs, xs, qs}, most, l, t))
-
-# LAW: a turn that is not the last one is one step, and leads between two turns
-def going(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: S.Turns(two, pc, fp, alt, sp, acc, m, False{}, pc2, fp2, alt2, sp2, acc2, m2)) -> At(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
-  going.of(b, c, left, two, pc, fp, alt, sp, acc, m, pc2, fp2, alt2, sp2, acc2, m2, ts, gs, xs, qs, most, u, t)
+      -t1 = U32.to_nat(U32.sub(left, 1))
+      By.bool.of(U32.is_ne(left, 0), on => @l2: Li.Live(Md.Step(c, most), T.Kept{Bool.pick(U32, on, 1, 0), Bool.pick(U32, on, U32.sub(left, 1), left), pc2, fp2, alt2, sp2, two, acc2, m2}, p, Md.Rest{ts, gs, xs, qs}) -> At(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs), +e => l2 => (True{}, (U32.sub(left, 1), (p, (ts, (l2, By.nat.of(U32.to_nat(left), n => L.Le(1n+t1, p), +e2 => K.ff(L.Le(1n+t1, p), (%Equal.sym(U32, U32.from_nat(0n), left, from(left, 0n, e2)) : K.Yes(U32.is_ne(_, 0)); e)), +k => +e2 => (%Equal.sym(Nat, 1n+t1, U32.to_nat(left), (%Equal.sym(Nat, U32.to_nat(left), 1n+k, e2) : {1n+t1 == _ : Nat}; (%U.to.from(k, Nm.fits.pred(32n, k, (%e2 : K.Yes(Nm.fits(32n, _)); Dou.fits.u32(left)))) : {1n+t1 == 1n+_ : Nat}; %Equal.cong(U32, Nat, x => U32.to_nat(x), U32.sub(left, 1), U32.from_nat(k), (%from(left, 1n+k, e2) : {U32.sub(_, 1) == U32.from_nat(k) : U32}; U.succ.pred(k))) : {1n+t1 == 1n+_ : Nat}; {==}))) : L.Le(_, p); h))))))), e => l2 => (False{}, (left, (p, (ts, (l2, Unit{}))))))(Ac.act(c, left, two, pc, fp, alt, sp, acc, m, False{}, pc2, fp2, alt2, sp2, acc2, m2, p, Md.Rest{ts, gs, xs, qs}, most, l, t))
 
 # The last turn of a dispatch
 # ---------------------------
@@ -106,21 +66,11 @@ def going(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp:
 def Stopped(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, -gs: List<&2, Maybe<&2, Nat>>, -xs: Md.Bytes(), -qs: Md.Bytes()) -> Data:
   Sigma<&2, &2, U32, left => Sigma<&2, &2, Nat, b => Sigma<&2, &2, List<&2, Nat>, ts => Li.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs})>>>
 
-def pick.same(b: Bool, +x: U32) -> {Bool.pick(U32, b, x, x) == x : U32}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def ending.of(b: Nat, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: S.Turns(two, pc, fp, alt, sp, acc, m, True{}, pc2, fp2, alt2, sp2, acc2, m2)) -> Stopped(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
+# LAW: a turn that asks the host for something is one step, and the machine stops
+def ending(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: S.Turns(two, pc, fp, alt, sp, acc, m, True{}, pc2, fp2, alt2, sp2, acc2, m2)) -> Stopped(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
   match b u:
     case 0n Tuple{_, h}:
       K.ff(Stopped(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs), h)
     case 1n++p Tuple{l, _}:
-      (T.Go.left(left), (p, (ts, (%pick.same(U32.is_ne(left, 0), 0) : Li.Live(Md.Step(c, most), T.Kept{_, T.Go.left(left), pc2, fp2, alt2, sp2, two, acc2, m2}, p, Md.Rest{ts, gs, xs, qs});
+      (T.Go.left(left), (p, (ts, (%By.bool(U32.is_ne(left, 0), b2 => {Bool.pick(U32, b2, 0, 0) == 0 : U32}, {==}, {==}) : Li.Live(Md.Step(c, most), T.Kept{_, T.Go.left(left), pc2, fp2, alt2, sp2, two, acc2, m2}, p, Md.Rest{ts, gs, xs, qs});
         Ac.act(c, left, two, pc, fp, alt, sp, acc, m, True{}, pc2, fp2, alt2, sp2, acc2, m2, p, Md.Rest{ts, gs, xs, qs}, most, l, t)))))
-
-# LAW: a turn that asks the host for something is one step, and the machine stops
-def ending(+c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: S.Turns(two, pc, fp, alt, sp, acc, m, True{}, pc2, fp2, alt2, sp2, acc2, m2)) -> Stopped(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
-  ending.of(b, c, left, two, pc, fp, alt, sp, acc, m, pc2, fp2, alt2, sp2, acc2, m2, ts, gs, xs, qs, most, u, t)

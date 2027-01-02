@@ -22,6 +22,9 @@ import ./labels_there.bend as Th
 import ./labels_obj.bend as Lb
 import ./labels_ins.bend as Li
 import ../../../Runtime/program.bend as Rup
+import ./locals.bend as Loc
+import ../../../../Shared/proofs/split.bend as Spl
+import ../../../../Shared/proofs/kit.bend as Kit
 
 # One home
 # --------
@@ -103,7 +106,7 @@ def codes(fs: List<&2, Nt.Fun>, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Link
       Unit{}
     case Con{Nt.Fun{+f, +k, +c}, +rest}:
       (a, b) = g
-      (Li.fun(f, k, c, Nu.Nums{rt, ps, l}, knows(Bo.Body.xs(Em.Fun.put(Nt.Fun{f, k, c})), rt, ps, l, h, o, there, a)), codes(rest, rt, ps, l, h, o, there, b))
+      ((+i = U32.from_nat(k); +r = Em.Ins.seen(c, i, Em.Seen{0, False{}}); +b = Bo.IsLoop(f, k, c); +me = Bo.Me(b, f, k); -t1 = Us.Knows(Bo.Inner(r, i, c, me), Nu.Nums{rt, ps, l}); Li.body(r, i, c, me, Nu.Nums{rt, ps, l}, Loc.seen.cells(c, i, Em.Seen{0, False{}}), Spl.bool(b, b2 => @h2: Us.Knows(Bo.Wrap(b2, Bo.Inner(r, i, c, me)), Nu.Nums{rt, ps, l}) -> t1, h2 => Kit.p2.fst(t1, Unit, h2), h2 => h2)((%Bo.shape(f, k, c) : Us.Knows(Bo.Body.xs(_), Nu.Nums{rt, ps, l}); knows(Bo.Body.xs(Em.Fun.put(Nt.Fun{f, k, c})), rt, ps, l, h, o, there, a))))), codes(rest, rt, ps, l, h, o, there, b))
 
 # All homes
 # ---------
@@ -122,15 +125,4 @@ def homes(ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Lin
       Unit{}
     case Con{Nt.Part{+h, +fs}, +rest}:
       (a, b) = e
-      app(fs, Nt.Parts.funs(rest), Nu.Nums{rt, qs, l}, codes(fs, rt, qs, l, h, Ob.Obj.of(fs), a, Lb.home(fs)), homes(rest, rt, qs, l, b))
-
-# FACT: the program of the source Source{rs, ss, ps} uses the labels of its functions
-def labels(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>, +l: Lk.Linked, +new: {Nb.Parts.are_new(Ls.Parts.objs(ps), [Nb.Part{Nt.Home.rt{}, Lk.Runtime.with(Ob.Obj.of(rs), ss)}]) == True{} : Bool}) ->
-  Wo.Labs(So.Funs(Rup.Source{rs, ss, ps}), Nu.Nums{Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps), l}):
-  +rt = Lk.Runtime.with(Ob.Obj.of(rs), ss)
-  +qs = Ls.Parts.objs(ps)
-  +n = {Nu.Nums{rt, qs, l} : Nu.Nums}
-  +e = {Th.first(rt, qs) : {Nb.Parts.find(Nu.Homes(rt, qs), Nt.Home.rt{}) == Some{rt} : Maybe<&2, Ob.Obj>}}
-  app(List.append(&2, Nt.Fun, rs, ss), Nt.Parts.funs(ps), n,
-    app(rs, ss, n, codes(rs, rt, qs, l, Nt.Home.rt{}, rt, e, Lb.helpers(rs, ss)), codes(ss, rt, qs, l, Nt.Home.rt{}, rt, e, Lb.starts(rs, ss))),
-    homes(ps, rt, qs, l, Th.there(ps, rt, new)))
+      app(fs, Nt.Parts.funs(rest), Nu.Nums{rt, qs, l}, codes(fs, rt, qs, l, h, Ob.Obj.of(fs), a, (%Equal.sym(Ob.Obj, Ob.Obj.of(fs), Oj.adds(Oj.Funs.put(fs), Ob.Obj.empty()), Oj.funs(fs, Ob.Obj.empty())) : Lb.Codes(Oj.Funs.put(fs), Lk.Obj.labels(_)); Lb.adds.it(Oj.Funs.put(fs), Nil{}, Ob.Obj.empty()))), homes(rest, rt, qs, l, b))

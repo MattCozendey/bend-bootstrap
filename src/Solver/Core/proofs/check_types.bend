@@ -1,12 +1,8 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as Q
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/subst.bend as Sb
 import ../../../Theory/proofs/meta_fits.bend as MF
-import ../../../Theory/proofs/free.bend as Fr
 import ../store.bend as S
 import ../eval.bend as E
 import ../check.bend as Ch
@@ -17,22 +13,22 @@ import ./store.bend as Sl
 import ./subst.bend as Su
 import ./eval.bend as El
 import ./check_base.bend as B
-import ./check_cod.bend as Cd
+import ../../../Shared/proofs/split.bend as By
+import ../../../Theory/proofs/act.bend as Ac
+import ./eval_tree.bend as Eva
+import ../../../Shared/proofs/kit.bend as K
+import ./eval_at.bend as Seval_a
 
 # Types in their weak heads
 # =========================
 
 # Rows
 # ----
-
-def kind_is(+t: U32, +k: U32, h: {S.Ref.is(t, k) == True{} : Bool}) -> {Mg.Knd(t) == U32.to_nat(k) : Nat}:
-  Equal.cong(U32, Nat, x => U32.to_nat(x), S.Ref.kind(t), k, Q.eq.of(S.Ref.kind(t), k, h))
-
 # the state and the row of t, which has two parts
 type Row2<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   Row2{
     n: U32, a: U32, b: U32, d: U32, X: Bk.Term, Y: Bk.Term, ev: {S.Row.view(St.st(m), t) == S.View{St.st(m), n, a, b, d} : S.View},
-    px: St.Is(c, w, a, X), py: St.Is(c, w, b, Y), ok: {Mg.Row.ab.ok(k, n, a, Y) == True{} : Bool}, eq: {T == Mg.Made2(St.Ctx.N(c), k, n, a, X, Y) : Bk.Term}}
+    px: St.Is(c, w, a, X), py: St.Is(c, w, b, Y), ok: K.Yes(Mg.Row.ab.ok(k, n, a, Y)), eq: {T == Mg.Made2(St.Ctx.N(c), k, n, a, X, Y) : Bk.Term}}
 
 def row2.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View2<St.Ctx.N(c), w, t, k, T>) -> Row2<c, w, m, t, k, T>:
   match v:
@@ -60,7 +56,7 @@ def row1(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.
 type Row1b<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   Row1b{
     n: U32, a: U32, b: U32, d: U32, X: Bk.Term, ev: {S.Row.view(St.st(m), t) == S.View{St.st(m), n, a, b, d} : S.View},
-    px: St.Is(c, w, b, X), ok: {Mg.Row.b.ok(k, a, X) == True{} : Bool}, eq: {T == Mg.Made1(St.Ctx.N(c), k, n, a, X) : Bk.Term}}
+    px: St.Is(c, w, b, X), ok: K.Yes(Mg.Row.b.ok(k, a, X)), eq: {T == Mg.Made1(St.Ctx.N(c), k, n, a, X) : Bk.Term}}
 
 def row1b.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View1b<St.Ctx.N(c), w, t, k, T>) -> Row1b<c, w, m, t, k, T>:
   match v:
@@ -74,15 +70,12 @@ def row1b(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk
 type Row2b<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   Row2b{
     n: U32, a: U32, b: U32, d: U32, X: Bk.Term, Y: Bk.Term, ev: {S.Row.view(St.st(m), t) == S.View{St.st(m), n, a, b, d} : S.View},
-    px: St.Is(c, w, b, X), py: St.Is(c, w, d, Y), ok: {Mg.Names.has(St.Ctx.N(c), a) == True{} : Bool}, eq: {T == Mg.Made2(St.Ctx.N(c), k, n, a, X, Y) : Bk.Term}}
+    px: St.Is(c, w, b, X), py: St.Is(c, w, d, Y), ok: K.Yes(Mg.Names.has(St.Ctx.N(c), a)), eq: {T == Mg.Made2(St.Ctx.N(c), k, n, a, X, Y) : Bk.Term}}
 
 def row2b.of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, -k: Nat, v: Mg.View2b<St.Ctx.N(c), w, t, k, T>) -> Row2b<c, w, m, t, k, T>:
   match v:
     case Mg.View2b{+n, +a, +b, +d, +X, +Y, r, px, py, ko, eq}:
       Row2b{n, a, b, d, X, Y, St.view_is(c, w, m, ok, t, n, a, b, d, T, r), px, py, ko, eq}
-
-def row2b(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), -k: Nat, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 4n : Nat}) -> Row2b<c, w, m, t, k, T>:
-  row2b.of(c, w, m, ok, t, T, k, (%f : Mg.Viewed(St.Ctx.N(c), w, t, _, k, T); Mg.Is.view(St.Ctx.N(c), w, t, T, p, k, ek)))
 
 # three parts
 type Row3<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -k: Nat, -T: Bk.Term> is Data:
@@ -101,12 +94,8 @@ def row3(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.
 # Weak heads
 # ----------
 
-def tight_covers(-T: Bk.Term, h: Sl.Tight(T)) -> Su.Covers(T, Nil{}):
-  %Equal.sym(Nat, Mg.Term.loose(T), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}
-  {==}
-
 def valued_tight(-c: St.Ctx, -w: Mg.Rows, -t: U32, +T: Bk.Term, pt: St.Is(c, w, t, T), h: Sl.Tight(T)) -> B.Valued<c, w, t, Nil{}, T>:
-  B.Valued{T, Nil{}, pt, Unit{}, tight_covers(T, h), Sb.subst_nil(T, 0n)}
+  B.Valued{T, Nil{}, pt, Unit{}, Seval_a.covers_tight(T, h), Sb.subst_nil(T, 0n)}
 
 # r is a type to which R runs
 type GotIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Got, -R: Bk.Term> is Data:
@@ -137,49 +126,18 @@ def inst_valued(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.C
       %Equal.sym(Bk.Term, R, Ev.Term.subst(T, es, 0n), eT) : St.Ran<c, w, m, E.Inst.of(St.st(m), t, e), X => Sl.Tight(X), X => {X == _ : Bk.Term}>
       Su.inst(c, w, m, ok, hc, t, e, T, es, pt, pe, cv)
 
-def got_go(way: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +e: List<&2, U32>, +R: Bk.Term, p: B.Valued<c, w, t, e, R>) -> GotIs<c, w, m, Ch.Got.go(way, St.st(m), t, e), R>:
-  match way:
-    case 0n:
-      GotIs{w, m, t, e, R, {==}, ok, Sl.later_refl(w, m), p, St.May.yes{MF.Run.refl{{==}}}}
-    case 1n+_:
-      got_weak(c, w, m, hc, ba, R, E.Inst.of(St.st(m), t, e), inst_valued(c, w, m, ok, hc, t, e, R, p))
-
-def got_type(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +e: List<&2, U32>, +R: Bk.Term, p: B.Valued<c, w, t, e, R>) -> GotIs<c, w, m, Ch.Got.type(St.st(m), t, e), R>:
-  got_go(Bool.pick(Nat, Ch.Kind.is_type(S.Ref.kind(t)), 0n, 1n), c, w, m, ok, hc, ba, t, e, R, p)
-
-# The parts of a ∀, of a Σ and of an equation
-# -------------------------------------------
-
-def quan_is.at(b0: Bool, b1: Bool) -> B.IsQuan(SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})):
-  match b0 b1:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
-def quan_is.go(+q: U32, s: SB.Shape2<q>) -> B.IsQuan(q):
-  match s:
-    case SB.Shape2{+b0, +b1, +e}:
-      %Equal.sym(U32, q, SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : B.IsQuan(_)
-      quan_is.at(b0, b1)
+def got_type(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +e: List<&2, U32>, +R: Bk.Term, +p: B.Valued<c, w, t, e, R>) -> GotIs<c, w, m, Ch.Got.type(St.st(m), t, e), R>:
+  By.nat(Bool.pick(Nat, Ch.Kind.is_type(S.Ref.kind(t)), 0n, 1n), way => GotIs<c, w, m, Ch.Got.go(way, St.st(m), t, e), R>, GotIs{w, m, t, e, R, {==}, ok, Sl.later_refl(w, m), p, St.May.yes{MF.Run.refl{{==}}}}, _ => got_weak(c, w, m, hc, ba, R, E.Inst.of(St.st(m), t, e), inst_valued(c, w, m, ok, hc, t, e, R, p)))
 
 # the quantity of a row
 def quan_is(+n: U32) -> B.IsQuan(S.Quan.of(n)):
-  quan_is.go(S.Quan.of(n), SB.shape2(S.Quan.of(n), SB.mquan_fits(n), SB.bits(S.Quan.of(n))))
-
-def quan_same(+n: U32) -> {Mg.Quan.of(S.Quan.of(n)) == Mg.Quan.of(n) : Bk.Quan}:
-  Equal.cong(U32, Bk.Quan, x => Mg.Quan.up(U32.to_nat(x)), S.Quan.of(S.Quan.of(n)), S.Quan.of(n), quan_is(n))
-
+  {\{SB.Shape2: +b0 => +b1 => e => (%Equal.sym(U32, S.Quan.of(n), SB.w.of3(b0, b1), e) : B.IsQuan(_); {\{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @b02: Bool -> @b12: Bool -> B.IsQuan(SB.w.of3(b02, b12))}(b0, b1)); \{}} : @s2: SB.Shape2<S.Quan.of(n)> -> B.IsQuan(S.Quan.of(n))}(SB.shape2(S.Quan.of(n), SB.mquan_fits(n), SB.bits(S.Quan.of(n))))
 # the parts of a binder {A, C} that needs no index beside es
-def bind_a(+A: Bk.Term, +C: Bk.Term, +n: Nat, h: {Nat.is_le(Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n)), n) == True{} : Bool}) -> {Nat.is_le(Mg.Term.loose(A), n) == True{} : Bool}:
-  Fr.most_l(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n), n, h)
+def bind_a(+A: Bk.Term, +C: Bk.Term, +n: Nat, h: K.Yes(Nat.is_le(Nat.max(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n)), n))) -> K.Yes(Mg.is_le.of2(A, n)):
+  K.most_l(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n), n, h)
 
-def bind_b(+A: Bk.Term, +C: Bk.Term, +n: Nat, h: {Nat.is_le(Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n)), n) == True{} : Bool}) -> {Nat.is_le(Mg.Term.loose(C), 1n+n) == True{} : Bool}:
-  Fr.under(1n, Mg.Term.loose(C), n, Fr.most_r(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n), n, h))
+def bind_b(+A: Bk.Term, +C: Bk.Term, +n: Nat, h: K.Yes(Nat.is_le(Nat.max(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n)), n))) -> K.Yes(Nat.is_le(Mg.Term.loose(C), 1n+n)):
+  Ac.le_sub(1n, Mg.Term.loose(C), n, K.most_r(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(C), 1n), n, h))
 
 def run_trans(-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -d: Bk.Term, r: MF.Run<ds, a, b>, s: MF.Run<ds, b, d>) -> MF.Run<ds, a, d>:
   match r:
@@ -211,7 +169,7 @@ def fun_row(
         quan_is(n), B.Valued{X, es, px, pe, bind_a(X, Y, List.length(&2, Bk.Term, es), (%eq : Su.Covers(_, es); cv)), {==}},
         B.AtIs{Y, es, py, pe, bind_b(X, Y, List.length(&2, Bk.Term, es), (%eq : Su.Covers(_, es); cv)), ko, {==}},
         St.May.yes{
-          %Equal.sym(Bk.Quan, Mg.Quan.of(S.Quan.of(n)), Mg.Quan.of(n), quan_same(n)) : MF.Run<St.Ctx.ds(c), R, Bk.Term.All{_, Ev.Term.subst(X, es, 0n), Ev.Term.subst(Y, es, 1n)}>
+          %Equal.sym(Bk.Quan, Mg.Quan.of(S.Quan.of(n)), Mg.Quan.of(n), Eva.quan_row(n)) : MF.Run<St.Ctx.ds(c), R, Bk.Term.All{_, Ev.Term.subst(X, es, 0n), Ev.Term.subst(Y, es, 1n)}>
           MF.Run.refl{(%eq : {R == Ev.Term.subst(_, es, 0n) : Bk.Term}; eT)}}}
 
 def fun_if(
@@ -219,7 +177,7 @@ def fun_if(
 ) -> FunGot<c, w, m, Ch.Fun.if(b, St.st(m), t, e), R>:
   match b p:
     case True{} B.Valued{+T, +es, pt, pe, cv, eT}:
-      fun_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 17n, kind_is(t, 17, eb), {==}))
+      fun_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 17n, Eva.kind_of(t, 17, eb), {==}))
     case False{} _:
       FunGot.no{w, m, S.RFL(), Nil{}, Ch.Cod.at{b, S.RFL(), Nil{}}, Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), valued_tight(c, w, S.RFL(), Bk.Term.Rfl{}, Sl.is_rfl(c, w), {==})}
 
@@ -267,7 +225,7 @@ def sig_row(
         quan_is(n), B.Valued{X, es, px, pe, bind_a(X, Y, List.length(&2, Bk.Term, es), (%eq : Su.Covers(_, es); cv)), {==}},
         B.AtIs{Y, es, py, pe, bind_b(X, Y, List.length(&2, Bk.Term, es), (%eq : Su.Covers(_, es); cv)), ko, {==}},
         St.May.yes{
-          %Equal.sym(Bk.Quan, Mg.Quan.of(S.Quan.of(n)), Mg.Quan.of(n), quan_same(n)) : MF.Run<St.Ctx.ds(c), R, Bk.Term.Sig{_, Ev.Term.subst(X, es, 0n), Ev.Term.subst(Y, es, 1n)}>
+          %Equal.sym(Bk.Quan, Mg.Quan.of(S.Quan.of(n)), Mg.Quan.of(n), Eva.quan_row(n)) : MF.Run<St.Ctx.ds(c), R, Bk.Term.Sig{_, Ev.Term.subst(X, es, 0n), Ev.Term.subst(Y, es, 1n)}>
           MF.Run.refl{(%eq : {R == Ev.Term.subst(_, es, 0n) : Bk.Term}; eT)}}}
 
 def sig_if(
@@ -275,7 +233,7 @@ def sig_if(
 ) -> SigGot<c, w, m, Ch.Sig.if(b, St.st(m), t, e), R>:
   match b p:
     case True{} B.Valued{+T, +es, pt, pe, cv, eT}:
-      sig_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 18n, kind_is(t, 18, eb), {==}))
+      sig_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 18n, Eva.kind_of(t, 18, eb), {==}))
     case False{} _:
       SigGot.no{w, m, b, S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
 

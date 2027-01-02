@@ -41,17 +41,19 @@ def sub(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I0<ds, n, Pm.Prim.n
     case G.I0.mk{+hb} 1n++p 0n:
       E.cl(ds, n, n2(1n+p, 0n), Sp.T.nat(1n+p), G.tm(Pm.Prim.nat_sub{}, [n]), v(1n+p), hb, {==}, P.nat(1n+p), {==})
     case G.I0.mk{+hb} 1n++p 1n++q:
-      E.cl(ds, n, n2(1n+p, 1n+q), Sp.T.nat(Nat.sub(p, q)), G.tm(Pm.Prim.nat_sub{}, [n]), E.f2(n, v(p), v(q), Sp.T.nat(Nat.sub(p, q))), hb, {==},
-        E.ok2(ds, n, v(p), v(q), Sp.T.nat(Nat.sub(p, q)), P.nat(p), P.nat(q), sub(ds, n, i, p, q)), {==})
+      +t1 = Sp.T.nat(Nat.sub(p, q))
+      E.cl(ds, n, n2(1n+p, 1n+q), t1, G.tm(Pm.Prim.nat_sub{}, [n]), E.f2(n, v(p), v(q), t1), hb, {==},
+        E.ok2(ds, n, v(p), v(q), t1, P.nat(p), P.nat(q), sub(ds, n, i, p, q)), {==})
 
 def mul(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I1<ds, n, Pm.Prim.nat_mul{}, Pm.Prim.nat_add{}>, a: Nat, +b: Nat) -> E.Cl<ds, n, n2(a, b), Sp.T.nat(Nat.mul(a, b))>:
   match i a:
     case G.I1.mk{+j, +hb, _} 0n:
       E.cl(ds, n, n2(0n, b), Sp.T.nat(0n), G.tm(Pm.Prim.nat_mul{}, [n, j]), v(0n), hb, {==}, {==}, {==})
     case G.I1.mk{+j, +hb, +g} 1n++p:
+      +t1 = Sp.T.nat(Nat.add(b, Nat.mul(p, b)))
       +r = {E.X.f{n, E.X.arg{Bk.Quan.Q1{}, v(p), E.X.arg{Bk.Quan.Q2{}, v(b), E.X.nil{}}}, Sp.T.nat(Nat.mul(p, b))} : E.X}
-      E.cl(ds, n, n2(1n+p, b), Sp.T.nat(Nat.add(b, Nat.mul(p, b))), G.tm(Pm.Prim.nat_mul{}, [n, j]), E.f2(j, v(b), r, Sp.T.nat(Nat.add(b, Nat.mul(p, b)))), hb, {==},
-        E.ok2(ds, j, v(b), r, Sp.T.nat(Nat.add(b, Nat.mul(p, b))), P.nat(b), ((({==}, P.nat(p)), (({==}, P.nat(b)), Unit{})), mul(ds, n, i, p, b)),
+      E.cl(ds, n, n2(1n+p, b), t1, G.tm(Pm.Prim.nat_mul{}, [n, j]), E.f2(j, v(b), r, t1), hb, {==},
+        E.ok2(ds, j, v(b), r, t1, P.nat(b), ((({==}, P.nat(p)), (({==}, P.nat(b)), Unit{})), mul(ds, n, i, p, b)),
           add(ds, j, G.i0(ds, j, Pm.Prim.nat_add{}, g, {==}), b, Nat.mul(p, b))), {==})
 
 def cmp(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I0<ds, n, Pm.Prim.nat_cmp{}>, a: Nat, b: Nat) -> E.Cl<ds, n, n2(a, b), Sp.T.cmp(Nat.cmp(a, b))>:
@@ -63,8 +65,9 @@ def cmp(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I0<ds, n, Pm.Prim.n
     case G.I0.mk{+hb} 1n++p 0n:
       E.cl(ds, n, n2(1n+p, 0n), Sp.T.cmp(GT{}), G.tm(Pm.Prim.nat_cmp{}, [n]), E.X.v{Sp.T.cmp(GT{})}, hb, {==}, {==}, {==})
     case G.I0.mk{+hb} 1n++p 1n++q:
-      E.cl(ds, n, n2(1n+p, 1n+q), Sp.T.cmp(Nat.cmp(p, q)), G.tm(Pm.Prim.nat_cmp{}, [n]), E.f2(n, v(p), v(q), Sp.T.cmp(Nat.cmp(p, q))), hb, {==},
-        E.ok2(ds, n, v(p), v(q), Sp.T.cmp(Nat.cmp(p, q)), P.nat(p), P.nat(q), cmp(ds, n, i, p, q)), {==})
+      +t1 = Sp.T.cmp(Nat.cmp(p, q))
+      E.cl(ds, n, n2(1n+p, 1n+q), t1, G.tm(Pm.Prim.nat_cmp{}, [n]), E.f2(n, v(p), v(q), t1), hb, {==},
+        E.ok2(ds, n, v(p), v(q), t1, P.nat(p), P.nat(q), cmp(ds, n, i, p, q)), {==})
 
 def min(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I0<ds, n, Pm.Prim.nat_min{}>, a: Nat, b: Nat) -> E.Cl<ds, n, n2(a, b), Sp.T.nat(Nat.min(a, b))>:
   match i a b:
@@ -94,55 +97,61 @@ def max(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I0<ds, n, Pm.Prim.n
 def is_eq(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.nat_is_eq{}, Pm.Prim.cmp_is_eq{}, Pm.Prim.nat_cmp{}>, +a: Nat, +b: Nat) -> E.Cl<ds, n, n2(a, b), Sp.T.bool(Nat.is_eq(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gn}:
+      +t1 = Sp.T.bool(Nat.is_eq(a, b))
       +c = E.f2(k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)))
-      E.cl(ds, n, n2(a, b), Sp.T.bool(Nat.is_eq(a, b)), G.tm(Pm.Prim.nat_is_eq{}, [n, j, k]), E.f1(j, c, Sp.T.bool(Nat.is_eq(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(Nat.is_eq(a, b)),
+      E.cl(ds, n, n2(a, b), t1, G.tm(Pm.Prim.nat_is_eq{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok2(ds, k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)), P.nat(a), P.nat(b), cmp(ds, k, G.i0(ds, k, Pm.Prim.nat_cmp{}, gn, {==}), a, b)),
           B.is_eq(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_eq{}, gc, {==}), Nat.cmp(a, b))), {==})
 
 def is_lt(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.nat_is_lt{}, Pm.Prim.cmp_is_lt{}, Pm.Prim.nat_cmp{}>, +a: Nat, +b: Nat) -> E.Cl<ds, n, n2(a, b), Sp.T.bool(Nat.is_lt(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gn}:
+      +t1 = Sp.T.bool(Nat.is_lt(a, b))
       +c = E.f2(k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)))
-      E.cl(ds, n, n2(a, b), Sp.T.bool(Nat.is_lt(a, b)), G.tm(Pm.Prim.nat_is_lt{}, [n, j, k]), E.f1(j, c, Sp.T.bool(Nat.is_lt(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(Nat.is_lt(a, b)),
+      E.cl(ds, n, n2(a, b), t1, G.tm(Pm.Prim.nat_is_lt{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok2(ds, k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)), P.nat(a), P.nat(b), cmp(ds, k, G.i0(ds, k, Pm.Prim.nat_cmp{}, gn, {==}), a, b)),
           B.is_lt(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_lt{}, gc, {==}), Nat.cmp(a, b))), {==})
 
 def is_le(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.nat_is_le{}, Pm.Prim.cmp_is_le{}, Pm.Prim.nat_cmp{}>, +a: Nat, +b: Nat) -> E.Cl<ds, n, n2(a, b), Sp.T.bool(Nat.is_le(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gn}:
+      +t1 = Sp.T.bool(Nat.is_le(a, b))
       +c = E.f2(k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)))
-      E.cl(ds, n, n2(a, b), Sp.T.bool(Nat.is_le(a, b)), G.tm(Pm.Prim.nat_is_le{}, [n, j, k]), E.f1(j, c, Sp.T.bool(Nat.is_le(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(Nat.is_le(a, b)),
+      E.cl(ds, n, n2(a, b), t1, G.tm(Pm.Prim.nat_is_le{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok2(ds, k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)), P.nat(a), P.nat(b), cmp(ds, k, G.i0(ds, k, Pm.Prim.nat_cmp{}, gn, {==}), a, b)),
           B.is_le(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_le{}, gc, {==}), Nat.cmp(a, b))), {==})
 
 def is_gt(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.nat_is_gt{}, Pm.Prim.cmp_is_gt{}, Pm.Prim.nat_cmp{}>, +a: Nat, +b: Nat) -> E.Cl<ds, n, n2(a, b), Sp.T.bool(Nat.is_gt(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gn}:
+      +t1 = Sp.T.bool(Nat.is_gt(a, b))
       +c = E.f2(k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)))
-      E.cl(ds, n, n2(a, b), Sp.T.bool(Nat.is_gt(a, b)), G.tm(Pm.Prim.nat_is_gt{}, [n, j, k]), E.f1(j, c, Sp.T.bool(Nat.is_gt(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(Nat.is_gt(a, b)),
+      E.cl(ds, n, n2(a, b), t1, G.tm(Pm.Prim.nat_is_gt{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok2(ds, k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)), P.nat(a), P.nat(b), cmp(ds, k, G.i0(ds, k, Pm.Prim.nat_cmp{}, gn, {==}), a, b)),
           B.is_gt(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_gt{}, gc, {==}), Nat.cmp(a, b))), {==})
 
 def is_ge(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.nat_is_ge{}, Pm.Prim.cmp_is_ge{}, Pm.Prim.nat_cmp{}>, +a: Nat, +b: Nat) -> E.Cl<ds, n, n2(a, b), Sp.T.bool(Nat.is_ge(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gn}:
+      +t1 = Sp.T.bool(Nat.is_ge(a, b))
       +c = E.f2(k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)))
-      E.cl(ds, n, n2(a, b), Sp.T.bool(Nat.is_ge(a, b)), G.tm(Pm.Prim.nat_is_ge{}, [n, j, k]), E.f1(j, c, Sp.T.bool(Nat.is_ge(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(Nat.is_ge(a, b)),
+      E.cl(ds, n, n2(a, b), t1, G.tm(Pm.Prim.nat_is_ge{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok2(ds, k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)), P.nat(a), P.nat(b), cmp(ds, k, G.i0(ds, k, Pm.Prim.nat_cmp{}, gn, {==}), a, b)),
           B.is_ge(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_ge{}, gc, {==}), Nat.cmp(a, b))), {==})
 
 def is_ne(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I3<ds, n, Pm.Prim.nat_is_ne{}, Pm.Prim.bool_not{}, Pm.Prim.cmp_is_eq{}, Pm.Prim.nat_cmp{}>, +a: Nat, +b: Nat) -> E.Cl<ds, n, n2(a, b), Sp.T.bool(Nat.is_ne(a, b))>:
   match i:
     case G.I3.mk{+l, +j, +k, hb, gb, gc, gn}:
+      +t1 = Sp.T.bool(Nat.is_ne(a, b))
       +c = E.f2(k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)))
       +e = E.f1(j, c, Sp.T.bool(Cmp.is_eq(Nat.cmp(a, b))))
-      E.cl(ds, n, n2(a, b), Sp.T.bool(Nat.is_ne(a, b)), G.tm(Pm.Prim.nat_is_ne{}, [n, l, j, k]), E.f1(l, e, Sp.T.bool(Nat.is_ne(a, b))), hb, {==},
-        E.ok1(ds, l, e, Sp.T.bool(Nat.is_ne(a, b)),
+      E.cl(ds, n, n2(a, b), t1, G.tm(Pm.Prim.nat_is_ne{}, [n, l, j, k]), E.f1(l, e, t1), hb, {==},
+        E.ok1(ds, l, e, t1,
           E.ok1(ds, j, c, Sp.T.bool(Cmp.is_eq(Nat.cmp(a, b))),
             E.ok2(ds, k, v(a), v(b), Sp.T.cmp(Nat.cmp(a, b)), P.nat(a), P.nat(b), cmp(ds, k, G.i0(ds, k, Pm.Prim.nat_cmp{}, gn, {==}), a, b)),
             B.is_eq(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_eq{}, gc, {==}), Nat.cmp(a, b))),

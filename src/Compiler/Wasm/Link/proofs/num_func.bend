@@ -16,7 +16,8 @@ import ../numbers.bend as Nb
 import ./num_order.bend as O
 import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/order.bend as Ord1
-import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/bools.bend as Bo
+import ../../../../Shared/proofs/numop.bend as Q
 
 def Fns() -> Data:
   List<&2, Lk.Func>
@@ -48,16 +49,14 @@ def cmp.is(f: Lk.Func, g: Lk.Func) -> {Lk.Func.cmp(f, g) == Ord.Cmp.or(U32.cmp(L
 def flip(+f: Lk.Func, +g: Lk.Func) -> {Lk.Func.cmp(g, f) == Ord1.flip(Lk.Func.cmp(f, g)) : Cmp}:
   match f g:
     case Lk.Func{+x, +h, +u, _, _, _, _, _} Lk.Func{+y, +i, +v, _, _, _, _, _}:
+      -t2 = Ord.Cmp.or(Lk.Home.cmp(i, h), l => Nat.cmp(v, u))
+      -t1 = Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v))
       %Equal.sym(Cmp, U32.cmp(y, x), Ord1.flip(U32.cmp(x, y)), Ord1.u32.flip(x, y)) :
-        {Ord.Cmp.or(_, k => Ord.Cmp.or(Lk.Home.cmp(i, h), l => Nat.cmp(v, u))) == Ord1.flip(Ord.Cmp.or(U32.cmp(x, y), k => Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v)))) : Cmp}
-      Ord1.or.flip(U32.cmp(x, y), Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v)), Ord.Cmp.or(Lk.Home.cmp(i, h), l => Nat.cmp(v, u)),
+        {Ord.Cmp.or(_, k => t2) == Ord1.flip(Ord.Cmp.or(U32.cmp(x, y), k => t1)) : Cmp}
+      Ord1.or.flip(U32.cmp(x, y), t1, t2,
         (%Equal.sym(Cmp, Lk.Home.cmp(i, h), Ord1.flip(Lk.Home.cmp(h, i)), O.home.flip(h, i)) :
-          {Ord.Cmp.or(_, l => Nat.cmp(v, u)) == Ord1.flip(Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v))) : Cmp};
-         Ord1.or.flip(Lk.Home.cmp(h, i), Nat.cmp(u, v), Nat.cmp(v, u), O.nat.flip(u, v))))
-
-def home.same.l(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Lk.Home.cmp(a, b) == EQ{} : Cmp}) -> {Lk.Home.cmp(a, c) == Lk.Home.cmp(b, c) : Cmp}:
-  %O.home.eq(a, b, h) : {Lk.Home.cmp(a, c) == Lk.Home.cmp(_, c) : Cmp}
-  {==}
+          {Ord.Cmp.or(_, l => Nat.cmp(v, u)) == Ord1.flip(t1) : Cmp};
+         Ord1.or.flip(Lk.Home.cmp(h, i), Nat.cmp(u, v), Nat.cmp(v, u), Ord1.nat.flip(u, v))))
 
 def home.same.r(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Lk.Home.cmp(a, b) == EQ{} : Cmp}) -> {Lk.Home.cmp(c, b) == Lk.Home.cmp(c, a) : Cmp}:
   %O.home.eq(a, b, h) : {Lk.Home.cmp(c, _) == Lk.Home.cmp(c, a) : Cmp}
@@ -70,7 +69,7 @@ def trans(+f: Lk.Func, +g: Lk.Func, +e: Lk.Func, p: {Lk.Func.cmp(f, g) == LT{} :
       Ord1.or.trans(U32.cmp(x, y), U32.cmp(y, z), U32.cmp(x, z), Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v)), Ord.Cmp.or(Lk.Home.cmp(i, j), l => Nat.cmp(v, w)), Ord.Cmp.or(Lk.Home.cmp(h, j), l => Nat.cmp(u, w)),
         a => b => Ord1.u32.trans(x, y, z, a, b), a => O.u32.same.l(x, y, z, a), a => O.u32.same.r(y, z, x, a),
         a => b => Ord1.or.trans(Lk.Home.cmp(h, i), Lk.Home.cmp(i, j), Lk.Home.cmp(h, j), Nat.cmp(u, v), Nat.cmp(v, w), Nat.cmp(u, w),
-          c => d => O.home.trans(h, i, j, c, d), c => home.same.l(h, i, j, c), c => home.same.r(i, j, h, c),
+          c => d => O.home.trans(h, i, j, c, d), c => (%O.home.eq(h, i, c) : {Lk.Home.cmp(h, j) == Lk.Home.cmp(_, j) : Cmp}; {==}), c => home.same.r(i, j, h, c),
           c => d => O.nat.trans(u, v, w, c, d), a, b), p, q)
 
 # FACT: two functions that are equal in the order have the same hash, home and number
@@ -81,17 +80,19 @@ def same.h(+f: Lk.Func, +g: Lk.Func, e: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {H
   O.home.eq(H(f), H(g), O.or.eq.l(Lk.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), O.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
 
 def same.u(+f: Lk.Func, +g: Lk.Func, e: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {U(f) == U(g) : Nat}:
-  O.nat.eq(U(f), U(g), O.or.eq.r(Lk.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), O.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
+  K.cmp_eq(U(f), U(g), O.or.eq.r(Lk.Home.cmp(H(f), H(g)), Nat.cmp(U(f), U(g)), O.or.eq.r(U32.cmp(Lk.Func.x(f), Lk.Func.x(g)), Tail(H(f), H(g), U(f), U(g)), (%cmp.is(f, g) : {_ == EQ{} : Cmp}; e))))
 
 # FACT: they compare in the same way with all others
 def same(+f: Lk.Func, +g: Lk.Func, +e: Lk.Func, h: {Lk.Func.cmp(f, g) == EQ{} : Cmp}) -> {Lk.Func.cmp(e, f) == Lk.Func.cmp(e, g) : Cmp}:
+  -t2 = U32.cmp(Lk.Func.x(e), Lk.Func.x(f))
+  -t1 = Ord.Cmp.or(t2, a => Tail(H(e), H(f), U(e), U(f)))
   +k = {h : {Lk.Func.cmp(f, g) == EQ{} : Cmp}}
-  %Equal.sym(Cmp, Lk.Func.cmp(e, f), Ord.Cmp.or(U32.cmp(Lk.Func.x(e), Lk.Func.x(f)), a => Tail(H(e), H(f), U(e), U(f))), cmp.is(e, f)) : {_ == Lk.Func.cmp(e, g) : Cmp}
+  %Equal.sym(Cmp, Lk.Func.cmp(e, f), t1, cmp.is(e, f)) : {_ == Lk.Func.cmp(e, g) : Cmp}
   %Equal.sym(Cmp, Lk.Func.cmp(e, g), Ord.Cmp.or(U32.cmp(Lk.Func.x(e), Lk.Func.x(g)), a => Tail(H(e), H(g), U(e), U(g))), cmp.is(e, g)) :
-    {Ord.Cmp.or(U32.cmp(Lk.Func.x(e), Lk.Func.x(f)), a => Tail(H(e), H(f), U(e), U(f))) == _ : Cmp}
-  %same.x(f, g, k) : {Ord.Cmp.or(U32.cmp(Lk.Func.x(e), Lk.Func.x(f)), a => Tail(H(e), H(f), U(e), U(f))) == Ord.Cmp.or(U32.cmp(Lk.Func.x(e), _), a => Tail(H(e), H(g), U(e), U(g))) : Cmp}
-  %same.h(f, g, k) : {Ord.Cmp.or(U32.cmp(Lk.Func.x(e), Lk.Func.x(f)), a => Tail(H(e), H(f), U(e), U(f))) == Ord.Cmp.or(U32.cmp(Lk.Func.x(e), Lk.Func.x(f)), a => Tail(H(e), _, U(e), U(g))) : Cmp}
-  %same.u(f, g, k) : {Ord.Cmp.or(U32.cmp(Lk.Func.x(e), Lk.Func.x(f)), a => Tail(H(e), H(f), U(e), U(f))) == Ord.Cmp.or(U32.cmp(Lk.Func.x(e), Lk.Func.x(f)), a => Tail(H(e), H(f), U(e), _)) : Cmp}
+    {t1 == _ : Cmp}
+  %same.x(f, g, k) : {t1 == Ord.Cmp.or(U32.cmp(Lk.Func.x(e), _), a => Tail(H(e), H(g), U(e), U(g))) : Cmp}
+  %same.h(f, g, k) : {t1 == Ord.Cmp.or(t2, a => Tail(H(e), _, U(e), U(g))) : Cmp}
+  %same.u(f, g, k) : {t1 == Ord.Cmp.or(t2, a => Tail(H(e), H(f), U(e), _)) : Cmp}
   {==}
 
 def refl(+f: Lk.Func) -> {Lk.Func.cmp(f, f) == EQ{} : Cmp}:
@@ -106,21 +107,7 @@ def refl(+f: Lk.Func) -> {Lk.Func.cmp(f, f) == EQ{} : Cmp}:
 # The equality
 # ------------
 
-def first(a: Bool, -b: Bool, h: {Lk.Same.if(a, u => b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def second(a: Bool, -b: Bool, h: {Lk.Same.if(a, u => b) == True{} : Bool}) -> {b == True{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      K.ff({b == True{} : Bool}, h)
-
-def side.eq(s: Nt.Side, t: Nt.Side, h: {Nt.Side.is_eq(s, t) == True{} : Bool}) -> {s == t : Nt.Side}:
+def side.eq(s: Nt.Side, t: Nt.Side, h: K.Yes(Nt.Side.is_eq(s, t))) -> {s == t : Nt.Side}:
   match s t:
     case Nt.Side.call{} Nt.Side.call{}:
       {==}
@@ -141,16 +128,7 @@ def side.eq(s: Nt.Side, t: Nt.Side, h: {Nt.Side.is_eq(s, t) == True{} : Bool}) -
     case Nt.Side.tree{} Nt.Side.tree{}:
       {==}
 
-def side.refl(s: Nt.Side) -> {Nt.Side.is_eq(s, s) == True{} : Bool}:
-  match s:
-    case Nt.Side.call{}:
-      {==}
-    case Nt.Side.value{}:
-      {==}
-    case Nt.Side.tree{}:
-      {==}
-
-def home.eq(h: Nt.Home, i: Nt.Home, +e: {Lk.Home.same(h, i) == True{} : Bool}) -> {h == i : Nt.Home}:
+def home.eq(h: Nt.Home, i: Nt.Home, +e: K.Yes(Lk.Home.same(h, i))) -> {h == i : Nt.Home}:
   match h i:
     case Nt.Home.rt{} Nt.Home.rt{}:
       {==}
@@ -159,35 +137,27 @@ def home.eq(h: Nt.Home, i: Nt.Home, +e: {Lk.Home.same(h, i) == True{} : Bool}) -
     case Nt.Home.def{_, _} Nt.Home.rt{}:
       K.ff({h == i : Nt.Home}, e)
     case Nt.Home.def{+s, +j} Nt.Home.def{+t, +k}:
-      %side.eq(s, t, first(Nt.Side.is_eq(s, t), Nm.Name.same(j, k), e)) : {h == Nt.Home.def{_, k} : Nt.Home}
-      %Np.same.eq(j, k, second(Nt.Side.is_eq(s, t), Nm.Name.same(j, k), e)) : {h == Nt.Home.def{s, _} : Nt.Home}
+      %side.eq(s, t, Bo.then.l(Nt.Side.is_eq(s, t), y0 => Nm.Name.same(j, k), e)) : {h == Nt.Home.def{_, k} : Nt.Home}
+      %Np.same.eq(j, k, Bo.then.r(Nt.Side.is_eq(s, t), y0 => Nm.Name.same(j, k), e)) : {h == Nt.Home.def{s, _} : Nt.Home}
       {==}
-
-def home.refl(h: Nt.Home) -> {Lk.Home.same(h, h) == True{} : Bool}:
-  match h:
-    case Nt.Home.rt{}:
-      {==}
-    case Nt.Home.def{+s, +k}:
-      %Equal.sym(Bool, Nt.Side.is_eq(s, s), True{}, side.refl(s)) : {Lk.Same.if(_, u => Nm.Name.same(k, k)) == True{} : Bool}
-      %Equal.sym(Bool, Nm.Name.same(k, k), Sd.Name.is_eq(k, k), Np.same.is(k, k)) : {_ == True{} : Bool}
-      Np.name.refl(k)
 
 # functions that are equal have the same place in the order
-def eq.cmp(f: Lk.Func, g: Lk.Func, +e: {Lk.Func.same(f, g) == True{} : Bool}) -> {Lk.Func.cmp(f, g) == EQ{} : Cmp}:
+def eq.cmp(f: Lk.Func, g: Lk.Func, +e: K.Yes(Lk.Func.same(f, g))) -> {Lk.Func.cmp(f, g) == EQ{} : Cmp}:
   match f g:
     case Lk.Func{+x, +h, +u, +a, +ds, +m, +w, +b} Lk.Func{+y, +i, +v, _, _, _, _, _}:
-      +e1 = {second(U32.is_eq(x, y), Lk.Same.if(Nat.is_eq(u, v), k => Lk.Home.same(h, i)), e) : {Lk.Same.if(Nat.is_eq(u, v), k => Lk.Home.same(h, i)) == True{} : Bool}}
-      %U321.u32.eq(x, y, first(U32.is_eq(x, y), Lk.Same.if(Nat.is_eq(u, v), k => Lk.Home.same(h, i)), e)) : {Ord.Cmp.or(U32.cmp(x, _), k => Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v))) == EQ{} : Cmp}
-      %K.eq.nat(u, v, first(Nat.is_eq(u, v), Lk.Home.same(h, i), e1)) : {Ord.Cmp.or(U32.cmp(x, x), k => Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, _))) == EQ{} : Cmp}
-      %home.eq(h, i, second(Nat.is_eq(u, v), Lk.Home.same(h, i), e1)) : {Ord.Cmp.or(U32.cmp(x, x), k => Ord.Cmp.or(Lk.Home.cmp(h, _), l => Nat.cmp(u, u))) == EQ{} : Cmp}
+      -t1 = Sd.Bool.then(Nat.is_eq(u, v), k => Lk.Home.same(h, i))
+      +e1 = {Bo.then.r(U32.is_eq(x, y), y0 => t1, e) : {t1 == True{} : Bool}}
+      %Q.eq.of(x, y, Bo.then.l(U32.is_eq(x, y), y0 => t1, e)) : {Ord.Cmp.or(U32.cmp(x, _), k => Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v))) == EQ{} : Cmp}
+      %K.eq.nat(u, v, Bo.then.l(Nat.is_eq(u, v), y0 => Lk.Home.same(h, i), e1)) : {Ord.Cmp.or(U32.cmp(x, x), k => Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, _))) == EQ{} : Cmp}
+      %home.eq(h, i, Bo.then.r(Nat.is_eq(u, v), y0 => Lk.Home.same(h, i), e1)) : {Ord.Cmp.or(U32.cmp(x, x), k => Ord.Cmp.or(Lk.Home.cmp(h, _), l => Nat.cmp(u, u))) == EQ{} : Cmp}
       refl(f)
 
-def eq.refl(f: Lk.Func) -> {Lk.Func.same(f, f) == True{} : Bool}:
+def eq.refl(f: Lk.Func) -> K.Yes(Lk.Func.same(f, f)):
   match f:
     case Lk.Func{+x, +h, +u, _, _, _, _, _}:
-      %Equal.sym(Bool, U32.is_eq(x, x), True{}, Np.u32.refl(x)) : {Lk.Same.if(_, k => Lk.Same.if(Nat.is_eq(u, u), l => Lk.Home.same(h, h))) == True{} : Bool}
-      %Equal.sym(Bool, Nat.is_eq(u, u), True{}, K.eq.refl(u)) : {Lk.Same.if(_, l => Lk.Home.same(h, h)) == True{} : Bool}
-      home.refl(h)
+      %Equal.sym(Bool, U32.is_eq(x, x), True{}, Q.eq.same(x)) : {Sd.Bool.then(_, k => Sd.Bool.then(Nat.is_eq(u, u), l => Lk.Home.same(h, h))) == True{} : Bool}
+      %Equal.sym(Bool, Nat.is_eq(u, u), True{}, K.eq.refl(u)) : {Sd.Bool.then(_, l => Lk.Home.same(h, h)) == True{} : Bool}
+      {\{Nt.Home.rt: {==}; \{Nt.Home.def: +s => +k2 => (%Equal.sym(Bool, Nt.Side.is_eq(s, s), True{}, {\{Nt.Side.call: {==}; \{Nt.Side.value: {==}; \{Nt.Side.tree: {==}; \{}}}} : @s2: Nt.Side -> K.Yes(Nt.Side.is_eq(s2, s2))}(s)) : {Sd.Bool.then(_, u2 => Nm.Name.same(k2, k2)) == True{} : Bool}; %Equal.sym(Bool, Nm.Name.same(k2, k2), Sd.Name.is_eq(k2, k2), Np.same.is(k2, k2)) : K.Yes(_); Np.name.refl(k2)); \{}}} : @h2: Nt.Home -> K.Yes(Lk.Home.same(h2, h2))}(h)
 
 def X(+h: Nt.Home, u: Nat) -> U32:
   Lk.Func.hash(h, Lk.Home.hash(h), u)
@@ -223,12 +193,17 @@ def Fns.of(bs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, r: Fns()) -> Fns():
     case Con{b, rest}:
       Con{Fn(h, u, b), Fns.of(rest, h, 1n+u, r)}
 
+def of.bodies(rt: Ob.Obj) -> Fns():
+  Fns.of(Lk.Obj.bodies(rt), Nt.Home.rt{}, 0n, Nil{})
+
+
 def funcs.of(bs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +r: Fns()) -> {Lk.Bodies.funcs(bs, h, Lk.Home.hash(h), Lk.Home.length(h), u, Nb.Digits.of(u), r) == Fns.of(bs, h, u, r) : Fns()}:
   match bs:
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      Equal.cong(Fns(), Fns(), l => Con{Fn(h, u, b), l}, Lk.Bodies.funcs(rest, h, Lk.Home.hash(h), Lk.Home.length(h), 1n+u, Nb.Digits.of(1n+u), r), Fns.of(rest, h, 1n+u, r), funcs.of(rest, h, 1n+u, r))
+      %funcs.of(rest, h, 1n+u, r) : {Con{Fn(h, u, b), Lk.Bodies.funcs(rest, h, Lk.Home.hash(h), Lk.Home.length(h), 1n+u, Nb.Digits.of(1n+u), r)} == Con{Fn(h, u, b), _} : Fns()}
+      {==}
 
 # FACT: the functions of a home
 def home.funcs(+h: Nt.Home, +o: Ob.Obj, +r: Fns()) -> {Lk.Home.funcs(h, o, r) == Fns.of(Lk.Obj.bodies(o), h, 0n, r) : Fns()}:

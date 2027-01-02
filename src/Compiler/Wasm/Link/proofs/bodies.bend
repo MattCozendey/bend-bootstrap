@@ -27,31 +27,18 @@ import ./codes.bend as Co
 import ./size.bend as Si
 import ./locals.bend as Lc
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/shared.bend as Sd
+import ../../../../Shared/proofs/sums.bend as Su
+import ../../../Spirv/Link/proofs/terms.bend as Te
+import ./terms.bend as Te2
 
 # Numbers
 # -------
 
-def fits.max(b: Bool, +x: Nat, +y: Nat, +w: Nat, e: {Nat.is_lt(x, y) == b : Bool}, hx: {N.fits(w, x) == True{} : Bool}, hy: {N.fits(w, y) == True{} : Bool}) -> {N.fits(w, Nat.max(x, y)) == True{} : Bool}:
-  match b:
-    case True{}:
-      %Lc.max.lt(x, y, e) : {N.fits(w, _) == b : Bool}
-      hy
-    case False{}:
-      %Lc.max.ge(x, y, e) : {N.fits(w, _) == True{} : Bool}
-      hx
-
-def add.le(+a: Nat, +b: Nat, +m: Nat, h: {Nat.is_le(a, m) == True{} : Bool}, g: {Nat.is_le(b, m) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, b), Nat.add(m, m)) == True{} : Bool}:
-  K.le.trans(Nat.add(a, b), Nat.add(a, m), Nat.add(m, m), K.le.mono(a, b, m, g), (%K.add.comm(m, a) : {Nat.is_le(_, Nat.add(m, m)) == True{} : Bool}; K.le.mono(m, a, m, h) : {Nat.is_le(Nat.add(a, m), Nat.add(m, m)) == True{} : Bool}))
-
-# the sum of two numbers of w bits has one bit more
-def fits.sum(+a: Nat, +b: Nat, +w: Nat, +h: {N.fits(w, a) == True{} : Bool}, +g: {N.fits(w, b) == True{} : Bool}) -> {N.fits(1n+w, Nat.add(a, b)) == True{} : Bool}:
-  +m = Nat.max(a, b)
-  N.fits.le(1n+w, Nat.add(a, b), Nat.double(m), (%Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Q.twice(m)) : {Nat.is_le(Nat.add(a, b), _) == True{} : Bool}; add.le(a, b, m, Lc.max.l(a, b), Lc.max.r(a, b)) : {Nat.is_le(Nat.add(a, b), Nat.double(m)) == True{} : Bool}),
-    Q.fits.double(m, w, fits.max(Nat.is_lt(a, b), a, b, w, {==}, h, g)))
-
 # the words of a function, and two locals more
-def words.fit(+n: Nat, h: {Nat.is_lt(n, Nt.Fun.limit()) == True{} : Bool}) -> {N.fits(31n, 2n+n) == True{} : Bool}:
-  N.fits.le(31n, 2n+n, 1n+Nt.Fun.limit(), K.le.both(1n+n, Nt.Fun.limit(), K.lt.le(n, Nt.Fun.limit(), h)), N.fits.pred(31n, 1n+Nt.Fun.limit(), (%{{==} : {Nat.add(16n, 15n) == 31n : Nat}} : {N.fits(_, 2n+Nt.Fun.limit()) == True{} : Bool}; Nh.limit.fits.at(15n))))
+def words.fit(+n: Nat, h: K.Yes(Nat.is_lt(n, Nt.Fun.limit()))) -> K.Yes(N.fits(31n, 2n+n)):
+  N.fits.le(31n, 2n+n, 1n+Nt.Fun.limit(), K.le.both(1n+n, Nt.Fun.limit(), K.lt.le(n, Nt.Fun.limit(), h)), N.fits.pred(31n, 1n+Nt.Fun.limit(), (%{{==} : {Nat.add(16n, 15n) == 31n : Nat}} : K.Yes(N.fits(_, 2n+Nt.Fun.limit())); Nh.limit.fits.at(15n))))
 
 # Sizes
 # -----
@@ -60,22 +47,6 @@ def Body.xs(b: Em.Body) -> List<&2, Em.Instr>:
   match b:
     case Em.Body{_, _, xs}:
       xs
-
-def locals.le(ls: Maybe<&2, U32>, +r: List<&2, Word(8n)>) -> {Nat.is_le(F.len(r), F.len(F.Locals.bytes(ls, r))) == True{} : Bool}:
-  match ls:
-    case None{}:
-      K.le.succ(F.len(r), F.len(r), K.le.refl(F.len(r)))
-    case Some{+k}:
-      +s = L.Uleb(k, U321.Put(126, r))
-      K.le.succ(F.len(r), F.len(s), K.le.trans(F.len(r), 1n+F.len(r), F.len(s), K.le.succ(F.len(r), F.len(r), K.le.refl(F.len(r))), F.skips.le(s, U321.Put(126, r), R.skip.uleb(k, U321.Put(126, r)))))
-
-# a function has two bytes or more for each local that it sets
-def sets.le(b: Em.Body, +n: Nu.Nums) -> {Nat.is_le(Nat.double(Ad.Sets(Body.xs(b))), F.len(F.Fn.body(Lo.Low.fn(b, n), Nil{}))) == True{} : Bool}:
-  match b:
-    case Em.Body{_, +ls, +xs}:
-      +s = C.As.bytes(Lo.Low.code(xs, n), U321.Put(11, Nil{}))
-      +m = Nat.double(Ad.Sets(xs))
-      K.le.trans(m, Nat.add(m, 1n), F.len(F.Locals.bytes(ls, s)), K.le.add(m, 1n), K.le.trans(Nat.add(m, 1n), F.len(s), F.len(F.Locals.bytes(ls, s)), Si.sets(xs, n, U321.Put(11, Nil{})), locals.le(ls, s)))
 
 # What a function needs
 # ---------------------
@@ -89,25 +60,6 @@ def here.good(+cn: V.Cn, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +w: Nat, +l: Ad.Lim
   (_, g) = r
   g
 
-def here.type(+cn: V.Cn, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +w: Nat, +m: Nat, h: Here(cn, n, fs, w), e: {Nat.is_lt(m, w) == True{} : Bool}) -> {V.Cn.type(cn, Em.Type.words(m)) == Some{It.Ty{m, True{}}} : Maybe<&2, It.Ty>}:
-  (_, r) = h
-  (_, g) = r
-  (_, t) = g
-  (a, _) = t
-  Fi.type.at(Ad.Cx{cn, n, Ad.Lim.none{}, Nil{}}, w, m, a, e)
-
-# The form of a function
-# ----------------------
-
-# the code c in a function that holds r
-def Inner(r: Em.Seen, +n: U32, +c: Nt.Ins, +me: Em.Self) -> List<&2, Em.Instr>:
-  match r:
-    case Em.Seen{+m, False{}}:
-      Em.Ins.code(c, n, Em.At{m, Em.Hp.global{}}, me)
-    case Em.Seen{+m, True{}}:
-      +h = U32.inc(m)
-      Con{Em.Instr.reg{0}, Em.Put.set(h, Em.Ins.code(c, n, Em.At{m, Em.Hp.local{h, 0}}, me))}
-
 # the function f of k words is a loop or not
 def Me(b: Bool, f: Nt.Fn, k: Nat) -> Em.Self:
   match b:
@@ -115,48 +67,6 @@ def Me(b: Bool, f: Nt.Fn, k: Nat) -> Em.Self:
       Em.Self.loop{f, k, 0n}
     case False{}:
       Em.Self.none{}
-
-def Wrap(b: Bool, xs: List<&2, Em.Instr>) -> List<&2, Em.Instr>:
-  match b:
-    case True{}:
-      [Em.Instr.loop{xs}]
-    case False{}:
-      xs
-
-def Seen.locals(r: Em.Seen) -> U32:
-  match r:
-    case Em.Seen{m, _}:
-      m
-
-def Shape(+b: Bool, +r: Em.Seen, +f: Nt.Fn, +k: Nat, +n: U32, +c: Nt.Ins) -> Em.Body:
-  Em.Body{Em.Type.words(k), Some{U32.add(2, U32.sub(Seen.locals(r), n))}, Wrap(b, Inner(r, n, c, Me(b, f, k)))}
-
-def shape.body(r: Em.Seen, +t: U32, +n: U32, +c: Nt.Ins) -> {Em.Fun.body(r, t, n, c) == Em.Body{t, Some{U32.add(2, U32.sub(Seen.locals(r), n))}, Inner(r, n, c, Em.Self.none{})} : Em.Body}:
-  match r:
-    case Em.Seen{_, False{}}:
-      {==}
-    case Em.Seen{_, True{}}:
-      {==}
-
-def shape.loop(r: Em.Seen, +t: U32, +n: U32, +c: Nt.Ins, +me: Em.Self) -> {Em.Loop.body(r, t, n, c, me) == Em.Body{t, Some{U32.add(2, U32.sub(Seen.locals(r), n))}, [Em.Instr.loop{Inner(r, n, c, me)}]} : Em.Body}:
-  match r:
-    case Em.Seen{_, False{}}:
-      {==}
-    case Em.Seen{_, True{}}:
-      {==}
-
-def shape.of(b: Bool, +f: Nt.Fn, +k: Nat, +n: U32, +c: Nt.Ins) -> {Em.Fun.of(b, f, k, n, c) == Shape(b, Em.Ins.seen(c, n, Em.Seen{0, False{}}), f, k, n, c) : Em.Body}:
-  match b:
-    case True{}:
-      shape.loop(Em.Ins.seen(c, n, Em.Seen{0, False{}}), Em.Type.words(k), n, c, Em.Self.loop{f, k, 0n})
-    case False{}:
-      shape.body(Em.Ins.seen(c, n, Em.Seen{0, b}), Em.Type.words(k), n, c)
-
-def IsLoop(+f: Nt.Fn, +k: Nat, +c: Nt.Ins) -> Bool:
-  Em.Fn.loops(f, k) && Em.Ins.again(c, f, k)
-
-def shape(+f: Nt.Fn, +k: Nat, +c: Nt.Ins) -> {Em.Fun.put(Nt.Fun{f, k, c}) == Shape(IsLoop(f, k, c), Em.Ins.seen(c, U32.from_nat(k), Em.Seen{0, False{}}), f, k, U32.from_nat(k), c) : Em.Body}:
-  shape.of(IsLoop(f, k, c), f, k, U32.from_nat(k), c)
 
 # where the code c is
 def In(b: Bool, +cx: Ad.Cx) -> Ad.Cx:
@@ -173,12 +83,40 @@ def me(b: Bool, +f: Nt.Fn, +k: Nat, -cx: Ad.Cx) -> Co.Me(Me(b, f, k), In(b, cx),
     case False{}:
       Unit{}
 
-def and.true(a: Bool, h: {a == True{} : Bool}) -> {Bool.and(a, True{}) == True{} : Bool}:
-  match a:
+# The form of a function
+# ----------------------
+
+# the code c in a function that holds r
+def Inner(r: Em.Seen, +n: U32, +c: Nt.Ins, +me: Em.Self) -> List<&2, Em.Instr>:
+  match r:
+    case Em.Seen{+m, False{}}:
+      Em.Ins.code(c, n, Em.At{m, Em.Hp.global{}}, me)
+    case Em.Seen{+m, True{}}:
+      +h = U32.inc(m)
+      Con{Em.Instr.reg{0}, Em.Put.set(h, Em.Ins.code(c, n, Em.At{m, Em.Hp.local{h, 0}}, me))}
+
+def Wrap(b: Bool, xs: List<&2, Em.Instr>) -> List<&2, Em.Instr>:
+  match b:
     case True{}:
-      {==}
+      [Em.Instr.loop{xs}]
     case False{}:
-      h
+      xs
+
+def Seen.locals(r: Em.Seen) -> U32:
+  match r:
+    case Em.Seen{m, _}:
+      m
+
+def Shape(+b: Bool, +r: Em.Seen, +f: Nt.Fn, +k: Nat, +n: U32, +c: Nt.Ins) -> Em.Body:
+  Em.Body{Em.Type.words(k), Some{U32.add(2, U32.sub(Seen.locals(r), n))}, Wrap(b, Inner(r, n, c, Me(b, f, k)))}
+
+def IsLoop(+f: Nt.Fn, +k: Nat, +c: Nt.Ins) -> Bool:
+  Em.Fn.loops(f, k) && Em.Ins.again(c, f, k)
+
+def shape(+f: Nt.Fn, +k: Nat, +c: Nt.Ins) -> {Em.Fun.put(Nt.Fun{f, k, c}) == Shape(IsLoop(f, k, c), Em.Ins.seen(c, U32.from_nat(k), Em.Seen{0, False{}}), f, k, U32.from_nat(k), c) : Em.Body}:
+  -t2 = Em.Type.words(k)
+  +t1 = Em.Ins.seen(c, U32.from_nat(k), Em.Seen{0, False{}})
+  By.bool(IsLoop(f, k, c), b => {Em.Fun.of(b, f, k, U32.from_nat(k), c) == Shape(b, t1, f, k, U32.from_nat(k), c) : Em.Body}, {\{Em.Seen: _ => \{False: {==}; \{True: {==}; \{}}}; \{}} : @r3: Em.Seen -> {Em.Loop.body(r3, t2, U32.from_nat(k), c, Em.Self.loop{f, k, 0n}) == Em.Body{t2, Some{U32.add(2, U32.sub(Seen.locals(r3), U32.from_nat(k)))}, [Em.Instr.loop{Inner(r3, U32.from_nat(k), c, Em.Self.loop{f, k, 0n})}]} : Em.Body}}(t1), {\{Em.Seen: _ => \{False: {==}; \{True: {==}; \{}}}; \{}} : @r2: Em.Seen -> {Em.Fun.body(r2, t2, U32.from_nat(k), c) == Em.Body{t2, Some{U32.add(2, U32.sub(Seen.locals(r2), U32.from_nat(k)))}, Inner(r2, U32.from_nat(k), c, Em.Self.none{})} : Em.Body}}(t1))
 
 def wrap(b: Bool, +xs: List<&2, Em.Instr>, +cx: Ad.Cx, +j: Nat, h: Ad.Whole(xs, In(b, cx), j)) -> Ad.Whole(Wrap(b, xs), cx, j):
   match b:
@@ -186,7 +124,7 @@ def wrap(b: Bool, +xs: List<&2, Em.Instr>, +cx: Ad.Cx, +j: Nat, h: Ad.Whole(xs, 
       (h1, r1) = h
       (h2, r2) = r1
       (h3, h4) = r2
-      (Equal.cong(Bool, Bool, z => T.Ends.one(T.when(z, Some{T.Out.live{[b]}}), b), T.Ends.one(Ad.Typed(xs, Ad.Cx.again(cx), Nil{}), b), b, h1), (and.true(Ad.Seen(xs, cx), h2), (and.true(Ad.Fits(xs, cx), h3),
+      (Equal.cong(Bool, Bool, z => T.Ends.one(T.when(z, Some{T.Out.live{[b]}}), b), T.Ends.one(Ad.Typed(xs, Ad.Cx.again(cx), Nil{}), b), b, h1), (K.and.i(Ad.Seen(xs, cx), True{}, h2, {==}), (K.and.i(Ad.Fits(xs, cx), True{}, h3, {==}),
         (%Equal.sym(Nat, Nat.add(Ad.Sets(xs), 0n), Ad.Sets(xs), K.add.zero(Ad.Sets(xs))) : {Nat.is_le(j, _) == b : Bool}; h4))))
     case False{}:
       h
@@ -214,7 +152,7 @@ def good(b: Bool, +cn: V.Cn, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +w: Nat, +l: Ad
     case False{}:
       here.good(cn, n, fs, w, l, lb, h)
 
-def room(b: Bool, -c: Nt.Ins, -n: Nat, -cx: Ad.Cx, -p: Bool, h: {Co.Ins.room(c, n, Ad.Cx.l(cx), p) == True{} : Bool}) -> {Co.Ins.room(c, n, Ad.Cx.l(In(b, cx)), p) == True{} : Bool}:
+def room(b: Bool, -c: Nt.Ins, -n: Nat, -cx: Ad.Cx, -p: Bool, h: K.Yes(Co.Ins.room(c, n, Ad.Cx.l(cx), p))) -> K.Yes(Co.Ins.room(c, n, Ad.Cx.l(In(b, cx)), p)):
   match b:
     case True{}:
       h
@@ -222,22 +160,15 @@ def room(b: Bool, -c: Nt.Ins, -n: Nat, -cx: Ad.Cx, -p: Bool, h: {Co.Ins.room(c, 
       h
 
 # c passes the checks, with the register hp in its global or in the local after m
-def global(+b: Bool, +f: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: U32, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +l: Ad.Lim, +lb: T.Labels(), +h: Here(cn, ns, fs, w), +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool},
-  ht: {Ad.Lim.has(l, m) == True{} : Bool}, hl: Ex.Locals(n, l), r: {Co.Ins.room(c, n, l, False{}) == True{} : Bool}) -> Ad.Whole(Wrap(b, Inner(Em.Seen{m, False{}}, U32.from_nat(n), c, Me(b, f, n))), Ad.Cx{cn, ns, l, lb}, Co.Ins.binds(c)):
+def global(+b: Bool, +f: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: U32, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +l: Ad.Lim, +lb: T.Labels(), +h: Here(cn, ns, fs, w), +v: K.Yes(Te2.of3.of2(c, n, fs, ds, d)),
+  ht: K.Yes(Ad.Lim.has(l, m)), hl: Ex.Locals(n, l), r: K.Yes(Co.Ins.room(c, n, l, False{}))) -> Ad.Whole(Wrap(b, Inner(Em.Seen{m, False{}}, U32.from_nat(n), c, Me(b, f, n))), Ad.Cx{cn, ns, l, lb}, Co.Ins.binds(c)):
   +cx = {Ad.Cx{cn, ns, l, lb} : Ad.Cx}
   +hp = {Em.Hp.global{} : Em.Hp}
   wrap(b, Em.Ins.code(c, U32.from_nat(n), Em.At{m, hp}, Me(b, f, n)), cx, Co.Ins.binds(c),
     Co.code(c, m, hp, n, In(b, cx), fs, ds, d, w, Me(b, f, n), me(b, f, n, cx), start(b, cn, ns, fs, w, l, lb, m, hp, n, h, ht, Unit{}, hl), good(b, cn, ns, fs, w, l, lb, h), v, room(b, c, n, cx, False{}, r)))
 
-def has(b: Bool, -i: U32, -cx: Ad.Cx, h: Ad.Has(i, cx)) -> Ad.Has(i, In(b, cx)):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      h
-
-def local(+b: Bool, +f: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: U32, +j: U32, +ej: {U32.inc(m) == j : U32}, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +l: Ad.Lim, +lb: T.Labels(), +h: Here(cn, ns, fs, w), +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool},
-  ht: {Ad.Lim.has(l, m) == True{} : Bool}, +hj: {Ad.Lim.has(l, j) == True{} : Bool}, hl: Ex.Locals(n, l), r: {Co.Ins.room(c, n, l, True{}) == True{} : Bool}) -> Ad.Whole(Wrap(b, Inner(Em.Seen{m, True{}}, U32.from_nat(n), c, Me(b, f, n))), Ad.Cx{cn, ns, l, lb}, Co.Ins.binds(c)):
+def local(+b: Bool, +f: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: U32, +j: U32, +ej: {U32.inc(m) == j : U32}, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +l: Ad.Lim, +lb: T.Labels(), +h: Here(cn, ns, fs, w), +v: K.Yes(Te2.of3.of2(c, n, fs, ds, d)),
+  ht: K.Yes(Ad.Lim.has(l, m)), +hj: K.Yes(Ad.Lim.has(l, j)), hl: Ex.Locals(n, l), r: K.Yes(Co.Ins.room(c, n, l, True{}))) -> Ad.Whole(Wrap(b, Inner(Em.Seen{m, True{}}, U32.from_nat(n), c, Me(b, f, n))), Ad.Cx{cn, ns, l, lb}, Co.Ins.binds(c)):
   +cx = {Ad.Cx{cn, ns, l, lb} : Ad.Cx}
   +hp = {Em.Hp.local{j, 0} : Em.Hp}
   +ci = In(b, cx)
@@ -246,68 +177,56 @@ def local(+b: Bool, +f: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: U32, +j: U32, +ej: {U32.
   +z = {Con{Em.Instr.reg{0}, Em.Put.set(j, q)} : List<&2, Em.Instr>}
   %Equal.sym(U32, U32.inc(m), j, ej) : Ad.Whole(Wrap(b, Con{Em.Instr.reg{0}, Em.Put.set(_, Em.Ins.code(c, U32.from_nat(n), Em.At{m, Em.Hp.local{_, 0}}, Me(b, f, n)))}), cx, Co.Ins.binds(c))
   wrap(b, z, cx, Co.Ins.binds(c), Ad.whole.add(z, q, ci, Co.Ins.binds(c),
-    Ad.then(z, Em.Put.set(j, q), q, Nil{}, [True{}], Nil{}, ci, Ex.reg(0, Em.Put.set(j, q), Nil{}, ci, {==}, {==}, Ex.ok.regs(Em.At{m, hp}, ci, n, ok)), Ex.set(j, q, Nil{}, ci, has(b, j, cx, hj))),
+    Ad.then(z, Em.Put.set(j, q), q, Nil{}, [True{}], Nil{}, ci, Ex.reg(0, Em.Put.set(j, q), Nil{}, ci, {==}, {==}, Ex.ok.regs(Em.At{m, hp}, ci, n, ok)), Ex.set(j, q, Nil{}, ci, By.bool(b, b2 => Ad.Has(j, In(b2, cx)), hj, hj))),
     Co.code(c, m, hp, n, ci, fs, ds, d, w, Me(b, f, n), me(b, f, n, cx), ok, good(b, cn, ns, fs, w, l, lb, h), v, room(b, c, n, cx, True{}, r))))
 
 # Counting the locals
 # -------------------
 
-def whole.sets(-xs: List<&2, Em.Instr>, -c: Ad.Cx, -m: Nat, h: Ad.Whole(xs, c, m)) -> {Nat.is_le(m, Ad.Sets(xs)) == True{} : Bool}:
+def whole.sets(-xs: List<&2, Em.Instr>, -c: Ad.Cx, -m: Nat, h: Ad.Whole(xs, c, m)) -> K.Yes(Nat.is_le(m, Ad.Sets(xs))):
   (_, a) = h
   (_, b) = a
   (_, d) = b
   d
 
-# the code sets a local for each one that c binds
-def binds(r: Em.Seen, +b: Bool, +f: Nt.Fn, +c: Nt.Ins, +n: Nat, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +h: Here(cn, ns, fs, w), +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool},
-  +e: {Lc.Seen.cells(r) == Lc.Cells(c, False{}) : Bool}) -> {Nat.is_le(Co.Ins.binds(c), Ad.Sets(Wrap(b, Inner(r, U32.from_nat(n), c, Me(b, f, n))))) == True{} : Bool}:
-  match r:
-    case Em.Seen{+m, False{}}:
-      whole.sets(Wrap(b, Inner(r, U32.from_nat(n), c, Me(b, f, n))), Ad.Cx{cn, ns, Ad.Lim.none{}, Nil{}}, Co.Ins.binds(c), global(b, f, c, n, m, cn, ns, fs, ds, d, w, Ad.Lim.none{}, Nil{}, h, v, {==}, Unit{},
-        Lc.free(c, n, False{}, False{}, (%e : {Lc.Imp(_, False{}) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, False{}), False{}) == True{} : Bool}))))
-    case Em.Seen{+m, True{}}:
-      whole.sets(Wrap(b, Inner(r, U32.from_nat(n), c, Me(b, f, n))), Ad.Cx{cn, ns, Ad.Lim.none{}, Nil{}}, Co.Ins.binds(c), local(b, f, c, n, m, U32.inc(m), {==}, cn, ns, fs, ds, d, w, Ad.Lim.none{}, Nil{}, h, v, {==}, {==}, Unit{},
-        Lc.free(c, n, False{}, True{}, (%e : {Lc.Imp(_, True{}) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, False{}), True{}) == True{} : Bool}))))
-
-def double.le(+a: Nat, +b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.double(a), Nat.double(b)) == True{} : Bool}:
-  %Equal.sym(Cmp, Nat.cmp(Nat.double(a), Nat.double(b)), Nat.cmp(a, b), Q.cmp.even(a, b)) : {Cmp.is_le(_) == True{} : Bool}
-  h
-
 # so 31 bits hold their number
-def few(+f: Nt.Fn, +c: Nt.Ins, +n: Nat, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +h: Here(cn, ns, fs, w), +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool},
-  +s: {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(Em.Fun.put(Nt.Fun{f, n, c}), ns), Nil{}))) == True{} : Bool}) -> {N.fits(31n, Co.Ins.binds(c)) == True{} : Bool}:
+def few(+f: Nt.Fn, +c: Nt.Ins, +n: Nat, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +h: Here(cn, ns, fs, w), +v: K.Yes(Te2.of3.of2(c, n, fs, ds, d)),
+  +s: K.Yes(N.fits(32n, Sd.Name.len(F.Fn.body(Lo.Low.fn(Em.Fun.put(Nt.Fun{f, n, c}), ns), Nil{}))))) -> K.Yes(N.fits(31n, Co.Ins.binds(c))):
   +r = Em.Ins.seen(c, U32.from_nat(n), Em.Seen{0, False{}})
   +p = IsLoop(f, n, c)
   +b = Shape(p, r, f, n, U32.from_nat(n), c)
-  +z = F.len(F.Fn.body(Lo.Low.fn(b, ns), Nil{}))
+  +z = Sd.Name.len(F.Fn.body(Lo.Low.fn(b, ns), Nil{}))
   +x = Nat.double(Co.Ins.binds(c))
   +y = Nat.double(Ad.Sets(Body.xs(b)))
-  Q.fits.unbit(False{}, Co.Ins.binds(c), 31n, N.fits.le(32n, x, z, K.le.trans(x, y, z, double.le(Co.Ins.binds(c), Ad.Sets(Body.xs(b)), binds(r, p, f, c, n, cn, ns, fs, ds, d, w, h, v, Lc.seen.cells(c, U32.from_nat(n), Em.Seen{0, False{}}))), sets.le(b, ns)),
-    (%shape(f, n, c) : {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(_, ns), Nil{}))) == True{} : Bool}; s)))
+  Q.fits.unbit(False{}, Co.Ins.binds(c), 31n, N.fits.le(32n, x, z, K.le.trans(x, y, z, (%Equal.sym(Cmp, Nat.cmp(Nat.double(Co.Ins.binds(c)), Nat.double(Ad.Sets(Body.xs(b)))), Nat.cmp(Co.Ins.binds(c), Ad.Sets(Body.xs(b))), Q.cmp.even(Co.Ins.binds(c), Ad.Sets(Body.xs(b)))) : K.Yes(Cmp.is_le(_)); {\{Em.Seen: +m2 => \{False: e2 => whole.sets(Wrap(p, Inner(Em.Seen{m2, False{}}, U32.from_nat(n), c, Me(p, f, n))), Ad.Cx{cn, ns, Ad.Lim.none{}, Nil{}}, Co.Ins.binds(c), global(p, f, c, n, m2, cn, ns, fs, ds, d, w, Ad.Lim.none{}, Nil{}, h, v, {==}, Unit{}, Lc.free(c, n, False{}, False{}, (%e2 : K.Yes(Lc.Imp(_, False{})); {==} : K.Yes(Lc.Imp(Lc.Cells(c, False{}), False{})))))); \{True: e2 => whole.sets(Wrap(p, Inner(Em.Seen{m2, True{}}, U32.from_nat(n), c, Me(p, f, n))), Ad.Cx{cn, ns, Ad.Lim.none{}, Nil{}}, Co.Ins.binds(c), local(p, f, c, n, m2, U32.inc(m2), {==}, cn, ns, fs, ds, d, w, Ad.Lim.none{}, Nil{}, h, v, {==}, {==}, Unit{}, Lc.free(c, n, False{}, True{}, (%e2 : K.Yes(Lc.Imp(_, True{})); {==} : K.Yes(Lc.Imp(Lc.Cells(c, False{}), True{})))))); \{}}}; \{}} : @r2: Em.Seen -> @+e2: {Lc.Seen.cells(r2) == Lc.Cells(c, False{}) : Bool} -> K.Yes(Nat.is_le(Co.Ins.binds(c), Ad.Sets(Wrap(p, Inner(r2, U32.from_nat(n), c, Me(p, f, n))))))}(r, Lc.seen.cells(c, U32.from_nat(n), Em.Seen{0, False{}}))), {\{Em.Body: _ => +ls => +xs => (+s3 = C.As.bytes(Lo.Low.code(xs, ns), Sd.Byte.put(11, Nil{})); +t1 = K.le.succ(Sd.Name.len(s3), Sd.Name.len(s3), K.le.refl(Sd.Name.len(s3))); +m = Nat.double(Ad.Sets(xs)); K.le.trans(m, Nat.add(m, 1n), Sd.Name.len(F.Locals.bytes(ls, s3)), K.le.add(m, 1n), K.le.trans(Nat.add(m, 1n), Sd.Name.len(s3), Sd.Name.len(F.Locals.bytes(ls, s3)), Si.sets(xs, ns, Sd.Byte.put(11, Nil{})), By.maybe(U32, ls, ls2 => K.Yes(Nat.is_le(Sd.Name.len(s3), Sd.Name.len(F.Locals.bytes(ls2, s3)))), t1, +k => (+s2 = L.Uleb(k, Sd.Byte.put(126, s3)); K.le.succ(Sd.Name.len(s3), Sd.Name.len(s2), K.le.trans(Sd.Name.len(s3), 1n+Sd.Name.len(s3), Sd.Name.len(s2), t1, F.skips.le(s2, Sd.Byte.put(126, s3), R.skip.uleb(k, Sd.Byte.put(126, s3)))))))))); \{}} : @b2: Em.Body -> K.Yes(Nat.is_le(Nat.double(Ad.Sets(Body.xs(b2))), Sd.Name.len(F.Fn.body(Lo.Low.fn(b2, ns), Nil{}))))}(b)),
+    (%shape(f, n, c) : K.Yes(N.fits(32n, Sd.Name.len(F.Fn.body(Lo.Low.fn(_, ns), Nil{})))); s)))
 
 # A function
 # ----------
 
 # the function f of the module is valid, and its numbers fit their forms
 def Fine(+f: F.Fn, +cn: V.Cn) -> Data:
-  K.P2({Mv.Fn.valid(f, cn) == True{} : Bool}, {F.Fn.ok(f) == True{} : Bool})
+  K.P2(K.Yes(Mv.Fn.valid(f, cn)), K.Yes(F.Fn.ok(f)))
 
 # how many locals Emit declares besides the words
-def declared(+m: Nat, +n: Nat, +h: {Nat.is_le(n, m) == True{} : Bool}, +f: {N.fits(32n, 2n+m) == True{} : Bool}) -> {Nat.add(n, U32.to_nat(U32.add(2, U32.sub(U32.from_nat(m), U32.from_nat(n))))) == 2n+m : Nat}:
+def declared(+m: Nat, +n: Nat, +h: K.Yes(Nat.is_le(n, m)), +f: K.Yes(N.fits(32n, 2n+m))) -> {Nat.add(n, U32.to_nat(U32.add(2, Te.sub.of2(m, n)))) == 2n+m : Nat}:
+  -t3 = U32.add(2, Te.sub.of2(m, n))
   +j = Nat.sub(m, n)
-  +e = {Equal.trans(U32, U32.add(2, U32.sub(U32.from_nat(m), U32.from_nat(n))), U32{Word.add(32n, N.from(32n, 2n), N.from(32n, j))}, U32.from_nat(2n+j),
-    (%Equal.sym(U32, U32.from_nat(m), U32{N.from(32n, m)}, N.u32.from(m)) : {U32.add(2, U32.sub(_, U32.from_nat(n))) == U32{Word.add(32n, N.from(32n, 2n), N.from(32n, j))} : U32};
-      %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.add(2, U32.sub(U32{N.from(32n, m)}, _)) == U32{Word.add(32n, N.from(32n, 2n), N.from(32n, j))} : U32};
+  -t2 = U32.from_nat(2n+j)
+  -t1 = Word.add(32n, N.from(32n, 2n), N.from(32n, j))
+  +e = {Equal.trans(U32, t3, U32{t1}, t2,
+    (%Equal.sym(U32, U32.from_nat(m), U32{N.from(32n, m)}, N.u32.from(m)) : {U32.add(2, U32.sub(_, U32.from_nat(n))) == U32{t1} : U32};
+      %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.add(2, U32.sub(U32{N.from(32n, m)}, _)) == U32{t1} : U32};
       Equal.cong(Word(32n), U32, x => U32{Word.add(32n, N.from(32n, 2n), x)}, Word.sub(32n, N.from(32n, m), N.from(32n, n)), N.from(32n, j), N.sub.le(m, n, 32n, h))
-        : {U32.add(2, U32.sub(U32.from_nat(m), U32.from_nat(n))) == U32{Word.add(32n, N.from(32n, 2n), N.from(32n, j))} : U32}),
-    (%Equal.sym(U32, U32.from_nat(2n+j), U32{N.from(32n, 2n+j)}, N.u32.from(2n+j)) : {U32{Word.add(32n, N.from(32n, 2n), N.from(32n, j))} == _ : U32};
-      Equal.cong(Word(32n), U32, x => U32{x}, Word.add(32n, N.from(32n, 2n), N.from(32n, j)), N.from(32n, 2n+j), N.add(2n, j, 32n)) : {U32{Word.add(32n, N.from(32n, 2n), N.from(32n, j))} == U32.from_nat(2n+j) : U32}))
-    : {U32.add(2, U32.sub(U32.from_nat(m), U32.from_nat(n))) == U32.from_nat(2n+j) : U32}}
-  %Equal.sym(U32, U32.add(2, U32.sub(U32.from_nat(m), U32.from_nat(n))), U32.from_nat(2n+j), e) : {Nat.add(n, U32.to_nat(_)) == 2n+m : Nat}
+        : {t3 == U32{t1} : U32}),
+    (%Equal.sym(U32, t2, U32{N.from(32n, 2n+j)}, N.u32.from(2n+j)) : {U32{t1} == _ : U32};
+      (%N.add(2n, j, 32n) : {U32{t1} == U32{_} : U32}; {==}) : {U32{t1} == t2 : U32}))
+    : {t3 == t2 : U32}}
+  %Equal.sym(U32, t3, t2, e) : {Nat.add(n, U32.to_nat(_)) == 2n+m : Nat}
   +s = {K.le.sub(n, m, h) : {Nat.add(n, j) == m : Nat}}
-  +q = {Equal.trans(Nat, Nat.add(n, 2n+j), 2n+Nat.add(n, j), 2n+m, Equal.trans(Nat, Nat.add(n, 2n+j), 1n+Nat.add(n, 1n+j), 2n+Nat.add(n, j), K.add.succ(n, 1n+j), Equal.cong(Nat, Nat, x => 1n+x, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j))),
-    Equal.cong(Nat, Nat, x => 2n+x, Nat.add(n, j), m, s)) : {Nat.add(n, 2n+j) == 2n+m : Nat}}
-  %Equal.sym(Nat, U32.to_nat(U32.from_nat(2n+j)), 2n+j, U321.to.from(2n+j, N.fits.le(32n, 2n+j, 2n+m, (%q : {Nat.is_le(2n+j, _) == True{} : Bool}; %K.add.comm(2n+j, n) : {Nat.is_le(2n+j, _) == True{} : Bool}; K.le.add(2n+j, n) : {Nat.is_le(2n+j, 2n+m) == True{} : Bool}), f))) :
+  +q = {Equal.trans(Nat, Nat.add(n, 2n+j), 2n+Nat.add(n, j), 2n+m, (%K.add.succ(n, j) : {Nat.add(n, 2n+j) == 1n+_ : Nat}; K.add.succ(n, 1n+j)),
+    (%s : {2n+Nat.add(n, j) == 2n+_ : Nat}; {==})) : {Nat.add(n, 2n+j) == 2n+m : Nat}}
+  %Equal.sym(Nat, U32.to_nat(t2), 2n+j, U321.to.from(2n+j, N.fits.le(32n, 2n+j, 2n+m, (%q : K.Yes(Nat.is_le(2n+j, _)); %K.add.comm(2n+j, n) : K.Yes(Nat.is_le(2n+j, _)); K.le.add(2n+j, n) : K.Yes(Nat.is_le(2n+j, 2n+m))), f))) :
     {Nat.add(n, _) == 2n+m : Nat}
   q
 
@@ -318,68 +237,37 @@ def fine.of(+xs: List<&2, Em.Instr>, +l: U32, +n: Nat, +k: Nat, +ty: U32, +cn: V
   (h3, h4) = h2
   (h5, _) = h4
   +ys = Lo.Low.code(xs, ns)
-  ((%Equal.sym(Maybe<&2, It.Ty>, V.Cn.type(cn, ty), Some{It.Ty{n, True{}}}, ht) : {Mv.Sig.valid(_, Some{l}, ys, cn) == True{} : Bool};
-      %Equal.sym(Nat, Nat.add(n, U32.to_nat(l)), k, hk) : {Mv.Code.valid(ys, cn, True{}, _) == True{} : Bool};
-      K.and.i(T.Ends.one(T.As.typed(ys, cn, True{}, [[C.i64()]], Nil{}), True{}), T.As.seen(ys, cn, k), h1, (%Equal.sym(Bool, T.As.seen(ys, cn, k), Ad.Seen(xs, Ad.Cx{cn, ns, Ad.Lim.at{k}, [[C.i64()]]}), Si.seen(xs, cn, ns, k, [[C.i64()]])) : {_ == True{} : Bool}; h3 : {T.As.seen(ys, cn, k) == True{} : Bool}))
-      : {Mv.Fn.valid(Lo.Low.fn(Em.Body{ty, Some{l}, xs}, ns), cn) == True{} : Bool}), h5)
-
-def imp.true(a: Bool) -> {Lc.Imp(a, True{}) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def body.check(b: Bool, +p: Bool, +g: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: Nat, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +h: Here(cn, ns, fs, w), +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool},
-  +e: {Lc.Cells(c, False{}) == b : Bool}, +f: {N.fits(32n, 2n+m) == True{} : Bool}, +hm: {Nat.is_lt(U32.to_nat(U32.from_nat(m)), 2n+m) == True{} : Bool}, +hj: {Nat.is_lt(U32.to_nat(U32.from_nat(1n+m)), 2n+m) == True{} : Bool}, +hs: Ex.Locals(n, Ad.Lim.at{2n+m}),
-  +ll: {Nat.is_le(Lc.Last(c, n, 0n), 2n+m) == True{} : Bool}) -> Ad.Whole(Wrap(p, Inner(Em.Seen{U32.from_nat(m), b}, U32.from_nat(n), c, Me(p, g, n))), Ad.Cx{cn, ns, Ad.Lim.at{2n+m}, [[C.i64()]]}, Co.Ins.binds(c)):
-  match b:
-    case False{}:
-      global(p, g, c, n, U32.from_nat(m), cn, ns, fs, ds, d, w, Ad.Lim.at{2n+m}, [[C.i64()]], h, v, hm, hs,
-        Lc.room(c, n, 0n, b, 2n+m, b, ll, (%Equal.sym(Bool, Lc.Cells(c, b), b, e) : {Lc.Imp(_, b) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, b), b) == True{} : Bool})))
-    case True{}:
-      local(p, g, c, n, U32.from_nat(m), U32.from_nat(1n+m), {==}, cn, ns, fs, ds, d, w, Ad.Lim.at{2n+m}, [[C.i64()]], h, v, hm, hj, hs, Lc.room(c, n, 0n, False{}, 2n+m, b, ll, imp.true(Lc.Cells(c, False{}))))
-
-# m: how many locals there are at the end of the longest way
-def body.if(+b: Bool, +p: Bool, +g: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: Nat, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +h: Here(cn, ns, fs, w), +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool},
-  ht: {V.Cn.type(cn, Em.Type.words(n)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}, +e: {Lc.Cells(c, False{}) == b : Bool}, +hm: {Lc.Last(c, n, 0n) == m : Nat}, +f: {N.fits(32n, 2n+m) == True{} : Bool}, +hn: {Nat.is_le(n, m) == True{} : Bool}) ->
-  Fine(Lo.Low.fn(Shape(p, Em.Seen{U32.from_nat(m), b}, g, n, U32.from_nat(n), c), ns), cn):
-  +k: Nat = 2n+m
-  +t = U32.from_nat(m)
-  +l = U32.add(2, U32.sub(t, U32.from_nat(n)))
-  +lt = {K.le.lt(m, k, K.le.succ(1n+m, 1n+m, K.le.refl(1n+m))) : {Nat.is_lt(m, k) == True{} : Bool}}
-  +hs = {(K.le.trans(n, m, k, hn, K.le.succ(m, 1n+m, K.le.succ(m, m, K.le.refl(m)))), f) : Ex.Locals(n, Ad.Lim.at{k})}
-  +ll = {(%Equal.sym(Nat, Lc.Last(c, n, 0n), m, hm) : {Nat.is_lt(_, k) == True{} : Bool}; lt : {Nat.is_lt(Lc.Last(c, n, 0n), k) == True{} : Bool}) : {Nat.is_lt(Lc.Last(c, n, 0n), k) == True{} : Bool}}
-  fine.of(Wrap(p, Inner(Em.Seen{t, b}, U32.from_nat(n), c, Me(p, g, n))), l, n, k, Em.Type.words(n), cn, ns, Co.Ins.binds(c), ht, declared(m, n, hn, f),
-    body.check(b, p, g, c, n, m, cn, ns, fs, ds, d, w, h, v, e, f, Ex.has.at(m, k, lt, f), Ex.has.at(1n+m, k, K.le.lt(1n+m, k, K.le.refl(k)), f), hs, K.lt.weak(Lc.Last(c, n, 0n), k, ll)))
-
-def two(+a: Nat, +b: Nat) -> {Nat.add(a, 2n+b) == 2n+Nat.add(a, b) : Nat}:
-  Equal.trans(Nat, Nat.add(a, 2n+b), 1n+Nat.add(a, 1n+b), 2n+Nat.add(a, b), K.add.succ(a, 1n+b), Equal.cong(Nat, Nat, x => 1n+x, Nat.add(a, 1n+b), 1n+Nat.add(a, b), K.add.succ(a, b)))
+  ((%Equal.sym(Maybe<&2, It.Ty>, V.Cn.type(cn, ty), Some{It.Ty{n, True{}}}, ht) : K.Yes(Mv.Sig.valid(_, Some{l}, ys, cn));
+      %Equal.sym(Nat, Nat.add(n, U32.to_nat(l)), k, hk) : K.Yes(Mv.Code.valid(ys, cn, True{}, _));
+      K.and.i(T.Ends.one(T.As.typed(ys, cn, True{}, [[C.i64()]], Nil{}), True{}), T.As.seen(ys, cn, k), h1, (%Equal.sym(Bool, T.As.seen(ys, cn, k), Ad.Seen(xs, Ad.Cx{cn, ns, Ad.Lim.at{k}, [[C.i64()]]}), Si.seen(xs, cn, ns, k, [[C.i64()]])) : K.Yes(_); h3 : K.Yes(T.As.seen(ys, cn, k))))
+      : K.Yes(Mv.Fn.valid(Lo.Low.fn(Em.Body{ty, Some{l}, xs}, ns), cn))), h5)
 
 # the function d of the program fs
-def fun(d: Nt.Fun, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +w: Nat, +h: Here(cn, ns, fs, w), +hd: {Nt.Fun.all_valid([d], fs, ds) == True{} : Bool}, +hw: {Fi.Below([d], w) == True{} : Bool},
-  +s: {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(Em.Fun.put(d), ns), Nil{}))) == True{} : Bool}) -> Fine(Lo.Low.fn(Em.Fun.put(d), ns), cn):
+def fun(d: Nt.Fun, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +w: Nat, +h: Here(cn, ns, fs, w), +hd: K.Yes(Nt.Fun.all_valid([d], fs, ds)), +hw: K.Yes(Fi.Below([d], w)),
+  +s: K.Yes(N.fits(32n, Sd.Name.len(F.Fn.body(Lo.Low.fn(Em.Fun.put(d), ns), Nil{}))))) -> Fine(Lo.Low.fn(Em.Fun.put(d), ns), cn):
   match d:
     case Nt.Fun{+f, +n, +c}:
+      -t2 = Em.Ins.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(0n), False{}})
+      +t1 = Lc.Cells(c, False{})
       +dp = Nt.Fn.depth(f, ds)
       +lm = Nat.is_lt(n, Nt.Fun.limit())
-      +va = Nt.Ins.is_valid(c, n, fs, ds, dp)
+      +va = Te2.of3.of2(c, n, fs, ds, dp)
       +no = Nt.Fun.all_valid(Nil{}, fs, ds)
-      +h1 = K.and.l(lm && va, no, (%Nh.all.con(f, n, c, Nil{}, fs, ds) : {_ == True{} : Bool}; hd))
+      +h1 = K.and.l(lm && va, no, (%Nh.all.con(f, n, c, Nil{}, fs, ds) : K.Yes(_); hd))
       +hl = K.and.l(lm, va, h1)
       +v = K.and.r(lm, va, h1)
-      +ht = here.type(cn, ns, fs, w, n, h, K.and.l(Nat.is_lt(n, w), True{}, hw))
+      +ht = {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: a => _ => Fi.type.at(Ad.Cx{cn, ns, Ad.Lim.none{}, Nil{}}, w, n, a, K.and.l(Nat.is_lt(n, w), True{}, hw)); \{}}; \{}}; \{}}; \{}} : @h2: Here(cn, ns, fs, w) -> {V.Cn.type(cn, Em.Type.words(n)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}}(h)
       +b = Co.Ins.binds(c)
       +x = Nat.add(b, n)
       +fb = few(f, c, n, cn, ns, fs, ds, dp, w, h, v, s)
       +m = Lc.Last(c, n, 0n)
       +z = {Nat.add(b, 2n+n) : Nat}
-      +fz = {fits.sum(b, 2n+n, 31n, fb, words.fit(n, hl)) : {N.fits(32n, z) == True{} : Bool}}
+      +fz = {Su.fits.sum(b, 2n+n, 31n, fb, words.fit(n, hl)) : K.Yes(N.fits(32n, z))}
       +ml = Lc.last.le(c, n, 0n, x, K.le.refl(x), K.le.of_zero(x))
-      +fm = {N.fits.le(32n, 2n+m, z, (%Equal.sym(Nat, z, 2n+x, two(b, n)) : {Nat.is_le(2n+m, _) == True{} : Bool}; ml : {Nat.is_le(2n+m, z) == True{} : Bool}), fz) : {N.fits(32n, 2n+m) == True{} : Bool}}
-      +fx = {N.fits.le(32n, x, z, (%Equal.sym(Nat, z, 2n+x, two(b, n)) : {Nat.is_le(x, _) == True{} : Bool}; K.le.succ(x, 1n+x, K.le.succ(x, x, K.le.refl(x))) : {Nat.is_le(x, z) == True{} : Bool}), fz) : {N.fits(32n, x) == True{} : Bool}}
+      +fm = {N.fits.le(32n, 2n+m, z, (%Equal.sym(Nat, z, 2n+x, K.add.swap(2n, b, n)) : K.Yes(Nat.is_le(2n+m, _)); ml : K.Yes(Nat.is_le(2n+m, z))), fz) : K.Yes(N.fits(32n, 2n+m))}
+      +fx = {N.fits.le(32n, x, z, (%Equal.sym(Nat, z, 2n+x, K.add.swap(2n, b, n)) : K.Yes(Nat.is_le(x, _)); K.succ.succ(x) : K.Yes(Nat.is_le(x, z))), fz) : K.Yes(N.fits(32n, x))}
       +p = IsLoop(f, n, c)
-      %Equal.sym(Em.Body, Em.Fun.put(d), Shape(p, Em.Ins.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(0n), False{}}), f, n, U32.from_nat(n), c), shape(f, n, c)) : Fine(Lo.Low.fn(_, ns), cn)
-      %Equal.sym(Em.Seen, Em.Ins.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(0n), False{}}), Em.Seen{U32.from_nat(m), Lc.Cells(c, False{})}, Lc.count(c, n, 0n, False{}, x, K.le.refl(x), K.le.of_zero(x), fx)) :
+      %Equal.sym(Em.Body, Em.Fun.put(d), Shape(p, t2, f, n, U32.from_nat(n), c), shape(f, n, c)) : Fine(Lo.Low.fn(_, ns), cn)
+      %Equal.sym(Em.Seen, t2, Em.Seen{U32.from_nat(m), t1}, Lc.count(c, n, 0n, False{}, x, K.le.refl(x), K.le.of_zero(x), fx)) :
         Fine(Lo.Low.fn(Shape(p, _, f, n, U32.from_nat(n), c), ns), cn)
-      body.if(Lc.Cells(c, False{}), p, f, c, n, m, cn, ns, fs, ds, dp, w, h, v, ht, {==}, {==}, fm, Lc.last.n(c, n, 0n))
+      (+k: Nat = 2n+m; +t = U32.from_nat(m); +l = U32.add(2, U32.sub(t, U32.from_nat(n))); +lt = {K.le.lt(m, k, K.succ.refl(m)) : K.Yes(Nat.is_lt(m, k))}; +hs = {(K.le.trans(n, m, k, Lc.last.n(c, n, 0n), K.succ.succ(m)), fm) : Ex.Locals(n, Ad.Lim.at{k})}; +ll = {(%Equal.sym(Nat, Lc.Last(c, n, 0n), m, {==}) : K.Yes(Nat.is_lt(_, k)); lt : K.Yes(Nat.is_lt(Lc.Last(c, n, 0n), k))) : K.Yes(Nat.is_lt(Lc.Last(c, n, 0n), k))}; fine.of(Wrap(p, Inner(Em.Seen{t, t1}, U32.from_nat(n), c, Me(p, f, n))), l, n, k, Em.Type.words(n), cn, ns, Co.Ins.binds(c), ht, declared(m, n, Lc.last.n(c, n, 0n), fm), By.bool(t1, b2 => @+e2: {t1 == b2 : Bool} -> Ad.Whole(Wrap(p, Inner(Em.Seen{U32.from_nat(m), b2}, U32.from_nat(n), c, Me(p, f, n))), Ad.Cx{cn, ns, Ad.Lim.at{2n+m}, [[C.i64()]]}, Co.Ins.binds(c)), +e2 => local(p, f, c, n, U32.from_nat(m), U32.from_nat(1n+m), {==}, cn, ns, fs, ds, dp, w, Ad.Lim.at{2n+m}, [[C.i64()]], h, v, Ex.has.at(m, k, lt, fm), Ex.has.at(1n+m, k, K.le.lt(1n+m, k, K.le.refl(k)), fm), hs, Lc.room(c, n, 0n, False{}, 2n+m, True{}, K.lt.weak(Lc.Last(c, n, 0n), k, ll), K.or.t(Bool.not(t1)))), e2 => global(p, f, c, n, U32.from_nat(m), cn, ns, fs, ds, dp, w, Ad.Lim.at{2n+m}, [[C.i64()]], h, v, Ex.has.at(m, k, lt, fm), hs, Lc.room(c, n, 0n, False{}, 2n+m, False{}, K.lt.weak(Lc.Last(c, n, 0n), k, ll), (%Equal.sym(Bool, t1, False{}, e2) : K.Yes(Lc.Imp(_, False{})); {==} : K.Yes(Lc.Imp(t1, False{}))))))({==})))

@@ -4,6 +4,7 @@ import ../../Native/impl.bend as Nt
 import ../Emit/impl.bend as Em
 import ../../Runtime/impl.bend as Rt
 import ../Object/impl.bend as Ob
+import ../../../Shared/shared.bend as Sd
 
 # Module
 # ======
@@ -49,12 +50,9 @@ def Export.load() -> Em.Body:
 # Sections
 # --------
 
-def Bytes.size(c: List<&2, Word(8n)>) -> Nat:
-  List.length(&2, Word(8n), c)
-
 # the section of the number id with the content c, then r
 def Section(id: U32, +c: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  By.Put(id, By.Uleb.nat(Bytes.size(c), List.append(&2, Word(8n), c, r)))
+  By.Put(id, By.Uleb.nat(Sd.Name.len(c), List.append(&2, Word(8n), c, r)))
 
 # n times the byte b, then r
 def Puts.times(n: Nat, +b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
@@ -136,7 +134,7 @@ def Module.table(+n: Nat, alloc: Nat, run: Nat, z: Nat, r: List<&2, Word(8n)>) -
 # the same with the entries: the function i at the place i
 def Module.tables(+n: Nat, alloc: Nat, run: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   +es = Counts(n, Nil{})
-  Module.table(n, alloc, run, Bytes.size(es), List.append(&2, Word(8n), es, r))
+  Module.table(n, alloc, run, Sd.Name.len(es), List.append(&2, Word(8n), es, r))
 
 # what comes before the functions, which take size bytes, each one with its size
 def Module.code(+n: Nat, size: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
@@ -152,9 +150,9 @@ def Names.head(+z: Nat, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 # -------
 
 def Names.section(+ns: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Names.head(Bytes.size(ns), ns)
+  Names.head(Sd.Name.len(ns), ns)
 
 # the module of n functions. ts: the type of each one; code: the functions, then the
 # sections after them
 def Module.bytes(top: Nat, +n: Nat, +ts: List<&2, Word(8n)>, alloc: Nat, run: Nat, size: Nat, code: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  Module.start(top, n, Bytes.size(ts), List.append(&2, Word(8n), ts, Module.tables(n, alloc, run, Module.code(n, size, code))))
+  Module.start(top, n, Sd.Name.len(ts), List.append(&2, Word(8n), ts, Module.tables(n, alloc, run, Module.code(n, size, code))))

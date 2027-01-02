@@ -28,71 +28,75 @@ def Mem(z: T.Kept) -> Mm.Buffers:
 def Whole(e: R.End(), +z: T.Kept) -> Data:
   Sigma<&2, &2, Other, o => {e == Some{Me.St{Vars(z, o), Mem(z)}} : R.End()}>
 
+def some.Whole(-e: R.End(), -z: T.Kept, h: {None{} == Some{z} : Maybe<&2, (T.Kept)>}) ->  Whole(e, z):
+  K.none.some(T.Kept, Whole(e, z), z, h)
+
+
 def whole(e: R.End(), +z: T.Kept, h: T.Is(e, z)) -> Whole(e, z):
   match e:
     case Some{Me.St{[+run, +left, +pc, +next, +fp, +alt, +sp, +two, +acc, +code, +pe, +pa, +pb, +pd, +xl, +xh, +yl, +yh, +rl, +rh, +many, +to, +ok, +u, +w, +fs, +fe, +fm], +m}}:
       %K.some.inj(T.Kept, T.Kept{run, left, pc, fp, alt, sp, two, acc, m}, z, h) : Whole(e, _)
       (Other{next, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm}, {==})
     case Some{Me.St{Nil{}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Nil{}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Nil{}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Nil{}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Nil{}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case Some{Me.St{Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, _}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, _}}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
     case None{}:
-      K.none.some(T.Kept, Whole(e, z), z, h)
+      some.Whole(e, z, h)
 
 # c is in a dispatch between two turns, with the variables and the buffers of z, and may take b turns more
 def Live(-c: Md.Cfg, +z: T.Kept, -b: Nat, -r: Md.Rest) -> Data:

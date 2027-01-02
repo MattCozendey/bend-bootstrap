@@ -11,6 +11,9 @@ import ./subst.bend as SU
 import ../../Compiler/Prims/proofs/kit.bend as Pk
 import ../live.bend as Lv
 import ./run_live_steps.bend as LS
+import ../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
+import ../../Compiler/Naive/proofs/terms.bend as Te2
 
 # A step is a reduction
 # =====================
@@ -73,19 +76,21 @@ def spine_args(t: Bk.Term, +xs: List<&2, Ev.Arg>) -> {Ev.Term.spine(Ev.Term.args
 # Walks
 # -----
 
-def walk_pars(+ds: List<&2, Bk.Def>, -t: Bk.Term, -e0: List<&2, Bk.Term>, -xs: List<&2, Ev.Arg>, -u: Bk.Term, w: LS.Walk<t, e0, xs, u>, +e: List<&2, Bk.Term>, +e2: {e0 == e : List<&2, Bk.Term>}, +xs1: List<&2, Ev.Arg>, +e1: {xs == xs1 : List<&2, Ev.Arg>}) -> Th.Pars<ds, Ev.Term.spine(xs1, Ev.Term.subst(t, e, 0n)), u>:
+def walk_pars(+ds: List<&2, Bk.Def>, -t: Bk.Term, -e0: List<&2, Bk.Term>, -xs: List<&2, Ev.Arg>, -u: Bk.Term, w: LS.Walk<t, e0, xs, u>, +e: List<&2, Bk.Term>, +e2: {e0 == e : List<&2, Bk.Term>}, +xs1: List<&2, Ev.Arg>, +e1: {xs == xs1 : List<&2, Ev.Arg>}) -> Th.Pars<ds, Te.spine.subst(xs1, t, e), u>:
   match w:
     case LS.Walk.lam{+p, +f, +q, +x, +rest, _, w, et, ex}:
+      +t2 = Ev.Term.subst(f, Con{x, e}, 0n)
+      +t1 = Ev.Term.subst(f, e, 1n)
       %e1 : Th.Pars<ds, Ev.Term.spine(_, Ev.Term.subst(t, e, 0n)), u>
       %Equal.sym(Bk.Term, t, Bk.Term.Lam{p, f}, et) : Th.Pars<ds, Ev.Term.spine(xs, Ev.Term.subst(_, e, 0n)), u>
       %Equal.sym(List<&2, Ev.Arg>, xs, Con{Ev.Arg{q, x}, rest}, ex) : Th.Pars<ds, Ev.Term.spine(_, Ev.Term.subst(Bk.Term.Lam{p, f}, e, 0n)), u>
-      Th.Pars.step{Ev.Term.spine(rest, Ev.Term.subst(f, Con{x, e}, 0n)), par_spine(ds, rest, Bk.Term.App{q, Bk.Term.Lam{p, Ev.Term.subst(f, e, 1n)}, x}, Ev.Term.subst(f, Con{x, e}, 0n), Th.Par.beta{q, p, Ev.Term.subst(f, e, 1n), Ev.Term.subst(f, e, 1n), x, x, P.refl(ds, Ev.Term.subst(f, e, 1n)), P.refl(ds, x), {==}, Equal.sym(Bk.Term, Ev.Term.inst(Ev.Term.subst(f, e, 1n), x), Ev.Term.subst(f, Con{x, e}, 0n), SU.subst_inst(f, e, x))}), walk_pars(ds, f, Con{x, e0}, rest, u, w, Con{x, e}, Equal.cong(List<&2, Bk.Term>, List<&2, Bk.Term>, z => Con{x, z}, e0, e, e2), rest, {==})}
+      Th.Pars.step{Ev.Term.spine(rest, t2), par_spine(ds, rest, Bk.Term.App{q, Bk.Term.Lam{p, t1}, x}, t2, Th.Par.beta{q, p, t1, t1, x, x, P.refl(ds, t1), P.refl(ds, x), {==}, Equal.sym(Bk.Term, Ev.Term.inst(t1, x), t2, SU.subst_inst(f, e, x))}), walk_pars(ds, f, Con{x, e0}, rest, u, w, Con{x, e}, (%e2 : {Con{x, e0} == Con{x, _} : List<&2, Bk.Term>}; {==}), rest, {==})}
     case LS.Walk.prj{+h, +q, +r, +a, +b, +rest, _, w, et, ex}:
       %e1 : Th.Pars<ds, Ev.Term.spine(_, Ev.Term.subst(t, e, 0n)), u>
       %Equal.sym(Bk.Term, t, Bk.Term.Prj{h}, et) : Th.Pars<ds, Ev.Term.spine(xs, Ev.Term.subst(_, e, 0n)), u>
       %Equal.sym(List<&2, Ev.Arg>, xs, Con{Ev.Arg{q, Bk.Term.Tup{r, a, b}}, rest}, ex) : Th.Pars<ds, Ev.Term.spine(_, Ev.Term.subst(Bk.Term.Prj{h}, e, 0n)), u>
       +h1 = Ev.Term.subst(h, e, 0n)
-      Th.Pars.step{Ev.Term.spine(rest, Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(r, q), h1, a}, b}), par_spine(ds, rest, Bk.Term.App{q, Bk.Term.Prj{h1}, Bk.Term.Tup{r, a, b}}, Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(r, q), h1, a}, b}, Th.Par.split{q, r, h1, h1, a, a, b, b, P.refl(ds, h1), P.refl(ds, a), P.refl(ds, b), {==}, {==}}), walk_pars(ds, h, e0, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, u, w, e, e2, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, {==})}
+      Th.Pars.step{Ev.Term.spine(rest, Te.App.App(q, r, h1, a, b)), par_spine(ds, rest, Te.App.Prj(q, h1, r, a, b), Te.App.App(q, r, h1, a, b), Th.Par.split{q, r, h1, h1, a, a, b, b, P.refl(ds, h1), P.refl(ds, a), P.refl(ds, b), {==}, {==}}), walk_pars(ds, h, e0, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, u, w, e, e2, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, {==})}
     case LS.Walk.hit{+k, +h, +m, +q, +rest, _, w, et, ex}:
       %e1 : Th.Pars<ds, Ev.Term.spine(_, Ev.Term.subst(t, e, 0n)), u>
       %Equal.sym(Bk.Term, t, Bk.Term.Mat{k, h, m}, et) : Th.Pars<ds, Ev.Term.spine(xs, Ev.Term.subst(_, e, 0n)), u>
@@ -99,14 +104,14 @@ def walk_pars(+ds: List<&2, Bk.Def>, -t: Bk.Term, -e0: List<&2, Bk.Term>, -xs: L
       %Equal.sym(List<&2, Ev.Arg>, xs, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, ex) : Th.Pars<ds, Ev.Term.spine(_, Ev.Term.subst(Bk.Term.Mat{k, h, m}, e, 0n)), u>
       +h1 = Ev.Term.subst(h, e, 0n)
       +m1 = Ev.Term.subst(m, e, 0n)
-      Th.Pars.step{Ev.Term.spine(rest, Bk.Term.App{q, m1, Bk.Term.Lab{j}}), par_spine(ds, rest, Bk.Term.App{q, Bk.Term.Mat{k, h1, m1}, Bk.Term.Lab{j}}, Bk.Term.App{q, m1, Bk.Term.Lab{j}}, Th.Par.miss{q, j, k, h1, m1, m1, P.refl(ds, m1), hj, {==}, {==}}), walk_pars(ds, m, e0, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, u, w, e, e2, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, {==})}
+      Th.Pars.step{Ev.Term.spine(rest, Te.App.Lab(q, m1, j)), par_spine(ds, rest, Te.App.Mat(q, k, h1, m1, j), Te.App.Lab(q, m1, j), Th.Par.miss{q, j, k, h1, m1, m1, P.refl(ds, m1), hj, {==}, {==}}), walk_pars(ds, m, e0, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, u, w, e, e2, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, {==})}
     case LS.Walk.app{+q, +f, +v, _, w, et}:
-      %Equal.sym(Bk.Term, t, Bk.Term.App{q, f, Bk.Term.Var{v}}, et) : Th.Pars<ds, Ev.Term.spine(xs1, Ev.Term.subst(_, e, 0n)), u>
+      %Equal.sym(Bk.Term, t, Te2.App.Var(q, f, v), et) : Th.Pars<ds, Ev.Term.spine(xs1, Ev.Term.subst(_, e, 0n)), u>
       walk_pars(ds, f, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs}, u, w, e, e2, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs1}, (%e1 : {Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs} == Con{Ev.Arg{q, Ev.Env.sub(e, v)}, _} : List<&2, Ev.Arg>}; %e2 : {Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs} == Con{Ev.Arg{q, Ev.Env.sub(_, v)}, xs} : List<&2, Ev.Arg>}; {==}))
     case LS.Walk.done{_, eu}:
       %e1 : Th.Pars<ds, Ev.Term.spine(_, Ev.Term.subst(t, e, 0n)), u>
       %e2 : Th.Pars<ds, Ev.Term.spine(xs, Ev.Term.subst(t, _, 0n)), u>
-      Th.Pars.refl{Equal.sym(Bk.Term, u, Ev.Term.spine(xs, Ev.Term.subst(t, e0, 0n)), eu)}
+      Th.Pars.refl{Equal.sym(Bk.Term, u, Te.spine.subst(xs, t, e0), eu)}
 
 # Calls
 # -----
@@ -114,19 +119,12 @@ def walk_pars(+ds: List<&2, Bk.Def>, -t: Bk.Term, -e0: List<&2, Bk.Term>, -xs: L
 def Get.Closed(m: Maybe<Bk.Def>) -> Type:
   match m:
     case Some{Bk.Def{_, _, v, _}}:
-      {Th.Term.is_closed(v, 0n) == True{} : Bool}
+      K.Yes(Th.Term.is_closed(v, 0n))
     case None{}:
       Unit
 
-def get_closed.at(b: Bool, +d: Bk.Def, m: Maybe<Bk.Def>, h: Get.Closed(Some{d}), r: Get.Closed(m)) -> Get.Closed(Ev.Book.get.if(b, d, m)):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      r
-
 # the body of each def of a live book is closed
-def get_closed(rest: List<&2, Bk.Def>, +i: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: {Cl.Defs.are_live(rest, i, ds) == True{} : Bool}) -> Get.Closed(Ev.Book.get(rest, k)):
+def get_closed(rest: List<&2, Bk.Def>, +i: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: K.Yes(Cl.Defs.are_live(rest, i, ds))) -> Get.Closed(Ev.Book.get(rest, k)):
   match rest:
     case Nil{}:
       Unit{}
@@ -134,9 +132,9 @@ def get_closed(rest: List<&2, Bk.Def>, +i: Nat, +ds: List<&2, Bk.Def>, +k: List<
       +a = Th.Term.is_closed(v, 0n)
       +b = Lv.Def.is_live(ds, i, v)
       +c = Cl.Defs.are_live(tail, 1n+i, ds)
-      get_closed.at(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(tail, k), K.and.l(a, b, K.and.l(a && b, c, h)), get_closed(tail, 1n+i, ds, k, K.and.r(a && b, c, h)))
+      By.bool(Sd.Name.is_eq(n, k), b2 => Get.Closed(Ev.Book.get.if(b2, Bk.Def{n, T, v, o}, Ev.Book.get(tail, k))), K.and.l(a, b, K.and.l(a && b, c, h)), get_closed(tail, 1n+i, ds, k, K.and.r(a && b, c, h)))
 
-def call_pars(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool}, +t: Bk.Term, -u: Bk.Term, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, hh: {Ev.Term.head(t) == Bk.Term.Ref{k} : Bk.Term}, +hd: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}, w: LS.Walk<v, Nil{}, Ev.Term.args(t, Nil{}), u>) -> Th.Pars<ds, t, u>:
+def call_pars(+ds: List<&2, Bk.Def>, +book: K.Yes(Cl.Book.is_live(ds)), +t: Bk.Term, -u: Bk.Term, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, hh: {Ev.Term.head(t) == Bk.Term.Ref{k} : Bk.Term}, +hd: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}, w: LS.Walk<v, Nil{}, Ev.Term.args(t, Nil{}), u>) -> Th.Pars<ds, t, u>:
   +xs = Ev.Term.args(t, Nil{})
   %(spine_args(t, Nil{})) : Th.Pars<ds, _, u>
   %Equal.sym(Bk.Term, Ev.Term.head(t), Bk.Term.Ref{k}, hh) : Th.Pars<ds, Ev.Term.spine(xs, _), u>
@@ -159,49 +157,35 @@ def Read.or(m: Maybe<Bk.Quan>) -> Bk.Quan:
     case None{}:
       Bk.Quan.Q0{}
 
-def none_some(-X: Data, -q: Bk.Quan, h: {None{} == Some{q} : Maybe<Bk.Quan>}) -> X:
-  Empty.absurd(X, (%h : Read.Is(_); Unit{}))
-
 def Read.r2(+k: List<&2, Word(8n)>) -> Maybe<Bk.Quan>:
   Ev.Quan.read.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q2{})), Bk.Quan.Q2{}, None{})
-
-def Read.r1(+k: List<&2, Word(8n)>) -> Maybe<Bk.Quan>:
-  Ev.Quan.read.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q1{})), Bk.Quan.Q1{}, Read.r2(k))
 
 def read_name.if(b: Bool, +k: List<&2, Word(8n)>, +q: Bk.Quan, +p: Bk.Quan, r: Maybe<Bk.Quan>, eb: {Sd.Name.is_eq(k, Ev.Quan.name(q)) == b : Bool}, h: {Ev.Quan.read.if(b, q, r) == Some{p} : Maybe<Bk.Quan>}, f: @x: {r == Some{p} : Maybe<Bk.Quan>} -> {k == Ev.Quan.name(p) : List<&2, Word(8n)>}) -> {k == Ev.Quan.name(p) : List<&2, Word(8n)>}:
   match b:
     case True{}:
-      %Equal.cong(Maybe<Bk.Quan>, Bk.Quan, Read.or, Some{q}, Some{p}, h) : {k == Ev.Quan.name(_) : List<&2, Word(8n)>}
+      %h : {k == Ev.Quan.name(Read.or(_)) : List<&2, Word(8n)>}
       Pk.name.eq(k, Ev.Quan.name(q), eb)
     case False{}:
       f(h)
 
 # a label that reads as the quantity p is the name of p
 def read_name(+k: List<&2, Word(8n)>, +p: Bk.Quan, h: {Ev.Quan.read(k) == Some{p} : Maybe<Bk.Quan>}) -> {k == Ev.Quan.name(p) : List<&2, Word(8n)>}:
-  read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q0{})), k, Bk.Quan.Q0{}, p, Read.r1(k), {==}, h, h1 => read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q1{})), k, Bk.Quan.Q1{}, p, Read.r2(k), {==}, h1, h2 => read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q2{})), k, Bk.Quan.Q2{}, p, None{}, {==}, h2, h3 => none_some({k == Ev.Quan.name(p) : List<&2, Word(8n)>}, p, h3))))
+  +t1 = Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q1{}))
+  read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q0{})), k, Bk.Quan.Q0{}, p, Ev.Quan.read.if(t1, Bk.Quan.Q1{}, Read.r2(k)), {==}, h, h1 => read_name.if(t1, k, Bk.Quan.Q1{}, p, Read.r2(k), {==}, h1, h2 => read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q2{})), k, Bk.Quan.Q2{}, p, None{}, {==}, h2, h3 => Empty.absurd({k == Ev.Quan.name(p) : List<&2, Word(8n)>}, (%h3 : Read.Is(_); Unit{})))))
 
 def meet_quan(p: Bk.Quan, q: Bk.Quan) -> {Th.Term.qmin(Th.Term.quan(p), Th.Term.quan(q)) == Th.Term.quan(Ev.Quan.min(p, q)) : Bk.Term}:
   match p q:
     case Bk.Quan.Q0{} Bk.Quan.Q0{}:
       {==}
-    case Bk.Quan.Q0{} Bk.Quan.Q1{}:
+    case _ Bk.Quan.Q1{}:
       {==}
-    case Bk.Quan.Q0{} Bk.Quan.Q2{}:
+    case _ Bk.Quan.Q2{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
       {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      {==}
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
       {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      {==}
-
-def step_pars(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool}, -t: Bk.Term, -u: Bk.Term, s: LS.Step<ds, t, u>, +t1: Bk.Term, +e1: {t == t1 : Bk.Term}) -> Th.Pars<ds, t1, u>:
+def step_pars(+ds: List<&2, Bk.Def>, +book: K.Yes(Cl.Book.is_live(ds)), -t: Bk.Term, -u: Bk.Term, s: LS.Step<ds, t, u>, +t1: Bk.Term, +e1: {t == t1 : Bk.Term}) -> Th.Pars<ds, t1, u>:
   match s:
     case LS.Step.ann{+x, +T, et, eu}:
       %e1 : Th.Pars<ds, _, u>
@@ -255,16 +239,16 @@ def step_pars(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Boo
       P.one(ds, Bk.Term.App{q, Bk.Term.Lam{p, f}, x}, Ev.Term.inst(f, x), Th.Par.beta{q, p, f, f, x, x, P.refl(ds, f), P.refl(ds, x), {==}, {==}})
     case LS.Step.split{+h, +q, +r, +a, +b, _, _, et, eu}:
       %e1 : Th.Pars<ds, _, u>
-      %Equal.sym(Bk.Term, u, Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(r, q), h, a}, b}, eu) : Th.Pars<ds, t, _>
-      P.one(ds, t, Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(r, q), h, a}, b}, Th.Par.split{q, r, h, h, a, a, b, b, P.refl(ds, h), P.refl(ds, a), P.refl(ds, b), et, {==}})
+      %Equal.sym(Bk.Term, u, Te.App.App(q, r, h, a, b), eu) : Th.Pars<ds, t, _>
+      P.one(ds, t, Te.App.App(q, r, h, a, b), Th.Par.split{q, r, h, h, a, a, b, b, P.refl(ds, h), P.refl(ds, a), P.refl(ds, b), et, {==}})
     case LS.Step.hit{+k, +h, +m, +q, _, et, eu}:
       %e1 : Th.Pars<ds, _, u>
       %Equal.sym(Bk.Term, u, h, eu) : Th.Pars<ds, t, _>
       P.one(ds, t, h, Th.Par.hit{q, k, h, m, P.refl(ds, h), et})
     case LS.Step.miss{+k, +h, +m, +q, +j, hj, _, et, eu}:
       %e1 : Th.Pars<ds, _, u>
-      %Equal.sym(Bk.Term, u, Bk.Term.App{q, m, Bk.Term.Lab{j}}, eu) : Th.Pars<ds, t, _>
-      P.one(ds, t, Bk.Term.App{q, m, Bk.Term.Lab{j}}, Th.Par.miss{q, j, k, h, m, m, P.refl(ds, m), hj, et, {==}})
+      %Equal.sym(Bk.Term, u, Te.App.Lab(q, m, j), eu) : Th.Pars<ds, t, _>
+      P.one(ds, t, Te.App.Lab(q, m, j), Th.Par.miss{q, j, k, h, m, m, P.refl(ds, m), hj, et, {==}})
     case LS.Step.call{+k, +n, +T, +v, +o, hh, +hd, _, w}:
       call_pars(ds, book, t1, u, k, n, T, v, o, (%e1 : {Ev.Term.head(_) == Bk.Term.Ref{k} : Bk.Term}; hh), hd, (%e1 : LS.Walk<v, Nil{}, Ev.Term.args(_, Nil{}), u>; w))
     case LS.Step.unlet{+q, +v, +f, _, _, et, eu}:
@@ -276,9 +260,10 @@ def step_pars(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Boo
       %Equal.sym(Bk.Term, u, f, eu) : Th.Pars<ds, t, _>
       P.one(ds, t, f, Th.Par.cast{Q, f, P.refl(ds, f), et})
     case LS.Step.meet{+i, +j, +p, +q, hi, hj, et, eu}:
+      +t2 = Te.Lab.name(p, q)
       %e1 : Th.Pars<ds, _, u>
-      %Equal.sym(Bk.Term, u, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, eu) : Th.Pars<ds, t, _>
-      P.one(ds, t, Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, Th.Par.meet{Bk.Term.Lab{i}, Bk.Term.Lab{i}, Bk.Term.Lab{j}, Bk.Term.Lab{j}, P.refl(ds, Bk.Term.Lab{i}), P.refl(ds, Bk.Term.Lab{j}), et, (%Equal.sym(List<&2, Word(8n)>, i, Ev.Quan.name(p), read_name(i, p, hi)) : {Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))} == Th.Term.qmin(Bk.Term.Lab{_}, Bk.Term.Lab{j}) : Bk.Term}; %Equal.sym(List<&2, Word(8n)>, j, Ev.Quan.name(q), read_name(j, q, hj)) : {Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))} == Th.Term.qmin(Bk.Term.Lab{Ev.Quan.name(p)}, Bk.Term.Lab{_}) : Bk.Term}; Equal.sym(Bk.Term, Th.Term.qmin(Th.Term.quan(p), Th.Term.quan(q)), Th.Term.quan(Ev.Quan.min(p, q)), meet_quan(p, q)))})
+      %Equal.sym(Bk.Term, u, t2, eu) : Th.Pars<ds, t, _>
+      P.one(ds, t, t2, Th.Par.meet{Bk.Term.Lab{i}, Bk.Term.Lab{i}, Bk.Term.Lab{j}, Bk.Term.Lab{j}, P.refl(ds, Bk.Term.Lab{i}), P.refl(ds, Bk.Term.Lab{j}), et, (%Equal.sym(List<&2, Word(8n)>, i, Ev.Quan.name(p), read_name(i, p, hi)) : {t2 == Th.Term.qmin(Bk.Term.Lab{_}, Bk.Term.Lab{j}) : Bk.Term}; %Equal.sym(List<&2, Word(8n)>, j, Ev.Quan.name(q), read_name(j, q, hj)) : {t2 == Th.Term.qmin(Bk.Term.Lab{Ev.Quan.name(p)}, Bk.Term.Lab{_}) : Bk.Term}; Equal.sym(Bk.Term, Th.Term.qmin(Th.Term.quan(p), Th.Term.quan(q)), Th.Term.quan(Ev.Quan.min(p, q)), meet_quan(p, q)))})
 
 # (Lean: eval_pars)
 def reduces() -> Cl.Claim.reduces():

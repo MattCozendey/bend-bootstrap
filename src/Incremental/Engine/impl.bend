@@ -31,19 +31,10 @@ import ../../Compiler/Wasm/Build/impl.bend as Bui
 # Equality
 # --------
 
-def Bool.same(a: Bool, b: Bool) -> Bool:
-  match a b:
-    case True{} True{}:
-      a
-    case False{} False{}:
-      True{}
-    case _ _:
-      False{}
-
 def Def.same(d: Maybe<&2, Bk.Def>, e: Maybe<&2, Bk.Def>) -> Bool:
   match d e:
     case Some{Bk.Def{k, t, v, o}} Some{Bk.Def{j, u, w, p}}:
-      Sd.Name.is_eq(k, j) && Sm.Term.same(v, w) && Sm.Term.same(t, u) && Bool.same(o, p)
+      Sd.Name.is_eq(k, j) && Sm.Term.same(v, w) && Sm.Term.same(t, u) && Sd.Bool.is_eq(o, p)
     case None{} None{}:
       True{}
     case _ _:
@@ -72,7 +63,7 @@ def Flags.same(as: List<&2, Bool>, bs: List<&2, Bool>) -> Bool:
     case Nil{} Nil{}:
       True{}
     case Con{a, r} Con{b, s}:
-      Bool.same(a, b) && Flags.same(r, s)
+      Sd.Bool.is_eq(a, b) && Flags.same(r, s)
     case _ _:
       False{}
 
@@ -442,7 +433,7 @@ def Small.same(d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, ss: Picked) -> Bool:
 def Iface.same(i: Maybe<&2, Bd.Iface>, j: Maybe<&2, Bd.Iface>, small: Unit -> Bool) -> Bool:
   match i j:
     case Some{Bd.Iface{Fc.Info{ds, w, None{}, None{}, b}, Nil{}}} Some{Bd.Iface{Fc.Info{es, v, None{}, None{}, c}, Nil{}}}:
-      Flags.same(ds, es) && Nat.is_eq(w, v) && Bool.same(b, c)
+      Flags.same(ds, es) && Nat.is_eq(w, v) && Sd.Bool.is_eq(b, c)
     case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, _}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, _}}:
       small(Unit{})
     case None{} None{}:
@@ -553,13 +544,6 @@ def Prims.under(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, cs: List<&
 def Prims.names(t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
   Prims.under(Pm.Px.of(k), 1n+Pm.Prims.depth(), t, [k], Nil{})
 
-def Names.has(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{j, rest}:
-      Bool.or(Sd.Name.is_eq(j, k), Names.has(rest, k))
-
 def Lookers.if(has: Bool, +j: List<&2, Word(8n)>, k: List<&2, Word(8n)>, +ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   match has:
     case True{}:
@@ -573,7 +557,7 @@ def Lookers.add(js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +ws: N
     case Nil{}:
       ws
     case Con{+j, rest}:
-      Lookers.add(rest, k, Lookers.if(Bool.or(Sd.Name.is_eq(j, k), Names.has(Users.get(ws, j), k)), j, k, ws))
+      Lookers.add(rest, k, Lookers.if(Bool.or(Sd.Name.is_eq(j, k), Sd.Names.has(Users.get(ws, j), k)), j, k, ws))
 
 # the same for each def of js
 def Lookers.adds(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, ws: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
@@ -594,7 +578,7 @@ def Defs.same(ds: List<&2, Bk.Def>, es: List<&2, Bk.Def>) -> Bool:
     case Nil{} Nil{}:
       True{}
     case Con{d, r} Con{e, s}:
-      Fx.And.then(Def.same(Some{d}, Some{e}), u => Defs.same(r, s))
+      Sd.Bool.then(Def.same(Some{d}, Some{e}), u => Defs.same(r, s))
     case _ _:
       False{}
 
@@ -611,7 +595,7 @@ def Asks.find(xs: List<&2, Ask>, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2
     case Nil{}:
       None{}
     case Con{Ask{ks, es, ok}, rest}:
-      Asks.if(Fx.And.then(Sm.Names.same(ks, js), u => Defs.same(es, ds)), ok, u => Asks.find(rest, js, ds))
+      Asks.if(Sd.Bool.then(Sm.Names.same(ks, js), u => Defs.same(es, ds)), ok, u => Asks.find(rest, js, ds))
 
 def Ask.done(m: Maybe<&2, Bool>, k: U32, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> Ask:
   match m:
@@ -810,20 +794,13 @@ def Entry.hit(e: Maybe<&2, Entry>, +cs: Picked) -> Bool:
     case None{}:
       False{}
 
-def Names.hit.if(hit: Bool, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
-  match hit:
-    case True{}:
-      Con{k, ks}
-    case False{}:
-      ks
-
 # those of the defs ks with an object that comes from a name of cs
 def Names.hit(ks: List<&2, List<&2, Word(8n)>>, +cs: Picked, +es: Nm.Trie<Entry>) -> List<&2, List<&2, Word(8n)>>:
   match ks:
     case Nil{}:
       ks
     case Con{+k, rest}:
-      Names.hit.if(Entry.hit(Nm.Trie.get(Entry, k, es), cs), k, Names.hit(rest, cs, es))
+      Sd.Names.put_if(Entry.hit(Nm.Trie.get(Entry, k, es), cs), k, Names.hit(rest, cs, es))
 
 # the defs to drop, when ks use one of cs. wide: whether an object may name a def that it does not come from
 def Names.dropped(wide: Bool, ks: List<&2, List<&2, Word(8n)>>, cs: List<&2, List<&2, Word(8n)>>, es: Nm.Trie<Entry>) -> List<&2, List<&2, Word(8n)>>:
@@ -876,7 +853,7 @@ def Engine.redo(same: Bool, js: List<&2, List<&2, Word(8n)>>, +st: Engine, ds: N
       Picked.names(Picked.adds(Trie.names(Bk.Def, ds, Trie.names(Bk.Def, Engine.defs(st), Nil{})), Picked.of(js)))
 
 def Engine.move.of(+js: List<&2, List<&2, Word(8n)>>, ss: Picked, +st: Engine, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, fs: Facts, +fd: Bool) -> Engine:
-  Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, fd, Nt.Bool.is_eq(fd, Bd.Known.found(Engine.known(st))), sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
+  Engine.renew(js, Ifaces.redo(js, Engine.defs(st), ds, fd, Sd.Bool.is_eq(fd, Bd.Known.found(Engine.known(st))), sg, ss, Ifaces{Bd.Known.ifaces(Engine.known(st)), Nil{}}), st, ds, sg, fs, fd)
 
 # st with the defs ds, whose signatures are sg; ts: these defs with their types. js: the names
 # that may have another def than before, all of them
@@ -884,7 +861,7 @@ def Engine.move(+js: List<&2, List<&2, Word(8n)>>, +st: Engine, +ds: Nm.Trie<Bk.
   +r = Diff.of(js, Engine.defs(st), Bd.Known.sigs(Engine.known(st)), ds, sg, Diff{Picked.empty(), Picked.empty()})
   +a = Facts.move(Types.same(js, Engine.types(st), ts), js, ts, Bd.Known.found(Engine.known(st)), Facts.kept(Engine.facts(st)))
   +fd = Answer.fd(a)
-  Engine.move.of(Engine.redo(Nt.Bool.is_eq(fd, Bd.Known.found(Engine.known(st))), Engine.again(r, st), st, ds), Diff.sigs(r), st, ds, sg, Facts{ts, Answer.kept(a)}, fd)
+  Engine.move.of(Engine.redo(Sd.Bool.is_eq(fd, Bd.Known.found(Engine.known(st))), Engine.again(r, st), st, ds), Diff.sigs(r), st, ds, sg, Facts{ts, Answer.kept(a)}, fd)
 
 # Edits
 # -----
@@ -1720,3 +1697,10 @@ def Engine.log.of(plain: Bool, s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) 
 # optimizer made, or None{} for plain code; None{} when nothing is known of it
 def Engine.log(+st: Engine, s: Nt.Side, k: List<&2, Word(8n)>) -> Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>:
   Engine.log.of(Engine.is_plain(st), s, k, st)
+
+def Names.has(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
+  match ks:
+    case Nil{}:
+      False{}
+    case Con{j, rest}:
+      Bool.or(Sd.Name.is_eq(j, k), Names.has(rest, k))

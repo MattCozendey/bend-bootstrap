@@ -9,7 +9,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Facts/impl.bend as Fx
-import ../../../Compiler/Build/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Solver/Core/shelf.bend as Sh
 import ../../../Solver/Core/small.bend as Sb
@@ -18,6 +17,10 @@ import ../../../Book/Same/impl.bend as Se
 import ./same.bend as Sm
 import ../../../Book/Same/proof.bend as Ps
 import ./found_gets.bend as Fg
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/shared.bend as Sd
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
@@ -39,7 +42,7 @@ def Rights(+k: U32, xs: Asks()) -> Data:
     case Nil{}:
       Unit
     case Con{a, rest}:
-      K.P2(Right(k, a), Rights(k, rest))
+      K1.P2(Right(k, a), Rights(k, rest))
 
 def Rights.may(k: U32, m: Maybe<&2, Asks()>) -> Data:
   match m:
@@ -53,16 +56,7 @@ def Every(+k: U32, t: Nm.Trie<Asks()>) -> Data:
     case Nm.Trie.empty{}:
       Unit
     case Nm.Trie.node{_, _, v, lo, hi}:
-      K.P2(Rights.may(k, v), K.P2(Every(k, lo), Every(k, hi)))
-
-def find.if(has: Bool, zero: Bool, -k: U32, -v: Maybe<&2, Asks()>, -lo: Maybe<&2, Asks()>, -hi: Maybe<&2, Asks()>, ev: Rights.may(k, v), el: Rights.may(k, lo), eh: Rights.may(k, hi)) -> Rights.may(k, Nm.Find.if(Asks(), has, zero, v, u => lo, u => hi)):
-  match has zero:
-    case True{} _:
-      ev
-    case False{} True{}:
-      el
-    case False{} False{}:
-      eh
+      K1.P2(Rights.may(k, v), K1.P2(Every(k, lo), Every(k, hi)))
 
 def every.find(t: Nm.Trie<Asks()>, +k: U32, +b: U32, +h: U32, +j: List<&2, Word(8n)>, e: Every(k, t)) -> Rights.may(k, Nm.Trie.find(Asks(), t, b, h, j)):
   match t:
@@ -71,10 +65,7 @@ def every.find(t: Nm.Trie<Asks()>, +k: U32, +b: U32, +h: U32, +j: List<&2, Word(
     case Nm.Trie.node{+i, +l, +v, +lo, +hi}:
       (ev, r) = e
       (el, eh) = r
-      find.if(Nm.Node.has(i, l, h, j), Nm.Bit.is_zero(b), k, v, Nm.Trie.find(Asks(), lo, U32.shr(b), h, j), Nm.Trie.find(Asks(), hi, U32.shr(b), h, j), ev, every.find(lo, k, U32.shr(b), h, j, el), every.find(hi, k, U32.shr(b), h, j, eh))
-
-def every.get(+t: Nm.Trie<Asks()>, +k: U32, +j: List<&2, Word(8n)>, e: Every(k, t)) -> Rights.may(k, Nm.Trie.get(Asks(), j, t)):
-  Np.to.get(Asks(), m => Rights.may(k, m), j, t, every.find(t, k, Nm.Name.hash(j), Nm.Name.hash(j), j, e))
+      {\{True: _ => ev; \{False: \{True: every.find(lo, k, U32.shr(b), h, j, el); \{False: every.find(hi, k, U32.shr(b), h, j, eh); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> Rights.may(k, Nm.Find.if(Asks(), has2, zero2, v, u => Nm.Trie.find(Asks(), lo, U32.shr(b), h, j), u => Nm.Trie.find(Asks(), hi, U32.shr(b), h, j)))}(Nm.Node.has(i, l, h, j), Nm.Bit.is_zero(b))
 
 def put.if(has: Bool, zero: Bool, -k: U32, -i: U32, -l: List<&2, Word(8n)>, -u: Maybe<&2, Asks()>, -v: Maybe<&2, Asks()>, -lo: Nm.Trie<Asks()>, -hi: Nm.Trie<Asks()>, -lo2: Nm.Trie<Asks()>, -hi2: Nm.Trie<Asks()>,
   eu: Rights.may(k, u), ev: Rights.may(k, v), el: Every(k, lo), eh: Every(k, hi), el2: Every(k, lo2), eh2: Every(k, hi2)) ->
@@ -93,51 +84,27 @@ def every.put(t: Nm.Trie<Asks()>, +k: U32, +b: U32, +h: U32, +j: List<&2, Word(8
       (ev, (Unit{}, Unit{}))
     case Nm.Trie.node{+i, +l, +u, +lo, +hi}:
       (eu, +r) = e
-      +el = K.p2.fst(Every(k, lo), Every(k, hi), r)
-      +eh = K.p2.snd(Every(k, lo), Every(k, hi), r)
+      +el = K1.p2.fst(Every(k, lo), Every(k, hi), r)
+      +eh = K1.p2.snd(Every(k, lo), Every(k, hi), r)
       put.if(Nm.Node.has(i, l, h, j), Nm.Bit.is_zero(b), k, i, l, u, v, lo, hi, Nm.Trie.put(Asks(), lo, U32.shr(b), h, j, v), Nm.Trie.put(Asks(), hi, U32.shr(b), h, j, v), eu, ev, el, eh,
         every.put(lo, k, U32.shr(b), h, j, v, ev, el), every.put(hi, k, U32.shr(b), h, j, v, ev, eh))
-
-def every.set(+t: Nm.Trie<Asks()>, +k: U32, +j: List<&2, Word(8n)>, +v: Maybe<&2, Asks()>, +ev: Rights.may(k, v), e: Every(k, t)) -> Every(k, Nm.Trie.set(Asks(), j, v, t)):
-  every.put(t, k, Nm.Name.hash(j), Nm.Name.hash(j), j, v, ev, e)
 
 # An answer that is found
 # -----------------------
 
-def then.l(a: Bool, -b: Unit -> Bool, h: {Fx.And.then(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def then.r(a: Bool, -b: Unit -> Bool, h: {Fx.And.then(a, b) == True{} : Bool}) -> {b(Unit{}) == True{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      K.ff({b(Unit{}) == True{} : Bool}, h)
-
-def Some.or(d: Bk.Def, m: Maybe<&2, Bk.Def>) -> Bk.Def:
-  match m:
-    case Some{e}:
-      e
-    case None{}:
-      d
-
-def defs.eq(ds: List<&2, Bk.Def>, es: List<&2, Bk.Def>, +h: {Eg.Defs.same(ds, es) == True{} : Bool}) -> {ds == es : List<&2, Bk.Def>}:
+def defs.eq(ds: List<&2, Bk.Def>, es: List<&2, Bk.Def>, +h: K1.Yes(Eg.Defs.same(ds, es))) -> {ds == es : List<&2, Bk.Def>}:
   match ds es:
     case Nil{} Nil{}:
       {==}
     case Con{+d, +r} Con{+e, +s}:
       +a = Eg.Def.same(Some{d}, Some{e})
-      %Equal.cong(Maybe<&2, Bk.Def>, Bk.Def, m => Some.or(d, m), Some{d}, Some{e}, Sm.defs.eq(Some{d}, Some{e}, then.l(a, u => Eg.Defs.same(r, s), h))) : {ds == Con{_, s} : List<&2, Bk.Def>}
-      %defs.eq(r, s, then.r(a, u => Eg.Defs.same(r, s), h)) : {ds == Con{d, _} : List<&2, Bk.Def>}
+      %Sm.defs.eq(Some{d}, Some{e}, Bo.then.l(a, u => Eg.Defs.same(r, s), h)) : {ds == Con{By.maybe(Bk.Def, _, m2 => Bk.Def, d, e2 => e2), s} : List<&2, Bk.Def>}
+      %defs.eq(r, s, Bo.then.r(a, u => Eg.Defs.same(r, s), h)) : {ds == Con{d, _} : List<&2, Bk.Def>}
       {==}
     case Nil{} Con{_, _}:
-      K.ff({ds == es : List<&2, Bk.Def>}, h)
+      K1.ff({ds == es : List<&2, Bk.Def>}, h)
     case Con{_, _} Nil{}:
-      K.ff({ds == es : List<&2, Bk.Def>}, h)
+      K1.ff({ds == es : List<&2, Bk.Def>}, h)
 
 def Got(k: U32, js: Names(), ds: List<&2, Bk.Def>, m: Maybe<&2, Bool>) -> Data:
   match m:
@@ -146,35 +113,17 @@ def Got(k: U32, js: Names(), ds: List<&2, Bk.Def>, m: Maybe<&2, Bool>) -> Data:
     case None{}:
       Unit
 
-def got.if(b: Bool, +k: U32, +js: Names(), +ds: List<&2, Bk.Def>, +ks: Names(), +es: List<&2, Bk.Def>, +ok: Bool, -m: Maybe<&2, Bool>, +e: {Fx.And.then(Se.Names.same(ks, js), u => Eg.Defs.same(es, ds)) == b : Bool},
-  h: {Fx.Small.is_found(k, ks, es) == ok : Bool}, next: Got(k, js, ds, m)) -> Got(k, js, ds, Eg.Asks.if(b, ok, u => m)):
-  match b:
-    case True{}:
-      %Ps.names.eq(ks, js, then.l(Se.Names.same(ks, js), u => Eg.Defs.same(es, ds), e)) : {Fx.Small.is_found(k, _, ds) == ok : Bool}
-      %defs.eq(es, ds, then.r(Se.Names.same(ks, js), u => Eg.Defs.same(es, ds), e)) : {Fx.Small.is_found(k, ks, _) == ok : Bool}
-      h
-    case False{}:
-      next
-
 def got.find(xs: Asks(), +k: U32, +js: Names(), +ds: List<&2, Bk.Def>, r: Rights(k, xs)) -> Got(k, js, ds, Eg.Asks.find(xs, js, ds)):
   match xs:
     case Nil{}:
       Unit{}
     case Con{Eg.Ask{+ks, +es, +ok}, +rest}:
       (h, s) = r
-      got.if(Fx.And.then(Se.Names.same(ks, js), u => Eg.Defs.same(es, ds)), k, js, ds, ks, es, ok, Eg.Asks.find(rest, js, ds), {==}, h, got.find(rest, k, js, ds, s))
+      By.bool.of(Sd.Bool.then(Se.Names.same(ks, js), u => Eg.Defs.same(es, ds)), b => Got(k, js, ds, Eg.Asks.if(b, ok, u2 => Eg.Asks.find(rest, js, ds))), +e => (%Ps.names.eq(ks, js, Bo.then.l(Se.Names.same(ks, js), u2 => Eg.Defs.same(es, ds), e)) : {Fx.Small.is_found(k, _, ds) == ok : Bool}; %defs.eq(es, ds, Bo.then.r(Se.Names.same(ks, js), u2 => Eg.Defs.same(es, ds), e)) : {Fx.Small.is_found(k, ks, _) == ok : Bool}; h), e => got.find(rest, k, js, ds, s))
 
 # the answer that the solver gives now
 def Now(+k: U32, +js: Names(), +ds: List<&2, Bk.Def>) -> Eg.Ask:
   Eg.Ask{js, ds, Fx.Small.is_found(k, js, ds)}
-
-def ask.done(m: Maybe<&2, Bool>, +k: U32, +js: Names(), +ds: List<&2, Bk.Def>, g: Got(k, js, ds, m)) -> {Eg.Ask.done(m, k, js, ds) == Now(k, js, ds) : Eg.Ask}:
-  match m:
-    case Some{_}:
-      %g : {Eg.Ask{js, ds, _} == Now(k, js, ds) : Eg.Ask}
-      {==}
-    case None{}:
-      {==}
 
 # A group
 # -------
@@ -184,29 +133,10 @@ def Need.book(need: Fx.Need, x: Sh.Shelf) -> List<&2, Bk.Def>:
     case Fx.Need{ks, real, _}:
       Sb.Small.book(ks, real, x)
 
-def need.ask(need: Fx.Need, +k: U32, +x: Sh.Shelf, +js: Names(), +xs: Asks(), r: Rights(k, xs)) -> {Eg.Need.ask(k, x, js, need, xs) == Eg.Ask{js, Need.book(need, x), Fx.Need.is_found(k, x, js, need)} : Eg.Ask}:
-  match need:
-    case Fx.Need{+ks, +real, _}:
-      +ds = Sb.Small.book(ks, real, x)
-      ask.done(Eg.Asks.find(xs, js, ds), k, js, ds, got.find(xs, k, js, ds, r))
-
-def need.right(need: Fx.Need, +k: U32, +x: Sh.Shelf, +js: Names()) -> {Fx.Small.is_found(k, js, Need.book(need, x)) == Fx.Need.is_found(k, x, js, need) : Bool}:
-  match need:
-    case Fx.Need{_, _, _}:
-      {==}
-
 def Group.Ok(+xs: Asks(), k: U32, v: Bool) -> Data:
-  K.P2({Eg.Asks.ok(xs) == v : Bool}, Rights(k, xs))
+  K1.P2({Eg.Asks.ok(xs) == v : Bool}, Rights(k, xs))
 
-def ask.then(a: Bool, +k: U32, +js: Names(), +ds: List<&2, Bk.Def>, +done: Asks(), -next: Asks() -> Asks(), -v: Bool, h: {Fx.Small.is_found(k, js, ds) == a : Bool}, d: Rights(k, done),
-  g: Rights(k, Con{Eg.Ask{js, ds, False{}}, done}) -> Group.Ok(next(Con{Eg.Ask{js, ds, False{}}, done}), k, v)) -> Group.Ok(Eg.Ask.then(Eg.Ask{js, ds, a}, done, next), k, Fx.Or.else(a, u => v)):
-  match a:
-    case True{}:
-      ({==}, (h, d))
-    case False{}:
-      g((h, d))
-
-def widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: Names(), +ls: Fx.Links, +xs: Asks(), +r: Rights(k, xs), +done: Asks(), o: {Eg.Asks.ok(done) == False{} : Bool}, d: Rights(k, done)) ->
+def widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: Names(), +ls: Fx.Links, +xs: Asks(), +r: Rights(k, xs), +done: Asks(), o: K1.No(Eg.Asks.ok(done)), +d: Rights(k, done)) ->
   Group.Ok(Eg.Widths.ask(ws, k, x, js, ls, xs, done), k, Fx.Widths.are_found(ws, k, x, js, ls)):
   match ws:
     case Nil{}:
@@ -214,13 +144,9 @@ def widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: Names(), +ls:
     case Con{+w, +rest}:
       +n = Fx.Need.group(js, ls, w)
       +ds = Need.book(n, x)
-      %Equal.sym(Eg.Ask, Eg.Need.ask(k, x, js, n, xs), Eg.Ask{js, ds, Fx.Need.is_found(k, x, js, n)}, need.ask(n, k, x, js, xs, r)) :
+      %Equal.sym(Eg.Ask, Eg.Need.ask(k, x, js, n, xs), Eg.Ask{js, ds, Fx.Need.is_found(k, x, js, n)}, {\{Fx.Need: ks => real => _ => (+ds2 = Sb.Small.book(ks, real, x); By.maybe(Bool, Eg.Asks.find(xs, js, ds2), m => @g: Got(k, js, ds2, m) -> {Eg.Ask.done(m, k, js, ds2) == Now(k, js, ds2) : Eg.Ask}, g => {==}, _ => g => (%g : {Eg.Ask{js, ds2, _} == Now(k, js, ds2) : Eg.Ask}; {==}))(got.find(xs, k, js, ds2, r))); \{}} : @need2: Fx.Need -> {Eg.Need.ask(k, x, js, need2, xs) == Eg.Ask{js, Need.book(need2, x), Fx.Need.is_found(k, x, js, need2)} : Eg.Ask}}(n)) :
         Group.Ok(Eg.Ask.then(_, done, y => Eg.Widths.ask(rest, k, x, js, ls, xs, y)), k, Fx.Widths.are_found(ws, k, x, js, ls))
-      ask.then(Fx.Need.is_found(k, x, js, n), k, js, ds, done, y => Eg.Widths.ask(rest, k, x, js, ls, xs, y), Fx.Widths.are_found(rest, k, x, js, ls), need.right(n, k, x, js), d,
-        e => widths.ask(rest, k, x, js, ls, xs, r, Con{Eg.Ask{js, ds, False{}}, done}, {==}, e))
-
-def group.ask(+k: U32, +x: Sh.Shelf, +js: Names(), +ls: Fx.Links, +xs: Asks(), +r: Rights(k, xs)) -> Group.Ok(Eg.Group.ask(k, x, js, ls, xs), k, Fx.Group.is_found(k, x, js, ls)):
-  widths.ask(Fx.Widths.for(js), k, x, js, ls, xs, r, Nil{}, {==}, Unit{})
+      By.bool(Fx.Need.is_found(k, x, js, n), a => @h: {Fx.Small.is_found(k, js, ds) == a : Bool} -> Group.Ok(Eg.Ask.then(Eg.Ask{js, ds, a}, done, y => Eg.Widths.ask(rest, k, x, js, ls, xs, y)), k, Sd.Bool.or_else(a, u => Fx.Widths.are_found(rest, k, x, js, ls))), h => ({==}, (h, d)), h => widths.ask(rest, k, x, js, ls, xs, r, Con{Eg.Ask{js, ds, False{}}, done}, {==}, (h, d)))({\{Fx.Need: _ => _ => _ => {==}; \{}} : @need3: Fx.Need -> {Fx.Small.is_found(k, js, Need.book(need3, x)) == Fx.Need.is_found(k, x, js, need3) : Bool}}(n))
 
 # All groups
 # ----------
@@ -228,49 +154,28 @@ def group.ask(+k: U32, +x: Sh.Shelf, +js: Names(), +ls: Fx.Links, +xs: Asks(), +
 def Told.Ok(r: Eg.Told, k: U32, v: Bool) -> Data:
   match r:
     case Eg.Told{ok, t}:
-      K.P2({ok == v : Bool}, Every(k, t))
+      K1.P2({ok == v : Bool}, Every(k, t))
 
-def told.then(b: Bool, -v: Bool, e: {b == v : Bool}, -k: U32, -t: Nm.Trie<Asks()>, et: Every(k, t), -next: Nm.Trie<Asks()> -> Eg.Told, -w: Bool, h: Told.Ok(next(t), k, w)) -> Told.Ok(Eg.Told.then(b, t, next), k, Fx.And.then(v, u => w)):
+def told.then(b: Bool, -v: Bool, e: {b == v : Bool}, -k: U32, -t: Nm.Trie<Asks()>, et: Every(k, t), -next: Nm.Trie<Asks()> -> Eg.Told, -w: Bool, h: Told.Ok(next(t), k, w)) -> Told.Ok(Eg.Told.then(b, t, next), k, Sd.Bool.then(v, u => w)):
   match b:
     case True{}:
-      %e : Told.Ok(next(t), k, Fx.And.then(_, u => w))
+      %e : Told.Ok(next(t), k, Sd.Bool.then(_, u => w))
       h
     case False{}:
-      %e : Told.Ok(Eg.Told{b, t}, k, Fx.And.then(_, u => w))
+      %e : Told.Ok(Eg.Told{b, t}, k, Sd.Bool.then(_, u => w))
       ({==}, et)
-
-def list.right(m: Maybe<&2, Asks()>, -k: U32, r: Rights.may(k, m)) -> Rights(k, Eg.Asks.list(m)):
-  match m:
-    case Some{_}:
-      r
-    case None{}:
-      Unit{}
-
-def groups.put(+js: Names(), +k: U32, +x: Sh.Shelf, +ls: Fx.Links, +t: Nm.Trie<Asks()>, +e: Every(k, t), +rest: List<&2, Fx.Group>, +xs: Asks(), g: Group.Ok(xs, k, Fx.Group.is_found(k, x, js, ls)),
-  h: Every(k, Nm.Trie.set(Asks(), Eg.Names.first(js), Some{xs}, t)) -> Told.Ok(Eg.Groups.ask(rest, k, x, ls, Nm.Trie.set(Asks(), Eg.Names.first(js), Some{xs}, t)), k, Fx.Groups.are_found(k, rest, x, ls))) ->
-  Told.Ok(Eg.Told.then(Eg.Asks.ok(xs), Nm.Trie.set(Asks(), Eg.Names.first(js), Some{xs}, t), u => Eg.Groups.ask(rest, k, x, ls, u)), k, Fx.And.then(Fx.Group.is_found(k, x, js, ls), u => Fx.Groups.are_found(k, rest, x, ls))):
-  (o, r) = g
-  +t2 = Nm.Trie.set(Asks(), Eg.Names.first(js), Some{xs}, t)
-  +e2 = every.set(t, k, Eg.Names.first(js), Some{xs}, r, e)
-  told.then(Eg.Asks.ok(xs), Fx.Group.is_found(k, x, js, ls), o, k, t2, e2, u => Eg.Groups.ask(rest, k, x, ls, u), Fx.Groups.are_found(k, rest, x, ls), h(e2))
 
 def groups.ask(gs: List<&2, Fx.Group>, +k: U32, +x: Sh.Shelf, +ls: Fx.Links, +t: Nm.Trie<Asks()>, +e: Every(k, t)) -> Told.Ok(Eg.Groups.ask(gs, k, x, ls, t), k, Fx.Groups.are_found(k, gs, x, ls)):
   match gs:
     case Nil{}:
       ({==}, e)
     case Con{Fx.Group{_, +js}, +rest}:
-      +j = Eg.Names.first(js)
+      -t3 = Fx.Group.is_found(k, x, js, ls)
+      +t1 = Eg.Names.first(js)
+      +j = t1
       +m = Nm.Trie.get(Asks(), j, t)
       +xs = Eg.Group.ask(k, x, js, ls, Eg.Asks.list(m))
-      groups.put(js, k, x, ls, t, e, rest, xs, group.ask(k, x, js, ls, Eg.Asks.list(m), list.right(m, k, every.get(t, k, j, e))), e2 => groups.ask(rest, k, x, ls, Nm.Trie.set(Asks(), j, Some{xs}, t), e2))
-
-def question.ask(q: Maybe<&2, Fx.Question>, +k: U32, +t: Nm.Trie<Asks()>, +e: Every(k, t)) -> Told.Ok(Eg.Question.ask(q, k, t), k, Fx.Question.is_found(k, q)):
-  match q:
-    case Some{Fx.Question{+ds, +ls}}:
-      +n = Fx.Defs.are_new(ds, Nm.Trie.empty{})
-      told.then(n, n, {==}, k, t, e, u => Eg.Groups.ask(Fx.Groups.of(ds), k, Fx.Defs.shelf(ds), ls, u), Fx.Groups.are_found(k, Fx.Groups.of(ds), Fx.Defs.shelf(ds), ls), groups.ask(Fx.Groups.of(ds), k, Fx.Defs.shelf(ds), ls, t, e))
-    case None{}:
-      ({==}, e)
+      {\{Tuple: o => r2 => (+t2 = Nm.Trie.set(Asks(), t1, Some{xs}, t); +e22 = every.put(t, k, Nm.Name.hash(t1), Nm.Name.hash(t1), t1, Some{xs}, r2, e); told.then(Eg.Asks.ok(xs), t3, o, k, t2, e22, u => Eg.Groups.ask(rest, k, x, ls, u), Fx.Groups.are_found(k, rest, x, ls), groups.ask(rest, k, x, ls, Nm.Trie.set(Asks(), j, Some{xs}, t), e22))); \{}} : @g2: Group.Ok(xs, k, t3) -> Told.Ok(Eg.Told.then(Eg.Asks.ok(xs), Nm.Trie.set(Asks(), t1, Some{xs}, t), u2 => Eg.Groups.ask(rest, k, x, ls, u2)), k, Sd.Bool.then(t3, u2 => Fx.Groups.are_found(k, rest, x, ls)))}(widths.ask(Fx.Widths.for(js), k, x, js, ls, Eg.Asks.list(m), By.maybe(Asks(), m, m2 => @r: Rights.may(k, m2) -> Rights(k, Eg.Asks.list(m2)), r => Unit{}, _ => r => r)(Np.to.get(Asks(), m3 => Rights.may(k, m3), j, t, every.find(t, k, Nm.Name.hash(j), Nm.Name.hash(j), j, e))), Nil{}, {==}, Unit{}))
 
 # What is kept
 # ------------
@@ -286,42 +191,27 @@ def Links.Ok(on: Bool, +ls: Fg.Links(), t: Fg.Defs()) -> Data:
 def Kept.Ok(ke: Eg.Kept, t: Fg.Defs()) -> Data:
   match ke:
     case Eg.Kept{on, k, ls, asks}:
-      K.P2(Links.Ok(on, ls, t), Every(k, asks))
+      K1.P2(Links.Ok(on, ls, t), Every(k, asks))
 
 # the answer a for the defs t, and what is kept for them
 def Answer.Ok(+a: Eg.Answer, +t: Fg.Defs(), v: Bool) -> Data:
-  K.P2({Eg.Answer.fd(a) == v : Bool}, Kept.Ok(Eg.Answer.kept(a), t))
-
-def asks.if(b: Bool, +j: U32, +k: U32, -t: Nm.Trie<Asks()>, e: {U32.is_eq(j, k) == b : Bool}, h: Every(j, t)) -> Every(k, Eg.Kept.asks.if(b, t)):
-  match b:
-    case True{}:
-      %Q.eq.of(j, k, e) : Every(_, t)
-      h
-    case False{}:
-      Unit{}
+  K1.P2({Eg.Answer.fd(a) == v : Bool}, Kept.Ok(Eg.Answer.kept(a), t))
 
 def kept.asks(ke: Eg.Kept, +k: U32, -t: Fg.Defs(), h: Kept.Ok(ke, t)) -> Every(k, Eg.Kept.asks(ke, k)):
   match ke:
     case Eg.Kept{_, +j, _, +t}:
       (_, e) = h
-      asks.if(U32.is_eq(j, k), j, k, t, {==}, e)
-
-def told.answer(r: Eg.Told, +w1: Bool, -w2: Bool, ew: {w1 == w2 : Bool}, -k: U32, -ls: Fg.Links(), +t: Fg.Defs(), -v1: Bool, -v2: Bool, ev: {v1 == v2 : Bool}, a: Fg.Alike(Fx.Link, ls, Fx.Trie.links(t)), h: Told.Ok(r, k, v1)) -> Answer.Ok(Eg.Told.answer(r, w1, k, ls), t, Bool.and(v2, w2)):
-  match r:
-    case Eg.Told{+ok, _}:
-      (o, evs) = h
-      +eo = Equal.trans(Bool, ok, v1, v2, o, ev)
-      ((%eo : {Bool.and(ok, w1) == Bool.and(_, w2) : Bool}; %ew : {Bool.and(ok, w1) == Bool.and(ok, _) : Bool}; {==}), (a, evs))
+      By.bool.of(U32.is_eq(j, k), b => Every(k, Eg.Kept.asks.if(b, t)), e2 => (%Q.eq.of(j, k, e2) : Every(_, t); e), e2 => Unit{})
 
 # FACT: a question with the kept answers gets the answer that it gets without them, and what is kept after it is right
-def kept.move(n: Nat, +js: Names(), +t: Fg.Defs(), +ke: Eg.Kept, -u: Fg.Defs(), +a: Fg.Alike(Fx.Link, Eg.Kept.links(ke, js, t), Fx.Trie.links(t)), h: Kept.Ok(ke, u)) -> Answer.Ok(Eg.Kept.move(n, js, t, ke), t, Bool.and(Fx.Found.if(n, x => t), Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))))):
+def kept.move(n: Nat, +js: Names(), +t: Fg.Defs(), +ke: Eg.Kept, -u: Fg.Defs(), +a: Fg.Alike(Fx.Link, Eg.Kept.links(ke, js, t), Fx.Trie.links(t)), +h: Kept.Ok(ke, u)) -> Answer.Ok(Eg.Kept.move(n, js, t, ke), t, Bool.and(Fx.Found.if(n, x => t), Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))))):
   match n:
     case 0n:
       ({==}, (Unit{}, Unit{}))
     case 1n++p:
+      -t1 = Fx.Links.question(Fx.Trie.links(t))
       +k = U32.from_nat(1n+p)
       +ls = Eg.Kept.links(ke, js, t)
       +as = Eg.Kept.asks(ke, k)
       +q = Fx.Links.question(ls)
-      told.answer(Eg.Question.ask(q, k, as), Fx.Question.whole(q), Fx.Question.whole(Fx.Links.question(Fx.Trie.links(t))), Fg.links.whole(ls, Fx.Trie.links(t), a), k, ls, t, Fx.Question.is_found(k, q), Fx.Question.is_found(k, Fx.Links.question(Fx.Trie.links(t))), Fg.links.found(k, ls, Fx.Trie.links(t), a), a,
-        question.ask(q, k, as, kept.asks(ke, k, u, h)))
+      {\{Eg.Told: +ok => _ => \{Tuple: o => evs => (+eo = Equal.trans(Bool, ok, Fx.Question.is_found(k, q), Fx.Question.is_found(k, t1), o, Fg.links.found(k, ls, Fx.Trie.links(t), a)); ((%eo : {Bool.and(ok, Fx.Question.whole(q)) == Bool.and(_, Fx.Question.whole(t1)) : Bool}; %Fg.links.whole(ls, Fx.Trie.links(t), a) : {Bool.and(ok, Fx.Question.whole(q)) == Bool.and(ok, _) : Bool}; {==}), (a, evs))); \{}}; \{}} : @r2: Eg.Told -> @h2: Told.Ok(r2, k, Fx.Question.is_found(k, q)) -> Answer.Ok(Eg.Told.answer(r2, Fx.Question.whole(q), k, ls), t, Bool.and(Fx.Question.is_found(k, t1), Fx.Question.whole(t1)))}(Eg.Question.ask(q, k, as), {\{Some: \{Fx.Question: +ds => +ls2 => (+n2 = Fx.Defs.are_new(ds, Nm.Trie.empty{}); told.then(n2, n2, {==}, k, as, kept.asks(ke, k, u, h), u2 => Eg.Groups.ask(Fx.Groups.of(ds), k, Fx.Defs.shelf(ds), ls2, u2), Fx.Groups.are_found(k, Fx.Groups.of(ds), Fx.Defs.shelf(ds), ls2), groups.ask(Fx.Groups.of(ds), k, Fx.Defs.shelf(ds), ls2, as, kept.asks(ke, k, u, h)))); \{}}; \{None: ({==}, kept.asks(ke, k, u, h)); \{}}} : @q2: Maybe<&2, Fx.Question> -> Told.Ok(Eg.Question.ask(q2, k, as), k, Fx.Question.is_found(k, q2))}(q))

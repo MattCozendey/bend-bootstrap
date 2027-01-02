@@ -18,6 +18,11 @@ import ../numbers.bend as Nb
 import ./table.bend as Tb
 # the fills of the laws on labels, for label, used and apart
 import ./label_laws.bend as Ll
+import ../../../../Shared/proofs/split.bend as Spl
+import ./lab_nums.bend as Lab2
+import ./num_labels.bend as Num
+import ../../../../Shared/proofs/word.bend as Wor
+import ./terms.bend as Te
 
 # Numbers
 # -------
@@ -87,8 +92,9 @@ def row.fns(t: Tb.Tab(), p: Ob.Place, -f: Ob.Place -> Ob.Place, +k: Tb.Key(), +m
     case Nm.Trie.node{+h, +j, _, _, _} Ob.Place.here{}:
       (_, r) = o
       (eh, _) = r
-      %Equal.sym(U32, h, Nm.Name.hash(j), eh) : {Lk.Member.fns(Nm.Trie.find(Lk.Member, ms, _, _, j)) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Ob.Fns}
-      Np.to.find(Lk.Member, m => {Lk.Member.fns(m) == Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms)) : Ob.Fns}, j, ms, Equal.cong(Tb.Key(), Ob.Fns, x => Lk.Member.fns(Nm.Trie.get(Lk.Member, x, ms)), j, k, K.some.inj(Tb.Key(), j, k, e)))
+      -t1 = Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ms))
+      %Equal.sym(U32, h, Nm.Name.hash(j), eh) : {Lk.Member.fns(Nm.Trie.find(Lk.Member, ms, _, _, j)) == t1 : Ob.Fns}
+      Np.to.find(Lk.Member, m => {Lk.Member.fns(m) == t1 : Ob.Fns}, j, ms, Equal.cong(Tb.Key(), Ob.Fns, x => Lk.Member.fns(Nm.Trie.get(Lk.Member, x, ms)), j, k, K.some.inj(Tb.Key(), j, k, e)))
     case Nm.Trie.node{_, _, _, lo, _} Ob.Place.lo{q}:
       (_, r) = o
       (_, s) = r
@@ -127,11 +133,14 @@ def kind(+p: Ob.Place, +k: Tb.Key(), n: Nums, t: Ob.Tables, o: Tb.Fine(Tables.la
 def fn(s: Nt.Side, +p: Ob.Place, +u: Nat, +k: Tb.Key(), n: Nums, t: Ob.Tables, o: Tb.Fine(Tables.side(s, t)), e: {Tb.at(Tables.side(s, t), p) == Some{k} : Maybe<&2, Tb.Key()>}) -> {Ob.Rows.fn(s, p, u, Rows(n, t)) == Fun(n, s, k, u) : U32}:
   match s n t:
     case Nt.Side.call{} Nums{_, _, Lk.Linked{_, Lk.Homes{+cs, _, _}, _, _, _}} Ob.Tables{_, +tc, _, _}:
-      Equal.cong(Ob.Fns, U32, x => Ob.Fns.at(x, u), Ob.Row.at(Ob.Fns, p, Lk.Table.fns(tc, cs), Ob.Fns.none{}), Lk.Member.fns(Nm.Trie.get(Lk.Member, k, cs)), row.fns(tc, p, q => q, k, cs, o, e))
+      %row.fns(tc, p, q => q, k, cs, o, e) : {Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(tc, cs), Ob.Fns.none{}), u) == Ob.Fns.at(_, u) : U32}
+      {==}
     case Nt.Side.value{} Nums{_, _, Lk.Linked{_, Lk.Homes{_, +vs, _}, _, _, _}} Ob.Tables{_, _, +tv, _}:
-      Equal.cong(Ob.Fns, U32, x => Ob.Fns.at(x, u), Ob.Row.at(Ob.Fns, p, Lk.Table.fns(tv, vs), Ob.Fns.none{}), Lk.Member.fns(Nm.Trie.get(Lk.Member, k, vs)), row.fns(tv, p, q => q, k, vs, o, e))
+      %row.fns(tv, p, q => q, k, vs, o, e) : {Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(tv, vs), Ob.Fns.none{}), u) == Ob.Fns.at(_, u) : U32}
+      {==}
     case Nt.Side.tree{} Nums{_, _, Lk.Linked{_, Lk.Homes{_, _, +ts}, _, _, _}} Ob.Tables{_, _, _, +tt}:
-      Equal.cong(Ob.Fns, U32, x => Ob.Fns.at(x, u), Ob.Row.at(Ob.Fns, p, Lk.Table.fns(tt, ts), Ob.Fns.none{}), Lk.Member.fns(Nm.Trie.get(Lk.Member, k, ts)), row.fns(tt, p, q => q, k, ts, o, e))
+      %row.fns(tt, p, q => q, k, ts, o, e) : {Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(tt, ts), Ob.Fns.none{}), u) == Ob.Fns.at(_, u) : U32}
+      {==}
 
 # Labels
 # ------
@@ -144,35 +153,35 @@ def fn(s: Nt.Side, +p: Ob.Place, +u: Nat, +k: Tb.Key(), n: Nums, t: Ob.Tables, o
 def Made(n: Nums) -> Data:
   match n:
     case Nums{+rt, +ps, +l}:
-      K.P2({l == Nb.Parts.linked(rt, ps) : Lk.Linked}, K.P2({Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, {Lk.Linked.fits(l) == True{} : Bool}))
+      K.P2({l == Nb.Parts.linked(rt, ps) : Lk.Linked}, K.P2(K.Yes(Te.are_new.Part(ps, rt)), K.Yes(Lk.Linked.fits(l))))
 
-def label(n: Nums, +k: Tb.Key(), h: Made(n)) -> {U32.is_lt(Lab(n, k), 33554431) == True{} : Bool}:
+def label(n: Nums, +k: Tb.Key(), h: Made(n)) -> K.Yes(U32.is_lt(Lab(n, k), 33554431)):
   match n:
     case Nums{+rt, +ps, +l}:
       (+e, r) = h
       (new, fits) = r
-      %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), e) : {U32.is_lt(Nb.Num.label(_, k), 33554431) == True{} : Bool}
-      Nb.a_label_has_a_small_number(rt, ps, new, (%e : {Lk.Linked.fits(_) == True{} : Bool}; fits : {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}), k)
+      %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), e) : K.Yes(U32.is_lt(Nb.Num.label(_, k), 33554431))
+      Nb.a_label_has_a_small_number(rt, ps, new, (%e : K.Yes(Lk.Linked.fits(_)); fits : K.Yes(Te.fits.linked(rt, ps))), k)
 
 # it is less than each kind of a flat array
-def below(n: Nums, +k: Tb.Key(), h: Made(n)) -> {U32.is_lt(Lab(n, k), 16777216) == True{} : Bool}:
+def below(n: Nums, +k: Tb.Key(), h: Made(n)) -> K.Yes(U32.is_lt(Lab(n, k), 16777216)):
   match n:
     case Nums{+rt, +ps, +l}:
       (+e, r) = h
       (_, fits) = r
-      %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), e) : {U32.is_lt(Nb.Num.label(_, k), 16777216) == True{} : Bool}
-      Ll.below(rt, ps, (%e : {Lk.Linked.fits(_) == True{} : Bool}; fits : {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}), k)
-
-def small(+n: Nums, +k: Tb.Key(), h: Made(n)) -> {Fx.small(Lab(n, k)) == True{} : Bool}:
-  Q.lt.trans(Lab(n, k), 33554431, 134217728, label(n, k, h), {==})
+      +t3 = Ll.Kinds(rt, ps)
+      +t1 = Lk.Labels.others(t3)
+      -t2 = Lk.Label.index(t1, k, 0)
+      %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), e) : K.Yes(U32.is_lt(Nb.Num.label(_, k), 16777216))
+      Spl.bool(Ll.Is(t3, k), b => K.Yes(U32.is_lt(Ll.Number(b, t3, k), 16777216)), Lab2.first.flat(Nm.Name.hash(k)), Spl.bool.of(Num.Mem(t1, k), b2 => K.Yes(U32.is_lt(t2, 16777216)), +e2 => (%Equal.sym(U32, t2, Lab2.Second(Ll.At(t1, k)), Ll.second.is(t3, k, e2)) : K.Yes(U32.is_lt(_, 16777216)); Lab2.second.flat(Ll.At(t1, k), Ll.at.fits(t1, k, e2, Ll.few(rt, ps, (%e : K.Yes(Lk.Linked.fits(_)); fits : K.Yes(Te.fits.linked(rt, ps))))))), e2 => (%Equal.sym(U32, t2, 0, Ll.index.none(t1, k, 0, e2)) : K.Yes(U32.is_lt(_, 16777216)); {==})))
 
 # some object of the program has the label k
 def Used(n: Nums, +k: Tb.Key()) -> Data:
   match n:
     case Nums{+rt, +ps, _}:
-      Sigma<&2, &2, Nt.Home, h => Sigma<&2, &2, Ob.Obj, o => K.P2({Nb.Parts.find(Homes(rt, ps), h) == Some{o} : Maybe<&2, Ob.Obj>}, {Nb.Obj.uses(o, k) == True{} : Bool})>>
+      Sigma<&2, &2, Nt.Home, h => Sigma<&2, &2, Ob.Obj, o => K.P2({Nb.Parts.find(Homes(rt, ps), h) == Some{o} : Maybe<&2, Ob.Obj>}, K.Yes(Nb.Obj.uses(o, k)))>>
 
-def used(n: Nums, +k: Tb.Key(), m: Made(n), u: Used(n, k)) -> {U32.is_le(64, Lab(n, k)) == True{} : Bool}:
+def used(n: Nums, +k: Tb.Key(), m: Made(n), u: Used(n, k)) -> K.Yes(U32.is_le(64, Lab(n, k))):
   match n:
     case Nums{+rt, +ps, +l}:
       (+e, r) = m
@@ -180,8 +189,8 @@ def used(n: Nums, +k: Tb.Key(), m: Made(n), u: Used(n, k)) -> {U32.is_le(64, Lab
       (+h, a) = u
       (+o, b) = a
       (there, uses) = b
-      %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), e) : {U32.is_le(64, Nb.Num.label(_, k)) == True{} : Bool}
-      Nb.a_used_label_has_its_number(rt, ps, new, (%e : {Lk.Linked.fits(_) == True{} : Bool}; fits : {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}), h, o, k, there, uses)
+      %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), e) : K.Yes(U32.is_le(64, Nb.Num.label(_, k)))
+      Nb.a_used_label_has_its_number(rt, ps, new, (%e : K.Yes(Lk.Linked.fits(_)); fits : K.Yes(Te.fits.linked(rt, ps))), h, o, k, there, uses)
 
 def apart(n: Nums, +j: Tb.Key(), +k: Tb.Key(), m: Made(n), hj: Used(n, j), hk: Used(n, k), e: {Lab(n, j) == Lab(n, k) : U32}) -> {j == k : Tb.Key()}:
   match n:
@@ -194,5 +203,5 @@ def apart(n: Nums, +j: Tb.Key(), +k: Tb.Key(), m: Made(n), hj: Used(n, j), hk: U
       (+i, b1) = hk
       (+p, b2) = b1
       (ti, uk) = b2
-      Nb.two_labels_have_two_numbers(rt, ps, new, (%el : {Lk.Linked.fits(_) == True{} : Bool}; fits : {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}), h, i, o, p, j, k, th, ti, uj, uk,
+      Nb.two_labels_have_two_numbers(rt, ps, new, (%el : K.Yes(Lk.Linked.fits(_)); fits : K.Yes(Te.fits.linked(rt, ps))), h, i, o, p, j, k, th, ti, uj, uk,
         (%el : {Nb.Num.label(_, j) == Nb.Num.label(_, k) : U32}; e : {Nb.Num.label(Nb.Parts.linked(rt, ps), j) == Nb.Num.label(Nb.Parts.linked(rt, ps), k) : U32}))

@@ -5,6 +5,7 @@ import ../Term/impl.bend as T
 import ../Parse/state.bend as Ps
 import ./impl.bend as L
 import ./reach.bend as R
+import ../../Shared/shared.bend as Sd
 
 # What a session keeps: its law
 # =============================
@@ -142,13 +143,6 @@ def Hooks.map_names(+f: T.Tab<U32>, h: L.Hooks) -> L.Hooks:
     case L.Hooks{done, ty, next}:
       L.Hooks{Rename.at(f, done), Rename.at(f, ty), Rename.at(f, next)}
 
-def Has.u32(xs: List<&2, U32>, +x: U32) -> Bool:
-  match xs:
-    case Nil{}:
-      False{}
-    case Con{y, r}:
-      Bool.or(U32.is_eq(y, x), Has.u32(r, x))
-
 def Count.u32(xs: List<&2, U32>, +x: U32) -> Nat:
   match xs:
     case Nil{}:
@@ -218,7 +212,7 @@ def Term.uses(+bk: T.Book, t: T.Term, +y: U32) -> Bool:
     case T.All{_, _, A, e, B}: Bool.or(Term.uses(bk, A, y), Bool.or(Term.uses(bk, e, y), Term.uses(bk, B, y)))
     case T.Lam{_, _, e, b}: Bool.or(Term.uses(bk, e, y), Term.uses(bk, b, y))
     case T.Ap{fn, x}: Bool.or(Term.uses(bk, fn, y), Term.uses(bk, x, y))
-    case T.Adt{k, xs, r}: Bool.or(U32.is_eq(k, y), Bool.or(Term.uses(bk, xs, y), Has.u32(r, y)))
+    case T.Adt{k, xs, r}: Bool.or(U32.is_eq(k, y), Bool.or(Term.uses(bk, xs, y), Sd.U32s.has(r, y)))
     case T.Ctr{+k, xs}: Bool.or(U32.is_eq(k, y), Bool.or(Own.is_data(T.Book.own(bk, k), y), Term.uses(bk, xs, y)))
     case T.Mat{k, h, m}: Bool.or(U32.is_eq(k, y), Bool.or(Term.uses(bk, h, y), Term.uses(bk, m, y)))
     case T.Eql{a, b, Ty}: Bool.or(Term.uses(bk, a, y), Bool.or(Term.uses(bk, b, y), Term.uses(bk, Ty, y)))

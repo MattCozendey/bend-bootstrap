@@ -5,7 +5,6 @@ import ../../../../Spirv/shared/shared/tree.bend as Tr
 import ../../../../Spirv/shared/shared/proofs/tree.bend as T
 import ../../../../Spirv/shared/memory.bend as Mm
 import ../../../../Spirv/shared/lane.bend as Ln
-import ../../../../Spirv/shared/proofs/alone.bend as Al
 import ../impl.bend as Sh
 import ./tree.bend as Tt
 import ./meaning.bend as Me
@@ -21,8 +20,6 @@ import ./loop.bend as Lo
 # A lane that runs a shader alone does what the shader means
 # ==========================================================
 
-def Yes(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 # What it means
 # -------------
@@ -146,41 +143,44 @@ def Shader.first(+a: Sh.Code, +ids: Sh.Ids, +l: U32) -> Tt.Tail:
   Tt.Code.body(a, ids, U32.inc(l), Tt.Tail.goto(Tt.Code.next(a, U32.inc(l))))
 
 # from the first instruction of the code a on
-def body(+f: F.Fix, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +l: U32, +k: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +s: Me.St, +ok: Yes(Shader.ok(a, t, b, c, f, l)),
+def body(+f: F.Fix, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +l: U32, +k: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +s: Me.St, +ok: K.Yes(Shader.ok(a, t, b, c, f, l)),
   +bs: C.Placed(Shader.rest(a, t, b, c, F.Fix.ids(f), l), f),
   h: {Me.St.then(Me.St.then(Me.Code.run(a, F.Fix.lane(f), 0, 0, vs, m), ws => ds => Lo.Loop.run(k, t, b, F.Fix.lane(f), ws, ds)), ws => ds => Me.Code.run(c, F.Fix.lane(f), 0, 0, ws, ds))
     == Some{s} : Maybe<&2, Me.St>}, +e: {C.St.bs(s) == F.Fix.t(f) : Mm.Buffers}) -> J.Then(f, Shader.first(a, F.Fix.ids(f), l), vs, m, Shader.cost(a, t, b, c, k)):
   +ids = F.Fix.ids(f)
+  -t1 = J.Then(f, Shader.first(a, ids, l), vs, m, Shader.cost(a, t, b, c, k))
   +n = F.Fix.lane(f)
   +na = U32.inc(l)
   +h0 = Tt.Code.next(a, na)
+  +t3 = Tt.Tail.block(U32.add(h0, 2), Tt.Tail.goto(h0))
+  +t2 = Tt.Tail.goto(U32.add(h0, 2))
   +nb = U32.inc(Tt.Exp.next(t, U32.add(h0, 4)))
   +nc = Tt.Code.next(b, nb)
   +tc = Tt.Code.body(c, ids, nc, Tt.Tail.leave())
   +r5 = Tt.Code.blocks(c, ids, nc, 0, 0, Tt.Tail.leave(), Nil{})
   +r4 : List<&2, Sx.Block> = Con{Tt.Tail.block(U32.add(h0, 3), tc), r5}
-  +r3 : List<&2, Sx.Block> = Con{Tt.Tail.block(U32.add(h0, 2), Tt.Tail.goto(h0)), r4}
-  +tb = Tt.Code.body(b, ids, nb, Tt.Tail.goto(U32.add(h0, 2)))
-  +r2 = Tt.Code.blocks(b, ids, nb, 0, 0, Tt.Tail.goto(U32.add(h0, 2)), r3)
+  +r3 : List<&2, Sx.Block> = Con{t3, r4}
+  +tb = Tt.Code.body(b, ids, nb, t2)
+  +r2 = Tt.Code.blocks(b, ids, nb, 0, 0, t2, r3)
   +r1 : List<&2, Sx.Block> = Con{Tt.Tail.block(U32.add(h0, 1), tb), r2}
   +b1 = C.placed.rest(a, f, na, 0, 0, Tt.Tail.goto(h0), Lo.Loop.blocks(t, b, ids, h0, r4), bs)
-  +b3 = C.placed.rest(b, f, nb, 0, 0, Tt.Tail.goto(U32.add(h0, 2)), r3,
+  +b3 = C.placed.rest(b, f, nb, 0, 0, t2, r3,
     C.placed.next(f, Tt.Tail.block(U32.add(h0, 1), tb), r2, C.placed.next(f, Tt.Tail.block(h0, Lo.Head(t, ids, h0)), r1, b1)))
-  +b4 = C.placed.next(f, Tt.Tail.block(U32.add(h0, 2), Tt.Tail.goto(h0)), r4, b3)
+  +b4 = C.placed.next(f, t3, r4, b3)
   +c1 = C.Vars.ok(f)
   +c2 = C.Code.ok(a, False{}, f, na)
   +c3 = Lo.Loop.ok(t, b, f, h0)
   +c4 = C.Code.ok(c, False{}, f, nc)
-  +vo = Al.and.l(c1, c2 && (c3 && c4), ok)
-  +k2 = Al.and.r(c1, c2 && (c3 && c4), ok)
-  +k3 = Al.and.r(c2, c3 && c4, k2)
+  +vo = K.and.l(c1, c2 && (c3 && c4), ok)
+  +k2 = K.and.r(c1, c2 && (c3 && c4), ok)
+  +k3 = K.and.r(c2, c3 && c4, k2)
   +zc = C.Code.cost(c, 1n)
-  C.ran(J.Then(f, Shader.first(a, ids, l), vs, m, Shader.cost(a, t, b, c, k)), Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => ds => Lo.Loop.run(k, t, b, n, ws, ds)),
+  C.ran(t1, Me.St.then(Me.Code.run(a, n, 0, 0, vs, m), ws => ds => Lo.Loop.run(k, t, b, n, ws, ds)),
     ws => ds => Me.Code.run(c, n, 0, 0, ws, ds), s, h,
-    ws => ds => p => q => C.ran(J.Then(f, Shader.first(a, ids, l), vs, m, Shader.cost(a, t, b, c, k)), Me.Code.run(a, n, 0, 0, vs, m), ws => ds => Lo.Loop.run(k, t, b, n, ws, ds), Me.St{ws, ds}, p,
+    ws => ds => p => q => C.ran(t1, Me.Code.run(a, n, 0, 0, vs, m), ws => ds => Lo.Loop.run(k, t, b, n, ws, ds), Me.St{ws, ds}, p,
       us => cs => p2 => q2 => C.code(a, False{}, f, na, 0, 0, 0, 0, Tt.Tail.goto(h0), Lo.Loop.blocks(t, b, ids, h0, r4), vs, m, Me.St{us, cs}, 1n+Lo.Loop.cost(k, t, b, zc), vo,
-        Al.and.l(c2, c3 && c4, k2), p2, bs,
-        J.goto(f, h0, us, cs, Lo.Loop.cost(k, t, b, zc), Lo.loop(k, f, t, b, h0, r4, us, cs, Me.St{ws, ds}, zc, vo, Al.and.l(c3, c4, k3), q2, b1,
+        K.and.l(c2, c3 && c4, k2), p2, bs,
+        J.goto(f, h0, us, cs, Lo.Loop.cost(k, t, b, zc), Lo.loop(k, f, t, b, h0, r4, us, cs, Me.St{ws, ds}, zc, vo, K.and.l(c3, c4, k3), q2, b1,
           J.jump(f, U32.add(h0, 3), tc, ws, ds, zc, C.placed.head(f, U32.add(h0, 3), tc, r5, b4),
-            C.code(c, False{}, f, nc, 0, 0, 0, 0, Tt.Tail.leave(), Nil{}, ws, ds, s, 1n, vo, Al.and.r(c3, c4, k3), q, C.placed.next(f, Tt.Tail.block(U32.add(h0, 3), tc), r5, b4),
-              Lo.leave(f, C.St.vs(s), C.St.bs(s), e))))))))
+            C.code(c, False{}, f, nc, 0, 0, 0, 0, Tt.Tail.leave(), Nil{}, ws, ds, s, 1n, vo, K.and.r(c3, c4, k3), q, C.placed.next(f, Tt.Tail.block(U32.add(h0, 3), tc), r5, b4),
+              vt => b => vals => bs => left => env => le => Lo.leave.go(left, X.Here{f, b, Sx.Term.leave{}, C.St.vs(s), vt, C.St.bs(s)}, vals, bs, le, {==}, (%e : {Mm.Buffers.settle(bs) == _ : Mm.Buffers}; {\{Tuple: _ => s2 => s2; \{}} : @h2: E.Mem(F.Fix.a(f), bs, C.St.bs(s)) -> {Mm.Buffers.settle(bs) == C.St.bs(s) : Mm.Buffers}}(X.env.mem(X.Here{f, b, Sx.Term.leave{}, C.St.vs(s), vt, C.St.bs(s)}, Nil{}, Nil{}, vals, bs, env)))))))))))

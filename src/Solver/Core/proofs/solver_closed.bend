@@ -50,3 +50,7 @@ def Defs.closed(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>, +names: Nm.Trie<Bool>) 
       True{}
     case Con{Bk.Def{_, T, v, _}, rest}:
       Bool.and(Term.closed(T, s, names), Bool.and(Term.closed(v, s, names), Defs.closed(rest, s, names)))
+
+def and.closed(v: Bk.Term, +ca: Nm.Trie<Bool>, +kn: Nm.Trie<Bool>, rest: List<&2, Bk.Def>) -> Bool:
+  Bool.and(Term.closed(v, ca, kn), Defs.closed(rest, ca, kn))
+

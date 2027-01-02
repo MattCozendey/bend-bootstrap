@@ -28,15 +28,19 @@ def Wd.is_fwd(w: Nt.Wd) -> Bool:
 def any() -> Nt.Wd:
   Nt.Wd.none{}
 
+def run.adr(tw: Nt.Wd) -> Maybe<&2, Nt.Wd>:
+  Nt.Op.run(Nt.Op.adr{}, tw, any())
+
+
 # w is no mark, and the machine finds this out
 def Quiet(+w: Nt.Wd) -> Data:
-  Sp.And({Wd.is_fwd(w) == False{} : Bool}, {Nt.Test.run(Nt.Test.fwd{}, w, any()) == Some{False{}} : Maybe<&2, Bool>})
+  Sp.And(K.No(Wd.is_fwd(w)), {Nt.Test.run(Nt.Test.fwd{}, w, any()) == Some{False{}} : Maybe<&2, Bool>})
 
 # w is no pointer, and the machine finds this out
 def Plain(+lo: Nat, +hi: Nat, +w: Nt.Wd) -> Data:
   Sp.And({Nt.Test.run(Nt.Test.ptr{}, w, any()) == Some{False{}} : Maybe<&2, Bool>}, Still(lo, hi, w))
 
-def plain.quiet(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Quiet(w):
+def plain.quiet(w: Nt.Wd, h: K.Yes(Sp.Wd.is_plain(w))) -> Quiet(w):
   match w:
     case Nt.Wd.ctor{_}:
       ({==}, {==})
@@ -81,7 +85,7 @@ def plain.quiet(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Quiet(w):
     case Nt.Wd.arr{_, _, _, _}:
       ({==}, {==})
 
-def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Plain(lo, hi, w):
+def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: K.Yes(Sp.Wd.is_plain(w))) -> Plain(lo, hi, w):
   match w:
     case Nt.Wd.ctor{_}:
       ({==}, Unit{})
@@ -125,19 +129,14 @@ def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : 
       K.ff(Plain(lo, hi, w), h)
     case Nt.Wd.arr{_, _, _, _}:
       ({==}, Unit{})
-
-def ptr.quiet(-t: Nt.Cell, -d: Bool, -w: Nt.Wd, h: Sigma<Nat, a => Sigma<Bool, o => {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}>>) -> Quiet(w):
-  (a, (o, e)) = h
-  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Quiet(_)
-  ({==}, {==})
 
 # a word that holds a tree is no mark
 def held.quiet(x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +w: Nt.Wd, h: Sp.Holds(x, m, new, old, w)) -> Quiet(w):
   match x:
     case Sp.Tree.leaf{+v}:
-      plain.quiet(w, K.p2.snd({v == w : Nt.Wd}, {Sp.Wd.is_plain(w) == True{} : Bool}, h))
+      plain.quiet(w, K.p2.snd({v == w : Nt.Wd}, K.Yes(Sp.Wd.is_plain(w)), h))
     case Sp.Tree.cell{+t, +d, +xs}:
-      ptr.quiet(t, d, w, Hp.pointer(t, d, xs, m, new, old, w, h))
+      {\{Tuple: a => \{Tuple: o => e => (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Quiet(_); ({==}, {==})); \{}}; \{}} : @h2: Sigma<Nat, a2 => Sigma<Bool, o2 => {w == Nt.Wd.ptr{t, d, a2, o2} : Nt.Wd}>> -> Quiet(w)}(Hp.pointer(t, d, xs, m, new, old, w, h))
     case Sp.Tree.nil{}:
       match h:
     case Sp.Tree.con{_, _}:

@@ -11,6 +11,8 @@ import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./nearest.bend as Ne
+import ../../../../../Shared/proofs/split.bend as By
+import ../../../../../Shared/proofs/logic.bend as Lo
 
 # How many bits a word needs
 # ==========================
@@ -48,50 +50,30 @@ def any.pad(j: Nat, n: Nat, w: Word(n)) -> {Any(j, 1n+n, Word.shr.pad(n, w)) == 
     case 2n+_ 0n WNil{}:
       {==}
     case 1n+i 1n+p WCon{+b, +t}:
-      Equal.cong(Bool, Bool, x => Bool.or(b, x), Any(i, 1n+p, Word.shr.pad(p, t)), Any(i, p, t), any.pad(i, p, t))
+      %any.pad(i, p, t) : {Bool.or(b, Any(i, 1n+p, Word.shr.pad(p, t))) == Bool.or(b, _) : Bool}
+      {==}
 
-def any.none(j: Nat) -> {Any(j, 0n, WNil{}) == False{} : Bool}:
+def any.none(j: Nat) -> K.No(Any(j, 0n, WNil{})):
   match j:
     case 0n:
       {==}
     case 1n+_:
       {==}
 
-def any.one(j: Nat) -> {Any(j, 1n, WCon{False{}, WNil{}}) == False{} : Bool}:
-  match j:
-    case 0n:
-      {==}
-    case 1n+i:
-      any.none(i)
-
 def fill.pad(+j: Nat, n: Nat, w: Word(n)) -> Same(1n+n, Fill(j, 1n+n, Word.shr.pad(n, w)), Word.shr.pad(n, Fill(j, n, w))):
   match n w:
     case 0n WNil{}:
-      W.con2.eq(0n, Any(j, 1n, WCon{False{}, w}), False{}, w, w, any.one(j), {==})
+      W.con2.eq(0n, Any(j, 1n, WCon{False{}, w}), False{}, w, w, By.nat(j, j2 => K.No(Any(j2, 1n, WCon{False{}, WNil{}})), {==}, i => any.none(i)), {==})
     case 1n++p WCon{+b, +t}:
       W.con2.eq(1n+p, Any(j, 2n+p, WCon{b, Word.shr.pad(p, t)}), Any(j, 1n+p, w), Fill(j, 1n+p, Word.shr.pad(p, t)), Word.shr.pad(p, Fill(j, p, t)), any.pad(j, 1n+p, w), fill.pad(j, p, t))
-
-def fill.shr(+j: Nat, n: Nat, w: Word(n)) -> Same(n, Word.shr(n, Fill(j, n, w)), Fill(j, n, Word.shr(n, w))):
-  match n w:
-    case 0n WNil{}:
-      {==}
-    case 1n++p WCon{_, +t}:
-      Equal.sym(Word(1n+p), Fill(j, 1n+p, Word.shr.pad(p, t)), Word.shr.pad(p, Fill(j, p, t)), fill.pad(j, p, t))
 
 def fill.shift(k: Nat, +j: Nat, +n: Nat, +w: Word(n)) -> Same(n, Sd.Word.shr_by(n, k, Fill(j, n, w)), Fill(j, n, Sd.Word.shr_by(n, k, w))):
   match k:
     case 0n:
       {==}
     case 1n+p:
-      %Equal.sym(Word(n), Word.shr(n, Fill(j, n, w)), Fill(j, n, Word.shr(n, w)), fill.shr(j, n, w)) : Same(n, Sd.Word.shr_by(n, p, _), Fill(j, n, Sd.Word.shr_by(n, p, Word.shr(n, w))))
+      %Equal.sym(Word(n), Word.shr(n, Fill(j, n, w)), Fill(j, n, Word.shr(n, w)), {\{Zero: \{WNil: {==}; \{}}; \{Succ: +p2 => \{WCon: _ => +t => Equal.sym(Word(1n+p2), Fill(j, 1n+p2, Word.shr.pad(p2, t)), Word.shr.pad(p2, Fill(j, p2, t)), fill.pad(j, p2, t)); \{}}; \{}}} : @n2: Nat -> @w2: Word(n2) -> Same(n2, Word.shr(n2, Fill(j, n2, w2)), Fill(j, n2, Word.shr(n2, w2)))}(n, w)) : Same(n, Sd.Word.shr_by(n, p, _), Fill(j, n, Sd.Word.shr_by(n, p, Word.shr(n, w))))
       fill.shift(p, j, n, Word.shr(n, w))
-
-def or.assoc(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> Same(n, Word.or(n, Word.or(n, a, b), c), Word.or(n, a, Word.or(n, b, c))):
-  match n a b c:
-    case 0n WNil{} WNil{} WNil{}:
-      {==}
-    case 1n++p WCon{+x, +a} WCon{+y, +b} WCon{+z, +c}:
-      W.con2.eq(p, Bool.or(Bool.or(x, y), z), Bool.or(x, Bool.or(y, z)), Word.or(p, Word.or(p, a, b), c), Word.or(p, a, Word.or(p, b, c)), Dg.or.assoc(x, y, z), or.assoc(p, a, b, c))
 
 def fill.none(n: Nat, w: Word(n)) -> Same(n, Fill(0n, n, w), Word.zero(n)):
   match n w:
@@ -124,14 +106,12 @@ def fill.add(a: Nat, +b: Nat, +n: Nat, +w: Word(n)) -> Same(n, Word.or(n, Fill(a
       %Equal.sym(Word(n), Fill(0n, n, w), Word.zero(n), fill.none(n, w)) : Same(n, Word.or(n, _, Fill(b, n, w)), Fill(b, n, w))
       W.zero.or(n, Fill(b, n, w))
     case 1n++p:
-      %Equal.sym(Word(n), Fill(1n+p, n, w), Word.or(n, w, Fill(p, n, Word.shr(n, w))), first(p, n, w)) : Same(n, Word.or(n, _, Fill(b, n, Sd.Word.shr_by(n, p, Word.shr(n, w)))), Fill(1n+Nat.add(p, b), n, w))
-      %Equal.sym(Word(n), Fill(1n+Nat.add(p, b), n, w), Word.or(n, w, Fill(Nat.add(p, b), n, Word.shr(n, w))), first(Nat.add(p, b), n, w)) : Same(n, Word.or(n, Word.or(n, w, Fill(p, n, Word.shr(n, w))), Fill(b, n, Sd.Word.shr_by(n, p, Word.shr(n, w)))), _)
-      %fill.add(p, b, n, Word.shr(n, w)) : Same(n, Word.or(n, Word.or(n, w, Fill(p, n, Word.shr(n, w))), Fill(b, n, Sd.Word.shr_by(n, p, Word.shr(n, w)))), Word.or(n, w, _))
-      or.assoc(n, w, Fill(p, n, Word.shr(n, w)), Fill(b, n, Sd.Word.shr_by(n, p, Word.shr(n, w))))
-
-def double(+a: Nat, +n: Nat, +w: Word(n)) -> Same(n, Word.or(n, Fill(a, n, w), Sd.Word.shr_by(n, a, Fill(a, n, w))), Fill(Nat.add(a, a), n, w)):
-  %Equal.sym(Word(n), Sd.Word.shr_by(n, a, Fill(a, n, w)), Fill(a, n, Sd.Word.shr_by(n, a, w)), fill.shift(a, a, n, w)) : Same(n, Word.or(n, Fill(a, n, w), _), Fill(Nat.add(a, a), n, w))
-  fill.add(a, a, n, w)
+      -t2 = Word.or(n, w, Fill(p, n, Word.shr(n, w)))
+      +t1 = Fill(b, n, Sd.Word.shr_by(n, p, Word.shr(n, w)))
+      %Equal.sym(Word(n), Fill(1n+p, n, w), t2, first(p, n, w)) : Same(n, Word.or(n, _, t1), Fill(1n+Nat.add(p, b), n, w))
+      %Equal.sym(Word(n), Fill(1n+Nat.add(p, b), n, w), Word.or(n, w, Fill(Nat.add(p, b), n, Word.shr(n, w))), first(Nat.add(p, b), n, w)) : Same(n, Word.or(n, t2, t1), _)
+      %fill.add(p, b, n, Word.shr(n, w)) : Same(n, Word.or(n, t2, t1), Word.or(n, w, _))
+      Lo.or.assoc(n, w, Fill(p, n, Word.shr(n, w)), t1)
 
 def fill.one(n: Nat, w: Word(n)) -> Same(n, Fill(1n, n, w), w):
   match n w:
@@ -143,22 +123,22 @@ def fill.one(n: Nat, w: Word(n)) -> Same(n, Fill(1n, n, w), w):
 # The count
 # ---------
 
-def any.yes(k: Nat, +j: Nat, +p: Nat, +n: Nat, +h: Dg.Top(k, n), l: L.Le(1n+k, j), g: L.Le(1n+k, p)) -> {Any(j, p, N.from(p, n)) == True{} : Bool}:
+def any.yes(k: Nat, +j: Nat, +p: Nat, +n: Nat, +h: Dg.Top(k, n), l: L.Le(1n+k, j), g: L.Le(1n+k, p)) -> K.Yes(Any(j, p, N.from(p, n))):
   match k j p:
     case _ 0n _:
-      K.ff({False{} == True{} : Bool}, l)
+      K.ff(K.Yes(False{}), l)
     case _ 1n+_ 0n:
-      K.ff({Any(j, 0n, N.from(0n, n)) == True{} : Bool}, g)
+      K.ff(K.Yes(Any(j, 0n, N.from(0n, n))), g)
     case 0n 1n++i 1n++q:
-      %Equal.sym(Word(1n+q), N.from(1n+q, n), WCon{Q.odd(n), N.from(q, Q.half(n))}, Q.from.half(n, q)) : {Any(1n+i, 1n+q, _) == True{} : Bool}
-      %Equal.sym(Nat, n, 1n, h) : {Bool.or(Q.odd(_), Any(i, q, N.from(q, Q.half(_)))) == True{} : Bool}
+      %Equal.sym(Word(1n+q), N.from(1n+q, n), WCon{Q.odd(n), N.from(q, Q.half(n))}, Q.from.half(n, q)) : K.Yes(Any(1n+i, 1n+q, _))
+      %Equal.sym(Nat, n, 1n, h) : K.Yes(Bool.or(Q.odd(_), Any(i, q, N.from(q, Q.half(_)))))
       {==}
     case 1n++m 1n++i 1n++q:
-      %Equal.sym(Word(1n+q), N.from(1n+q, n), WCon{Q.odd(n), N.from(q, Q.half(n))}, Q.from.half(n, q)) : {Any(1n+i, 1n+q, _) == True{} : Bool}
-      %Equal.sym(Bool, Any(i, q, N.from(q, Q.half(n))), True{}, any.yes(m, i, q, Q.half(n), h, l, g)) : {Bool.or(Q.odd(n), _) == True{} : Bool}
+      %Equal.sym(Word(1n+q), N.from(1n+q, n), WCon{Q.odd(n), N.from(q, Q.half(n))}, Q.from.half(n, q)) : K.Yes(Any(1n+i, 1n+q, _))
+      %Equal.sym(Bool, Any(i, q, N.from(q, Q.half(n))), True{}, any.yes(m, i, q, Q.half(n), h, l, g)) : K.Yes(Bool.or(Q.odd(n), _))
       K.or.t(Q.odd(n))
 
-def any.zero(j: Nat, p: Nat) -> {Any(j, p, Word.zero(p)) == False{} : Bool}:
+def any.zero(j: Nat, p: Nat) -> K.No(Any(j, p, Word.zero(p))):
   match j p:
     case 0n _:
       {==}
@@ -182,12 +162,12 @@ def count.zero(p: Nat) -> Same(p, I.Int.popcnt(p, Word.zero(p)), Word.zero(p)):
       %Equal.sym(Word(q), I.Int.popcnt(q, Word.zero(q)), Word.zero(q), count.zero(q)) : Same(1n+q, Word.shr.pad(q, _), Word.zero(1n+q))
       Q.pad1.zero(q)
 
-def fits.self(m: Nat, p: Nat, h: L.Le(m, p)) -> {N.fits(p, m) == True{} : Bool}:
+def fits.self(m: Nat, p: Nat, h: L.Le(m, p)) -> K.Yes(N.fits(p, m)):
   match m p:
     case 0n +p:
       N.eq.fits(p, 0n, N.to.zero(p))
     case 1n+_ 0n:
-      K.ff({N.fits(0n, m) == True{} : Bool}, h)
+      K.ff(K.Yes(N.fits(0n, m)), h)
     case 1n++m 1n++p:
       N.fits.le(1n+p, 1n+m, 1n+Nat.double(m), L.le([m], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.T{L.V{0n}}}, {==}), Q.fits.bit(True{}, m, p, fits.self(m, p, h)))
 
@@ -197,17 +177,21 @@ def count(k: Nat, +j: Nat, +p: Nat, +n: Nat, +h: Dg.Top(k, n), +l: L.Le(1n+k, j)
     case _ 0n:
       K.ff(Same(0n, I.Int.popcnt(0n, Fill(j, 0n, N.from(0n, n))), N.from(0n, 1n+k)), g)
     case 0n 1n++q:
-      %Equal.sym(Nat, n, 1n, h) : Same(1n+q, I.Int.popcnt(1n+q, Fill(j, 1n+q, N.from(1n+q, _))), N.from(1n+q, 1n))
-      %Equal.sym(Bool, Any(j, 1n+q, WCon{True{}, Word.zero(q)}), True{}, any.yes(0n, j, 1n+q, 1n, {==}, l, g)) : Same(1n+q, I.Int.popcnt.if(q, _, I.Int.popcnt(q, Fill(j, q, Word.zero(q)))), N.from(1n+q, 1n))
-      %Equal.sym(Word(q), Fill(j, q, Word.zero(q)), Word.zero(q), fill.zero(j, q)) : Same(1n+q, Word.inc(1n+q, Word.shr.pad(q, I.Int.popcnt(q, _))), N.from(1n+q, 1n))
-      %Equal.sym(Word(q), I.Int.popcnt(q, Word.zero(q)), Word.zero(q), count.zero(q)) : Same(1n+q, Word.inc(1n+q, Word.shr.pad(q, _)), N.from(1n+q, 1n))
-      Equal.cong(Word(1n+q), Word(1n+q), w => Word.inc(1n+q, w), Word.shr.pad(q, Word.zero(q)), Word.zero(1n+q), Q.pad1.zero(q))
+      -t1 = N.from(1n+q, 1n)
+      %Equal.sym(Nat, n, 1n, h) : Same(1n+q, I.Int.popcnt(1n+q, Fill(j, 1n+q, N.from(1n+q, _))), t1)
+      %Equal.sym(Bool, Any(j, 1n+q, WCon{True{}, Word.zero(q)}), True{}, any.yes(0n, j, 1n+q, 1n, {==}, l, g)) : Same(1n+q, I.Int.popcnt.if(q, _, I.Int.popcnt(q, Fill(j, q, Word.zero(q)))), t1)
+      %Equal.sym(Word(q), Fill(j, q, Word.zero(q)), Word.zero(q), fill.zero(j, q)) : Same(1n+q, Word.inc(1n+q, Word.shr.pad(q, I.Int.popcnt(q, _))), t1)
+      %Equal.sym(Word(q), I.Int.popcnt(q, Word.zero(q)), Word.zero(q), count.zero(q)) : Same(1n+q, Word.inc(1n+q, Word.shr.pad(q, _)), t1)
+      %Q.pad1.zero(q) : {Word.inc(1n+q, Word.shr.pad(q, Word.zero(q))) == Word.inc(1n+q, _) : Word(1n+q)}
+      {==}
     case 1n++m 1n++q:
-      %Equal.sym(Word(1n+q), N.from(1n+q, n), WCon{Q.odd(n), N.from(q, Q.half(n))}, Q.from.half(n, q)) : Same(1n+q, I.Int.popcnt(1n+q, Fill(j, 1n+q, _)), N.from(1n+q, 2n+m))
-      %Q.from.half(n, q) : Same(1n+q, I.Int.popcnt.if(q, Any(j, 1n+q, _), I.Int.popcnt(q, Fill(j, q, N.from(q, Q.half(n))))), N.from(1n+q, 2n+m))
-      %Equal.sym(Bool, Any(j, 1n+q, N.from(1n+q, n)), True{}, any.yes(1n+m, j, 1n+q, n, h, l, g)) : Same(1n+q, I.Int.popcnt.if(q, _, I.Int.popcnt(q, Fill(j, q, N.from(q, Q.half(n))))), N.from(1n+q, 2n+m))
-      %Equal.sym(Word(q), I.Int.popcnt(q, Fill(j, q, N.from(q, Q.half(n)))), N.from(q, 1n+m), count(m, j, q, Q.half(n), h, L.le([m, j], [L.F{L.P{L.C{2n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (l, {==})), g)) : Same(1n+q, Word.inc(1n+q, Word.shr.pad(q, _)), N.from(1n+q, 2n+m))
-      %Equal.sym(Word(1n+q), Word.shr.pad(q, N.from(q, 1n+m)), N.from(1n+q, 1n+m), Q.pad1(1n+m, q, fits.self(1n+m, q, g))) : Same(1n+q, Word.inc(1n+q, _), N.from(1n+q, 2n+m))
+      -t3 = N.from(1n+q, 2n+m)
+      -t2 = I.Int.popcnt(q, Fill(j, q, N.from(q, Q.half(n))))
+      %Equal.sym(Word(1n+q), N.from(1n+q, n), WCon{Q.odd(n), N.from(q, Q.half(n))}, Q.from.half(n, q)) : Same(1n+q, I.Int.popcnt(1n+q, Fill(j, 1n+q, _)), t3)
+      %Q.from.half(n, q) : Same(1n+q, I.Int.popcnt.if(q, Any(j, 1n+q, _), t2), t3)
+      %Equal.sym(Bool, Any(j, 1n+q, N.from(1n+q, n)), True{}, any.yes(1n+m, j, 1n+q, n, h, l, g)) : Same(1n+q, I.Int.popcnt.if(q, _, t2), t3)
+      %Equal.sym(Word(q), t2, N.from(q, 1n+m), count(m, j, q, Q.half(n), h, L.le([m, j], [L.f.C()], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (l, {==})), g)) : Same(1n+q, Word.inc(1n+q, Word.shr.pad(q, _)), t3)
+      %Equal.sym(Word(1n+q), Word.shr.pad(q, N.from(q, 1n+m)), N.from(1n+q, 1n+m), Q.pad1(1n+m, q, fits.self(1n+m, q, g))) : Same(1n+q, Word.inc(1n+q, _), t3)
       {==}
 
 # In the machine
@@ -220,14 +204,16 @@ def Smear(x: U32) -> U32:
   Join(16n, Join(8n, Join(4n, Join(2n, Join(1n, x)))))
 
 def join(+k: Nat, +w: Word(32n)) -> {Join(k, U32{Fill(k, 32n, w)}) == U32{Fill(Nat.add(k, k), 32n, w)} : U32}:
-  Equal.cong(Word(32n), U32, v => U32{v}, Word.or(32n, Fill(k, 32n, w), Sd.Word.shr_by(32n, k, Fill(k, 32n, w))), Fill(Nat.add(k, k), 32n, w), double(k, 32n, w))
+  -t1 = Fill(k, 32n, w)
+  Equal.cong(Word(32n), U32, v => U32{v}, Word.or(32n, t1, Sd.Word.shr_by(32n, k, t1)), Fill(Nat.add(k, k), 32n, w), (%Equal.sym(Word(32n), Sd.Word.shr_by(32n, k, t1), Fill(k, 32n, Sd.Word.shr_by(32n, k, w)), fill.shift(k, k, 32n, w)) : Same(32n, Word.or(32n, t1, _), Fill(Nat.add(k, k), 32n, w)); fill.add(k, k, 32n, w)))
 
 def smear(+w: Word(32n)) -> {Smear(U32{w}) == U32{Fill(32n, 32n, w)} : U32}:
-  %fill.one(32n, w) : {Smear(U32{_}) == U32{Fill(32n, 32n, w)} : U32}
-  %Equal.sym(U32, Join(1n, U32{Fill(1n, 32n, w)}), U32{Fill(2n, 32n, w)}, join(1n, w)) : {Join(16n, Join(8n, Join(4n, Join(2n, _)))) == U32{Fill(32n, 32n, w)} : U32}
-  %Equal.sym(U32, Join(2n, U32{Fill(2n, 32n, w)}), U32{Fill(4n, 32n, w)}, join(2n, w)) : {Join(16n, Join(8n, Join(4n, _))) == U32{Fill(32n, 32n, w)} : U32}
-  %Equal.sym(U32, Join(4n, U32{Fill(4n, 32n, w)}), U32{Fill(8n, 32n, w)}, join(4n, w)) : {Join(16n, Join(8n, _)) == U32{Fill(32n, 32n, w)} : U32}
-  %Equal.sym(U32, Join(8n, U32{Fill(8n, 32n, w)}), U32{Fill(16n, 32n, w)}, join(8n, w)) : {Join(16n, _) == U32{Fill(32n, 32n, w)} : U32}
+  -t1 = Fill(32n, 32n, w)
+  %fill.one(32n, w) : {Smear(U32{_}) == U32{t1} : U32}
+  %Equal.sym(U32, Join(1n, U32{Fill(1n, 32n, w)}), U32{Fill(2n, 32n, w)}, join(1n, w)) : {Join(16n, Join(8n, Join(4n, Join(2n, _)))) == U32{t1} : U32}
+  %Equal.sym(U32, Join(2n, U32{Fill(2n, 32n, w)}), U32{Fill(4n, 32n, w)}, join(2n, w)) : {Join(16n, Join(8n, Join(4n, _))) == U32{t1} : U32}
+  %Equal.sym(U32, Join(4n, U32{Fill(4n, 32n, w)}), U32{Fill(8n, 32n, w)}, join(4n, w)) : {Join(16n, Join(8n, _)) == U32{t1} : U32}
+  %Equal.sym(U32, Join(8n, U32{Fill(8n, 32n, w)}), U32{Fill(16n, 32n, w)}, join(8n, w)) : {Join(16n, _) == U32{t1} : U32}
   join(16n, w)
 
 def Len(x: U32) -> U32:
@@ -236,4 +222,5 @@ def Len(x: U32) -> U32:
 # FACT: a number of 1 + k digits needs 1 + k bits
 def len(+k: Nat, +n: Nat, h: Dg.Top(k, n), +l: L.Le(1n+k, 32n)) -> {Len(Gr.U(n)) == Gr.U(1n+k) : U32}:
   %Equal.sym(U32, Smear(Gr.U(n)), U32{Fill(32n, 32n, N.from(32n, n))}, smear(N.from(32n, n))) : {Me.Ones(_) == Gr.U(1n+k) : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, I.Int.popcnt(32n, Fill(32n, 32n, N.from(32n, n))), N.from(32n, 1n+k), count(k, 32n, 32n, n, h, l, l))
+  %count(k, 32n, 32n, n, h, l, l) : {U32{I.Int.popcnt(32n, Fill(32n, 32n, N.from(32n, n)))} == U32{_} : U32}
+  {==}

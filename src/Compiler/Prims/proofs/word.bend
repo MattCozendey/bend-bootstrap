@@ -116,9 +116,10 @@ def shr(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.wo
     case G.I1.mk{+j, hb, _} 0n WNil{}:
       E.cl(ds, n, w1(0n, a), Sp.T.word(0n, a), G.tm(Pm.Prim.word_shr{}, [n, j]), w(0n, a), hb, {==}, {==}, {==})
     case G.I1.mk{+j, hb, g} 1n++p WCon{+x, +s}:
-      E.cl(ds, n, w1(1n+p, a), Sp.T.word(1n+p, Word.shr.pad(p, s)), G.tm(Pm.Prim.word_shr{}, [n, j]),
-        E.f2(j, n1(p), w(p, s), Sp.T.word(1n+p, Word.shr.pad(p, s))), hb, {==},
-        E.ok2(ds, j, n1(p), w(p, s), Sp.T.word(1n+p, Word.shr.pad(p, s)), P.nat(p), P.word(p, s), shr_pad(ds, j, G.i0(ds, j, Pm.Prim.word_shr_pad{}, g, {==}), p, s)), {==})
+      +t1 = Sp.T.word(1n+p, Word.shr.pad(p, s))
+      E.cl(ds, n, w1(1n+p, a), t1, G.tm(Pm.Prim.word_shr{}, [n, j]),
+        E.f2(j, n1(p), w(p, s), t1), hb, {==},
+        E.ok2(ds, j, n1(p), w(p, s), t1, P.nat(p), P.word(p, s), shr_pad(ds, j, G.i0(ds, j, Pm.Prim.word_shr_pad{}, g, {==}), p, s)), {==})
 
 # Comparison and counting
 # -----------------------
@@ -131,18 +132,20 @@ def cmp_fin(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Pri
     case G.I1.mk{+j, hb, _} GT{}:
       E.cl(ds, n, [W.A.l{Sp.T.bool(a)}, W.A.l{Sp.T.bool(b)}, W.A.l{Sp.T.cmp(c)}], Sp.T.cmp(c), G.tm(Pm.Prim.word_cmp_fin{}, [n, j]), E.X.v{Sp.T.cmp(c)}, hb, {==}, {==}, {==})
     case G.I1.mk{+j, hb, g} EQ{}:
-      E.cl(ds, n, [W.A.l{Sp.T.bool(a)}, W.A.l{Sp.T.bool(b)}, W.A.l{Sp.T.cmp(c)}], Sp.T.cmp(Bool.cmp(a, b)), G.tm(Pm.Prim.word_cmp_fin{}, [n, j]), E.f2(j, bit(a), bit(b), Sp.T.cmp(Bool.cmp(a, b))), hb, {==},
-        E.ok2(ds, j, bit(a), bit(b), Sp.T.cmp(Bool.cmp(a, b)), P.bool(a), P.bool(b), B.cmp(ds, j, G.i0(ds, j, Pm.Prim.bool_cmp{}, g, {==}), a, b)), {==})
+      +t1 = Sp.T.cmp(Bool.cmp(a, b))
+      E.cl(ds, n, [W.A.l{Sp.T.bool(a)}, W.A.l{Sp.T.bool(b)}, W.A.l{Sp.T.cmp(c)}], t1, G.tm(Pm.Prim.word_cmp_fin{}, [n, j]), E.f2(j, bit(a), bit(b), t1), hb, {==},
+        E.ok2(ds, j, bit(a), bit(b), t1, P.bool(a), P.bool(b), B.cmp(ds, j, G.i0(ds, j, Pm.Prim.bool_cmp{}, g, {==}), a, b)), {==})
 
 def cmp(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I1<ds, n, Pm.Prim.word_cmp{}, Pm.Prim.word_cmp_fin{}>, m: Nat, a: Word(m), b: Word(m)) -> E.Cl<ds, n, w2(m, a, b), Sp.T.cmp(Word.cmp(m, a, b))>:
   match i m a b:
     case G.I1.mk{+j, +hb, _} 0n WNil{} WNil{}:
       E.cl(ds, n, w2(0n, a, a), Sp.T.cmp(EQ{}), G.tm(Pm.Prim.word_cmp{}, [n, j]), E.X.v{Sp.T.cmp(EQ{})}, hb, {==}, {==}, {==})
     case G.I1.mk{+j, +hb, +g} 1n++p WCon{+x, +s} WCon{+y, +t}:
+      +t1 = Sp.T.cmp(Word.cmp.fin(x, y, Word.cmp(p, s, t)))
       +r = E.f3(n, n1(p), w(p, s), w(p, t), Sp.T.cmp(Word.cmp(p, s, t)))
-      E.cl(ds, n, w2(1n+p, a, b), Sp.T.cmp(Word.cmp.fin(x, y, Word.cmp(p, s, t))), G.tm(Pm.Prim.word_cmp{}, [n, j]),
-        E.f3(j, bit(x), bit(y), r, Sp.T.cmp(Word.cmp.fin(x, y, Word.cmp(p, s, t)))), hb, {==},
-        E.ok3(ds, j, bit(x), bit(y), r, Sp.T.cmp(Word.cmp.fin(x, y, Word.cmp(p, s, t))), P.bool(x), P.bool(y),
+      E.cl(ds, n, w2(1n+p, a, b), t1, G.tm(Pm.Prim.word_cmp{}, [n, j]),
+        E.f3(j, bit(x), bit(y), r, t1), hb, {==},
+        E.ok3(ds, j, bit(x), bit(y), r, t1, P.bool(x), P.bool(y),
           E.ok3(ds, n, n1(p), w(p, s), w(p, t), Sp.T.cmp(Word.cmp(p, s, t)), P.nat(p), P.word(p, s), P.word(p, t), cmp(ds, n, i, p, s, t)),
           cmp_fin(ds, j, G.i1(ds, j, Pm.Prim.word_cmp_fin{}, Pm.Prim.bool_cmp{}, g, {==}), x, y, Word.cmp(p, s, t))), {==})
 
@@ -162,9 +165,10 @@ def to_nat(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I1<ds, n, Pm.Pri
     case G.I1.mk{+j, +hb, _} 0n WNil{}:
       E.cl(ds, n, w1(0n, a), Sp.T.nat(0n), G.tm(Pm.Prim.word_to_nat{}, [n, j]), n1(0n), hb, {==}, {==}, {==})
     case G.I1.mk{+j, +hb, +g} 1n++p WCon{False{}, +s}:
+      +t1 = Sp.T.nat(Nat.double(Word.to_nat(p, s)))
       +r = E.f2(n, n1(p), w(p, s), Sp.T.nat(Word.to_nat(p, s)))
-      E.cl(ds, n, w1(1n+p, a), Sp.T.nat(Nat.double(Word.to_nat(p, s))), G.tm(Pm.Prim.word_to_nat{}, [n, j]), E.f1(j, r, Sp.T.nat(Nat.double(Word.to_nat(p, s)))), hb, {==},
-        E.ok1(ds, j, r, Sp.T.nat(Nat.double(Word.to_nat(p, s))), E.ok2(ds, n, n1(p), w(p, s), Sp.T.nat(Word.to_nat(p, s)), P.nat(p), P.word(p, s), to_nat(ds, n, i, p, s)),
+      E.cl(ds, n, w1(1n+p, a), t1, G.tm(Pm.Prim.word_to_nat{}, [n, j]), E.f1(j, r, t1), hb, {==},
+        E.ok1(ds, j, r, t1, E.ok2(ds, n, n1(p), w(p, s), Sp.T.nat(Word.to_nat(p, s)), P.nat(p), P.word(p, s), to_nat(ds, n, i, p, s)),
           N.double(ds, j, G.i0(ds, j, Pm.Prim.nat_double{}, g, {==}), Word.to_nat(p, s))), {==})
     case G.I1.mk{+j, +hb, +g} 1n++p WCon{True{}, +s}:
       +r = E.f2(n, n1(p), w(p, s), Sp.T.nat(Word.to_nat(p, s)))

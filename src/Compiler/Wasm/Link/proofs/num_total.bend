@@ -23,6 +23,10 @@ import ./num_pages.bend as Pa
 import ./num_same.bend as Sa
 import ./num_tiles.bend as Ti
 import ./num_where.bend as W
+import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/shared.bend as Sd
+import ../../../../Shared/proofs/lin.bend as L
+import ./terms.bend as Te
 
 # Places
 # ------
@@ -30,13 +34,6 @@ import ./num_where.bend as W
 # whether the page p is one of the 2^d from a on
 def Among(+d: Nat, +a: Nat, +p: Nat) -> Bool:
   Bool.and(Nat.is_le(a, p), Nat.is_lt(p, Nat.add(a, R.Two(d))))
-
-def Pick(b: Bool, n: Nat) -> Nat:
-  match b:
-    case True{}:
-      n
-    case False{}:
-      0n
 
 def cmp.one(p: Nat, a: Nat) -> {Bool.and(Nat.is_le(a, p), Nat.is_lt(p, 1n+a)) == Nat.is_eq(p, a) : Bool}:
   match p a:
@@ -51,45 +48,6 @@ def cmp.one(p: Nat, a: Nat) -> {Bool.and(Nat.is_le(a, p), Nat.is_lt(p, 1n+a)) ==
     case 1n+q 1n+b:
       cmp.one(q, b)
 
-def among.one(+a: Nat, +p: Nat) -> {Among(0n, a, p) == Nat.is_eq(p, a) : Bool}:
-  %Equal.sym(Nat, Nat.add(a, 1n), 1n+a, Equal.trans(Nat, Nat.add(a, 1n), 1n+Nat.add(a, 0n), 1n+a, K.add.succ(a, 0n), Equal.cong(Nat, Nat, n => 1n+n, Nat.add(a, 0n), a, K.add.zero(a)))) : {Bool.and(Nat.is_le(a, p), Nat.is_lt(p, _)) == Nat.is_eq(p, a) : Bool}
-  cmp.one(p, a)
-
-def not.le(p: Nat, m: Nat, h: {Nat.is_lt(p, m) == True{} : Bool}) -> {Nat.is_le(m, p) == False{} : Bool}:
-  match p m:
-    case 0n 0n:
-      K.ff({Nat.is_le(0n, 0n) == False{} : Bool}, h)
-    case 0n 1n+_:
-      {==}
-    case 1n+q 0n:
-      K.ff({Nat.is_le(0n, 1n+q) == False{} : Bool}, h)
-    case 1n+q 1n+n:
-      not.le(q, n, h)
-
-# l: whether p is on the first side
-def split.if(l: Bool, +a: Nat, +w: Nat, +p: Nat, +k: Nat, +el: {Nat.is_lt(p, Nat.add(a, w)) == l : Bool}) ->
-  {Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, Nat.add(Nat.add(a, w), w))), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, Nat.add(a, w))), k), Pick(Bool.and(Nat.is_le(Nat.add(a, w), p), Nat.is_lt(p, Nat.add(Nat.add(a, w), w))), k)) : Nat}:
-  match l:
-    case True{}:
-      +m = Nat.add(a, w)
-      %Equal.sym(Bool, Nat.is_lt(p, Nat.add(m, w)), l, K.lt.le.lt(p, m, Nat.add(m, w), el, K.le.add(m, w))) :
-        {Pick(Bool.and(Nat.is_le(a, p), _), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, m)), k), Pick(Bool.and(Nat.is_le(m, p), _), k)) : Nat}
-      %Equal.sym(Bool, Nat.is_lt(p, m), l, el) : {Pick(Bool.and(Nat.is_le(a, p), l), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), _), k), Pick(Bool.and(Nat.is_le(m, p), l), k)) : Nat}
-      %Equal.sym(Bool, Nat.is_le(m, p), False{}, not.le(p, m, el)) : {Pick(Bool.and(Nat.is_le(a, p), l), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), l), k), Pick(Bool.and(_, l), k)) : Nat}
-      Equal.sym(Nat, Nat.add(Pick(Bool.and(Nat.is_le(a, p), l), k), 0n), Pick(Bool.and(Nat.is_le(a, p), l), k), K.add.zero(Pick(Bool.and(Nat.is_le(a, p), l), k)))
-    case False{}:
-      +m = Nat.add(a, w)
-      +mp = K.lt.not(p, m, el)
-      %Equal.sym(Bool, Nat.is_lt(p, m), l, el) : {Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, Nat.add(m, w))), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), _), k), Pick(Bool.and(Nat.is_le(m, p), Nat.is_lt(p, Nat.add(m, w))), k)) : Nat}
-      %Equal.sym(Bool, Nat.is_le(m, p), True{}, mp) : {Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, Nat.add(m, w))), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), l), k), Pick(Bool.and(_, Nat.is_lt(p, Nat.add(m, w))), k)) : Nat}
-      %Equal.sym(Bool, Nat.is_le(a, p), True{}, K.le.trans(a, m, p, K.le.add(a, w), mp)) : {Pick(Bool.and(_, Nat.is_lt(p, Nat.add(m, w))), k) == Nat.add(Pick(Bool.and(_, l), k), Pick(Bool.and(True{}, Nat.is_lt(p, Nat.add(m, w))), k)) : Nat}
-      {==}
-
-def among.split(+e: Nat, +a: Nat, +p: Nat, +k: Nat) -> {Pick(Among(1n+e, a, p), k) == Nat.add(Pick(Among(e, a, p), k), Pick(Among(e, Nat.add(a, R.Two(e)), p), k)) : Nat}:
-  %Equal.sym(Nat, R.Two(1n+e), Nat.add(R.Two(e), R.Two(e)), R.two.step(e)) : {Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, Nat.add(a, _))), k) == Nat.add(Pick(Among(e, a, p), k), Pick(Among(e, Nat.add(a, R.Two(e)), p), k)) : Nat}
-  %K.add.assoc(a, R.Two(e), R.Two(e)) : {Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, _)), k) == Nat.add(Pick(Among(e, a, p), k), Pick(Among(e, Nat.add(a, R.Two(e)), p), k)) : Nat}
-  split.if(Nat.is_lt(p, Nat.add(a, R.Two(e))), a, R.Two(e), p, k, {==})
-
 # One page
 # --------
 
@@ -101,84 +59,55 @@ def leaf.tot(n: Nat, +fs: F.Fns(), +a: U32, +y: Lk.Layout, +deep: Nat, +z: Lk.Fu
     case 0n:
       {==}
     case 1n+_:
-      %Equal.sym(F.Fns(), Lk.Page.funcs(Lk.Page.of(fs, Lk.Layout.places(y))), fs, R.of.funcs(fs, Lk.Layout.places(y))) : {Nat.add(C.Slots.times(Lk.Page.slots(Lk.Page.of(fs, Lk.Layout.places(y))), z), C.Fns.times(Lk.Page.over(Lk.Page.of(fs, Lk.Layout.places(y))), z)) == C.Fns.times(_, z) : Nat}
+      -t1 = Lk.Page.of(fs, Lk.Layout.places(y))
+      %Equal.sym(F.Fns(), Lk.Page.funcs(t1), fs, R.of.funcs(fs, Lk.Layout.places(y))) : {Nat.add(C.Slots.times(Lk.Page.slots(t1), z), C.Fns.times(Lk.Page.over(t1), z)) == C.Fns.times(_, z) : Nat}
       C.page.once(fs, Lk.Layout.places(y), z)
-
-def one.same(b: Bool, -m: E.One()) -> {C.One(M.Same(Lk.Func, b, m, None{})) == Pick(b, C.One(m)) : Nat}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def then.times(xs: F.Fns(), +ys: F.Fns(), +z: Lk.Func) -> {C.Fns.times(Ti.Then(xs, ys), z) == Nat.add(C.Fns.times(xs, z), C.Fns.times(ys, z)) : Nat}:
   match xs:
     case Nil{}:
       {==}
     case Con{+x, +rest}:
-      %Equal.sym(Nat, C.Fns.times(Ti.Then(rest, ys), z), Nat.add(C.Fns.times(rest, z), C.Fns.times(ys, z)), then.times(rest, ys, z)) : {C.Hit(Cmp.is_eq(Lk.Func.cmp(z, x)), _) == Nat.add(C.Hit(Cmp.is_eq(Lk.Func.cmp(z, x)), C.Fns.times(rest, z)), C.Fns.times(ys, z)) : Nat}
-      Equal.sym(Nat, Nat.add(C.Hit(Cmp.is_eq(Lk.Func.cmp(z, x)), C.Fns.times(rest, z)), C.Fns.times(ys, z)), C.Hit(Cmp.is_eq(Lk.Func.cmp(z, x)), Nat.add(C.Fns.times(rest, z), C.Fns.times(ys, z))), C.hit.add(Cmp.is_eq(Lk.Func.cmp(z, x)), C.Fns.times(rest, z), C.Fns.times(ys, z)))
-
-def four(+a: Nat, +b: Nat, +c: Nat, +d: Nat) -> {Nat.add(Nat.add(a, b), Nat.add(c, d)) == Nat.add(Nat.add(a, c), Nat.add(b, d)) : Nat}:
-  Equal.trans(Nat, Nat.add(Nat.add(a, b), Nat.add(c, d)), Nat.add(a, Nat.add(b, Nat.add(c, d))), Nat.add(Nat.add(a, c), Nat.add(b, d)), K.add.assoc(a, b, Nat.add(c, d)),
-    Equal.trans(Nat, Nat.add(a, Nat.add(b, Nat.add(c, d))), Nat.add(a, Nat.add(c, Nat.add(b, d))), Nat.add(Nat.add(a, c), Nat.add(b, d)), Equal.cong(Nat, Nat, n => Nat.add(a, n), Nat.add(b, Nat.add(c, d)), Nat.add(c, Nat.add(b, d)), K.add.swap(c, b, d)),
-      Equal.sym(Nat, Nat.add(Nat.add(a, c), Nat.add(b, d)), Nat.add(a, Nat.add(c, Nat.add(b, d))), K.add.assoc(a, c, Nat.add(b, d)))))
-
-# two sides of a tree
-def node.tot(+e: Nat, +t: Lk.Pages, +z: Lk.Func, p: {t == Lk.Pages.pair(Lk.Pages.lo(t), Lk.Pages.hi(t)) : Lk.Pages}) -> {Tot(1n+e, t, z) == Nat.add(Tot(e, Lk.Pages.lo(t), z), Tot(e, Lk.Pages.hi(t), z)) : Nat}:
-  +l = Lk.Pages.lo(t)
-  +h = Lk.Pages.hi(t)
-  %Equal.sym(F.Fns(), Ti.Plain(t), Ti.Then(Ti.Plain(l), Ti.Plain(h)), Ti.plain.node(t, p)) : {Nat.add(Nat.add(W.TTimes(e, l, z), W.TTimes(e, h, z)), C.Fns.times(_, z)) == Nat.add(Tot(e, l, z), Tot(e, h, z)) : Nat}
-  %Equal.sym(Nat, C.Fns.times(Ti.Then(Ti.Plain(l), Ti.Plain(h)), z), Nat.add(C.Fns.times(Ti.Plain(l), z), C.Fns.times(Ti.Plain(h), z)), then.times(Ti.Plain(l), Ti.Plain(h), z)) :
-    {Nat.add(Nat.add(W.TTimes(e, l, z), W.TTimes(e, h, z)), _) == Nat.add(Tot(e, l, z), Tot(e, h, z)) : Nat}
-  four(W.TTimes(e, l, z), W.TTimes(e, h, z), C.Fns.times(Ti.Plain(l), z), C.Fns.times(Ti.Plain(h), z))
-
-# the page at the end of a way
-def page.tot(+ws: List<&2, Bool>, +n: Nat, +a: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +e: {Pa.Whole.depth(ws, 0n) == deep : Nat}, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, b, y, w),
-  gd: R.Good(0n, n, a, y, deep, Pa.Down(ws, w))) -> {Tot(0n, Pa.Down(ws, w), F.Fn(h, u, c0)) == Pick(Among(0n, Pa.Place(ws, 0n, 0n), M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))) : Nat}:
-  +t = Pa.Down(ws, w)
-  +z = F.Fn(h, u, c0)
-  +p = Pa.Place(ws, 0n, 0n)
-  +hp = Sa.way.lt(ws, deep, e)
-  +f0 = {(%Equal.sym(Lk.Pages, t, Lk.Pages.leaf(n, Lk.Pages.funcs(t), U32.from_nat(a), y, deep), gd) : {Tot(0n, _, F.Fn(h, u, c0)) == C.Fns.times(Lk.Pages.funcs(_), F.Fn(h, u, c0)) : Nat};
-          leaf.tot(n, Lk.Pages.funcs(t), U32.from_nat(a), y, deep, F.Fn(h, u, c0))) : {Tot(0n, t, F.Fn(h, u, c0)) == C.Fns.times(Lk.Pages.funcs(t), F.Fn(h, u, c0)) : Nat}}
-  Equal.trans(Nat, Tot(0n, t, F.Fn(h, u, c0)), C.Fns.times(Lk.Pages.funcs(t), F.Fn(h, u, c0)), Pick(Among(0n, p, M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))), f0,
-    (%Equal.sym(F.Fns(), Lk.Pages.funcs(t), R.Fs(deep, w, p), Sa.way.funcs(ws, deep, w, e, dp)) : {C.Fns.times(_, F.Fn(h, u, c0)) == Pick(Among(0n, p, M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))) : Nat};
-     Equal.trans(Nat, C.Fns.times(R.Fs(deep, w, p), F.Fn(h, u, c0)), C.One(M.Fs.find(R.Fs(deep, w, p), F.Fn(h, u, c0))), Pick(Among(0n, p, M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))),
-       C.sorted.times(R.Fs(deep, w, p), F.Fn(h, u, c0), Pa.page.sorted(deep, g, b, y, w, p, dp, hp, r)),
-       (%Equal.sym(E.One(), M.Fs.find(R.Fs(deep, w, p), F.Fn(h, u, c0)), M.Same(Lk.Func, M.At(deep, b, p, F.Fn(h, u, c0)), St.Fun(g, h, u), None{}), Pa.old.find(deep, g, b, w, p, h, u, c0, dp, hp, Pa.right.sound(deep, g, b, y, w, r), Pa.right.whole(deep, g, b, y, w, r))) :
-          {C.One(_) == Pick(Among(0n, p, M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))) : Nat};
-        %Equal.sym(Bool, Among(0n, p, M.Pg(deep, b, F.Fn(h, u, c0))), Nat.is_eq(M.Pg(deep, b, F.Fn(h, u, c0)), p), among.one(p, M.Pg(deep, b, F.Fn(h, u, c0)))) :
-          {C.One(M.Same(Lk.Func, M.At(deep, b, p, F.Fn(h, u, c0)), St.Fun(g, h, u), None{})) == Pick(_, C.One(St.Fun(g, h, u))) : Nat};
-        one.same(M.At(deep, b, p, F.Fn(h, u, c0)), St.Fun(g, h, u))))))
+      -t2 = Nat.add(C.Fns.times(rest, z), C.Fns.times(ys, z))
+      -t1 = Nat.add(Sd.Nat.inc_if(Cmp.is_eq(Lk.Func.cmp(z, x)), C.Fns.times(rest, z)), C.Fns.times(ys, z))
+      %Equal.sym(Nat, C.Fns.times(Ti.Then(rest, ys), z), t2, then.times(rest, ys, z)) : {Sd.Nat.inc_if(Cmp.is_eq(Lk.Func.cmp(z, x)), _) == t1 : Nat}
+      Equal.sym(Nat, t1, Sd.Nat.inc_if(Cmp.is_eq(Lk.Func.cmp(z, x)), t2), C.hit.add(Cmp.is_eq(Lk.Func.cmp(z, x)), C.Fns.times(rest, z), C.Fns.times(ys, z)))
 
 # All pages
 # ---------
 
 def tree.tot(d: Nat, +ws: List<&2, Bool>, +n: Nat, +a: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +e: {Pa.Whole.depth(ws, d) == deep : Nat}, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, b, y, w),
-  +gd: R.Good(d, n, a, y, deep, Pa.Down(ws, w))) -> {Tot(d, Pa.Down(ws, w), F.Fn(h, u, c0)) == Pick(Among(d, Pa.Place(ws, d, 0n), M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))) : Nat}:
+  +gd: R.Good(d, n, a, y, deep, Pa.Down(ws, w))) -> {Tot(d, Pa.Down(ws, w), F.Fn(h, u, c0)) == Sd.Nat.only_if(Among(d, Pa.Place(ws, d, 0n), M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))) : Nat}:
   match d:
     case 0n:
-      page.tot(ws, n, a, deep, g, b, y, w, h, u, c0, e, dp, r, gd)
+      -t4 = St.Fun(g, h, u)
+      +t1 = F.Fn(h, u, c0)
+      +t2 = Pa.Down(ws, w)
+      +t6 = Lk.Pages.funcs(t2)
+      +z = t1
+      +p = Pa.Place(ws, 0n, 0n)
+      -t7 = M.Same(Lk.Func, M.At(deep, b, p, t1), t4, None{})
+      +t5 = R.Fs(deep, w, p)
+      -t3 = Among(0n, p, M.Pg(deep, b, t1))
+      +hp = Sa.way.lt(ws, deep, e)
+      +f0 = {(%Equal.sym(Lk.Pages, t2, Te.leaf.funcs(n, t2, a, y, deep), gd) : {Tot(0n, _, t1) == C.Fns.times(Lk.Pages.funcs(_), t1) : Nat}; leaf.tot(n, t6, U32.from_nat(a), y, deep, t1)) : {Tot(0n, t2, t1) == C.Fns.times(t6, t1) : Nat}}
+      Equal.trans(Nat, Tot(0n, t2, t1), C.Fns.times(t6, t1), Sd.Nat.only_if(t3, C.One(t4)), f0, (%Equal.sym(F.Fns(), t6, t5, Sa.way.funcs(ws, deep, w, e, dp)) : {C.Fns.times(_, t1) == Sd.Nat.only_if(t3, C.One(t4)) : Nat}; Equal.trans(Nat, C.Fns.times(t5, t1), C.One(M.Fs.find(t5, t1)), Sd.Nat.only_if(t3, C.One(t4)), C.sorted.times(t5, t1, Pa.page.sorted(deep, g, b, y, w, p, dp, hp, r)), (%Equal.sym(E.One(), M.Fs.find(t5, t1), t7, Pa.old.find(deep, g, b, w, p, h, u, c0, dp, hp, Pa.right.sound(deep, g, b, y, w, r), Pa.right.whole(deep, g, b, y, w, r))) : {C.One(_) == Sd.Nat.only_if(t3, C.One(t4)) : Nat}; %Equal.sym(Bool, t3, Nat.is_eq(M.Pg(deep, b, t1), p), (%Equal.sym(Nat, Nat.add(p, 1n), 1n+p, (%K.add.zero(p) : {Nat.add(p, 1n) == 1n+_ : Nat}; K.add.succ(p, 0n))) : {Bool.and(Nat.is_le(p, M.Pg(deep, b, t1)), Nat.is_lt(M.Pg(deep, b, t1), _)) == Nat.is_eq(M.Pg(deep, b, t1), p) : Bool}; cmp.one(M.Pg(deep, b, t1), p))) : {C.One(t7) == Sd.Nat.only_if(_, C.One(t4)) : Nat}; By.bool(M.At(deep, b, p, t1), b2 => {C.One(M.Same(Lk.Func, b2, t4, None{})) == Sd.Nat.only_if(b2, C.One(t4)) : Nat}, {==}, {==})))))
     case 1n++f:
+      +t8 = F.Fn(h, u, c0)
       +t = Pa.Down(ws, w)
       +k = C.One(St.Fun(g, h, u))
-      +q = M.Pg(deep, b, F.Fn(h, u, c0))
+      +q = M.Pg(deep, b, t8)
       +pl = Pa.Place(ws, 1n+f, 0n)
+      -t14 = Among(f, pl, q)
+      -t12 = Nat.is_lt(q, Nat.add(Nat.add(pl, R.Two(f)), R.Two(f)))
+      -t11 = Among(1n+f, pl, q)
+      -t9 = Nat.add(Sd.Nat.only_if(t14, k), Sd.Nat.only_if(Among(f, Nat.add(pl, R.Two(f)), q), k))
       +eh = {(%Equal.sym(Nat, Nat.add(R.Two(f), 0n), R.Two(f), K.add.zero(R.Two(f))) : {Pa.Place(ws, 1n+f, _) == Nat.add(Pa.Place(ws, 1n+f, 0n), R.Two(f)) : Nat}; Pa.place.add(ws, 1n+f, 0n, R.Two(f))) : {Pa.Place(Con{False{}, ws}, f, 0n) == Nat.add(pl, R.Two(f)) : Nat}}
-      Equal.trans(Nat, Tot(1n+f, t, F.Fn(h, u, c0)), Nat.add(Tot(f, Lk.Pages.lo(t), F.Fn(h, u, c0)), Tot(f, Lk.Pages.hi(t), F.Fn(h, u, c0))), Pick(Among(1n+f, pl, q), k), node.tot(f, t, F.Fn(h, u, c0), V.node.is(f, n, a, y, deep, t, gd)),
-        (%Equal.sym(Nat, Tot(f, Lk.Pages.lo(t), F.Fn(h, u, c0)), Pick(Among(f, pl, q), k), tree.tot(f, Con{True{}, ws}, n, a, deep, g, b, y, w, h, u, c0, e, dp, r, V.node.lo(f, n, a, y, deep, t, gd))) :
-           {Nat.add(_, Tot(f, Lk.Pages.hi(t), F.Fn(h, u, c0))) == Pick(Among(1n+f, pl, q), k) : Nat};
-         %Equal.sym(Nat, Tot(f, Lk.Pages.hi(t), F.Fn(h, u, c0)), Pick(Among(f, Pa.Place(Con{False{}, ws}, f, 0n), q), k),
+      Equal.trans(Nat, Tot(1n+f, t, t8), Nat.add(Tot(f, Lk.Pages.lo(t), t8), Tot(f, Lk.Pages.hi(t), t8)), Sd.Nat.only_if(t11, k), (+l2 = Lk.Pages.lo(t); +h2 = Lk.Pages.hi(t); -t13 = Nat.add(W.TTimes(f, l2, t8), W.TTimes(f, h2, t8)); %Equal.sym(F.Fns(), Ti.Plain(t), Ti.Then(Ti.Plain(l2), Ti.Plain(h2)), Ti.plain.node(t, V.node.is(f, n, a, y, deep, t, gd))) : {Nat.add(t13, C.Fns.times(_, t8)) == Nat.add(Tot(f, l2, t8), Tot(f, h2, t8)) : Nat}; %Equal.sym(Nat, C.Fns.times(Ti.Then(Ti.Plain(l2), Ti.Plain(h2)), t8), Nat.add(C.Fns.times(Ti.Plain(l2), t8), C.Fns.times(Ti.Plain(h2), t8)), then.times(Ti.Plain(l2), Ti.Plain(h2), t8)) : {Nat.add(t13, _) == Nat.add(Tot(f, l2, t8), Tot(f, h2, t8)) : Nat}; L.four(W.TTimes(f, l2, t8), W.TTimes(f, h2, t8), C.Fns.times(Ti.Plain(l2), t8), C.Fns.times(Ti.Plain(h2), t8))),
+        (%Equal.sym(Nat, Tot(f, Lk.Pages.lo(t), t8), Sd.Nat.only_if(t14, k), tree.tot(f, Con{True{}, ws}, n, a, deep, g, b, y, w, h, u, c0, e, dp, r, V.node.lo(f, n, a, y, deep, t, gd))) :
+           {Nat.add(_, Tot(f, Lk.Pages.hi(t), t8)) == Sd.Nat.only_if(t11, k) : Nat};
+         %Equal.sym(Nat, Tot(f, Lk.Pages.hi(t), t8), Sd.Nat.only_if(Among(f, Pa.Place(Con{False{}, ws}, f, 0n), q), k),
            tree.tot(f, Con{False{}, ws}, Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), deep, g, b, y, w, h, u, c0, e, dp, r, V.node.hi(f, n, a, y, deep, t, gd))) :
-           {Nat.add(Pick(Among(f, pl, q), k), _) == Pick(Among(1n+f, pl, q), k) : Nat};
-         %Equal.sym(Nat, Pa.Place(Con{False{}, ws}, f, 0n), Nat.add(pl, R.Two(f)), eh) : {Nat.add(Pick(Among(f, pl, q), k), Pick(Among(f, _, q), k)) == Pick(Among(1n+f, pl, q), k) : Nat};
-         Equal.sym(Nat, Pick(Among(1n+f, pl, q), k), Nat.add(Pick(Among(f, pl, q), k), Pick(Among(f, Nat.add(pl, R.Two(f)), q), k)), among.split(f, pl, q, k))))
-
-# FACT: a function of the program is there once, any other one is not there
-def total(+deep: Nat, +g: G.Reg(), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, b, y, w)) -> {Tot(deep, w, F.Fn(h, u, c0)) == C.One(St.Fun(g, h, u)) : Nat}:
-  Equal.trans(Nat, Tot(deep, w, F.Fn(h, u, c0)), Pick(Among(deep, 0n, M.Pg(deep, b, F.Fn(h, u, c0))), C.One(St.Fun(g, h, u))), C.One(St.Fun(g, h, u)),
-    tree.tot(deep, Nil{}, U32.to_nat(b), 0n, deep, g, b, y, w, h, u, c0, {==}, dp, r, Pa.right.good(deep, g, b, y, w, r)),
-    (%Equal.sym(Bool, Nat.is_le(0n, M.Pg(deep, b, F.Fn(h, u, c0))), True{}, K.le.of_zero(M.Pg(deep, b, F.Fn(h, u, c0)))) : {Pick(Bool.and(_, Nat.is_lt(M.Pg(deep, b, F.Fn(h, u, c0)), R.Two(deep))), C.One(St.Fun(g, h, u))) == C.One(St.Fun(g, h, u)) : Nat};
-     %Equal.sym(Bool, Nat.is_lt(M.Pg(deep, b, F.Fn(h, u, c0)), R.Two(deep)), True{}, Hs.page.small(deep, F.X(h, u), b, dp)) : {Pick(Bool.and(True{}, _), C.One(St.Fun(g, h, u))) == C.One(St.Fun(g, h, u)) : Nat};
-     {==}))
+           {Nat.add(Sd.Nat.only_if(t14, k), _) == Sd.Nat.only_if(t11, k) : Nat};
+         %Equal.sym(Nat, Pa.Place(Con{False{}, ws}, f, 0n), Nat.add(pl, R.Two(f)), eh) : {Nat.add(Sd.Nat.only_if(t14, k), Sd.Nat.only_if(Among(f, _, q), k)) == Sd.Nat.only_if(t11, k) : Nat};
+         Equal.sym(Nat, Sd.Nat.only_if(t11, k), t9, (%Equal.sym(Nat, R.Two(1n+f), Nat.add(R.Two(f), R.Two(f)), R.two.step(f)) : {Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), Nat.is_lt(q, Nat.add(pl, _))), k) == t9 : Nat}; %K.add.assoc(pl, R.Two(f), R.Two(f)) : {Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), Nat.is_lt(q, _)), k) == t9 : Nat}; By.bool.of(Nat.is_lt(q, Nat.add(pl, R.Two(f))), l => {Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), t12), k) == Nat.add(Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), Nat.is_lt(q, Nat.add(pl, R.Two(f)))), k), Sd.Nat.only_if(Bool.and(Nat.is_le(Nat.add(pl, R.Two(f)), q), t12), k)) : Nat}, +el => (+m = Nat.add(pl, R.Two(f)); %Equal.sym(Bool, Nat.is_lt(q, Nat.add(m, R.Two(f))), True{}, K.lt.le.lt(q, m, Nat.add(m, R.Two(f)), el, K.le.add(m, R.Two(f)))) : {Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), _), k) == Nat.add(Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), Nat.is_lt(q, m)), k), Sd.Nat.only_if(Bool.and(Nat.is_le(m, q), _), k)) : Nat}; %Equal.sym(Bool, Nat.is_lt(q, m), True{}, el) : {Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), True{}), k) == Nat.add(Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), _), k), Sd.Nat.only_if(Bool.and(Nat.is_le(m, q), True{}), k)) : Nat}; %Equal.sym(Bool, Nat.is_le(m, q), False{}, K.lt.not.le(q, m, el)) : {Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), True{}), k) == Nat.add(Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), True{}), k), Sd.Nat.only_if(Bool.and(_, True{}), k)) : Nat}; Equal.sym(Nat, Nat.add(Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), True{}), k), 0n), Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), True{}), k), K.add.zero(Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), True{}), k)))), +el => (+m = Nat.add(pl, R.Two(f)); -t10 = Nat.is_lt(q, Nat.add(m, R.Two(f))); +mp = K.lt.not(q, m, el); %Equal.sym(Bool, Nat.is_lt(q, m), False{}, el) : {Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), t10), k) == Nat.add(Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), _), k), Sd.Nat.only_if(Bool.and(Nat.is_le(m, q), t10), k)) : Nat}; %Equal.sym(Bool, Nat.is_le(m, q), True{}, mp) : {Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), t10), k) == Nat.add(Sd.Nat.only_if(Bool.and(Nat.is_le(pl, q), False{}), k), Sd.Nat.only_if(Bool.and(_, t10), k)) : Nat}; %Equal.sym(Bool, Nat.is_le(pl, q), True{}, K.le.trans(pl, m, q, K.le.add(pl, R.Two(f)), mp)) : {Sd.Nat.only_if(Bool.and(_, t10), k) == Nat.add(Sd.Nat.only_if(Bool.and(_, False{}), k), Sd.Nat.only_if(Bool.and(True{}, t10), k)) : Nat}; {==}))))))

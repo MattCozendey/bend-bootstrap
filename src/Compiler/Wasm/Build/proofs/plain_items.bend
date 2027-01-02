@@ -48,26 +48,15 @@ import ./plain_low.bend as Lw
 import ./plain_walk.bend as Wa
 import ./plain_defs.bend as De
 import ../../Flat/proofs/plain.bend as Pla
+import ../../../../Shared/proofs/split.bend as Spl
+import ../../../Build/proofs/join_names.bend as Joi
+import ../../../Drive/proofs/terms.bend as Te
 
 # One home
 # --------
 
 def Get(+ds: List<&2, Bk.Def>, +k: Wa.Key()) -> Maybe<&2, Bk.Def>:
-  Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds))
-
-def plain.is(s: Nt.Side, +ds: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term, +g: T.Body.at(ds, k, v)) -> {Bp.Def.blocks(Bd.Known.of(0n, ds), s, Cf.core(k, v)) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}:
-  match s:
-    case Nt.Side.call{}:
-      %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : {Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), _, Cf.code(ds, k, v)) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}
-      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}
-      {==}
-    case Nt.Side.value{}:
-      %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : {Fa.Def.value(_, Cf.code(ds, k, v)) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}
-      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.value(Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}
-      {==}
-    case Nt.Side.tree{}:
-      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.tree(A.Known.infos(None{}, T.Names.at(k, v), ds), _) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}
-      {==}
+  Te.get.of(k, ds)
 
 # o is the plain object of the side s of k, whose first def has the body q
 def Its.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj) -> Data:
@@ -79,19 +68,6 @@ def Its.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), 
 
 def Its(+ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj) -> Data:
   Its.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o)
-
-def its.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, +g: {Get(ds, k) == Cf.core.of(q, k) : Maybe<&2, Bk.Def>}, e: {Sp.Def.obj(Bd.Known.of(0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its.if(q, ds, s, k, o):
-  match q:
-    case Some{+v}:
-      +d = Cf.core(k, v)
-      +kn = Bd.Known.of(0n, ds)
-      (g, Equal.trans(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), Wa.Obj(ds, s, d), Wp.obj.blocks(kn, s, d, o, (%g : {Sp.Def.obj(kn, s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e)),
-        Equal.cong(List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Home.funs(bs)), Bp.Def.blocks(kn, s, d), Wa.Blocks(ds, s, d), plain.is(s, ds, k, v, g))))
-    case None{}:
-      Wp.none.some(Empty, o, (%g : {Sp.Def.obj(Bd.Known.of(0n, ds), s, _) == Some{o} : Maybe<&2, Ob.Obj>}; e))
-
-def its(+ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, e: {Sp.Def.obj(Bd.Known.of(0n, ds), s, Get(ds, k)) == Some{o} : Maybe<&2, Ob.Obj>}) -> Its(ds, s, k, o):
-  its.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, Cf.get(ds, k), e)
 
 # All homes
 # ---------
@@ -111,102 +87,63 @@ def all(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, -ss: List<&2, Nt.Home>, h: S.Items.o
       Unit{}
     case Con{H.Item{+s, +k, +v}, +rest}:
       (e, (_, (_, (_, ok)))) = h
-      (its(ds, s, k, S.Seen.obj(v), e), all(rest, ds, ss, ok))
+      ({\{Some: +v2 => +g2 => (-t4 = Cf.code(ds, k, v2); (-t2 = Wp2.Def.with(Bw.Book.found(ds), Cf.code.of(ds, k, v2)); (+t1 = Cf.core(k, v2); -t5 = Pl.Def.args(t1); +t3 = T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), t1); (+d = t1; +kn = Bd.Known.of(0n, ds); (g2, (%Equal.cong(List<&2, Fl.Block>, Ob.Obj, bs => Ob.Obj.of(Sl.Home.funs(bs)), Bp.Def.blocks(kn, s, d), Wa.Blocks(ds, s, d), {\{Nt.Side.call: (%Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v2)), t5, T.args.same(ds, k, v2, g2)) : {Fa.Def.call(T.infos.at(ds, k, v2), _, t4) == Wa.Blocks(ds, Nt.Side.call{}, t1) : List<&2, Fl.Block>}; %Equal.sym(Cd.Def, t4, t2, t3) : {Fa.Def.call(T.infos.at(ds, k, v2), t5, _) == Wa.Blocks(ds, Nt.Side.call{}, t1) : List<&2, Fl.Block>}; {==}); \{Nt.Side.value: (%Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v2)), t5, T.args.same(ds, k, v2, g2)) : {Fa.Def.value(_, t4) == Wa.Blocks(ds, Nt.Side.value{}, t1) : List<&2, Fl.Block>}; %Equal.sym(Cd.Def, t4, t2, t3) : {Fa.Def.value(t5, _) == Wa.Blocks(ds, Nt.Side.value{}, t1) : List<&2, Fl.Block>}; {==}); \{Nt.Side.tree: (%Equal.sym(Cd.Def, t4, t2, t3) : {Fa.Def.tree(A.Known.infos(None{}, T.Names.at(k, v2), ds), _) == Wa.Blocks(ds, Nt.Side.tree{}, t1) : List<&2, Fl.Block>}; {==}); \{}}}} : @s2: Nt.Side -> {Bp.Def.blocks(Bd.Known.of(0n, ds), s2, t1) == Wa.Blocks(ds, s2, t1) : List<&2, Fl.Block>}}(s)) : {S.Seen.obj(v) == _ : Ob.Obj}; Wp.obj.blocks(kn, s, d, S.Seen.obj(v), (%g2 : {Sp.Def.obj(kn, s, _) == Some{S.Seen.obj(v)} : Maybe<&2, Ob.Obj>}; e)))))))); \{None: g2 => Wp.none.some(Empty, S.Seen.obj(v), (%g2 : {Sp.Def.obj(Bd.Known.of(0n, ds), s, _) == Some{S.Seen.obj(v)} : Maybe<&2, Ob.Obj>}; e)); \{}}} : @q2: Maybe<Bk.Term> -> @+g2: {Get(ds, k) == Cf.core.of(q2, k) : Maybe<&2, Bk.Def>} -> Its.if(q2, ds, s, k, S.Seen.obj(v))}(Gh.bod(El.Book.get(ds, k)), Cf.get(ds, k)), all(rest, ds, ss, ok))
 
-# Sums
-# ----
-
-def load.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {Nat.is_le(Pla.Obj.load(o), Wa.One(~De.Load, ds, s, Get(ds, k))) == True{} : Bool}:
-  match q:
-    case Some{+v}:
-      (g, i) = x
-      %Equal.sym(Maybe<&2, Bk.Def>, Get(ds, k), Some{Cf.core(k, v)}, g) : {Nat.is_le(Pla.Obj.load(o), Wa.One(~De.Load, ds, s, _)) == True{} : Bool}
-      %Equal.sym(Ob.Obj, o, Wa.Obj(ds, s, Cf.core(k, v)), i) : {Nat.is_le(Pla.Obj.load(_), De.Load(Cf.core(k, v), Wa.Obj(ds, s, Cf.core(k, v)))) == True{} : Bool}
-      K.le.refl(De.Load(Cf.core(k, v), Wa.Obj(ds, s, Cf.core(k, v))))
-    case None{}:
-      Empty.absurd({Nat.is_le(Pla.Obj.load(o), Wa.One(~De.Load, ds, s, Get(ds, k))) == True{} : Bool}, x)
-
-def load(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, qs)) -> {Nat.is_le(Sz.Load(Wb.Items.parts(qs, r)), Nat.add(Wa.Items(~De.Load, ds, qs, Bd.Defs.of(ds)), Sz.Load(r))) == True{} : Bool}:
+def load(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, qs)) -> K.Yes(Nat.is_le(Sz.Load(Wb.Items.parts(qs, r)), Nat.add(Wa.Items(~De.Load, ds, qs, Bd.Defs.of(ds)), Sz.Load(r)))):
   match qs:
     case Nil{}:
       K.le.refl(Sz.Load(r))
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
       +o = S.Seen.obj(v)
+      -t1 = K.Yes(Nat.is_le(Pla.Obj.load(o), Wa.One(~De.Load, ds, s, Get(ds, k))))
       +p = Sz.Load(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Load, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Load, ds, s, Get(ds, k))
       +m = {Pla.Obj.load(o) : Nat}
-      L.le([p, q, m, Sz.Load(r), y], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (load(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (load.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      L.le([p, q, m, Sz.Load(r), y], [L.F{L.V{0n}, L.p.V3()}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (load(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), ({\{Some: +v2 => (+t2 = Cf.core(k, v2); \{Tuple: g => i => (%Equal.sym(Maybe<&2, Bk.Def>, Get(ds, k), Some{t2}, g) : K.Yes(Nat.is_le(Pla.Obj.load(o), Wa.One(~De.Load, ds, s, _))); %Equal.sym(Ob.Obj, o, Wa.Obj(ds, s, t2), i) : K.Yes(Nat.is_le(Pla.Obj.load(_), De.Load(t2, Wa.Obj(ds, s, t2)))); K.le.refl(De.Load(t2, Wa.Obj(ds, s, t2)))); \{}}); \{None: x2 => Empty.absurd(t1, x2); \{}}} : @q2: Maybe<Bk.Term> -> @x2: Its.if(q2, ds, s, k, o) -> t1}(Gh.bod(El.Book.get(ds, k)), x), {==})))
 
-def funs.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {Nat.is_le(Lk.Obj.count(o), Wa.One(~De.Funs, ds, s, Get(ds, k))) == True{} : Bool}:
-  match q:
-    case Some{+v}:
-      (g, i) = x
-      %Equal.sym(Maybe<&2, Bk.Def>, Get(ds, k), Some{Cf.core(k, v)}, g) : {Nat.is_le(Lk.Obj.count(o), Wa.One(~De.Funs, ds, s, _)) == True{} : Bool}
-      %Equal.sym(Ob.Obj, o, Wa.Obj(ds, s, Cf.core(k, v)), i) : {Nat.is_le(Lk.Obj.count(_), De.Funs(Cf.core(k, v), Wa.Obj(ds, s, Cf.core(k, v)))) == True{} : Bool}
-      K.le.refl(De.Funs(Cf.core(k, v), Wa.Obj(ds, s, Cf.core(k, v))))
-    case None{}:
-      Empty.absurd({Nat.is_le(Lk.Obj.count(o), Wa.One(~De.Funs, ds, s, Get(ds, k))) == True{} : Bool}, x)
-
-def funs(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, qs)) -> {Nat.is_le(Sz.Count(Wb.Items.parts(qs, r)), Nat.add(Wa.Items(~De.Funs, ds, qs, Bd.Defs.of(ds)), Sz.Count(r))) == True{} : Bool}:
+def funs(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, qs)) -> K.Yes(Nat.is_le(Sz.Count(Wb.Items.parts(qs, r)), Nat.add(Wa.Items(~De.Funs, ds, qs, Bd.Defs.of(ds)), Sz.Count(r)))):
   match qs:
     case Nil{}:
       K.le.refl(Sz.Count(r))
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
       +o = S.Seen.obj(v)
+      -t1 = K.Yes(Nat.is_le(Lk.Obj.count(o), Wa.One(~De.Funs, ds, s, Get(ds, k))))
       +p = Sz.Count(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Funs, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Funs, ds, s, Get(ds, k))
       +m = {Lk.Obj.count(o) : Nat}
-      L.le([p, q, m, Sz.Count(r), y], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (funs(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (funs.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      L.le([p, q, m, Sz.Count(r), y], [L.F{L.V{0n}, L.p.V3()}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (funs(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), ({\{Some: +v2 => (+t2 = Cf.core(k, v2); \{Tuple: g => i => (%Equal.sym(Maybe<&2, Bk.Def>, Get(ds, k), Some{t2}, g) : K.Yes(Nat.is_le(Lk.Obj.count(o), Wa.One(~De.Funs, ds, s, _))); %Equal.sym(Ob.Obj, o, Wa.Obj(ds, s, t2), i) : K.Yes(Nat.is_le(Lk.Obj.count(_), De.Funs(t2, Wa.Obj(ds, s, t2)))); K.le.refl(De.Funs(t2, Wa.Obj(ds, s, t2)))); \{}}); \{None: x2 => Empty.absurd(t1, x2); \{}}} : @q2: Maybe<Bk.Term> -> @x2: Its.if(q2, ds, s, k, o) -> t1}(Gh.bod(El.Book.get(ds, k)), x), {==})))
 
-def labs.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), Wa.One(~De.Labs, ds, s, Get(ds, k))) == True{} : Bool}:
-  match q:
-    case Some{+v}:
-      (g, i) = x
-      %Equal.sym(Maybe<&2, Bk.Def>, Get(ds, k), Some{Cf.core(k, v)}, g) : {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), Wa.One(~De.Labs, ds, s, _)) == True{} : Bool}
-      %Equal.sym(Ob.Obj, o, Wa.Obj(ds, s, Cf.core(k, v)), i) : {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(_)), De.Labs(Cf.core(k, v), Wa.Obj(ds, s, Cf.core(k, v)))) == True{} : Bool}
-      K.le.refl(De.Labs(Cf.core(k, v), Wa.Obj(ds, s, Cf.core(k, v))))
-    case None{}:
-      Empty.absurd({Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), Wa.One(~De.Labs, ds, s, Get(ds, k))) == True{} : Bool}, x)
-
-def labs(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, qs)) -> {Nat.is_le(Lb.Labs(Wb.Items.parts(qs, r)), Nat.add(Wa.Items(~De.Labs, ds, qs, Bd.Defs.of(ds)), Lb.Labs(r))) == True{} : Bool}:
+def labs(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, qs)) -> K.Yes(Nat.is_le(Lb.Labs(Wb.Items.parts(qs, r)), Nat.add(Wa.Items(~De.Labs, ds, qs, Bd.Defs.of(ds)), Lb.Labs(r)))):
   match qs:
     case Nil{}:
       K.le.refl(Lb.Labs(r))
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
       +o = S.Seen.obj(v)
+      -t1 = K.Yes(Nat.is_le(Sc.count.labels(o), Wa.One(~De.Labs, ds, s, Get(ds, k))))
       +p = Lb.Labs(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Labs, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Labs, ds, s, Get(ds, k))
-      +m = {Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)) : Nat}
-      L.le([p, q, m, Lb.Labs(r), y], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (labs(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (labs.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      +m = {Sc.count.labels(o) : Nat}
+      L.le([p, q, m, Lb.Labs(r), y], [L.F{L.V{0n}, L.p.V3()}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (labs(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), ({\{Some: +v2 => (+t2 = Cf.core(k, v2); \{Tuple: g => i => (%Equal.sym(Maybe<&2, Bk.Def>, Get(ds, k), Some{t2}, g) : K.Yes(Nat.is_le(Sc.count.labels(o), Wa.One(~De.Labs, ds, s, _))); %Equal.sym(Ob.Obj, o, Wa.Obj(ds, s, t2), i) : K.Yes(Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(_)), De.Labs(t2, Wa.Obj(ds, s, t2)))); K.le.refl(De.Labs(t2, Wa.Obj(ds, s, t2)))); \{}}); \{None: x2 => Empty.absurd(t1, x2); \{}}} : @q2: Maybe<Bk.Term> -> @x2: Its.if(q2, ds, s, k, o) -> t1}(Gh.bod(El.Book.get(ds, k)), x), {==})))
 
-def long.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {Nat.is_le(12n+List.length(&2, Word(8n), k), Wa.One(~De.Long, ds, s, Get(ds, k))) == True{} : Bool}:
-  match q:
-    case Some{+v}:
-      (g, i) = x
-      %Equal.sym(Maybe<&2, Bk.Def>, Get(ds, k), Some{Cf.core(k, v)}, g) : {Nat.is_le(12n+List.length(&2, Word(8n), k), Wa.One(~De.Long, ds, s, _)) == True{} : Bool}
-      %Equal.sym(Ob.Obj, o, Wa.Obj(ds, s, Cf.core(k, v)), i) : {Nat.is_le(12n+List.length(&2, Word(8n), k), De.Long(Cf.core(k, v), Wa.Obj(ds, s, Cf.core(k, v)))) == True{} : Bool}
-      K.le.refl(De.Long(Cf.core(k, v), Wa.Obj(ds, s, Cf.core(k, v))))
-    case None{}:
-      Empty.absurd({Nat.is_le(12n+List.length(&2, Word(8n), k), Wa.One(~De.Long, ds, s, Get(ds, k))) == True{} : Bool}, x)
-
-def long(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, qs)) -> {Nat.is_le(Na.Names(Wb.Items.parts(qs, r)), Nat.add(Wa.Items(~De.Long, ds, qs, Bd.Defs.of(ds)), Na.Names(r))) == True{} : Bool}:
+def long(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, qs)) -> K.Yes(Nat.is_le(Na.Names(Wb.Items.parts(qs, r)), Nat.add(Wa.Items(~De.Long, ds, qs, Bd.Defs.of(ds)), Na.Names(r)))):
   match qs:
     case Nil{}:
       K.le.refl(Na.Names(r))
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
+      -t1 = K.Yes(Nat.is_le(12n+List.length(&2, Word(8n), k), Wa.One(~De.Long, ds, s, Get(ds, k))))
       +o = S.Seen.obj(v)
       +p = Na.Names(Wb.Items.parts(rest, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}))
       +q = Wa.Items(~De.Long, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Long, ds, s, Get(ds, k))
       +m = {12n+List.length(&2, Word(8n), k) : Nat}
-      L.le([p, q, m, Na.Names(r), y], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (long(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (long.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      L.le([p, q, m, Na.Names(r), y], [L.F{L.V{0n}, L.p.V3()}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (long(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), ({\{Some: +v2 => (+t2 = Cf.core(k, v2); \{Tuple: g => i => (%Equal.sym(Maybe<&2, Bk.Def>, Get(ds, k), Some{t2}, g) : K.Yes(Nat.is_le(12n+List.length(&2, Word(8n), k), Wa.One(~De.Long, ds, s, _))); %Equal.sym(Ob.Obj, o, Wa.Obj(ds, s, t2), i) : K.Yes(Nat.is_le(12n+List.length(&2, Word(8n), k), De.Long(t2, Wa.Obj(ds, s, t2)))); K.le.refl(De.Long(t2, Wa.Obj(ds, s, t2)))); \{}}); \{None: x2 => Empty.absurd(t1, x2); \{}}} : @q2: Maybe<Bk.Term> -> @x2: Its.if(q2, ds, s, k, o) -> t1}(Gh.bod(El.Book.get(ds, k)), x), {==})))
 
 # Types
 # -----
@@ -217,16 +154,7 @@ def Lows(ps: List<&2, Nb.Part>) -> Data:
     case Nil{}:
       Unit
     case Con{Nb.Part{_, o}, rest}:
-      K.P2({So.Bodies.low(Oj.Obj.bs(o), 32768) == True{} : Bool}, Lows(rest))
-
-def low.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {So.Bodies.low(Oj.Obj.bs(o), 32768) == True{} : Bool}:
-  match q:
-    case Some{+v}:
-      (_, i) = x
-      %Equal.sym(Ob.Obj, o, Wa.Obj(ds, s, Cf.core(k, v)), i) : {So.Bodies.low(Oj.Obj.bs(_), 32768) == True{} : Bool}
-      Lw.obj.low(Wa.Blocks(ds, s, Cf.core(k, v)), Pb.plain.bare.with(Bw.Book.found(ds), s, Nv.Sigs.of(ds), Wa.Tab(s, ds, k, v), Cf.core(k, v)))
-    case None{}:
-      Empty.absurd({So.Bodies.low(Oj.Obj.bs(o), 32768) == True{} : Bool}, x)
+      K.P2(K.Yes(So.Bodies.low(Oj.Obj.bs(o), 32768)), Lows(rest))
 
 def lows(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, qs), l: Lows(r)) -> Lows(Wb.Items.parts(qs, r)):
   match qs:
@@ -234,7 +162,8 @@ def lows(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       l
     case Con{H.Item{+s, +k, +v}, +rest}:
       (x, a) = h
-      lows(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(v)}, r}, a, (low.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, S.Seen.obj(v), x), l))
+      -t1 = K.Yes(So.Bodies.low(Oj.Obj.bs(S.Seen.obj(v)), 32768))
+      lows(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, S.Seen.obj(v)}, r}, a, ({\{Some: +v2 => \{Tuple: _ => i => (%Equal.sym(Ob.Obj, S.Seen.obj(v), Wa.Obj(ds, s, Cf.core(k, v2)), i) : K.Yes(So.Bodies.low(Oj.Obj.bs(_), 32768)); Lw.obj.low(Wa.Blocks(ds, s, Cf.core(k, v2)), Pb.plain.bare.with(Bw.Book.found(ds), s, Nv.Sigs.of(ds), Wa.Tab(s, ds, k, v2), Cf.core(k, v2)))); \{}}; \{None: x2 => Empty.absurd(t1, x2); \{}}} : @q2: Maybe<Bk.Term> -> @x2: Its.if(q2, ds, s, k, S.Seen.obj(v)) -> t1}(Gh.bod(El.Book.get(ds, k)), x), l))
 
 # each home is that of a def
 def defs(qs: Wa.Qs(), +r: List<&2, Nb.Part>, d: Na.Defs(r)) -> Na.Defs(Wb.Items.parts(qs, r)):
@@ -250,32 +179,33 @@ def defs(qs: Wa.Qs(), +r: List<&2, Nb.Part>, d: Na.Defs(r)) -> Na.Defs(Wb.Items.
 # what the parts ps have, against the nodes of the book ds
 def Fit(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>) -> Data:
   +n = Pg.Form.size.defs(ds)
-  K.P2({Nat.is_le(Sz.Load(ps), Nat.mul(64n, n)) == True{} : Bool}, K.P2({Nat.is_le(Nat.mul(2n, Sz.Count(ps)), n) == True{} : Bool}, K.P2({Nat.is_le(Nat.mul(4n, Lb.Labs(ps)), n) == True{} : Bool}, K.P2({Nat.is_le(Na.Names(ps), Nat.mul(2n, n)) == True{} : Bool}, K.P2(Lows(ps), Na.Defs(ps))))))
+  K.P2(K.Yes(Nat.is_le(Sz.Load(ps), Nat.mul(64n, n))), K.P2(K.Yes(Nat.is_le(Nat.mul(2n, Sz.Count(ps)), n)), K.P2(K.Yes(Nat.is_le(Nat.mul(4n, Lb.Labs(ps)), n)), K.P2(K.Yes(Nat.is_le(Na.Names(ps), Nat.mul(2n, n))), K.P2(Lows(ps), Na.Defs(ps))))))
 
 # FACT: the parts of a walk of the book
 def fit(+ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +o: E.Once(qs), +a: All(ds, qs)) -> Fit(ds, Wb.Items.parts(qs, Nil{})):
+  +t1: L.E = L.P{L.V{1n}, L.C{0n}}
   +n = Pg.Form.size.defs(ds)
   +ps = Wb.Items.parts(qs, Nil{})
   +t = Bd.Defs.of(ds)
-  (L.le([Sz.Load(ps), Wa.Items(~De.Load, ds, qs, t), Wa.Defs(~De.Load, ds, ds), n], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.M{64n, L.V{3n}}}], L.V{0n}, L.M{64n, L.V{3n}}, (load(qs, ds, Nil{}, a), (Wa.book(~De.Load, ds, ds, qs, o), (De.load.all(ds, ds), {==})))),
-    (L.le([Sz.Count(ps), Wa.Items(~De.Funs, ds, qs, t), Wa.Defs(~De.Funs, ds, ds), n], [L.W{2n, L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.W{2n, L.V{1n}, L.V{2n}}, L.F{L.M{2n, L.V{2n}}, L.V{3n}}], L.M{2n, L.V{0n}}, L.V{3n}, (funs(qs, ds, Nil{}, a), (Wa.book(~De.Funs, ds, ds, qs, o), (De.funs.all(ds, ds), {==})))),
-      (L.le([Lb.Labs(ps), Wa.Items(~De.Labs, ds, qs, t), Wa.Defs(~De.Labs, ds, ds), n], [L.W{4n, L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.W{4n, L.V{1n}, L.V{2n}}, L.F{L.M{4n, L.V{2n}}, L.V{3n}}], L.M{4n, L.V{0n}}, L.V{3n}, (labs(qs, ds, Nil{}, a), (Wa.book(~De.Labs, ds, ds, qs, o), (De.labs.all(ds, ds), {==})))),
-        (L.le([Na.Names(ps), Wa.Items(~De.Long, ds, qs, t), Wa.Defs(~De.Long, ds, ds), n], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.M{2n, L.V{3n}}}], L.V{0n}, L.M{2n, L.V{3n}}, (long(qs, ds, Nil{}, a), (Wa.book(~De.Long, ds, ds, qs, o), (De.long.all(ds, ds), {==})))),
+  (L.le([Sz.Load(ps), Wa.Items(~De.Load, ds, qs, t), Wa.Defs(~De.Load, ds, ds), n], [L.F{L.V{0n}, t1}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.M{64n, L.V{3n}}}], L.V{0n}, L.M{64n, L.V{3n}}, (load(qs, ds, Nil{}, a), (Wa.book(~De.Load, ds, ds, qs, o), (De.load.all(ds, ds), {==})))),
+    (L.le([Sz.Count(ps), Wa.Items(~De.Funs, ds, qs, t), Wa.Defs(~De.Funs, ds, ds), n], [L.W{2n, L.V{0n}, t1}, L.W{2n, L.V{1n}, L.V{2n}}, L.F{L.M{2n, L.V{2n}}, L.V{3n}}], L.M{2n, L.V{0n}}, L.V{3n}, (funs(qs, ds, Nil{}, a), (Wa.book(~De.Funs, ds, ds, qs, o), (De.funs.all(ds, ds), {==})))),
+      (L.le([Lb.Labs(ps), Wa.Items(~De.Labs, ds, qs, t), Wa.Defs(~De.Labs, ds, ds), n], [L.W{4n, L.V{0n}, t1}, L.W{4n, L.V{1n}, L.V{2n}}, L.F{L.M{4n, L.V{2n}}, L.V{3n}}], L.M{4n, L.V{0n}}, L.V{3n}, (labs(qs, ds, Nil{}, a), (Wa.book(~De.Labs, ds, ds, qs, o), (De.labs.all(ds, ds), {==})))),
+        (L.le([Na.Names(ps), Wa.Items(~De.Long, ds, qs, t), Wa.Defs(~De.Long, ds, ds), n], [L.F{L.V{0n}, t1}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.M{2n, L.V{3n}}}], L.V{0n}, L.M{2n, L.V{3n}}, (long(qs, ds, Nil{}, a), (Wa.book(~De.Long, ds, ds, qs, o), (De.long.all(ds, ds), {==})))),
           (lows(qs, ds, Nil{}, a, Unit{}), defs(qs, Nil{}, Unit{}))))))
 
 # One by one
 # ----------
 
-def fit.load(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> {Nat.is_le(Sz.Load(ps), Nat.mul(64n, Pg.Form.size.defs(ds))) == True{} : Bool}:
+def fit.load(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> K.Yes(Nat.is_le(Sz.Load(ps), Nat.mul(64n, Pg.Form.size.defs(ds)))):
   (a, _) = h
   a
 
-def fit.count(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> {Nat.is_le(Nat.mul(2n, Sz.Count(ps)), Pg.Form.size.defs(ds)) == True{} : Bool}:
+def fit.count(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> K.Yes(Nat.is_le(Nat.mul(2n, Sz.Count(ps)), Pg.Form.size.defs(ds))):
   (_, r0) = h
   (a, _) = r0
   a
 
-def fit.names(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> {Nat.is_le(Na.Names(ps), Nat.mul(2n, Pg.Form.size.defs(ds))) == True{} : Bool}:
+def fit.names(+ds: List<&2, Bk.Def>, +ps: List<&2, Nb.Part>, h: Fit(ds, ps)) -> K.Yes(Nat.is_le(Na.Names(ps), Nat.mul(2n, Pg.Form.size.defs(ds)))):
   (_, r0) = h
   (_, r1) = r0
   (_, r2) = r1

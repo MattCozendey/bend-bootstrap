@@ -5,20 +5,19 @@
 # which template that was; and law tpl.ok says then that the block is right.
 
 import Base
-import ../../Naive/proofs/kit.bend as K
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
-import ./run.bend as N
 import ./run_spec.bend as W
-import ./code_kit.bend as Ki
 import ./world_grows.bend as G
 import ./world_rounds.bend as Wr
 import ./made_list.bend as L
 # the law tpl.ok is filled in this file
 import ./drive_tpl.bend as Tp
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
 # The template of a block
 # -----------------------
@@ -26,25 +25,27 @@ import ./drive_tpl.bend as Tp
 # the block b of the number u is one of the first ones bs0; or it was made for the
 # template that the blocks td have for u
 def Found(-bs0: List<&2, Fl.Block>, -td: List<&2, Dr.Todo>, +u: Nat, -b: Fl.Block, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World) -> Data:
-  N.Alt({L.at(bs0, u) == Some{b} : Maybe<&2, Fl.Block>}, Sigma<&2, &2, Dr.Tpl, t => R.P2(W.Block.made(b, u, t, cx, lo, w), {W.Todos.find(td, u) == Some{t} : Maybe<&2, Dr.Tpl>})>)
+  K1.Alt({L.at(bs0, u) == Some{b} : Maybe<&2, Fl.Block>}, Sigma<&2, &2, Dr.Tpl, t => K1.P2(W.Block.made(b, u, t, cx, lo, w), {W.Todos.find(td, u) == Some{t} : Maybe<&2, Dr.Tpl>})>)
 
-def made.length(new: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, +lo: Nat, -w: Dr.World, +bs0: List<&2, Fl.Block>, +m: Nat, h: W.Blocks.made(new, td, cx, lo, w), +d: R.True(W.Todos.go_down(td, m, lo)), +l: {List.length(&2, Fl.Block, bs0) == lo : Nat}) ->
-  {List.length(&2, Fl.Block, List.append(&2, Fl.Block, new, bs0)) == m : Nat}:
+def made.length(new: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, +lo: Nat, -w: Dr.World, +bs0: List<&2, Fl.Block>, +m: Nat, h: W.Blocks.made(new, td, cx, lo, w), +d: K1.Yes(W.Todos.go_down(td, m, lo)), +l: {Te.length.of4(bs0) == lo : Nat}) ->
+  {List.length(&2, Fl.Block, Te.append.of2(new, bs0)) == m : Nat}:
   match new td:
     case Nil{} Nil{}:
-      Equal.trans(Nat, List.length(&2, Fl.Block, bs0), lo, m, l, Equal.sym(Nat, m, lo, G.nat.eq(m, lo, d)))
+      %Equal.sym(Nat, m, lo, K1.eq.nat(m, lo, d)) : {Te.length.of4(bs0) == _ : Nat}
+      l
     case Con{_, +new2} Con{Dr.Todo{+v, _}, +td2}:
       (_, k) = h
-      Equal.trans(Nat, 1n+List.length(&2, Fl.Block, List.append(&2, Fl.Block, new2, bs0)), 1n+v, m,
-        Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Fl.Block, List.append(&2, Fl.Block, new2, bs0)), v, made.length(new2, td2, cx, lo, w, bs0, v, k, K.and.r(Nat.is_eq(m, 1n+v), W.Todos.go_down(td2, v, lo), d), l)),
-        Equal.sym(Nat, m, 1n+v, G.nat.eq(m, 1n+v, K.and.l(Nat.is_eq(m, 1n+v), W.Todos.go_down(td2, v, lo), d))))
+      -t1 = List.length(&2, Fl.Block, Te.append.of2(new2, bs0))
+      %Equal.sym(Nat, m, 1n+v, K1.eq.nat(m, 1n+v, K1.and.l(Nat.is_eq(m, 1n+v), W.Todos.go_down(td2, v, lo), d))) : {1n+t1 == _ : Nat}
+      %made.length(new2, td2, cx, lo, w, bs0, v, k, K1.and.r(Nat.is_eq(m, 1n+v), W.Todos.go_down(td2, v, lo), d), l) : {1n+t1 == 1n+_ : Nat}
+      {==}
     case Nil{} Con{_, _}:
-      Empty.absurd({List.length(&2, Fl.Block, bs0) == m : Nat}, h)
+      Empty.absurd({Te.length.of4(bs0) == m : Nat}, h)
     case Con{_, +new2} Nil{}:
-      Empty.absurd({1n+List.length(&2, Fl.Block, List.append(&2, Fl.Block, new2, bs0)) == m : Nat}, h)
+      Empty.absurd({1n+List.length(&2, Fl.Block, Te.append.of2(new2, bs0)) == m : Nat}, h)
 
-def found.next(left: Bool, -bs0: List<&2, Fl.Block>, +td: List<&2, Dr.Todo>, +v: Nat, +t: Dr.Tpl, +u: Nat, -b: Fl.Block, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, +q: {Nat.is_eq(v, u) == False{} : Bool},
-  h: R.Data.if(left, {L.at(bs0, u) == Some{b} : Maybe<&2, Fl.Block>}, Sigma<&2, &2, Dr.Tpl, t => R.P2(W.Block.made(b, u, t, cx, lo, w), {W.Todos.find(td, u) == Some{t} : Maybe<&2, Dr.Tpl>})>)) -> Found(bs0, Con{Dr.Todo{v, t}, td}, u, b, cx, lo, w):
+def found.next(left: Bool, -bs0: List<&2, Fl.Block>, +td: List<&2, Dr.Todo>, +v: Nat, +t: Dr.Tpl, +u: Nat, -b: Fl.Block, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, +q: K1.No(Nat.is_eq(v, u)),
+  h: K1.Data.if(left, {L.at(bs0, u) == Some{b} : Maybe<&2, Fl.Block>}, Sigma<&2, &2, Dr.Tpl, t => K1.P2(W.Block.made(b, u, t, cx, lo, w), {W.Todos.find(td, u) == Some{t} : Maybe<&2, Dr.Tpl>})>)) -> Found(bs0, Con{Dr.Todo{v, t}, td}, u, b, cx, lo, w):
   match left:
     case True{}:
       (left, h)
@@ -53,35 +54,16 @@ def found.next(left: Bool, -bs0: List<&2, Fl.Block>, +td: List<&2, Dr.Todo>, +v:
       (a, e) = k
       (left, (t2, (a, (%Equal.sym(Bool, Nat.is_eq(v, u), left, q) : {W.Todos.find.if(_, t, z => W.Todos.find(td, u)) == Some{t2} : Maybe<&2, Dr.Tpl>}; e))))
 
-def made.at(-x: Fl.Block, -b: Fl.Block, -v: Nat, -u: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, e: {x == b : Fl.Block}, g: {v == u : Nat}, h: W.Block.made(x, v, t, cx, lo, w)) -> W.Block.made(b, u, t, cx, lo, w):
-  %e : W.Block.made(_, u, t, cx, lo, w)
-  %g : W.Block.made(x, _, t, cx, lo, w)
-  h
-
-def found.split(-bs0: List<&2, Fl.Block>, +td: List<&2, Dr.Todo>, +v: Nat, +t: Dr.Tpl, +u: Nat, -b: Fl.Block, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, +q: {Nat.is_eq(v, u) == False{} : Bool}, h: Found(bs0, td, u, b, cx, lo, w)) -> Found(bs0, Con{Dr.Todo{v, t}, td}, u, b, cx, lo, w):
-  (left, k) = h
-  found.next(left, bs0, td, v, t, u, b, cx, lo, w, q, k)
-
-def found.if(hit: Bool, -bs0: List<&2, Fl.Block>, +td: List<&2, Dr.Todo>, +v: Nat, +t: Dr.Tpl, +u: Nat, +x: Fl.Block, +b: Fl.Block, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, -r: Maybe<&2, Fl.Block>, +q: {Nat.is_eq(v, u) == hit : Bool},
-  e: {L.at.if(hit, x, z => r) == Some{b} : Maybe<&2, Fl.Block>}, h: W.Block.made(x, v, t, cx, lo, w), ih: @e: {r == Some{b} : Maybe<&2, Fl.Block>} -> Found(bs0, td, u, b, cx, lo, w)) -> Found(bs0, Con{Dr.Todo{v, t}, td}, u, b, cx, lo, w):
-  match hit:
-    case True{}:
-      (False{}, (t, (made.at(x, b, v, u, t, cx, lo, w, Ki.some.inj(Fl.Block, x, b, e), G.nat.eq(v, u, q), h),
-        (%Equal.sym(Bool, Nat.is_eq(v, u), hit, q) : {W.Todos.find.if(_, t, z => W.Todos.find(td, u)) == Some{t} : Maybe<&2, Dr.Tpl>}; {==}))))
-    case False{}:
-      found.split(bs0, td, v, t, u, b, cx, lo, w, q, ih(e))
-
-def found(new: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, +lo: Nat, -w: Dr.World, +bs0: List<&2, Fl.Block>, +m: Nat, +u: Nat, +b: Fl.Block, +h: W.Blocks.made(new, td, cx, lo, w), +d: R.True(W.Todos.go_down(td, m, lo)), +l: {List.length(&2, Fl.Block, bs0) == lo : Nat},
-  +e: {L.at(List.append(&2, Fl.Block, new, bs0), u) == Some{b} : Maybe<&2, Fl.Block>}) -> Found(bs0, td, u, b, cx, lo, w):
+def found(new: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, +lo: Nat, -w: Dr.World, +bs0: List<&2, Fl.Block>, +m: Nat, +u: Nat, +b: Fl.Block, +h: W.Blocks.made(new, td, cx, lo, w), +d: K1.Yes(W.Todos.go_down(td, m, lo)), +l: {Te.length.of4(bs0) == lo : Nat},
+  +e: {L.at(Te.append.of2(new, bs0), u) == Some{b} : Maybe<&2, Fl.Block>}) -> Found(bs0, td, u, b, cx, lo, w):
   match new td:
     case Nil{} Nil{}:
       (True{}, e)
     case Con{+x, +new2} Con{Dr.Todo{+v, +t}, +td2}:
-      +d2 = K.and.r(Nat.is_eq(m, 1n+v), W.Todos.go_down(td2, v, lo), d)
-      Ki.p2.use(W.Block.made(x, v, t, cx, lo, w), W.Blocks.made(new2, td2, cx, lo, w), Found(bs0, td, u, b, cx, lo, w), h,
-        a => k => found.if(Nat.is_eq(v, u), bs0, td2, v, t, u, x, b, cx, lo, w, L.at(List.append(&2, Fl.Block, new2, bs0), u), {==},
-          (%made.length(new2, td2, cx, lo, w, bs0, v, k, d2, l) : {L.at.if(Nat.is_eq(_, u), x, z => L.at(List.append(&2, Fl.Block, new2, bs0), u)) == Some{b} : Maybe<&2, Fl.Block>}; e), a,
-          e2 => found(new2, td2, cx, lo, w, bs0, v, u, b, k, d2, l, e2)))
+      -t2 = Found(bs0, Con{Dr.Todo{v, t}, td2}, u, b, cx, lo, w)
+      -t1 = L.at(Te.append.of2(new2, bs0), u)
+      +d2 = K1.and.r(Nat.is_eq(m, 1n+v), W.Todos.go_down(td2, v, lo), d)
+      K1.both(W.Block.made(x, v, t, cx, lo, w), W.Blocks.made(new2, td2, cx, lo, w), Found(bs0, td, u, b, cx, lo, w), h, a => k => {\{True: +q2 => e3 => ih2 => (False{}, (t, ((%K1.some.inj(Fl.Block, x, b, e3) : W.Block.made(_, u, t, cx, lo, w); %K1.eq.nat(v, u, q2) : W.Block.made(x, _, t, cx, lo, w); a), (%Equal.sym(Bool, Nat.is_eq(v, u), True{}, q2) : {W.Todos.find.if(_, t, z2 => W.Todos.find(td2, u)) == Some{t} : Maybe<&2, Dr.Tpl>}; {==})))); \{False: q2 => e3 => ih2 => {\{Tuple: left => k2 => found.next(left, bs0, td2, v, t, u, b, cx, lo, w, q2, k2); \{}} : @h2: Found(bs0, td2, u, b, cx, lo, w) -> t2}(ih2(e3)); \{}}} : @hit2: Bool -> @+q2: {Nat.is_eq(v, u) == hit2 : Bool} -> @e3: {L.at.if(hit2, x, z3 => t1) == Some{b} : Maybe<&2, Fl.Block>} -> @ih2: (@e3: {t1 == Some{b} : Maybe<&2, Fl.Block>} -> Found(bs0, td2, u, b, cx, lo, w)) -> t2}(Nat.is_eq(v, u), {==}, (%made.length(new2, td2, cx, lo, w, bs0, v, k, d2, l) : {L.at.if(Nat.is_eq(_, u), x, z => t1) == Some{b} : Maybe<&2, Fl.Block>}; e), e2 => found(new2, td2, cx, lo, w, bs0, v, u, b, k, d2, l, e2)))
     case Nil{} Con{_, _}:
       Empty.absurd(Found(bs0, td, u, b, cx, lo, w), h)
     case Con{_, _} Nil{}:
@@ -91,7 +73,7 @@ def found(new: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, +lo: Nat,
 # ---------------------
 
 # the block b was made for the template t, which E has for it
-def made.done(+b: Fl.Block, +u: Nat, +t: Dr.Tpl, +cx: Dr.Ctx, +lo: Nat, +w: Dr.World, +E: D.Env, h: W.Block.made(b, u, t, cx, lo, w), after: R.True(W.Ctx.after(cx, lo)), ctx: W.Ctx.made(cx, E), own: W.Todos.own(W.World.todos(w), cx, E),
+def made.done(+b: Fl.Block, +u: Nat, +t: Dr.Tpl, +cx: Dr.Ctx, +lo: Nat, +w: Dr.World, +E: D.Env, h: W.Block.made(b, u, t, cx, lo, w), after: K1.Yes(W.Ctx.after(cx, lo)), ctx: W.Ctx.made(cx, E), own: W.Todos.own(W.World.todos(w), cx, E),
   calls: W.Entries(E), +mine: W.Own(E, Dr.Ctx.fn(cx, u), t), +p: Fs.Prog) -> W.Block.done(p, E, Dr.Ctx.fn(cx, u), b):
   (+c, h1) = h
   (+w1, h2) = h1
@@ -103,37 +85,24 @@ def made.done(+b: Fl.Block, +u: Nat, +t: Dr.Tpl, +cx: Dr.Ctx, +lo: Nat, +w: Dr.W
   (e, g) = h7
   (t, (c, ((mine, eq), W.tpl.ok(t, cx, w1, o1, lo, after, f, c, w2, o2, e, E, ctx, G.own.less(w2, w, cx, E, g, own), calls, Dr.Ctx.fn(cx, u), mine, p))))
 
-def found.done(left: Bool, -bs0: List<&2, Fl.Block>, +u: Nat, +b: Fl.Block, +cx: Dr.Ctx, +lo: Nat, +w: Dr.World, +E: D.Env, after: R.True(W.Ctx.after(cx, lo)), ctx: W.Ctx.made(cx, E), +own: W.Todos.own(W.World.todos(w), cx, E), calls: W.Entries(E), +p: Fs.Prog,
-  h: R.Data.if(left, {L.at(bs0, u) == Some{b} : Maybe<&2, Fl.Block>}, Sigma<&2, &2, Dr.Tpl, t => R.P2(W.Block.made(b, u, t, cx, lo, w), {W.Todos.find(W.World.todos(w), u) == Some{t} : Maybe<&2, Dr.Tpl>})>),
-  first: @e: {L.at(bs0, u) == Some{b} : Maybe<&2, Fl.Block>} -> @calls: W.Entries(E) -> W.Block.done(p, E, Dr.Ctx.fn(cx, u), b)) -> W.Block.done(p, E, Dr.Ctx.fn(cx, u), b):
-  match left:
-    case True{}:
-      first(h, calls)
-    case False{}:
-      (+t, q) = h
-      (a, e) = q
-      made.done(b, u, t, cx, lo, w, E, a, after, ctx, own, calls, G.own.find(W.World.todos(w), u, t, cx, E, e, own), p)
-
-def rounds.found(+cx: Dr.Ctx, +lo: Nat, +bs0: List<&2, Fl.Block>, -w0: Dr.World, +bs: List<&2, Fl.Block>, +w: Dr.World, +u: Nat, +b: Fl.Block, +l: {List.length(&2, Fl.Block, bs0) == lo : Nat}, +d: R.True(W.Todos.go_down(W.World.todos(w), Dr.World.count(w), lo)),
-  +e: {L.at(bs, u) == Some{b} : Maybe<&2, Fl.Block>}, h: &new: List<&2, Fl.Block> -> R.P3({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, W.World.grows(w0, w), W.Blocks.made(new, W.World.todos(w), cx, lo, w))) ->
-  R.P2(W.World.grows(w0, w), Found(bs0, W.World.todos(w), u, b, cx, lo, w)):
-  (+new, q) = h
-  (+eq, r) = q
-  (g, made) = r
-  (g, found(new, W.World.todos(w), cx, lo, w, bs0, Dr.World.count(w), u, b, made, d, l, (%eq : {L.at(_, u) == Some{b} : Maybe<&2, Fl.Block>}; e)))
-
-def rounds.end(-bs0: List<&2, Fl.Block>, -w0: Dr.World, +u: Nat, +b: Fl.Block, +cx: Dr.Ctx, +lo: Nat, +w: Dr.World, h: R.P2(W.World.grows(w0, w), Found(bs0, W.World.todos(w), u, b, cx, lo, w)), +E: D.Env, after: R.True(W.Ctx.after(cx, lo)), ctx: W.Ctx.made(cx, E),
+def rounds.end(-bs0: List<&2, Fl.Block>, -w0: Dr.World, +u: Nat, +b: Fl.Block, +cx: Dr.Ctx, +lo: Nat, +w: Dr.World, h: K1.P2(W.World.grows(w0, w), Found(bs0, W.World.todos(w), u, b, cx, lo, w)), +E: D.Env, after: K1.Yes(W.Ctx.after(cx, lo)), ctx: W.Ctx.made(cx, E),
   +own: W.Todos.own(W.World.todos(w), cx, E), calls: W.Entries(E), +p: Fs.Prog,
   first: @g: W.World.grows(w0, w) -> @e: {L.at(bs0, u) == Some{b} : Maybe<&2, Fl.Block>} -> @calls: W.Entries(E) -> W.Block.done(p, E, Dr.Ctx.fn(cx, u), b)) -> W.Block.done(p, E, Dr.Ctx.fn(cx, u), b):
   (g, k) = h
   (left, j) = k
-  found.done(left, bs0, u, b, cx, lo, w, E, after, ctx, own, calls, p, j, first(g))
+  match left:
+    case True{}:
+      first(g)(j, calls)
+    case False{}:
+      (+t, q) = j
+      (a, e2) = q
+      made.done(b, u, t, cx, lo, w, E, a, after, ctx, own, calls, G.own.find(W.World.todos(w), u, t, cx, E, e2, own), p)
 
 # LEMMA: at the end of the rounds each block is right, when the first ones are. w0: the
 # world after these; t0: any template
 def rounds.done(+n: Nat, +cx: Dr.Ctx, +lo: Nat, +bs0: List<&2, Fl.Block>, +w0: Dr.World, +h0: Dr.Chooser, +t0: Dr.Tpl, +f: W.World.fits(Dr.World.plain(w0, None{}), t0, lo), +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
-  +e: {Dr.Rounds.run(n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}, +l: {List.length(&2, Fl.Block, bs0) == lo : Nat}, +E: D.Env, after: R.True(W.Ctx.after(cx, lo)), ctx: W.Ctx.made(cx, E),
+  +e: {Dr.Rounds.run(n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}, +l: {Te.length.of4(bs0) == lo : Nat}, +E: D.Env, after: K1.Yes(W.Ctx.after(cx, lo)), ctx: W.Ctx.made(cx, E),
   +own: W.Todos.own(W.World.todos(w), cx, E), calls: W.Entries(E), +p: Fs.Prog, +u: Nat, +b: Fl.Block, has: W.Block.at(bs, u, b),
   first: @g: W.World.grows(w0, w) -> @e: {L.at(bs0, u) == Some{b} : Maybe<&2, Fl.Block>} -> @calls: W.Entries(E) -> W.Block.done(p, E, Dr.Ctx.fn(cx, u), b)) -> W.Block.done(p, E, Dr.Ctx.fn(cx, u), b):
-  rounds.end(bs0, w0, u, b, cx, lo, w, rounds.found(cx, lo, bs0, w0, bs, w, u, b, l, Wr.rounds.down(n, cx, lo, bs0, w0, h0, t0, f, bs, w, h, e), L.get.at(bs, u, b, has), W.rounds.made(n, cx, lo, bs0, w0, h0, t0, f, bs, w, h, e)),
+  rounds.end(bs0, w0, u, b, cx, lo, w, {\{Tuple: new => \{Tuple: eq => \{Tuple: g2 => made => (g2, found(new, W.World.todos(w), cx, lo, w, bs0, Dr.World.count(w), u, b, made, Wr.rounds.down(n, cx, lo, bs0, w0, h0, t0, f, bs, w, h, e), l, (%eq : {L.at(_, u) == Some{b} : Maybe<&2, Fl.Block>}; L.in.none(bs, u, b, L.get.in(bs, Nil{}, u, b, has))))); \{}}; \{}}; \{}} : @h2: (&new2: List<&2, Fl.Block> -> K1.P3({bs == Te.append.of2(new2, bs0) : List<&2, Fl.Block>}, W.World.grows(w0, w), W.Blocks.made(new2, W.World.todos(w), cx, lo, w))) -> K1.P2(W.World.grows(w0, w), Found(bs0, W.World.todos(w), u, b, cx, lo, w))}(W.rounds.made(n, cx, lo, bs0, w0, h0, t0, f, bs, w, h, e)),
     E, after, ctx, own, calls, p, first)

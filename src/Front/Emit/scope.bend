@@ -4,8 +4,8 @@ import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
 import ../Eval/key.bend as K
 import ./state.bend as S
-import ./data.bend as D
 import ./kernel.bend as Kr
+import ../../Shared/shared.bend as Sd
 
 # Scopes
 # ======
@@ -357,7 +357,7 @@ def Adt.gone(cs: List<&2, T.Con>, +r: List<&2, U32>) -> Bool:
     case Nil{}:
       True{}
     case Con{T.Cst{k, _, _}, cs}:
-      Bool.and(D.U32s.has(r, k), Adt.gone(cs, r))
+      Bool.and(Sd.U32s.has(r, k), Adt.gone(cs, r))
 
 def Tld.gone(t: Maybe<&2, T.Tld>, r: List<&2, U32>) -> Bool:
   match t:
@@ -390,7 +390,7 @@ def Which.has(w: Which, l: U32) -> Bool:
     case Which.below{hi}:
       U32.is_lt(l, hi)
     case Which.some{ls}:
-      D.U32s.has(ls, l)
+      Sd.U32s.has(ls, l)
 
 # whether the term t, which is written out, names one of the levels w
 def Term.mentions(t: T.Term, +w: Which) -> Bool:
@@ -620,15 +620,6 @@ def Quan.num(q: T.Quan) -> U32:
     case T.Q2{}:
       2
 
-def Nums.same(xs: List<&2, U32>, ys: List<&2, U32>) -> Bool:
-  match xs ys:
-    case Nil{} Nil{}:
-      True{}
-    case Con{x, r} Con{y, s}:
-      Bool.and(U32.is_eq(x, y), Nums.same(r, s))
-    case _ _:
-      False{}
-
 # the parts js, unless ok is false: then the terms differ
 def Subs.when(ok: Bool, js: Subs) -> Maybe<&2, Subs>:
   match ok:
@@ -659,7 +650,7 @@ def Subs.of(a: T.Term, b: T.Term, +d: U32) -> Maybe<&2, Subs>:
     case T.Ap{f, x} T.Ap{g, y}:
       Some{[Sub.head{f, g, d}, Sub.term{x, y, d}]}
     case T.Adt{k, xs, r} T.Adt{j, ys, s}:
-      Subs.when(Bool.and(U32.is_eq(k, j), Nums.same(r, s)), [Sub.args{xs, ys, d}])
+      Subs.when(Bool.and(U32.is_eq(k, j), Sd.U32s.is_eq(r, s)), [Sub.args{xs, ys, d}])
     case T.Ctr{k, xs} T.Ctr{j, ys}:
       Subs.when(U32.is_eq(k, j), [Sub.args{xs, ys, d}])
     case T.Eql{a, x, X} T.Eql{b, y, Y}:
@@ -677,7 +668,7 @@ def Subs.of(a: T.Term, b: T.Term, +d: U32) -> Maybe<&2, Subs>:
     case T.Wrd{k, v} T.Wrd{j, w}:
       Subs.when(Bool.and(U32.is_eq(k, j), U32.is_eq(v, w)), Nil{})
     case T.Str{x} T.Str{y}:
-      Subs.when(Nums.same(x, y), Nil{})
+      Subs.when(Sd.U32s.is_eq(x, y), Nil{})
     case T.Qnt{} T.Qnt{}:
       Some{Nil{}}
     case T.Efq{} T.Efq{}:

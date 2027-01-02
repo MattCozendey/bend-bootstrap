@@ -11,8 +11,10 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Build/program.bend as Bp
-import ./code_data.bend as Da
 import ./run_spec.bend as Rs
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/kit.bend as Skit
+import ./terms.bend as Te
 
 # The tests
 # ---------
@@ -121,6 +123,10 @@ def Code.in(c: Fl.Code, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
     case Fl.Code.stuck{}:
       True{}
 
+def and.in(h: Fl.Code, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, m: Fl.Code) -> Bool:
+  Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps))
+
+
 def Frames.in(fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
   match fs:
     case Nil{}:
@@ -143,9 +149,11 @@ def In(-hs: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, -b:
 
 # the names of two parts, one after the other
 def two(+a: Bool, -b: Bool, -hs: List<&2, Nt.Home>, -gs: List<&2, Nt.Home>, -r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: In(hs, bk, ps, a, gs), g: In(gs, bk, ps, b, r)) -> In(hs, bk, ps, Bool.and(a, b), r):
-  %Equal.sym(Bool, Bp.Homes.within(hs, bk, ps), Bool.and(a, Bp.Homes.within(gs, bk, ps)), h) : {_ == Bool.and(Bool.and(a, b), Bp.Homes.within(r, bk, ps)) : Bool}
-  %Equal.sym(Bool, Bp.Homes.within(gs, bk, ps), Bool.and(b, Bp.Homes.within(r, bk, ps)), g) : {Bool.and(a, _) == Bool.and(Bool.and(a, b), Bp.Homes.within(r, bk, ps)) : Bool}
-  Equal.sym(Bool, Bool.and(Bool.and(a, b), Bp.Homes.within(r, bk, ps)), Bool.and(a, Bool.and(b, Bp.Homes.within(r, bk, ps))), Da.and.assoc(a, b, Bp.Homes.within(r, bk, ps)))
+  -t1 = Bp.Homes.within(r, bk, ps)
+  -t2 = Bool.and(Bool.and(a, b), t1)
+  %Equal.sym(Bool, Bp.Homes.within(hs, bk, ps), Bool.and(a, Bp.Homes.within(gs, bk, ps)), h) : {_ == t2 : Bool}
+  %Equal.sym(Bool, Bp.Homes.within(gs, bk, ps), Bool.and(b, t1), g) : {Bool.and(a, _) == t2 : Bool}
+  Equal.sym(Bool, t2, Bool.and(a, Bool.and(b, t1)), Skit.assoc(a, b, t1))
 
 def fn.in(f: Nt.Fn, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> In(Con{Bp.Fn.home(f), r}, bk, ps, Fn.in(f, bk, ps), r):
   {==}
@@ -191,7 +199,8 @@ def atoms.in(as: List<&2, Fl.Atom>, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>,
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      two(Atom.in(a, bk, ps), Atoms.in(rest, bk, ps), Bp.Atom.homes(a, Bp.Atoms.homes(rest, r)), Bp.Atoms.homes(rest, r), r, bk, ps, atom.in(a, Bp.Atoms.homes(rest, r), bk, ps), atoms.in(rest, r, bk, ps))
+      +t1 = Bp.Atoms.homes(rest, r)
+      two(Atom.in(a, bk, ps), Atoms.in(rest, bk, ps), Bp.Atom.homes(a, t1), t1, r, bk, ps, atom.in(a, t1, bk, ps), atoms.in(rest, r, bk, ps))
 
 # two atoms
 def both.in(+a: Fl.Atom, +b: Fl.Atom, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> In(Bp.Atom.homes(a, Bp.Atom.homes(b, r)), bk, ps, Bool.and(Atom.in(a, bk, ps), Atom.in(b, bk, ps)), r):
@@ -199,7 +208,8 @@ def both.in(+a: Fl.Atom, +b: Fl.Atom, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def
 
 # a function and some atoms
 def held.in(+f: Nt.Fn, +as: List<&2, Fl.Atom>, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> In(Con{Bp.Fn.home(f), Bp.Atoms.homes(as, r)}, bk, ps, Bool.and(Fn.in(f, bk, ps), Atoms.in(as, bk, ps)), r):
-  two(Fn.in(f, bk, ps), Atoms.in(as, bk, ps), Con{Bp.Fn.home(f), Bp.Atoms.homes(as, r)}, Bp.Atoms.homes(as, r), r, bk, ps, fn.in(f, Bp.Atoms.homes(as, r), bk, ps), atoms.in(as, r, bk, ps))
+  +t1 = Bp.Atoms.homes(as, r)
+  two(Fn.in(f, bk, ps), Atoms.in(as, bk, ps), Con{Bp.Fn.home(f), t1}, t1, r, bk, ps, fn.in(f, t1, bk, ps), atoms.in(as, r, bk, ps))
 
 def op.in(o: Fl.Op, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> In(Bp.Op.homes(o, r), bk, ps, Op.in(o, bk, ps), r):
   match o:
@@ -228,8 +238,9 @@ def code.in(c: Fl.Code, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&
     case Fl.Code.op{+o, +d}:
       two(Op.in(o, bk, ps), Code.in(d, bk, ps), Bp.Op.homes(o, Bp.Code.homes(d, r)), Bp.Code.homes(d, r), r, bk, ps, op.in(o, Bp.Code.homes(d, r), bk, ps), code.in(d, r, bk, ps))
     case Fl.Code.push{+f, +as, +d}:
-      two(Fn.in(f, bk, ps), Bool.and(Atoms.in(as, bk, ps), Code.in(d, bk, ps)), Con{Bp.Fn.home(f), Bp.Atoms.homes(as, Bp.Code.homes(d, r))}, Bp.Atoms.homes(as, Bp.Code.homes(d, r)), r, bk, ps, fn.in(f, Bp.Atoms.homes(as, Bp.Code.homes(d, r)), bk, ps),
-        two(Atoms.in(as, bk, ps), Code.in(d, bk, ps), Bp.Atoms.homes(as, Bp.Code.homes(d, r)), Bp.Code.homes(d, r), r, bk, ps, atoms.in(as, Bp.Code.homes(d, r), bk, ps), code.in(d, r, bk, ps)))
+      +t1 = Bp.Atoms.homes(as, Bp.Code.homes(d, r))
+      two(Fn.in(f, bk, ps), Bool.and(Atoms.in(as, bk, ps), Code.in(d, bk, ps)), Con{Bp.Fn.home(f), t1}, t1, r, bk, ps, fn.in(f, t1, bk, ps),
+        two(Atoms.in(as, bk, ps), Code.in(d, bk, ps), t1, Bp.Code.homes(d, r), r, bk, ps, atoms.in(as, Bp.Code.homes(d, r), bk, ps), code.in(d, r, bk, ps)))
     case Fl.Code.open{+a, +d}:
       two(Atom.in(a, bk, ps), Code.in(d, bk, ps), Bp.Atom.homes(a, Bp.Code.homes(d, r)), Bp.Code.homes(d, r), r, bk, ps, atom.in(a, Bp.Code.homes(d, r), bk, ps), code.in(d, r, bk, ps))
     case Fl.Code.split{_, +a, +d}:
@@ -245,31 +256,40 @@ def code.in(c: Fl.Code, +r: List<&2, Nt.Home>, +bk: Nm.Trie<Bk.Def>, +ps: List<&
     case Fl.Code.norm{+a, +d}:
       two(Atom.in(a, bk, ps), Code.in(d, bk, ps), Bp.Atom.homes(a, Bp.Code.homes(d, r)), Bp.Code.homes(d, r), r, bk, ps, atom.in(a, Bp.Code.homes(d, r), bk, ps), code.in(d, r, bk, ps))
     case Fl.Code.mat{+a, _, +h, +m}:
-      two(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)), Bp.Atom.homes(a, Bp.Code.homes(h, Bp.Code.homes(m, r))), Bp.Code.homes(h, Bp.Code.homes(m, r)), r, bk, ps, atom.in(a, Bp.Code.homes(h, Bp.Code.homes(m, r)), bk, ps),
-        two(Code.in(h, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(h, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps)))
+      +t2 = Te.homes.homes(h, m, r)
+      two(Atom.in(a, bk, ps), and.in(h, bk, ps, m), Te.homes.homes2(a, h, m, r), t2, r, bk, ps, atom.in(a, t2, bk, ps),
+        two(Code.in(h, bk, ps), Code.in(m, bk, ps), t2, Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps)))
     case Fl.Code.more{+a, +h, +m}:
-      two(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)), Bp.Atom.homes(a, Bp.Code.homes(h, Bp.Code.homes(m, r))), Bp.Code.homes(h, Bp.Code.homes(m, r)), r, bk, ps, atom.in(a, Bp.Code.homes(h, Bp.Code.homes(m, r)), bk, ps),
-        two(Code.in(h, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(h, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps)))
+      +t3 = Te.homes.homes(h, m, r)
+      two(Atom.in(a, bk, ps), and.in(h, bk, ps, m), Te.homes.homes2(a, h, m, r), t3, r, bk, ps, atom.in(a, t3, bk, ps),
+        two(Code.in(h, bk, ps), Code.in(m, bk, ps), t3, Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps)))
     case Fl.Code.num{_, +a, +h, +m}:
-      two(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)), Bp.Atom.homes(a, Bp.Code.homes(h, Bp.Code.homes(m, r))), Bp.Code.homes(h, Bp.Code.homes(m, r)), r, bk, ps, atom.in(a, Bp.Code.homes(h, Bp.Code.homes(m, r)), bk, ps),
-        two(Code.in(h, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(h, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps)))
+      +t4 = Te.homes.homes(h, m, r)
+      two(Atom.in(a, bk, ps), and.in(h, bk, ps, m), Te.homes.homes2(a, h, m, r), t4, r, bk, ps, atom.in(a, t4, bk, ps),
+        two(Code.in(h, bk, ps), Code.in(m, bk, ps), t4, Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps)))
     case Fl.Code.arm{+a, _, _, +h, +o, +m}:
-      two(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Bool.and(Code.in(o, bk, ps), Code.in(m, bk, ps))), Bp.Atom.homes(a, Bp.Code.homes(h, Bp.Code.homes(o, Bp.Code.homes(m, r)))), Bp.Code.homes(h, Bp.Code.homes(o, Bp.Code.homes(m, r))), r, bk, ps,
-        atom.in(a, Bp.Code.homes(h, Bp.Code.homes(o, Bp.Code.homes(m, r))), bk, ps),
-        two(Code.in(h, bk, ps), Bool.and(Code.in(o, bk, ps), Code.in(m, bk, ps)), Bp.Code.homes(h, Bp.Code.homes(o, Bp.Code.homes(m, r))), Bp.Code.homes(o, Bp.Code.homes(m, r)), r, bk, ps, code.in(h, Bp.Code.homes(o, Bp.Code.homes(m, r)), bk, ps),
-          two(Code.in(o, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(o, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(o, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps))))
+      +t5 = Te.homes.homes(o, m, r)
+      +t6 = Bp.Code.homes(h, t5)
+      two(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), and.in(o, bk, ps, m)), Bp.Atom.homes(a, t6), t6, r, bk, ps,
+        atom.in(a, t6, bk, ps),
+        two(Code.in(h, bk, ps), and.in(o, bk, ps, m), t6, t5, r, bk, ps, code.in(h, t5, bk, ps),
+          two(Code.in(o, bk, ps), Code.in(m, bk, ps), t5, Bp.Code.homes(m, r), r, bk, ps, code.in(o, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps))))
     case Fl.Code.test{_, _, _, +h, +m}:
-      two(Code.in(h, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(h, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps))
+      two(Code.in(h, bk, ps), Code.in(m, bk, ps), Te.homes.homes(h, m, r), Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps))
     case Fl.Code.len{+a, +h, +m}:
-      two(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)), Bp.Atom.homes(a, Bp.Code.homes(h, Bp.Code.homes(m, r))), Bp.Code.homes(h, Bp.Code.homes(m, r)), r, bk, ps, atom.in(a, Bp.Code.homes(h, Bp.Code.homes(m, r)), bk, ps),
-        two(Code.in(h, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(h, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps)))
+      +t7 = Te.homes.homes(h, m, r)
+      two(Atom.in(a, bk, ps), and.in(h, bk, ps, m), Te.homes.homes2(a, h, m, r), t7, r, bk, ps, atom.in(a, t7, bk, ps),
+        two(Code.in(h, bk, ps), Code.in(m, bk, ps), t7, Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps)))
     case Fl.Code.at{+a, _, _, +h, +m}:
-      two(Atom.in(a, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)), Bp.Atom.homes(a, Bp.Code.homes(h, Bp.Code.homes(m, r))), Bp.Code.homes(h, Bp.Code.homes(m, r)), r, bk, ps, atom.in(a, Bp.Code.homes(h, Bp.Code.homes(m, r)), bk, ps),
-        two(Code.in(h, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(h, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps)))
+      +t8 = Te.homes.homes(h, m, r)
+      two(Atom.in(a, bk, ps), and.in(h, bk, ps, m), Te.homes.homes2(a, h, m, r), t8, r, bk, ps, atom.in(a, t8, bk, ps),
+        two(Code.in(h, bk, ps), Code.in(m, bk, ps), t8, Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps)))
     case Fl.Code.put{+a, _, _, +x, +h, +m}:
-      two(Atom.in(a, bk, ps), Bool.and(Atom.in(x, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps))), Bp.Atom.homes(a, Bp.Atom.homes(x, Bp.Code.homes(h, Bp.Code.homes(m, r)))), Bp.Atom.homes(x, Bp.Code.homes(h, Bp.Code.homes(m, r))), r, bk, ps, atom.in(a, Bp.Atom.homes(x, Bp.Code.homes(h, Bp.Code.homes(m, r))), bk, ps),
-        two(Atom.in(x, bk, ps), Bool.and(Code.in(h, bk, ps), Code.in(m, bk, ps)), Bp.Atom.homes(x, Bp.Code.homes(h, Bp.Code.homes(m, r))), Bp.Code.homes(h, Bp.Code.homes(m, r)), r, bk, ps, atom.in(x, Bp.Code.homes(h, Bp.Code.homes(m, r)), bk, ps),
-          two(Code.in(h, bk, ps), Code.in(m, bk, ps), Bp.Code.homes(h, Bp.Code.homes(m, r)), Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps))))
+      +t10 = Te.homes.homes(h, m, r)
+      +t9 = Te.homes.homes2(x, h, m, r)
+      two(Atom.in(a, bk, ps), Bool.and(Atom.in(x, bk, ps), and.in(h, bk, ps, m)), Bp.Atom.homes(a, t9), t9, r, bk, ps, atom.in(a, t9, bk, ps),
+        two(Atom.in(x, bk, ps), and.in(h, bk, ps, m), t9, t10, r, bk, ps, atom.in(x, t10, bk, ps),
+          two(Code.in(h, bk, ps), Code.in(m, bk, ps), t10, Bp.Code.homes(m, r), r, bk, ps, code.in(h, Bp.Code.homes(m, r), bk, ps), code.in(m, r, bk, ps))))
     case Fl.Code.ret{a}:
       atom.in(a, r, bk, ps)
     case Fl.Code.eval{a}:
@@ -290,8 +310,9 @@ def frames.in(fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Par
     case Nil{}:
       {==}
     case Con{Fl.Frame{+f, +vs}, +rest}:
-      %frames.in(rest, bk, ps) : {Bp.Homes.within(Con{Bp.Fn.home(f), Bp.Val.homes(vs, Rs.Frames.homes(rest))}, bk, ps) == Bool.and(Bool.and(Fn.in(f, bk, ps), Val.in(vs, bk, ps)), _) : Bool}
-      two(Fn.in(f, bk, ps), Val.in(vs, bk, ps), Con{Bp.Fn.home(f), Bp.Val.homes(vs, Rs.Frames.homes(rest))}, Bp.Val.homes(vs, Rs.Frames.homes(rest)), Rs.Frames.homes(rest), bk, ps, fn.in(f, Bp.Val.homes(vs, Rs.Frames.homes(rest)), bk, ps), val.in(vs, Rs.Frames.homes(rest), bk, ps))
+      +t1 = Bp.Val.homes(vs, Rs.Frames.homes(rest))
+      %frames.in(rest, bk, ps) : {Bp.Homes.within(Con{Bp.Fn.home(f), t1}, bk, ps) == Bool.and(Bool.and(Fn.in(f, bk, ps), Val.in(vs, bk, ps)), _) : Bool}
+      two(Fn.in(f, bk, ps), Val.in(vs, bk, ps), Con{Bp.Fn.home(f), t1}, t1, Rs.Frames.homes(rest), bk, ps, fn.in(f, t1, bk, ps), val.in(vs, Rs.Frames.homes(rest), bk, ps))
 
 def blocks.in(bs: List<&2, Fl.Block>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> {Bp.Homes.within(Bp.Blocks.homes(bs), bk, ps) == Blocks.in(bs, bk, ps) : Bool}:
   match bs:
@@ -309,6 +330,7 @@ def State.in(s: Fl.State, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> Bool:
 def state.in(s: Fl.State, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> {Bp.Homes.within(Rs.State.homes(s), bk, ps) == State.in(s, bk, ps) : Bool}:
   match s:
     case Fl.State{+c, +e, +fs}:
-      %frames.in(fs, bk, ps) : {Bp.Homes.within(Bp.Code.homes(c, Bp.Val.homes(e, Rs.Frames.homes(fs))), bk, ps) == Bool.and(Code.in(c, bk, ps), Bool.and(Val.in(e, bk, ps), _)) : Bool}
-      %val.in(e, Rs.Frames.homes(fs), bk, ps) : {Bp.Homes.within(Bp.Code.homes(c, Bp.Val.homes(e, Rs.Frames.homes(fs))), bk, ps) == Bool.and(Code.in(c, bk, ps), _) : Bool}
+      -t1 = Bp.Homes.within(Bp.Code.homes(c, Bp.Val.homes(e, Rs.Frames.homes(fs))), bk, ps)
+      %frames.in(fs, bk, ps) : {t1 == Bool.and(Code.in(c, bk, ps), Bool.and(Val.in(e, bk, ps), _)) : Bool}
+      %val.in(e, Rs.Frames.homes(fs), bk, ps) : {t1 == Bool.and(Code.in(c, bk, ps), _) : Bool}
       code.in(c, Bp.Val.homes(e, Rs.Frames.homes(fs)), bk, ps)

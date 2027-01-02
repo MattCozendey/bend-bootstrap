@@ -25,13 +25,6 @@ def Bytes.cat(a: Bytes, b: Bytes) -> Bytes:
     case Con{x, r}:
       Con{x, Bytes.cat(r, b)}
 
-def Bytes.rev(a: Bytes, acc: Bytes) -> Bytes:
-  match a:
-    case Nil{}:
-      acc
-    case Con{x, r}:
-      Bytes.rev(r, Con{x, acc})
-
 # the first byte of a before b
 def Bytes.push(a: Bytes, b: Bytes) -> Bytes:
   match a:
@@ -184,20 +177,13 @@ def Cur.skip(c: Cur) -> Cur:
     case Cur{bs, at, col, nl, sp}:
       Cur.skip.go(bs, at, col, nl, sp, False{})
 
-def Bytes.starts.if(same: Bool, rest: Unit -> Bool) -> Bool:
-  match same:
-    case True{}:
-      rest(Unit{})
-    case False{}:
-      same
-
 # whether bs starts with the ASCII text s
 def Bytes.starts(s: String, bs: Bytes) -> Bool:
   match s bs:
     case SNil{} _:
       True{}
     case SCon{Chr{n}, t} Con{b, r}:
-      Bytes.starts.if(U32.is_eq(n, Sd.Byte.to_u32(b)), u => Bytes.starts(t, r))
+      Sd.Bool.then(U32.is_eq(n, Sd.Byte.to_u32(b)), u => Bytes.starts(t, r))
     case _ _:
       False{}
 
@@ -303,7 +289,7 @@ def Bytes.split.go(k: Bytes, +c: U32, acc: Bytes) -> Maybe<&2, Sigma<&2, &2, Byt
     case Con{+b, +r}:
       +a = acc
       Bytes.split.if(Sigma<&2, &2, Bytes, _ => Bytes>, U32.is_eq(Sd.Byte.to_u32(b), c),
-        u => Some{(Bytes.rev(a, Nil{}), r)},
+        u => Some{(Sd.Name.rev(a, Nil{}), r)},
         u => Bytes.split.go(r, c, Con{b, a}))
 
 def Bytes.split(k: Bytes, c: U32) -> Maybe<&2, Sigma<&2, &2, Bytes, _ => Bytes>>:
@@ -367,13 +353,6 @@ def Pack.eights(q: Nat, +n: Nat, bs: Bytes, p: Pack) -> Cut:
 def Pack.read(+n: U32, bs: Bytes) -> Cut:
   Pack.eights(U32.to_nat(U32.shrn(n, 3n)), U32.to_nat(U32.and(n, 7)), bs, Pack.end{})
 
-def Bool.and_then(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      b(Unit{})
-    case False{}:
-      a
-
 # p with all bytes of bs after it: Pack.read of them all, with no count of them first
 def Pack.all(bs: Bytes, p: Pack) -> Pack:
   match bs:
@@ -392,9 +371,9 @@ def Pack.is_eq(a: Pack, b: Pack) -> Bool:
     case Pack.end{} Pack.end{}:
       True{}
     case Pack.eight{a, b, r} Pack.eight{c, d, s}:
-      Bool.and_then(Bool.and(U32.is_eq(a, c), U32.is_eq(b, d)), u => Pack.is_eq(r, s))
+      Sd.Bool.then(Bool.and(U32.is_eq(a, c), U32.is_eq(b, d)), u => Pack.is_eq(r, s))
     case Pack.one{a, r} Pack.one{b, s}:
-      Bool.and_then(Sd.Byte.is_eq(a, b), u => Pack.is_eq(r, s))
+      Sd.Bool.then(Sd.Byte.is_eq(a, b), u => Pack.is_eq(r, s))
     case _ _:
       False{}
 

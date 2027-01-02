@@ -25,6 +25,7 @@ import ./tab_laws.bend as Ta
 import ./prog_search.bend as Se
 import ./prog_test.bend as Te
 import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Shared/proofs/split.bend as By
 
 # the users of the homes that a program names, when the engine has its objects
 def used(g: G.Reg(), +n: Op.Seed, +h: Op.Ops(), +l: Lk.Linked, +hs: Lk.Homes<Bui.Seen>, +k: Nat, +ss: List<&2, Nt.Home>, +os: List<&2, Nt.Home>, s: La.Stay(g, En.Last{l, hs, k, ss, os, En.Picked.empty()}, Op.run(h, n))) -> Tn.Used(g, En.Engine.users(Op.run(h, n))):
@@ -37,11 +38,6 @@ def used(g: G.Reg(), +n: Op.Seed, +h: Op.Ops(), +l: Lk.Linked, +hs: Lk.Homes<Bui
       (_, x2) = x1
       (has, _) = x2
       (La.the_users(n, h, i, o, has), used(rest, n, h, l, hs, k, ss, os, y))
-
-# what the turns say of the last program la of the engine st
-def kept.linked(-t: Tn.Turn, -us: Tn.Turns(), -la: En.Last, -st: En.Engine, q: La.Kept.in(Con{t, us}, la, st)) -> {En.Last.linked(la) == Tn.Turns.linked(Con{t, us}) : Lk.Linked}:
-  (r, _) = q
-  r
 
 def kept.right(-t: Tn.Turn, -us: Tn.Turns(), -la: En.Last, -st: En.Engine, q: La.Kept.in(Con{t, us}, la, st)) -> Tn.Right(Con{t, us}):
   (_, q1) = q
@@ -61,9 +57,10 @@ def tested.good(+js: List<&2, Nt.Home>, +hs: Lk.Homes<Bui.Seen>, +la: En.Last, +
   (odd, stay) = r2
   tested.of(En.Edits.of(js, En.Last.homes(la), hs, En.Last.changes(la), Nil{}), En.Edits.odd(En.Edits.of(js, En.Last.homes(la), hs, En.Last.changes(la), Nil{}), En.Last.odd(la)), hs, n, g, ds, t, us, rt, k, right, fair, prog, odd, stay)
 
-# no program is there after no turns
-def none.rank(-r: Nat, -p: Nat, -G: Type, a: {r == 0n : Nat}, b: {r == 1n+p : Nat}) -> G:
-  K.ff(G, Equal.cong(Nat, Bool, x => Nat.is_eq(x, 0n), 1n+p, 0n, Equal.trans(Nat, 1n+p, r, 0n, Equal.sym(Nat, r, 1n+p, b), a)))
+# what the turns say of the last program la of the engine st
+def kept.linked(-t: Tn.Turn, -us: Tn.Turns(), -la: En.Last, -st: En.Engine, q: La.Kept.in(Con{t, us}, la, st)) -> {En.Last.linked(la) == Tn.Turns.linked(Con{t, us}) : Lk.Linked}:
+  (r, _) = q
+  r
 
 # A program that passed the test
 # ------------------------------
@@ -100,6 +97,10 @@ def reach.of(w: Bui.Walk<En.Engine>, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk
       %Equal.sym(En.Engine, st, Op.run(Op.asks(as, h), n), e) : La.Ends(En.Compiled.reach(Bui.Walk{xs, ps, k, js, _}, En.Engine.last(Op.run(h, n)), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Con{t, us})
       tested(En.Homes.are_program(La.Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(La.Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))), En.Last.homes(En.Engine.last(Op.run(h, n))), En.Last.start(En.Engine.last(Op.run(h, n))), Ob.Obj.homes(rt, Nil{}), Op.run(Op.asks(as, h), n)),
         n, h, ds, same, t, us, rt, er, kept, as, js, ps, k, {==})
+
+# no program is there after no turns
+def none.rank(-r: Nat, -p: Nat, -G: Type, a: {r == 0n : Nat}, b: {r == 1n+p : Nat}) -> G:
+  K.ff(G, Equal.cong(Nat, Bool, x => Nat.is_eq(x, 0n), 1n+p, 0n, Equal.trans(Nat, 1n+p, r, 0n, Equal.sym(Nat, r, 1n+p, b), a)))
 
 # r: the rank of the last program
 def start(r: Nat, ts: Tn.Turns(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, h), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +kept: La.Kept(n, h, ts), e: {En.Last.rank(En.Engine.last(Op.run(h, n))) == r : Nat}) ->

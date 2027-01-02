@@ -5,6 +5,7 @@ import ../../../../../Shared/proofs/numop.bend as No
 import ../../../../../Shared/proofs/half.bend as H
 import ../words.bend as W
 import ../../../../../Shared/proofs/lin.bend as L
+import ../../../../../Shared/proofs/u32.bend as U3
 
 # Sums and differences of words
 # =============================
@@ -16,12 +17,24 @@ import ../../../../../Shared/proofs/lin.bend as L
 def U(n: Nat) -> U32:
   U32{N.from(32n, n)}
 
+def add.of2(fe: U32, km: Nat) -> U32:
+  U32.add(U32.add(fe, 65378), U(km))
+
+
+def u.times2(a: Nat, rem: Nat) -> U32:
+  U(Nat.add(No.times2(3n, a), rem))
+
+
 type G is Data:
   G.v{i: Nat}
   G.n{e: L.E}
   G.k{c: U32}
   G.a{x: G, y: G}
   G.s{x: G, y: G}
+
+def a.n() -> G:
+  G.a{G.n{L.V{0n}}, G.k{65387}}
+
 
 def Nth(i: Nat, xs: List<&2, U32>) -> U32:
   match i xs:
@@ -116,42 +129,31 @@ def Norm(e: G) -> Both():
 def Eq(-a: U32, -b: U32) -> Data:
   {a == b : U32}
 
-def zero(a: U32) -> Eq(U32.add(a, 0), a):
-  H.u32.add.zero(a)
-
 def comm(+a: U32, +b: U32) -> Eq(U32.add(a, b), U32.add(b, a)):
   U32.add_comm(a, b)
 
 def zero.l(+a: U32) -> Eq(U32.add(0, a), a):
   %comm(a, 0) : Eq(_, a)
-  zero(a)
+  H.u32.add.zero(a)
 
 def swap(+a: U32, +b: U32, +c: U32) -> Eq(U32.add(b, U32.add(a, c)), U32.add(a, U32.add(b, c))):
-  %W.assoc(b, a, c) : Eq(_, U32.add(a, U32.add(b, c)))
-  %W.assoc(a, b, c) : Eq(U32.add(U32.add(b, a), c), _)
+  %U3.add.assoc(b, a, c) : Eq(_, U32.add(a, U32.add(b, c)))
+  %U3.add.assoc(a, b, c) : Eq(U32.add(U32.add(b, a), c), _)
   %comm(a, b) : Eq(U32.add(_, c), U32.add(U32.add(a, b), c))
   {==}
 
 def four(+a: U32, +b: U32, +c: U32, +d: U32) -> Eq(U32.add(U32.add(a, b), U32.add(c, d)), U32.add(U32.add(a, c), U32.add(b, d))):
-  %Equal.sym(U32, U32.add(U32.add(a, b), U32.add(c, d)), U32.add(a, U32.add(b, U32.add(c, d))), W.assoc(a, b, U32.add(c, d))) : Eq(_, U32.add(U32.add(a, c), U32.add(b, d)))
-  %Equal.sym(U32, U32.add(U32.add(a, c), U32.add(b, d)), U32.add(a, U32.add(c, U32.add(b, d))), W.assoc(a, c, U32.add(b, d))) : Eq(U32.add(a, U32.add(b, U32.add(c, d))), _)
-  Equal.cong(U32, U32, n => U32.add(a, n), U32.add(b, U32.add(c, d)), U32.add(c, U32.add(b, d)), swap(c, b, d))
-
-# a - b and b again
-def back(a: U32, b: U32) -> Eq(U32.add(U32.sub(a, b), b), a):
-  match a b:
-    case U32{v} U32{w}:
-      Equal.cong(Word(32n), U32, x => U32{x}, Word.adc(32n, Word.adc(32n, v, w, True{}, True{}), w, False{}, False{}), v, N.sub.add(32n, v, w, True{}))
-
-def forth(a: U32, b: U32) -> Eq(U32.sub(U32.add(a, b), b), a):
-  match a b:
-    case U32{v} U32{w}:
-      Equal.cong(Word(32n), U32, x => U32{x}, Word.adc(32n, Word.adc(32n, v, w, False{}, False{}), w, True{}, True{}), v, N.add.sub(32n, v, w, False{}))
+  -t1 = U32.add(a, U32.add(b, U32.add(c, d)))
+  %Equal.sym(U32, U32.add(U32.add(a, b), U32.add(c, d)), t1, U3.add.assoc(a, b, U32.add(c, d))) : Eq(_, U32.add(U32.add(a, c), U32.add(b, d)))
+  %Equal.sym(U32, U32.add(U32.add(a, c), U32.add(b, d)), U32.add(a, U32.add(c, U32.add(b, d))), U3.add.assoc(a, c, U32.add(b, d))) : Eq(t1, _)
+  %swap(c, b, d) : {t1 == U32.add(a, _) : U32}
+  {==}
 
 def cancel(+a: U32, +b: U32, +c: U32, h: Eq(U32.add(a, c), U32.add(b, c))) -> Eq(a, b):
-  %forth(a, c) : Eq(_, b)
-  %forth(b, c) : Eq(U32.sub(U32.add(a, c), c), _)
-  Equal.cong(U32, U32, x => U32.sub(x, c), U32.add(a, c), U32.add(b, c), h)
+  %U3.add.sub(a, c) : Eq(_, b)
+  %U3.add.sub(b, c) : Eq(U32.sub(U32.add(a, c), c), _)
+  %h : {U32.sub(U32.add(a, c), c) == U32.sub(_, c) : U32}
+  {==}
 
 def nat(+a: Nat, +b: Nat) -> Eq(U(Nat.add(a, b)), U32.add(U(a), U(b))):
   Equal.sym(U32, U32.add(U(a), U(b)), U(Nat.add(a, b)), W.add.nat(a, b))
@@ -162,50 +164,46 @@ def mul.add(a: Nat, +b: Nat, +x: U32) -> Eq(Mul(Nat.add(a, b), x), U32.add(Mul(a
       Equal.sym(U32, U32.add(0, Mul(b, x)), Mul(b, x), zero.l(Mul(b, x)))
     case 1n++p:
       %Equal.sym(U32, Mul(Nat.add(p, b), x), U32.add(Mul(p, x), Mul(b, x)), mul.add(p, b, x)) : Eq(U32.add(x, _), U32.add(U32.add(x, Mul(p, x)), Mul(b, x)))
-      Equal.sym(U32, U32.add(U32.add(x, Mul(p, x)), Mul(b, x)), U32.add(x, U32.add(Mul(p, x), Mul(b, x))), W.assoc(x, Mul(p, x), Mul(b, x)))
+      Equal.sym(U32, U32.add(U32.add(x, Mul(p, x)), Mul(b, x)), U32.add(x, U32.add(Mul(p, x), Mul(b, x))), U3.add.assoc(x, Mul(p, x), Mul(b, x)))
 
 def dot.plus(cs: List<&2, Nat>, ds: List<&2, Nat>, xs: List<&2, U32>) -> Eq(Dot(L.Plus(cs, ds), xs), U32.add(Dot(cs, xs), Dot(ds, xs))):
   match cs ds xs:
     case Nil{} +ds +xs:
       Equal.sym(U32, U32.add(0, Dot(ds, xs)), Dot(ds, xs), zero.l(Dot(ds, xs)))
-    case Con{_, _} Nil{} Nil{}:
+    case Con{_, _} _ Nil{}:
       {==}
     case Con{+c, +r} Nil{} Con{+x, +t}:
-      Equal.sym(U32, U32.add(Dot(cs, xs), 0), Dot(cs, xs), zero(Dot(cs, xs)))
-    case Con{_, _} Con{_, _} Nil{}:
-      {==}
+      Equal.sym(U32, U32.add(Dot(cs, xs), 0), Dot(cs, xs), H.u32.add.zero(Dot(cs, xs)))
     case Con{+c, +r} Con{+d, +s} Con{+x, +t}:
-      %Equal.sym(U32, Dot(L.Plus(r, s), t), U32.add(Dot(r, t), Dot(s, t)), dot.plus(r, s, t)) : Eq(U32.add(Mul(Nat.add(c, d), x), _), U32.add(U32.add(Mul(c, x), Dot(r, t)), U32.add(Mul(d, x), Dot(s, t))))
-      %Equal.sym(U32, Mul(Nat.add(c, d), x), U32.add(Mul(c, x), Mul(d, x)), mul.add(c, d, x)) : Eq(U32.add(_, U32.add(Dot(r, t), Dot(s, t))), U32.add(U32.add(Mul(c, x), Dot(r, t)), U32.add(Mul(d, x), Dot(s, t))))
+      -t1 = U32.add(U32.add(Mul(c, x), Dot(r, t)), U32.add(Mul(d, x), Dot(s, t)))
+      %Equal.sym(U32, Dot(L.Plus(r, s), t), U32.add(Dot(r, t), Dot(s, t)), dot.plus(r, s, t)) : Eq(U32.add(Mul(Nat.add(c, d), x), _), t1)
+      %Equal.sym(U32, Mul(Nat.add(c, d), x), U32.add(Mul(c, x), Mul(d, x)), mul.add(c, d, x)) : Eq(U32.add(_, U32.add(Dot(r, t), Dot(s, t))), t1)
       four(Mul(c, x), Mul(d, x), Dot(r, t), Dot(s, t))
 
 def dot.one(i: Nat, xs: List<&2, U32>) -> Eq(Dot(L.One(i), xs), Nth(i, xs)):
   match i xs:
-    case 0n Nil{}:
+    case _ Nil{}:
       {==}
     case 0n Con{+x, _}:
-      %Equal.sym(U32, U32.add(U32.add(x, 0), 0), U32.add(x, 0), zero(U32.add(x, 0))) : Eq(_, x)
-      zero(x)
-    case 1n+p Nil{}:
-      {==}
+      %Equal.sym(U32, U32.add(U32.add(x, 0), 0), U32.add(x, 0), H.u32.add.zero(U32.add(x, 0))) : Eq(_, x)
+      H.u32.add.zero(x)
     case 1n++p Con{_, +t}:
       %Equal.sym(U32, U32.add(0, Dot(L.One(p), t)), Dot(L.One(p), t), zero.l(Dot(L.One(p), t))) : Eq(_, Nth(p, t))
       dot.one(p, t)
 
-def six(+a: U32, +b: U32, +c: U32, +d: U32, +e: U32, +f: U32) -> Eq(U32.add(U32.add(a, b), U32.add(U32.add(c, d), U32.add(e, f))), U32.add(U32.add(a, U32.add(c, e)), U32.add(b, U32.add(d, f)))):
-  %Equal.sym(U32, U32.add(U32.add(c, d), U32.add(e, f)), U32.add(U32.add(c, e), U32.add(d, f)), four(c, d, e, f)) : Eq(U32.add(U32.add(a, b), _), U32.add(U32.add(a, U32.add(c, e)), U32.add(b, U32.add(d, f))))
-  four(a, b, U32.add(c, e), U32.add(d, f))
-
 def val.add(a: Terms, b: Terms, +ns: List<&2, Nat>, +us: List<&2, U32>) -> Eq(Val(Terms.add(a, b), ns, us), U32.add(Val(a, ns, us), Val(b, ns, us))):
   match a b:
     case Terms{+c, +n, +u} Terms{+d, +m, +v}:
+      +t3 = U(L.Val(m, ns))
+      +t2 = U(L.Val(n, ns))
+      -t1 = U32.add(U32.add(c, U32.add(t2, Dot(u, us))), U32.add(d, U32.add(t3, Dot(v, us))))
       %Equal.sym(Nat, L.Val(L.Terms.add(n, m), ns), Nat.add(L.Val(n, ns), L.Val(m, ns)), L.val.add(n, m, ns)) :
-        Eq(U32.add(U32.add(c, d), U32.add(U(_), Dot(L.Plus(u, v), us))), U32.add(U32.add(c, U32.add(U(L.Val(n, ns)), Dot(u, us))), U32.add(d, U32.add(U(L.Val(m, ns)), Dot(v, us)))))
-      %Equal.sym(U32, U(Nat.add(L.Val(n, ns), L.Val(m, ns))), U32.add(U(L.Val(n, ns)), U(L.Val(m, ns))), nat(L.Val(n, ns), L.Val(m, ns))) :
-        Eq(U32.add(U32.add(c, d), U32.add(_, Dot(L.Plus(u, v), us))), U32.add(U32.add(c, U32.add(U(L.Val(n, ns)), Dot(u, us))), U32.add(d, U32.add(U(L.Val(m, ns)), Dot(v, us)))))
+        Eq(U32.add(U32.add(c, d), U32.add(U(_), Dot(L.Plus(u, v), us))), t1)
+      %Equal.sym(U32, U(Nat.add(L.Val(n, ns), L.Val(m, ns))), U32.add(t2, t3), nat(L.Val(n, ns), L.Val(m, ns))) :
+        Eq(U32.add(U32.add(c, d), U32.add(_, Dot(L.Plus(u, v), us))), t1)
       %Equal.sym(U32, Dot(L.Plus(u, v), us), U32.add(Dot(u, us), Dot(v, us)), dot.plus(u, v, us)) :
-        Eq(U32.add(U32.add(c, d), U32.add(U32.add(U(L.Val(n, ns)), U(L.Val(m, ns))), _)), U32.add(U32.add(c, U32.add(U(L.Val(n, ns)), Dot(u, us))), U32.add(d, U32.add(U(L.Val(m, ns)), Dot(v, us)))))
-      six(c, d, U(L.Val(n, ns)), U(L.Val(m, ns)), Dot(u, us), Dot(v, us))
+        Eq(U32.add(U32.add(c, d), U32.add(U32.add(t2, t3), _)), t1)
+      (%Equal.sym(U32, U32.add(U32.add(t2, t3), U32.add(Dot(u, us), Dot(v, us))), U32.add(U32.add(t2, Dot(u, us)), U32.add(t3, Dot(v, us))), four(t2, t3, Dot(u, us), Dot(v, us))) : Eq(U32.add(U32.add(c, d), _), t1); four(c, d, U32.add(t2, Dot(u, us)), U32.add(t3, Dot(v, us))))
 
 # e and what is taken away are what is added
 def Means(p: Both(), -x: U32, +ns: List<&2, Nat>, +us: List<&2, U32>) -> Data:
@@ -213,25 +211,27 @@ def Means(p: Both(), -x: U32, +ns: List<&2, Nat>, +us: List<&2, U32>) -> Data:
   Eq(U32.add(x, Val(b, ns, us)), Val(a, ns, us))
 
 def means.none(+x: U32, +y: U32, +ns: List<&2, Nat>, +us: List<&2, U32>, h: Eq(x, y)) -> Eq(U32.add(x, Val(None(), ns, us)), y):
-  %Equal.sym(U32, U32.add(x, 0), x, zero(x)) : Eq(_, y)
+  %Equal.sym(U32, U32.add(x, 0), x, H.u32.add.zero(x)) : Eq(_, y)
   h
 
 def means.a(p: Both(), q: Both(), +x: U32, +y: U32, +ns: List<&2, Nat>, +us: List<&2, U32>, h: Means(p, x, ns, us), g: Means(q, y, ns, us)) -> Means(Norm.a(p, q), U32.add(x, y), ns, us):
   match p q:
     case Tuple{+a, +n} Tuple{+b, +m}:
+      -t1 = U32.add(U32.add(x, y), U32.add(Val(n, ns, us), Val(m, ns, us)))
       %Equal.sym(U32, Val(Terms.add(n, m), ns, us), U32.add(Val(n, ns, us), Val(m, ns, us)), val.add(n, m, ns, us)) : Eq(U32.add(U32.add(x, y), _), Val(Terms.add(a, b), ns, us))
-      %Equal.sym(U32, Val(Terms.add(a, b), ns, us), U32.add(Val(a, ns, us), Val(b, ns, us)), val.add(a, b, ns, us)) : Eq(U32.add(U32.add(x, y), U32.add(Val(n, ns, us), Val(m, ns, us))), _)
-      %h : Eq(U32.add(U32.add(x, y), U32.add(Val(n, ns, us), Val(m, ns, us))), U32.add(_, Val(b, ns, us)))
-      %g : Eq(U32.add(U32.add(x, y), U32.add(Val(n, ns, us), Val(m, ns, us))), U32.add(U32.add(x, Val(n, ns, us)), _))
+      %Equal.sym(U32, Val(Terms.add(a, b), ns, us), U32.add(Val(a, ns, us), Val(b, ns, us)), val.add(a, b, ns, us)) : Eq(t1, _)
+      %h : Eq(t1, U32.add(_, Val(b, ns, us)))
+      %g : Eq(t1, U32.add(U32.add(x, Val(n, ns, us)), _))
       four(x, y, Val(n, ns, us), Val(m, ns, us))
 
 def less(+x: U32, +y: U32, +n: U32, +m: U32, +a: U32, +b: U32, h: Eq(U32.add(x, n), a), g: Eq(U32.add(y, m), b)) -> Eq(U32.add(U32.sub(x, y), U32.add(n, b)), U32.add(a, m)):
+  -t1 = U32.add(U32.add(x, n), m)
   %g : Eq(U32.add(U32.sub(x, y), U32.add(n, _)), U32.add(a, m))
   %h : Eq(U32.add(U32.sub(x, y), U32.add(n, U32.add(y, m))), U32.add(_, m))
-  %swap(n, y, m) : Eq(U32.add(U32.sub(x, y), _), U32.add(U32.add(x, n), m))
-  %W.assoc(U32.sub(x, y), y, U32.add(n, m)) : Eq(_, U32.add(U32.add(x, n), m))
-  %Equal.sym(U32, U32.add(U32.sub(x, y), y), x, back(x, y)) : Eq(U32.add(_, U32.add(n, m)), U32.add(U32.add(x, n), m))
-  Equal.sym(U32, U32.add(U32.add(x, n), m), U32.add(x, U32.add(n, m)), W.assoc(x, n, m))
+  %swap(n, y, m) : Eq(U32.add(U32.sub(x, y), _), t1)
+  %U3.add.assoc(U32.sub(x, y), y, U32.add(n, m)) : Eq(_, t1)
+  %Equal.sym(U32, U32.add(U32.sub(x, y), y), x, {\{U32: v => \{U32: w => (%N.sub.add(32n, v, w, True{}) : {U32{Word.adc(32n, Word.adc(32n, v, w, True{}, True{}), w, False{}, False{})} == U32{_} : U32}; {==}); \{}}; \{}} : @a2: U32 -> @b2: U32 -> Eq(U32.add(U32.sub(a2, b2), b2), a2)}(x, y)) : Eq(U32.add(_, U32.add(n, m)), t1)
+  Equal.sym(U32, t1, U32.add(x, U32.add(n, m)), U3.add.assoc(x, n, m))
 
 def means.s(p: Both(), q: Both(), +x: U32, +y: U32, +ns: List<&2, Nat>, +us: List<&2, U32>, h: Means(p, x, ns, us), g: Means(q, y, ns, us)) -> Means(Norm.s(p, q), U32.sub(x, y), ns, us):
   match p q:
@@ -240,26 +240,22 @@ def means.s(p: Both(), q: Both(), +x: U32, +y: U32, +ns: List<&2, Nat>, +us: Lis
       %Equal.sym(U32, Val(Terms.add(a, m), ns, us), U32.add(Val(a, ns, us), Val(m, ns, us)), val.add(a, m, ns, us)) : Eq(U32.add(U32.sub(x, y), U32.add(Val(n, ns, us), Val(b, ns, us))), _)
       less(x, y, Val(n, ns, us), Val(m, ns, us), Val(a, ns, us), Val(b, ns, us), h, g)
 
-def norm.n(t: L.Terms, +ns: List<&2, Nat>, +us: List<&2, U32>) -> Eq(U(L.Val(t, ns)), Val(Norm.n(t), ns, us)):
-  match t:
-    case L.Terms{+c, +cs}:
-      %Equal.sym(U32, U32.add(U(L.Dot(cs, ns)), 0), U(L.Dot(cs, ns)), zero(U(L.Dot(cs, ns)))) : Eq(U(Nat.add(c, L.Dot(cs, ns))), U32.add(U(c), _))
-      nat(c, L.Dot(cs, ns))
-
 def means(e: G, +ns: List<&2, Nat>, +us: List<&2, U32>) -> Means(Norm(e), Ev(e, ns, us), ns, us):
   match e:
     case G.v{+i}:
-      means.none(Nth(i, us), Val(Terms{0, L.Terms{0n, Nil{}}, L.One(i)}, ns, us), ns, us,
-        (%Equal.sym(U32, U32.add(0, U32.add(0, Dot(L.One(i), us))), U32.add(0, Dot(L.One(i), us)), zero.l(U32.add(0, Dot(L.One(i), us)))) : Eq(Nth(i, us), _);
-         %Equal.sym(U32, U32.add(0, Dot(L.One(i), us)), Dot(L.One(i), us), zero.l(Dot(L.One(i), us))) : Eq(Nth(i, us), _);
-         Equal.sym(U32, Dot(L.One(i), us), Nth(i, us), dot.one(i, us)) : Eq(Nth(i, us), Val(Terms{0, L.Terms{0n, Nil{}}, L.One(i)}, ns, us))))
+      +t3 = Val(Terms{0, L.Terms{0n, Nil{}}, L.One(i)}, ns, us)
+      +t1 = Dot(L.One(i), us)
+      means.none(Nth(i, us), t3, ns, us,
+        (%Equal.sym(U32, U32.add(0, U32.add(0, t1)), U32.add(0, t1), zero.l(U32.add(0, t1))) : Eq(Nth(i, us), _);
+         %Equal.sym(U32, U32.add(0, t1), t1, zero.l(t1)) : Eq(Nth(i, us), _);
+         Equal.sym(U32, t1, Nth(i, us), dot.one(i, us)) : Eq(Nth(i, us), t3)))
     case G.n{+x}:
       means.none(U(L.Ev(x, ns)), Val(Norm.n(L.Norm(x)), ns, us), ns, us,
-        (%norm.n(L.Norm(x), ns, us) : Eq(U(L.Ev(x, ns)), _);
+        (%{\{L.Terms: +c2 => +cs => (%Equal.sym(U32, U32.add(U(L.Dot(cs, ns)), 0), U(L.Dot(cs, ns)), H.u32.add.zero(U(L.Dot(cs, ns)))) : Eq(U(Nat.add(c2, L.Dot(cs, ns))), U32.add(U(c2), _)); nat(c2, L.Dot(cs, ns))); \{}} : @t2: L.Terms -> Eq(U(L.Val(t2, ns)), Val(Norm.n(t2), ns, us))}(L.Norm(x)) : Eq(U(L.Ev(x, ns)), _);
          %Equal.sym(Nat, L.Val(L.Norm(x), ns), L.Ev(x, ns), L.ev(x, ns)) : Eq(U(L.Ev(x, ns)), U(_));
          {==} : Eq(U(L.Ev(x, ns)), Val(Norm.n(L.Norm(x)), ns, us))))
     case G.k{+c}:
-      means.none(c, U32.add(c, 0), ns, us, Equal.sym(U32, U32.add(c, 0), c, zero(c)))
+      means.none(c, U32.add(c, 0), ns, us, Equal.sym(U32, U32.add(c, 0), c, H.u32.add.zero(c)))
     case G.a{+x, +y}:
       means.a(Norm(x), Norm(y), Ev(x, ns, us), Ev(y, ns, us), ns, us, means(x, ns, us), means(y, ns, us))
     case G.s{+x, +y}:
@@ -288,7 +284,7 @@ def Terms.same(a: Terms, b: Terms) -> Bool:
     case Terms{c, n, u} Terms{d, +m, +v}:
       Bool.and(U32.is_eq(c, d), Bool.and(L.Terms.less(n, m), Same(u, v)))
 
-def same(cs: List<&2, Nat>, ds: List<&2, Nat>, xs: List<&2, U32>, h: {Same(cs, ds) == True{} : Bool}) -> Eq(Dot(cs, xs), Dot(ds, xs)):
+def same(cs: List<&2, Nat>, ds: List<&2, Nat>, xs: List<&2, U32>, h: K.Yes(Same(cs, ds))) -> Eq(Dot(cs, xs), Dot(ds, xs)):
   match cs ds xs:
     case Nil{} Nil{} _:
       {==}
@@ -309,21 +305,9 @@ def same(cs: List<&2, Nat>, ds: List<&2, Nat>, xs: List<&2, U32>, h: {Same(cs, d
     case Con{_, _} Con{_, _} Nil{}:
       {==}
     case Con{+c, +r} Con{+d, +s} Con{+x, +t}:
-      +g = {h : {Bool.and(Nat.is_eq(c, d), Same(r, s)) == True{} : Bool}}
+      +g = {h : K.Yes(Bool.and(Nat.is_eq(c, d), Same(r, s)))}
       %K.eq.nat(c, d, K.and.l(Nat.is_eq(c, d), Same(r, s), g)) : Eq(U32.add(Mul(c, x), Dot(r, t)), U32.add(Mul(_, x), Dot(s, t)))
       %same(r, s, t, K.and.r(Nat.is_eq(c, d), Same(r, s), g)) : Eq(U32.add(Mul(c, x), Dot(r, t)), U32.add(Mul(c, x), _))
-      {==}
-
-def terms.same(a: Terms, b: Terms, +ns: List<&2, Nat>, +us: List<&2, U32>, h: {Terms.same(a, b) == True{} : Bool}, g: {Terms.same(b, a) == True{} : Bool}) -> Eq(Val(a, ns, us), Val(b, ns, us)):
-  match a b:
-    case Terms{+c, +n, +u} Terms{+d, +m, +v}:
-      +h0 = {h : {Bool.and(U32.is_eq(c, d), Bool.and(L.Terms.less(n, m), Same(u, v))) == True{} : Bool}}
-      +g0 = {g : {Bool.and(U32.is_eq(d, c), Bool.and(L.Terms.less(m, n), Same(v, u))) == True{} : Bool}}
-      +h1 = K.and.r(U32.is_eq(c, d), Bool.and(L.Terms.less(n, m), Same(u, v)), h0)
-      +g1 = K.and.r(U32.is_eq(d, c), Bool.and(L.Terms.less(m, n), Same(v, u)), g0)
-      %No.eq.of(c, d, K.and.l(U32.is_eq(c, d), Bool.and(L.Terms.less(n, m), Same(u, v)), h0)) : Eq(U32.add(c, U32.add(U(L.Val(n, ns)), Dot(u, us))), U32.add(_, U32.add(U(L.Val(m, ns)), Dot(v, us))))
-      %L.le.eq(L.Val(n, ns), L.Val(m, ns), L.terms.less(n, m, ns, K.and.l(L.Terms.less(n, m), Same(u, v), h1)), L.terms.less(m, n, ns, K.and.l(L.Terms.less(m, n), Same(v, u), g1))) : Eq(U32.add(c, U32.add(U(L.Val(n, ns)), Dot(u, us))), U32.add(c, U32.add(U(_), Dot(v, us))))
-      %same(u, v, us, K.and.r(L.Terms.less(n, m), Same(u, v), h1)) : Eq(U32.add(c, U32.add(U(L.Val(n, ns)), Dot(u, us))), U32.add(c, U32.add(U(L.Val(n, ns)), _)))
       {==}
 
 def Sound.of(p: Both(), q: Both()) -> Bool:
@@ -336,20 +320,26 @@ def Sound.of(p: Both(), q: Both()) -> Bool:
 def Sound(+a: G, +b: G) -> Bool:
   Sound.of(Norm(a), Norm(b))
 
-def eq.of(p: Both(), q: Both(), +x: U32, +y: U32, +ns: List<&2, Nat>, +us: List<&2, U32>, h: Means(p, x, ns, us), g: Means(q, y, ns, us), c: {Sound.of(p, q) == True{} : Bool}) -> Eq(x, y):
+def eq.of(p: Both(), q: Both(), +x: U32, +y: U32, +ns: List<&2, Nat>, +us: List<&2, U32>, h: Means(p, x, ns, us), g: Means(q, y, ns, us), c: K.Yes(Sound.of(p, q))) -> Eq(x, y):
   match p q:
     case Tuple{+a, +n} Tuple{+b, +m}:
-      +c0 = {c : {Bool.and(Terms.same(Terms.add(a, m), Terms.add(b, n)), Terms.same(Terms.add(b, n), Terms.add(a, m))) == True{} : Bool}}
-      cancel(x, y, U32.add(Val(n, ns, us), Val(m, ns, us)),
-        (%W.assoc(x, Val(n, ns, us), Val(m, ns, us)) : Eq(_, U32.add(y, U32.add(Val(n, ns, us), Val(m, ns, us))));
-         %Equal.sym(U32, U32.add(x, Val(n, ns, us)), Val(a, ns, us), h) : Eq(U32.add(_, Val(m, ns, us)), U32.add(y, U32.add(Val(n, ns, us), Val(m, ns, us))));
-         %comm(Val(m, ns, us), Val(n, ns, us)) : Eq(U32.add(Val(a, ns, us), Val(m, ns, us)), U32.add(y, _));
-         %W.assoc(y, Val(m, ns, us), Val(n, ns, us)) : Eq(U32.add(Val(a, ns, us), Val(m, ns, us)), _);
-         %Equal.sym(U32, U32.add(y, Val(m, ns, us)), Val(b, ns, us), g) : Eq(U32.add(Val(a, ns, us), Val(m, ns, us)), U32.add(_, Val(n, ns, us)));
-         %val.add(a, m, ns, us) : Eq(_, U32.add(Val(b, ns, us), Val(n, ns, us)));
-         %val.add(b, n, ns, us) : Eq(Val(Terms.add(a, m), ns, us), _);
-         terms.same(Terms.add(a, m), Terms.add(b, n), ns, us, K.and.l(Terms.same(Terms.add(a, m), Terms.add(b, n)), Terms.same(Terms.add(b, n), Terms.add(a, m)), c0), K.and.r(Terms.same(Terms.add(a, m), Terms.add(b, n)), Terms.same(Terms.add(b, n), Terms.add(a, m)), c0))
-         : Eq(U32.add(x, U32.add(Val(n, ns, us), Val(m, ns, us))), U32.add(y, U32.add(Val(n, ns, us), Val(m, ns, us))))))
+      +t6 = Terms.add(b, n)
+      +t4 = Terms.add(a, m)
+      +t2 = Val(n, ns, us)
+      +t1 = Val(m, ns, us)
+      -t8 = U32.add(Val(a, ns, us), t1)
+      -t7 = U32.add(y, U32.add(t2, t1))
+      +c0 = {c : K.Yes(Bool.and(Terms.same(t4, t6), Terms.same(t6, t4)))}
+      cancel(x, y, U32.add(t2, t1),
+        (%U3.add.assoc(x, t2, t1) : Eq(_, t7);
+         %Equal.sym(U32, U32.add(x, t2), Val(a, ns, us), h) : Eq(U32.add(_, t1), t7);
+         %comm(t1, t2) : Eq(t8, U32.add(y, _));
+         %U3.add.assoc(y, t1, t2) : Eq(t8, _);
+         %Equal.sym(U32, U32.add(y, t1), Val(b, ns, us), g) : Eq(t8, U32.add(_, t2));
+         %val.add(a, m, ns, us) : Eq(_, U32.add(Val(b, ns, us), t2));
+         %val.add(b, n, ns, us) : Eq(Val(t4, ns, us), _);
+         {\{Terms: +c2 => +n2 => +u => (-t3 = U32.add(c2, U32.add(U(L.Val(n2, ns)), Dot(u, us))); \{Terms: +d => +m2 => +v => h2 => g2 => (-t9 = Bool.and(L.Terms.less(m2, n2), Same(v, u)); (-t5 = Bool.and(L.Terms.less(n2, m2), Same(u, v)); (+h0 = {h2 : K.Yes(Bool.and(U32.is_eq(c2, d), t5))}; +g0 = {g2 : K.Yes(Bool.and(U32.is_eq(d, c2), t9))}; +h1 = K.and.r(U32.is_eq(c2, d), t5, h0); +g1 = K.and.r(U32.is_eq(d, c2), t9, g0); %No.eq.of(c2, d, K.and.l(U32.is_eq(c2, d), t5, h0)) : Eq(t3, U32.add(_, U32.add(U(L.Val(m2, ns)), Dot(v, us)))); %L.le.eq(L.Val(n2, ns), L.Val(m2, ns), L.terms.less(n2, m2, ns, K.and.l(L.Terms.less(n2, m2), Same(u, v), h1)), L.terms.less(m2, n2, ns, K.and.l(L.Terms.less(m2, n2), Same(v, u), g1))) : Eq(t3, U32.add(c2, U32.add(U(_), Dot(v, us)))); %same(u, v, us, K.and.r(L.Terms.less(n2, m2), Same(u, v), h1)) : Eq(t3, U32.add(c2, U32.add(U(L.Val(n2, ns)), _))); {==}))); \{}}); \{}} : @a2: Terms -> @b2: Terms -> @h2: K.Yes(Terms.same(a2, b2)) -> @g2: K.Yes(Terms.same(b2, a2)) -> Eq(Val(a2, ns, us), Val(b2, ns, us))}(t4, t6, K.and.l(Terms.same(t4, t6), Terms.same(t6, t4), c0), K.and.r(Terms.same(t4, t6), Terms.same(t6, t4), c0))
+         : Eq(U32.add(x, U32.add(t2, t1)), t7)))
 
-def eq(+ns: List<&2, Nat>, +us: List<&2, U32>, +a: G, +b: G, c: {Sound(a, b) == True{} : Bool}) -> Eq(Ev(a, ns, us), Ev(b, ns, us)):
+def eq(+ns: List<&2, Nat>, +us: List<&2, U32>, +a: G, +b: G, c: K.Yes(Sound(a, b))) -> Eq(Ev(a, ns, us), Ev(b, ns, us)):
   eq.of(Norm(a), Norm(b), Ev(a, ns, us), Ev(b, ns, us), ns, us, means(a, ns, us), means(b, ns, us), c)

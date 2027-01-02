@@ -12,6 +12,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/spec.bend as Fs
 import ../../Face/impl.bend as Fc
 import ./plain.bend as Pl
+import ../../../Shared/proofs/kit.bend as K
 
 def Def.name(d: Bk.Def) -> List<&2, Word(8n)>:
   match d:
@@ -25,7 +26,7 @@ law room:
   for +sg: Nm.Trie<Nv.Sig>
   for +ns: Nm.Trie<Fc.Info>
   for +d: Bk.Def
-  {Nat.is_le(Fs.Blocks.room(Pl.Plain.blocks(s, sg, ns, d)), Pl.Room.bound(d)) == True{} : Bool}
+  K.Yes(Nat.is_le(Fs.Blocks.room(Pl.Plain.blocks(s, sg, ns, d)), Pl.Room.bound(d)))
 
 # LAW: Select can write the blocks of a def of fewer than 2^25 nodes, where the index of a
 # variable counts too
@@ -34,8 +35,8 @@ law fits:
   for +sg: Nm.Trie<Nv.Sig>
   for +ns: Nm.Trie<Fc.Info>
   for +d: Bk.Def
-  for small: {Nat.is_lt(Pl.Term.units(Pl.Def.term(d)), U32.to_nat(33554432)) == True{} : Bool}
-  {Pl.Blocks.fit(Pl.Plain.blocks(s, sg, ns, d), Fs.Room.most()) == True{} : Bool}
+  for small: K.Yes(Nat.is_lt(Pl.Term.units(Pl.Def.term(d)), U32.to_nat(33554432)))
+  K.Yes(Pl.Blocks.fit(Pl.Plain.blocks(s, sg, ns, d), Fs.Room.most()))
 
 # LAW: the blocks have the names of their places
 law names:
@@ -43,7 +44,7 @@ law names:
   for +sg: Nm.Trie<Nv.Sig>
   for +ns: Nm.Trie<Fc.Info>
   for +d: Bk.Def
-  {Fs.Blocks.are_of(Pl.Plain.blocks(s, sg, ns, d), Nt.Home.def{s, Def.name(d)}, 0n) == True{} : Bool}
+  K.Yes(Fs.Blocks.are_of(Pl.Plain.blocks(s, sg, ns, d), Nt.Home.def{s, Def.name(d)}, 0n))
 
 # LAW: each jump goes to a block that takes so many values. d is the def that sg and ns
 # know by its name
@@ -53,5 +54,5 @@ law jumps:
   for +ns: Nm.Trie<Fc.Info>
   for +d: Bk.Def
   for own: {Nm.Trie.get(Nv.Sig, Def.name(d), sg) == Nm.Trie.get(Nv.Sig, Def.name(d), Nv.Sigs.of([d])) : Maybe<&2, Nv.Sig>}
-  for args: {Pl.Own.takes(s, Nm.Trie.get(Fc.Info, Def.name(d), ns), List.length(&2, Bool, Pl.Def.args(d))) == True{} : Bool}
-  {Pl.Jumps.are_known(Pl.Blocks.jumps(Pl.Plain.blocks(s, sg, ns, d)), Pl.Plain.blocks(s, sg, ns, d), sg, ns) == True{} : Bool}
+  for args: K.Yes(Pl.Own.takes(s, Nm.Trie.get(Fc.Info, Def.name(d), ns), List.length(&2, Bool, Pl.Def.args(d))))
+  K.Yes(Pl.Jumps.are_known(Pl.Blocks.jumps(Pl.Plain.blocks(s, sg, ns, d)), Pl.Plain.blocks(s, sg, ns, d), sg, ns))

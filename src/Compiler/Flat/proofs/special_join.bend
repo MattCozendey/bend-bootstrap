@@ -5,7 +5,6 @@
 # of a list t. All the time there is one cell at most for each value of both lists.
 
 import Base
-import ../../Naive/proofs/kit.bend as K
 import ../../../Shared/proofs/lin.bend as L
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -13,11 +12,19 @@ import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run.bend as N
 import ../../Drive/proofs/run_kit.bend as Rk
 import ../../Drive/proofs/tab_nat.bend as T
+import ../../../Shared/proofs/kit.bend as K1
+import ../../Select/proofs/terms.bend as Te
 
 # Lists
 # -----
 
 # the values of r, the last one first, then those of t
+def op.loc() -> Fl.Code:
+  Fl.Code.op{Fl.Op.con{Fl.Atom.loc{2n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}}
+
+def op.con() -> Fl.Code:
+  Fl.Code.op{Fl.Op.con{Fl.Atom.loc{3n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}}
+
 def rev(r: Fl.Val, t: Fl.Val) -> Fl.Val:
   match r:
     case Fl.Val.con{v, b}:
@@ -42,6 +49,14 @@ def cells(a: Fl.Val) -> Nat:
       2n+Nat.add(Fs.Val.words(v, False{}), cells(b))
     case _:
       0n
+
+def le.words(-b: Fl.Val) -> Data:
+  T.Le(Fs.Val.words(b, False{}), cells(b))
+
+
+def sum.words(+v: Nat, +b: Fl.Val, h: L.Le(Fs.Val.words(b, False{}), cells(b))) -> L.Le(Nat.add(v, ( Fs.Val.words(b, False{}))), Nat.add(( v), ( cells(b)))):
+  L.le.sum(v, v, Fs.Val.words(b, False{}), cells(b), K1.le.refl(v), h)
+
 
 def rev.rev(a: Fl.Val, +r: Fl.Val, +t: Fl.Val) -> {rev(rev(a, r), t) == rev(r, Fl.Val.append(a, t)) : Fl.Val}:
   match a:
@@ -72,43 +87,43 @@ def rev.rev(a: Fl.Val, +r: Fl.Val, +t: Fl.Val) -> {rev(rev(a, r), t) == rev(r, F
     case Fl.Val.nil{}:
       {==}
 
-def rev.list(a: Fl.Val, +r: Fl.Val, +h: R.True(is_list(a)), +g: R.True(is_list(r))) -> R.True(is_list(rev(a, r))):
+def rev.list(a: Fl.Val, +r: Fl.Val, +h: K1.Yes(is_list(a)), +g: K1.Yes(is_list(r))) -> K1.Yes(is_list(rev(a, r))):
   match a:
     case Fl.Val.con{+v, +b}:
-      rev.list(b, Fl.Val.con{v, r}, K.and.r(Fl.Val.is_term(v), is_list(b), h), K.and.i(Fl.Val.is_term(v), is_list(r), K.and.l(Fl.Val.is_term(v), is_list(b), h), g))
+      rev.list(b, Fl.Val.con{v, r}, K1.and.r(Fl.Val.is_term(v), is_list(b), h), K1.and.i(Fl.Val.is_term(v), is_list(r), K1.and.l(Fl.Val.is_term(v), is_list(b), h), g))
     case Fl.Val.nil{}:
       g
     case Fl.Val.lab{_}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
     case Fl.Val.rfl{}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
     case Fl.Val.opq{}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
     case Fl.Val.tup{_, _, _}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
     case Fl.Val.ctor{_, _}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
     case Fl.Val.nat{_}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
     case Fl.Val.u32{_}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
     case Fl.Val.word{_, _}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
     case Fl.Val.odd{_}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
     case Fl.Val.fun{_, _}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
     case Fl.Val.exp{_, _}:
-      K.ff(R.True(is_list(r)), h)
+      K1.ff(K1.Yes(is_list(r)), h)
 
 def move(+v: Nat, +b: Nat, +r: Nat, +c: Nat) -> {Nat.add(b, Nat.add(2n+Nat.add(v, r), c)) == Nat.add(2n+Nat.add(v, b), Nat.add(r, c)) : Nat}:
-  L.eq([v, b, r, c], [], L.P{L.V{1n}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}}}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.V{2n}, L.V{3n}}}, {==})
+  L.eq([v, b, r, c], [], L.P{L.V{1n}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}}}, L.P{L.p.C2(), L.P{L.V{2n}, L.V{3n}}}, {==})
 
 def rev.cells(a: Fl.Val, +r: Fl.Val, +c: Nat) -> {Nat.add(cells(rev(a, r)), c) == Nat.add(cells(a), Nat.add(cells(r), c)) : Nat}:
   match a:
     case Fl.Val.con{+v, +b}:
-      Equal.trans(Nat, Nat.add(cells(rev(b, Fl.Val.con{v, r})), c), Nat.add(cells(b), Nat.add(2n+Nat.add(Fs.Val.words(v, False{}), cells(r)), c)), Nat.add(2n+Nat.add(Fs.Val.words(v, False{}), cells(b)), Nat.add(cells(r), c)),
-        rev.cells(b, Fl.Val.con{v, r}, c), move(Fs.Val.words(v, False{}), cells(b), cells(r), c))
+      %move(Fs.Val.words(v, False{}), cells(b), cells(r), c) : {Nat.add(cells(rev(b, Fl.Val.con{v, r})), c) == _ : Nat}
+      rev.cells(b, Fl.Val.con{v, r}, c)
     case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
@@ -134,74 +149,74 @@ def rev.cells(a: Fl.Val, +r: Fl.Val, +c: Nat) -> {Nat.add(cells(rev(a, r)), c) =
     case Fl.Val.nil{}:
       {==}
 
-def list.words(+v: Nat, b: Fl.Val, h: T.Le(Fs.Val.words(b, False{}), cells(b))) -> T.Le(Fs.List.words(b, v, Fs.Val.words(b, False{})), 2n+Nat.add(v, cells(b))):
+def list.words(+v: Nat, b: Fl.Val, h: le.words(b)) -> T.Le(Fs.List.words(b, v, Fs.Val.words(b, False{})), 2n+Nat.add(v, cells(b))):
   match b:
     case Fl.Val.nil{}:
       L.le([v], Nil{}, L.V{0n}, L.P{L.C{2n}, L.P{L.V{0n}, L.C{0n}}}, {==})
     case Fl.Val.con{+x, +y}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.lab{+r0}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.rfl{}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.opq{}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.tup{+r0, +r1, +r2}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.ctor{+r0, +r1}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.nat{+r0}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.u32{+r0}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.word{+r0, +r1}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.odd{+r0}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.fun{+r0, +r1}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
     case Fl.Val.exp{+r0, +r1}:
-      T.le.add(v, v, Fs.Val.words(b, False{}), cells(b), T.le.refl(v), h)
+      sum.words(v, b, h)
 
 # the words of a list are at most those
-def cells.le(a: Fl.Val, +h: R.True(is_list(a))) -> T.Le(Fs.Val.words(a, False{}), cells(a)):
+def cells.le(a: Fl.Val, +h: K1.Yes(is_list(a))) -> le.words(a):
   match a:
     case Fl.Val.con{+v, +b}:
-      list.words(Fs.Val.words(v, False{}), b, cells.le(b, K.and.r(Fl.Val.is_term(v), is_list(b), h)))
+      list.words(Fs.Val.words(v, False{}), b, cells.le(b, K1.and.r(Fl.Val.is_term(v), is_list(b), h)))
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.lab{_}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
     case Fl.Val.rfl{}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
     case Fl.Val.opq{}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
     case Fl.Val.tup{_, _, _}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
     case Fl.Val.ctor{_, _}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
     case Fl.Val.nat{_}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
     case Fl.Val.u32{_}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
     case Fl.Val.word{_, _}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
     case Fl.Val.odd{_}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
     case Fl.Val.fun{_, _}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
     case Fl.Val.exp{_, _}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      K1.ff(le.words(a), h)
 
 # Blocks
 # ------
 
 def Spill() -> Fl.Code:
-  Fl.Code.more{Fl.Atom.loc{0n}, Fl.Code.open{Fl.Atom.loc{0n}, Fl.Code.op{Fl.Op.con{Fl.Atom.loc{3n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}}},
+  Fl.Code.more{Fl.Atom.loc{0n}, Fl.Code.open{Fl.Atom.loc{0n}, op.con()},
     Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{1n}, Fl.Atom.loc{2n}]}}
 
 def Unspill() -> Fl.Code:
-  Fl.Code.more{Fl.Atom.loc{0n}, Fl.Code.open{Fl.Atom.loc{0n}, Fl.Code.op{Fl.Op.con{Fl.Atom.loc{2n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}}}, Fl.Code.ret{Fl.Atom.loc{1n}}}
+  Fl.Code.more{Fl.Atom.loc{0n}, Fl.Code.open{Fl.Atom.loc{0n}, op.loc()}, Fl.Code.ret{Fl.Atom.loc{1n}}}
 
 # each program has them
 def spill.found(p: Fs.Prog) -> {Fl.Block.find(Fs.Prog.blocks(p), Fl.Rt.spill()) == Some{Fl.Block{Fl.Rt.spill(), Fl.Way.run{}, 3n, Spill()}} : Maybe<&2, Fl.Block>}:
@@ -215,7 +230,7 @@ def unspill.found(p: Fs.Prog) -> {Fl.Block.find(Fs.Prog.blocks(p), Fl.Rt.unspill
       {==}
 
 def two(a: Fl.Val, b: Fl.Val) -> Fl.Val:
-  Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}
+  Te.con.con(a, b)
 
 def spill.at(a: Fl.Val, r: Fl.Val, t: Fl.Val, fs: List<&2, Fl.Frame>) -> Fl.State:
   Fl.State{Spill(), Fl.Val.con{a, two(r, t)}, fs}
@@ -227,111 +242,84 @@ def unspill.at(r: Fl.Val, t: Fl.Val, fs: List<&2, Fl.Frame>) -> Fl.State:
 def joined.at(t: Fl.Val, fs: List<&2, Fl.Frame>) -> Fl.State:
   Fl.State{Fl.Code.ret{Fl.Atom.loc{1n}}, two(Fl.Val.nil{}, t), fs}
 
-def three.le(+a: Nat, +b: Nat, +c: Nat, +a2: Nat, +b2: Nat, +c2: Nat, +f: Nat, h: T.Le(a, a2), g: T.Le(b, b2), k: T.Le(c, c2)) -> T.Le(Nat.add(Nat.add(a, Nat.add(b, Nat.add(c, 0n))), f), Nat.add(a2, Nat.add(b2, Nat.add(c2, f)))):
-  L.le([a, b, c, a2, b2, c2, f], [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{2n}, L.V{5n}}], L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{0n}}}}, L.V{6n}}, L.P{L.V{3n}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}}, (h, (g, (k, {==}))))
-
 def two.le(+a: Nat, +b: Nat, +a2: Nat, +b2: Nat, +f: Nat, h: T.Le(a, a2), g: T.Le(b, b2)) -> T.Le(Nat.add(Nat.add(a, Nat.add(b, 0n)), f), Nat.add(a2, Nat.add(b2, f))):
-  L.le([a, b, a2, b2, f], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.V{4n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}, (h, (g, {==})))
-
-# Rounds
-# ------
-
-# one value goes from the first list to the second one
-def spill.one(+p: Fs.Prog, +x: R.Cx, +n: Nat, +q: Nat, +fs: List<&2, Fl.Frame>, +v: Fl.Val, +b: Fl.Val, +r: Fl.Val, +t: Fl.Val, +hv: R.True(Fl.Val.is_term(v)), w: R.Ever(x, Nat.add(Nat.add(Fs.Val.words(b, False{}), Nat.add(Fs.Val.words(Fl.Val.con{v, r}, False{}), Nat.add(Fs.Val.words(t, False{}), 0n))), Fs.Frames.words(fs))), k: N.Runs(p, x, n, q, spill.at(b, Fl.Val.con{v, r}, t, fs))) -> N.Runs(p, x, n, q, spill.at(Fl.Val.con{v, b}, r, t, fs)):
-  Rk.step(p, x, n, q, spill.at(Fl.Val.con{v, b}, r, t, fs), Fl.State{Fl.Code.open{Fl.Atom.loc{0n}, Fl.Code.op{Fl.Op.con{Fl.Atom.loc{3n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}}}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.nil{}}}}, fs}, {==}, Rk.ever.zero(x),
-    Rk.step(p, x, n, q, Fl.State{Fl.Code.open{Fl.Atom.loc{0n}, Fl.Code.op{Fl.Op.con{Fl.Atom.loc{3n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}}}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.nil{}}}}, fs}, Fl.State{Fl.Code.op{Fl.Op.con{Fl.Atom.loc{3n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.nil{}}}}}}, fs}, {==}, Rk.ever.zero(x),
-      Rk.step(p, x, n, q, Fl.State{Fl.Code.op{Fl.Op.con{Fl.Atom.loc{3n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.nil{}}}}}}, fs}, Fl.State{Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.con{Fl.Val.con{v, r}, Fl.Val.nil{}}}}}}}, fs}, (%Equal.sym(Bool, Fl.Val.is_term(v), True{}, hv) : {Fl.State.step.if(_, Fs.Prog.blocks(p), Fl.State{Fl.Code.op{Fl.Op.con{Fl.Atom.loc{3n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.nil{}}}}}}, fs}) == Fl.Step.next{Fl.State{Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.con{Fl.Val.con{v, r}, Fl.Val.nil{}}}}}}}, fs}} : Fl.Step}; {==}), Rk.ever.zero(x),
-        Rk.step(p, x, n, q, Fl.State{Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.con{Fl.Val.con{v, r}, Fl.Val.nil{}}}}}}}, fs}, spill.at(b, Fl.Val.con{v, r}, t, fs), (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Fs.Prog.blocks(p), Fl.Rt.spill()), Some{Fl.Block{Fl.Rt.spill(), Fl.Way.run{}, 3n, Spill()}}, spill.found(p)) : {Fl.Step.enter(_, Fl.Way.run{}, Fl.Val.con{b, two(Fl.Val.con{v, r}, t)}, fs) == Fl.Step.next{spill.at(b, Fl.Val.con{v, r}, t, fs)} : Fl.Step}; {==}), w, k))))
-
-# and back from the first list to t
-def unspill.one(+p: Fs.Prog, +x: R.Cx, +n: Nat, +q: Nat, +fs: List<&2, Fl.Frame>, +v: Fl.Val, +b: Fl.Val, +t: Fl.Val, +hv: R.True(Fl.Val.is_term(v)), w: R.Ever(x, Nat.add(Nat.add(Fs.Val.words(b, False{}), Nat.add(Fs.Val.words(Fl.Val.con{v, t}, False{}), 0n)), Fs.Frames.words(fs))), k: N.Runs(p, x, n, q, unspill.at(b, Fl.Val.con{v, t}, fs))) -> N.Runs(p, x, n, q, unspill.at(Fl.Val.con{v, b}, t, fs)):
-  Rk.step(p, x, n, q, unspill.at(Fl.Val.con{v, b}, t, fs), Fl.State{Fl.Code.open{Fl.Atom.loc{0n}, Fl.Code.op{Fl.Op.con{Fl.Atom.loc{2n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}}}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Fl.Val.nil{}}}, fs}, {==}, Rk.ever.zero(x),
-    Rk.step(p, x, n, q, Fl.State{Fl.Code.open{Fl.Atom.loc{0n}, Fl.Code.op{Fl.Op.con{Fl.Atom.loc{2n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}}}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Fl.Val.nil{}}}, fs}, Fl.State{Fl.Code.op{Fl.Op.con{Fl.Atom.loc{2n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.nil{}}}}}, fs}, {==}, Rk.ever.zero(x),
-      Rk.step(p, x, n, q, Fl.State{Fl.Code.op{Fl.Op.con{Fl.Atom.loc{2n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.nil{}}}}}, fs}, Fl.State{Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.con{Fl.Val.con{v, t}, Fl.Val.nil{}}}}}}, fs}, (%Equal.sym(Bool, Fl.Val.is_term(v), True{}, hv) : {Fl.State.step.if(_, Fs.Prog.blocks(p), Fl.State{Fl.Code.op{Fl.Op.con{Fl.Atom.loc{2n}, Fl.Atom.loc{1n}}, Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.nil{}}}}}, fs}) == Fl.Step.next{Fl.State{Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.con{Fl.Val.con{v, t}, Fl.Val.nil{}}}}}}, fs}} : Fl.Step}; {==}), Rk.ever.zero(x),
-        Rk.step(p, x, n, q, Fl.State{Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.con{Fl.Val.con{v, t}, Fl.Val.nil{}}}}}}, fs}, unspill.at(b, Fl.Val.con{v, t}, fs), (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Fs.Prog.blocks(p), Fl.Rt.unspill()), Some{Fl.Block{Fl.Rt.unspill(), Fl.Way.run{}, 2n, Unspill()}}, unspill.found(p)) : {Fl.Step.enter(_, Fl.Way.run{}, two(b, Fl.Val.con{v, t}), fs) == Fl.Step.next{unspill.at(b, Fl.Val.con{v, t}, fs)} : Fl.Step}; {==}), w, k))))
-
-# the first list is empty: Rt.unspill starts
-def spill.end(+p: Fs.Prog, +x: R.Cx, +n: Nat, +q: Nat, +fs: List<&2, Fl.Frame>, +r: Fl.Val, +t: Fl.Val, w: R.Ever(x, Nat.add(Nat.add(Fs.Val.words(r, False{}), Nat.add(Fs.Val.words(t, False{}), 0n)), Fs.Frames.words(fs))), k: N.Runs(p, x, n, q, unspill.at(r, t, fs))) -> N.Runs(p, x, n, q, spill.at(Fl.Val.nil{}, r, t, fs)):
-  Rk.step(p, x, n, q, spill.at(Fl.Val.nil{}, r, t, fs), Fl.State{Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{1n}, Fl.Atom.loc{2n}]}, Fl.Val.con{Fl.Val.nil{}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.nil{}}}}, fs}, {==}, Rk.ever.zero(x),
-    Rk.step(p, x, n, q, Fl.State{Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{1n}, Fl.Atom.loc{2n}]}, Fl.Val.con{Fl.Val.nil{}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.nil{}}}}, fs}, unspill.at(r, t, fs), (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Fs.Prog.blocks(p), Fl.Rt.unspill()), Some{Fl.Block{Fl.Rt.unspill(), Fl.Way.run{}, 2n, Unspill()}}, unspill.found(p)) : {Fl.Step.enter(_, Fl.Way.run{}, two(r, t), fs) == Fl.Step.next{unspill.at(r, t, fs)} : Fl.Step}; {==}), w, k))
+  L.le([a, b, a2, b2, f], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.V{4n}}, L.p.V6(), (h, (g, {==})))
 
 # All rounds
 # ----------
 
-def spill.runs(a: Fl.Val, +p: Fs.Prog, +x: R.Cx, +n: Nat, +q: Nat, +fs: List<&2, Fl.Frame>, +r: Fl.Val, +t: Fl.Val, +h: R.True(is_list(a)), +hr: R.True(is_list(r)), +ht: R.True(is_list(t)), +w: R.Ever(x, Nat.add(cells(a), Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs))))), k: N.Runs(p, x, n, q, spill.at(Fl.Val.nil{}, rev(a, r), t, fs))) -> N.Runs(p, x, n, q, spill.at(a, r, t, fs)):
+def spill.runs(a: Fl.Val, +p: Fs.Prog, +x: R.Cx, +n: Nat, +q: Nat, +fs: List<&2, Fl.Frame>, +r: Fl.Val, +t: Fl.Val, +h: K1.Yes(is_list(a)), +hr: K1.Yes(is_list(r)), +ht: K1.Yes(is_list(t)), +w: R.Ever(x, Nat.add(cells(a), Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs))))), k: N.Runs(p, x, n, q, spill.at(Fl.Val.nil{}, rev(a, r), t, fs))) -> N.Runs(p, x, n, q, spill.at(a, r, t, fs)):
   match a:
     case Fl.Val.con{+v, +b}:
-      +hv = K.and.l(Fl.Val.is_term(v), is_list(b), h)
-      +hb = K.and.r(Fl.Val.is_term(v), is_list(b), h)
-      +hr2 = {K.and.i(Fl.Val.is_term(v), is_list(r), hv, hr) : R.True(is_list(Fl.Val.con{v, r}))}
-      +w2 = {(%Equal.sym(Nat, Nat.add(cells(b), Nat.add(cells(Fl.Val.con{v, r}), Nat.add(cells(t), Fs.Frames.words(fs)))), Nat.add(cells(a), Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs)))), move(Fs.Val.words(v, False{}), cells(b), cells(r), Nat.add(cells(t), Fs.Frames.words(fs)))) : R.Ever(x, _); w) : R.Ever(x, Nat.add(cells(b), Nat.add(cells(Fl.Val.con{v, r}), Nat.add(cells(t), Fs.Frames.words(fs)))))}
-      spill.one(p, x, n, q, fs, v, b, r, t, hv, Rk.ever.le(x, Nat.add(Nat.add(Fs.Val.words(b, False{}), Nat.add(Fs.Val.words(Fl.Val.con{v, r}, False{}), Nat.add(Fs.Val.words(t, False{}), 0n))), Fs.Frames.words(fs)), Nat.add(cells(b), Nat.add(cells(Fl.Val.con{v, r}), Nat.add(cells(t), Fs.Frames.words(fs)))), three.le(Fs.Val.words(b, False{}), Fs.Val.words(Fl.Val.con{v, r}, False{}), Fs.Val.words(t, False{}), cells(b), cells(Fl.Val.con{v, r}), cells(t), Fs.Frames.words(fs), cells.le(b, hb), cells.le(Fl.Val.con{v, r}, hr2), cells.le(t, ht)), w2),
-        spill.runs(b, p, x, n, q, fs, Fl.Val.con{v, r}, t, hb, hr2, ht, w2, k))
+      +t5 = Fl.Val.is_term(v)
+      +t4: Fl.State = Fl.State{Fl.Code.open{Fl.Atom.loc{0n}, op.con()}, Fl.Val.con{Fl.Val.con{v, b}, Te.con.con(r, t)}, fs}
+      +t3: Fl.Val = Fl.Val.con{v, r}
+      +t2: Fl.State = Fl.State{op.con(), Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{r, Fl.Val.con{t, Te.con.con(v, b)}}}, fs}
+      +t1: Fl.State = Fl.State{Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{4n}, Fl.Atom.loc{5n}, Fl.Atom.loc{2n}]}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{r, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.con{t3, Fl.Val.nil{}}}}}}}, fs}
+      +hv = K1.and.l(t5, is_list(b), h)
+      +hb = K1.and.r(t5, is_list(b), h)
+      +hr2 = {K1.and.i(t5, is_list(r), hv, hr) : K1.Yes(is_list(t3))}
+      +w2 = {(%Equal.sym(Nat, Nat.add(cells(b), Nat.add(cells(t3), Nat.add(cells(t), Fs.Frames.words(fs)))), Nat.add(cells(a), Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs)))), move(Fs.Val.words(v, False{}), cells(b), cells(r), Nat.add(cells(t), Fs.Frames.words(fs)))) : R.Ever(x, _); w) : R.Ever(x, Nat.add(cells(b), Nat.add(cells(t3), Nat.add(cells(t), Fs.Frames.words(fs)))))}
+      Rk.step(p, x, n, q, spill.at(Fl.Val.con{v, b}, r, t, fs), t4, {==}, Rk.ever.zero(x), Rk.step(p, x, n, q, t4, t2, {==}, Rk.ever.zero(x), Rk.step(p, x, n, q, t2, t1, (%Equal.sym(Bool, t5, True{}, hv) : {Fl.State.step.if(_, Fs.Prog.blocks(p), t2) == Fl.Step.next{t1} : Fl.Step}; {==}), Rk.ever.zero(x), Rk.step(p, x, n, q, t1, spill.at(b, t3, t, fs), (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Fs.Prog.blocks(p), Fl.Rt.spill()), Some{Fl.Block{Fl.Rt.spill(), Fl.Way.run{}, 3n, Spill()}}, spill.found(p)) : {Fl.Step.enter(_, Fl.Way.run{}, Fl.Val.con{b, two(t3, t)}, fs) == Fl.Step.next{spill.at(b, t3, t, fs)} : Fl.Step}; {==}), Rk.ever.le(x, Nat.add(Nat.add(Fs.Val.words(b, False{}), Nat.add(Fs.Val.words(t3, False{}), Nat.add(Fs.Val.words(t, False{}), 0n))), Fs.Frames.words(fs)), Nat.add(cells(b), Nat.add(cells(t3), Nat.add(cells(t), Fs.Frames.words(fs)))), L.le([Fs.Val.words(b, False{}), Fs.Val.words(t3, False{}), Fs.Val.words(t, False{}), cells(b), cells(t3), cells(t), Fs.Frames.words(fs)], [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{2n}, L.V{5n}}], L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{0n}}}}, L.V{6n}}, L.P{L.V{3n}, L.p.V5()}, (cells.le(b, hb), (cells.le(t3, hr2), (cells.le(t, ht), {==})))), w2), spill.runs(b, p, x, n, q, fs, t3, t, hb, hr2, ht, w2, k)))))
     case Fl.Val.nil{}:
       k
     case Fl.Val.lab{_}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
     case Fl.Val.rfl{}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
     case Fl.Val.opq{}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
     case Fl.Val.tup{_, _, _}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
     case Fl.Val.ctor{_, _}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
     case Fl.Val.nat{_}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
     case Fl.Val.u32{_}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
     case Fl.Val.word{_, _}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
     case Fl.Val.odd{_}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
     case Fl.Val.fun{_, _}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
     case Fl.Val.exp{_, _}:
-      K.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, spill.at(a, r, t, fs)), h)
 
-def unspill.runs(r: Fl.Val, +p: Fs.Prog, +x: R.Cx, +n: Nat, +q: Nat, +fs: List<&2, Fl.Frame>, +t: Fl.Val, +h: R.True(is_list(r)), +ht: R.True(is_list(t)), +w: R.Ever(x, Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs)))), k: N.Runs(p, x, n, q, joined.at(rev(r, t), fs))) -> N.Runs(p, x, n, q, unspill.at(r, t, fs)):
+def unspill.runs(r: Fl.Val, +p: Fs.Prog, +x: R.Cx, +n: Nat, +q: Nat, +fs: List<&2, Fl.Frame>, +t: Fl.Val, +h: K1.Yes(is_list(r)), +ht: K1.Yes(is_list(t)), +w: R.Ever(x, Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs)))), k: N.Runs(p, x, n, q, joined.at(rev(r, t), fs))) -> N.Runs(p, x, n, q, unspill.at(r, t, fs)):
   match r:
     case Fl.Val.con{+v, +b}:
-      +hv = K.and.l(Fl.Val.is_term(v), is_list(b), h)
-      +hb = K.and.r(Fl.Val.is_term(v), is_list(b), h)
-      +ht2 = {K.and.i(Fl.Val.is_term(v), is_list(t), hv, ht) : R.True(is_list(Fl.Val.con{v, t}))}
-      +w2 = {(%Equal.sym(Nat, Nat.add(cells(b), Nat.add(cells(Fl.Val.con{v, t}), Fs.Frames.words(fs))), Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs))), move(Fs.Val.words(v, False{}), cells(b), cells(t), Fs.Frames.words(fs))) : R.Ever(x, _); w) : R.Ever(x, Nat.add(cells(b), Nat.add(cells(Fl.Val.con{v, t}), Fs.Frames.words(fs))))}
-      unspill.one(p, x, n, q, fs, v, b, t, hv, Rk.ever.le(x, Nat.add(Nat.add(Fs.Val.words(b, False{}), Nat.add(Fs.Val.words(Fl.Val.con{v, t}, False{}), 0n)), Fs.Frames.words(fs)), Nat.add(cells(b), Nat.add(cells(Fl.Val.con{v, t}), Fs.Frames.words(fs))), two.le(Fs.Val.words(b, False{}), Fs.Val.words(Fl.Val.con{v, t}, False{}), cells(b), cells(Fl.Val.con{v, t}), Fs.Frames.words(fs), cells.le(b, hb), cells.le(Fl.Val.con{v, t}, ht2)), w2),
-        unspill.runs(b, p, x, n, q, fs, Fl.Val.con{v, t}, hb, ht2, w2, k))
+      +t5 = Fl.Val.is_term(v)
+      +t4: Fl.State = Fl.State{Fl.Code.open{Fl.Atom.loc{0n}, op.loc()}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Fl.Val.nil{}}}, fs}
+      +t3: Fl.State = Fl.State{op.loc(), Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Te.con.con(v, b)}}, fs}
+      +t2: Fl.Val = Fl.Val.con{v, t}
+      +t1: Fl.State = Fl.State{Fl.Code.jump{Fl.Rt.unspill(), [Fl.Atom.loc{3n}, Fl.Atom.loc{4n}]}, Fl.Val.con{Fl.Val.con{v, b}, Fl.Val.con{t, Fl.Val.con{v, Fl.Val.con{b, Fl.Val.con{t2, Fl.Val.nil{}}}}}}, fs}
+      +hv = K1.and.l(t5, is_list(b), h)
+      +hb = K1.and.r(t5, is_list(b), h)
+      +ht2 = {K1.and.i(t5, is_list(t), hv, ht) : K1.Yes(is_list(t2))}
+      +w2 = {(%Equal.sym(Nat, Nat.add(cells(b), Nat.add(cells(t2), Fs.Frames.words(fs))), Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs))), move(Fs.Val.words(v, False{}), cells(b), cells(t), Fs.Frames.words(fs))) : R.Ever(x, _); w) : R.Ever(x, Nat.add(cells(b), Nat.add(cells(t2), Fs.Frames.words(fs))))}
+      Rk.step(p, x, n, q, unspill.at(Fl.Val.con{v, b}, t, fs), t4, {==}, Rk.ever.zero(x), Rk.step(p, x, n, q, t4, t3, {==}, Rk.ever.zero(x), Rk.step(p, x, n, q, t3, t1, (%Equal.sym(Bool, t5, True{}, hv) : {Fl.State.step.if(_, Fs.Prog.blocks(p), t3) == Fl.Step.next{t1} : Fl.Step}; {==}), Rk.ever.zero(x), Rk.step(p, x, n, q, t1, unspill.at(b, t2, fs), (%Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Fs.Prog.blocks(p), Fl.Rt.unspill()), Some{Fl.Block{Fl.Rt.unspill(), Fl.Way.run{}, 2n, Unspill()}}, unspill.found(p)) : {Fl.Step.enter(_, Fl.Way.run{}, two(b, t2), fs) == Fl.Step.next{unspill.at(b, t2, fs)} : Fl.Step}; {==}), Rk.ever.le(x, Nat.add(Nat.add(Fs.Val.words(b, False{}), Nat.add(Fs.Val.words(t2, False{}), 0n)), Fs.Frames.words(fs)), Nat.add(cells(b), Nat.add(cells(t2), Fs.Frames.words(fs))), two.le(Fs.Val.words(b, False{}), Fs.Val.words(t2, False{}), cells(b), cells(t2), Fs.Frames.words(fs), cells.le(b, hb), cells.le(t2, ht2)), w2), unspill.runs(b, p, x, n, q, fs, t2, hb, ht2, w2, k)))))
     case Fl.Val.nil{}:
       Rk.step(p, x, n, q, unspill.at(r, t, fs), joined.at(t, fs), {==}, Rk.ever.zero(x), k)
     case Fl.Val.lab{_}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
     case Fl.Val.rfl{}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
     case Fl.Val.opq{}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
     case Fl.Val.tup{_, _, _}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
     case Fl.Val.ctor{_, _}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
     case Fl.Val.nat{_}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
     case Fl.Val.u32{_}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
     case Fl.Val.word{_, _}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
     case Fl.Val.odd{_}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
     case Fl.Val.fun{_, _}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
     case Fl.Val.exp{_, _}:
-      K.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)
-
-# LEMMA: from Rt.spill on, the lists a and t come to the frames as one list. K held a cell
-# for each of their values, and the frames
-def join.runs(+a: Fl.Val, +p: Fs.Prog, +x: R.Cx, +n: Nat, +q: Nat, +fs: List<&2, Fl.Frame>, +t: Fl.Val, +h: R.True(is_list(a)), +ht: R.True(is_list(t)), +w: R.Ever(x, Nat.add(cells(a), Nat.add(cells(t), Fs.Frames.words(fs)))), k: N.Runs(p, x, n, q, joined.at(Fl.Val.append(a, t), fs))) -> N.Runs(p, x, n, q, spill.at(a, Fl.Val.nil{}, t, fs)):
-  +r = rev(a, Fl.Val.nil{})
-  +hr = {rev.list(a, Fl.Val.nil{}, h, {==}) : R.True(is_list(r))}
-  +w2 = {(%Equal.sym(Nat, Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs))), Nat.add(cells(a), Nat.add(cells(t), Fs.Frames.words(fs))), rev.cells(a, Fl.Val.nil{}, Nat.add(cells(t), Fs.Frames.words(fs)))) : R.Ever(x, _); w) : R.Ever(x, Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs))))}
-  spill.runs(a, p, x, n, q, fs, Fl.Val.nil{}, t, h, {==}, ht, w,
-    spill.end(p, x, n, q, fs, r, t, Rk.ever.le(x, Nat.add(Nat.add(Fs.Val.words(r, False{}), Nat.add(Fs.Val.words(t, False{}), 0n)), Fs.Frames.words(fs)), Nat.add(cells(r), Nat.add(cells(t), Fs.Frames.words(fs))), two.le(Fs.Val.words(r, False{}), Fs.Val.words(t, False{}), cells(r), cells(t), Fs.Frames.words(fs), cells.le(r, hr), cells.le(t, ht)), w2),
-      unspill.runs(r, p, x, n, q, fs, t, hr, ht, w2, (%Equal.sym(Fl.Val, rev(r, t), Fl.Val.append(a, t), rev.rev(a, Fl.Val.nil{}, t)) : N.Runs(p, x, n, q, joined.at(_, fs)); k))))
+      K1.ff(N.Runs(p, x, n, q, unspill.at(r, t, fs)), h)

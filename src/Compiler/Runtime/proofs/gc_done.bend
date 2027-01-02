@@ -27,34 +27,13 @@ def has.left(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +a: Nat, +k: Nat, h:
     case Con{Sp.Spot{_, _}, +rest} Inr{t}:
       Inr{has.left(rest, ps, a, k, t)}
 
-# Places
-# ------
-
-# the k words at b are among the j words from at on, which have all become others
-def part.at(+j: Nat, +lo: Nat, +hi: Nat, +at: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +b: Nat, +k: Nat, +mv: Sm.Moves(j, lo, hi, m, h, at, m, at), +e: {Nat.add(j, at) == top : Nat}, +le: Sp.Le(at, b), +hb: Sp.Le(Nat.add(k, b), top)) ->
-  Sm.Moves(k, lo, hi, m, h, b, m, b):
-  +c = Nat.sub(b, at)
-  +s = Equal.trans(Nat, Nat.add(c, at), Nat.add(at, c), b, K.add.comm(c, at), K.le.sub(at, b, le))
-  %s : Sm.Moves(k, lo, hi, m, h, _, m, _)
-  W.moves.part(j, c, k, lo, hi, m, h, at, m, at, L.le.cancel(at, Nat.add(c, k), j,
-    L.le([at, c, k, j, b, top], [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{4n}}, L.F{L.P{L.V{2n}, L.V{4n}}, L.V{5n}}, L.F{L.V{5n}, L.P{L.V{3n}, L.V{0n}}}], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{0n}, L.V{3n}}, (L.eq.le(Nat.add(c, at), b, s), (hb, (L.le.rev(top, Nat.add(j, at), e), {==}))))), mv)
-
-def place.of(+a: Nat, +k: Nat, +lo: Nat, +hi: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +at: Nat, +base: Nat, +top: Nat, +j: Nat, +ns: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +some: Sp.Le(1n, k), +fo: Sm.Spots.out(old, lo, hi, at), +ab: Sp.Le(at, base), +fit: Sp.Spots.fit(ns, base, top),
-  +mv: Sm.Moves(j, lo, hi, m, h, at, m, at), +e: {Nat.add(j, at) == top : Nat}, +c: Mk.Cell.at(a, k, m, h, ns)) -> Sm.Place(a, k, lo, hi, m, h, m, Kp.app(ns, old)):
-  match c:
-    case Inl{s}:
-      Inl{Kp.words.first(k, h, m, a, some, s)}
-    case Inr{(+b, (mark, (has, ws)))}:
-      Inr{(b, (mark, (has.left(ns, old, b, k, has), (Equal.trans(Bool, Sp.Spots.below(Kp.app(ns, old), b), Sp.Spots.below(old, b), False{}, Wr.below.app(ns, old, base, top, b, fit), Sm.out.below(old, lo, hi, at, fo, b, K.le.trans(at, base, b, ab, Wr.has.start(ns, base, top, b, k, fit, has)))), W.moves.words(k, lo, hi, m, h, b, m, b, h, a, m, b, Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(k, h, b), Hp.Mem.words(k, h, a), ws), {==},
-        part.at(j, lo, hi, at, h, m, top, b, k, mv, e, K.le.trans(at, base, b, ab, Wr.has.start(ns, base, top, b, k, fit, has)), Wr.has.end(ns, base, top, b, k, fit, has)))))))}
-
 def places.of(ps: List<&2, Sp.Spot>, +lo0: Nat, +hi0: Nat, +lo: Nat, +hi: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +at: Nat, +base: Nat, +top: Nat, +j: Nat, +ns: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, fits: Sp.Spots.fit(ps, lo0, hi0), +fo: Sm.Spots.out(old, lo, hi, at), +ab: Sp.Le(at, base),
   +fit: Sp.Spots.fit(ns, base, top), +mv: Sm.Moves(j, lo, hi, m, h, at, m, at), +e: {Nat.add(j, at) == top : Nat}, cells: Mk.Cells(ps, m, h, ns)) -> Sm.Places(ps, lo, hi, m, h, m, Kp.app(ns, old)):
   match ps fits cells:
     case Nil{} _ _:
       Unit{}
     case Con{Sp.Spot{+a, +k}, +rest} Tuple{some, Tuple{_, f}} Tuple{c, cs}:
-      (place.of(a, k, lo, hi, h, m, at, base, top, j, ns, old, some, fo, ab, fit, mv, e, c), places.of(rest, lo0, a, lo, hi, h, m, at, base, top, j, ns, old, f, fo, ab, fit, mv, e, cs))
+      ({\{Inl: s => Inl{Kp.words.first(k, h, m, a, some, s)}; \{Inr: \{Tuple: +b => \{Tuple: mark => \{Tuple: has => ws => Inr{(b, (mark, (has.left(ns, old, b, k, has), (Equal.trans(Bool, Sp.Spots.below(Kp.app(ns, old), b), Sp.Spots.below(old, b), False{}, Wr.below.app(ns, old, base, top, b, fit), Sm.out.below(old, lo, hi, at, fo, b, K.le.trans(at, base, b, ab, Wr.has.start(ns, base, top, b, k, fit, has)))), W.moves.words(k, lo, hi, m, h, b, m, b, h, a, m, b, Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(k, h, b), Hp.Mem.words(k, h, a), ws), {==}, (+c2 = Nat.sub(b, at); +s2 = Equal.trans(Nat, Nat.add(c2, at), Nat.add(at, c2), b, K.add.comm(c2, at), K.le.sub(at, b, K.le.trans(at, base, b, ab, Wr.has.start(ns, base, top, b, k, fit, has)))); %s2 : Sm.Moves(k, lo, hi, m, h, _, m, _); W.moves.part(j, c2, k, lo, hi, m, h, at, m, at, L.le.cancel(at, Nat.add(c2, k), j, L.le([at, c2, k, j, b, top], [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{4n}}, L.F{L.P{L.V{2n}, L.V{4n}}, L.V{5n}}, L.F{L.V{5n}, L.P{L.V{3n}, L.V{0n}}}], L.p.V(), L.P{L.V{0n}, L.V{3n}}, (L.eq.le(Nat.add(c2, at), b, s2), (Wr.has.end(ns, base, top, b, k, fit, has), (L.le.rev(top, Nat.add(j, at), e), {==}))))), mv)))))))}; \{}}; \{}}; \{}}; \{}}} : @+c3: Mk.Cell.at(a, k, m, h, ns) -> Sm.Place(a, k, lo, hi, m, h, m, Kp.app(ns, old))}(c), places.of(rest, lo0, a, lo, hi, h, m, at, base, top, j, ns, old, f, fo, ab, fit, mv, e, cs))
 
 # The heap
 # --------

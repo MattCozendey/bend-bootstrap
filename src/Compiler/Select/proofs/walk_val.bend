@@ -6,23 +6,22 @@
 
 import Base
 import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
+import ../../../Shared/proofs/kit.bend as K
+import ./terms.bend as Te
 
-def T(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 def Leaf(e: Fl.Val) -> Fl.Val:
   Fl.Val.ctor{Sl.Name.leaf(), Fl.Val.con{e, Fl.Val.nil{}}}
 
 def Node(x: Fl.Val, y: Fl.Val) -> Fl.Val:
-  Fl.Val.ctor{Sl.Name.node(), Fl.Val.con{x, Fl.Val.con{y, Fl.Val.nil{}}}}
+  Fl.Val.ctor{Sl.Name.node(), Te.con.con(x, y)}
 
 def Both(x: Fl.Val, y: Fl.Val) -> Fl.Val:
-  Fl.Val.ctor{Sl.Name.tuple(), Fl.Val.con{x, Fl.Val.con{y, Fl.Val.nil{}}}}
+  Fl.Val.ctor{Sl.Name.tuple(), Te.con.con(x, y)}
 
 # an array as its elements in their places
 type Tr is Data:
@@ -85,7 +84,7 @@ def Tr.all(k: Nat, +v: Fl.Val) -> Tr:
     case 1n+(+p):
       Tr.node{Tr.all(p, v), Tr.all(p, v)}
 
-def val.term(t: Tr) -> T(Fl.Val.is_term(Tr.val(t))):
+def val.term(t: Tr) -> K.Yes(Fl.Val.is_term(Tr.val(t))):
   match t:
     case Tr.leaf{_}:
       {==}
@@ -101,12 +100,5 @@ def Num(+n: Nat) -> Fl.Val:
 def Size(+k: Nat) -> Nat:
   Nt.Flat.size(k)
 
-def half.double(n: Nat) -> {Q.half(Nat.double(n)) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      Equal.cong(Nat, Nat, x => 1n+x, Q.half(Nat.double(p)), p, half.double(p))
-
 def Fits(+n: Nat) -> Data:
-  T(N.fits(32n, n))
+  K.Yes(N.fits(32n, n))

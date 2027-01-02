@@ -38,7 +38,7 @@ def Op.st(op: Nv.Op, +r: Nat, +o: Nat, s: St) -> St:
     case Nv.Op.open{+a} St{_, +env, _}:
       St.open(By.Atom.know(a, env), r, o, s)
     case Nv.Op.con{+a, +b} St{x, +env, l}:
-      St{Nat.add(x, Nat.add(Nat.add(6n, Nat.mul(2n, r)), Nat.add(By.Late(l, r, o), Nat.add(By.Atom.price(a, env, r), By.Atom.price(b, env, r))))), By.Env.with(env, [By.Know.list{By.Atom.know(a, env), By.Atom.know(b, env)}]), False{}}
+      St{Nat.add(x, Nat.add(Nat.add(6n, Nat.mul(2n, r)), Nat.add(By.Late(l, r, o), Nat.add(By.Atom.price(a, env, r), By.Atom.price(b, env, r))))), By.Env.with(env, [By.list.know(a, env, b)]), False{}}
     case Nv.Op.unpair{+a} St{x, +env, _}:
       St{Nat.add(x, Nat.add(Nat.add(58n, Nat.mul(6n, r)), Nat.mul(3n, By.Atom.price(a, env, r)))), By.Env.with(env, [By.Know.loc(r), By.Know.load(r), By.Know.load(r)]), False{}}
 
@@ -65,52 +65,11 @@ def Op.code(op: Nv.Op, d: Cd.Code) -> Cd.Code:
     case Nv.Op.unpair{a}:
       Cd.Code.unpair{a, d}
 
-def sum.two(+x: Nat, +a: Nat, +b: Nat, +c: Nat) -> {Nat.add(x, Nat.add(a, Nat.add(b, c))) == Nat.add(Nat.add(x, Nat.add(a, b)), c) : Nat}:
-  L.eq([x, a, b, c], [], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}}, {==})
-
-def sum.three(+x: Nat, +a: Nat, +l: Nat, +b: Nat, +c: Nat) -> {Nat.add(x, Nat.add(a, Nat.add(l, Nat.add(b, c)))) == Nat.add(Nat.add(x, Nat.add(a, Nat.add(l, b))), c) : Nat}:
-  L.eq([x, a, l, b, c], [], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.V{4n}}, {==})
-
-def sum.four(+x: Nat, +a: Nat, +l: Nat, +b: Nat, +d: Nat, +c: Nat) -> {Nat.add(x, Nat.add(a, Nat.add(l, Nat.add(b, Nat.add(d, c))))) == Nat.add(Nat.add(x, Nat.add(a, Nat.add(l, Nat.add(b, d)))), c) : Nat}:
-  L.eq([x, a, l, b, d, c], [], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}}}, L.V{5n}}, {==})
-
 # the bytes of a list that is not known
 def open.unknown(+y: Nat, +d: Cd.Code, +r: Nat, +o: Nat, +k: Nat, +x: Nat, +env: Env(), +l: Bool) ->
   {Nat.add(x, Nat.add(Nat.add(12n, Nat.mul(4n, r)), Nat.add(By.Late(l, r, o), Nat.add(Nat.mul(2n, y), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r), By.Know.loc(r)]), k, False{}))))) ==
     Nat.add(Nat.add(x, Nat.add(Nat.add(12n, Nat.mul(4n, r)), Nat.add(By.Late(l, r, o), Nat.mul(2n, y)))), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r), By.Know.loc(r)]), k, False{})) : Nat}:
-  sum.three(x, Nat.add(12n, Nat.mul(4n, r)), By.Late(l, r, o), Nat.mul(2n, y), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r), By.Know.loc(r)]), k, False{}))
-
-def open.cost(y: By.Know, +d: Cd.Code, +r: Nat, +o: Nat, +k: Nat, +x: Nat, +env: Env(), +l: Bool) ->
-  {Nat.add(x, By.Open.cost(y, r, o, l, u => v => m => By.Code.cost(d, r, o, By.Env.with(env, [u, v]), k, m))) == St.cost(St.open(y, r, o, St{x, env, l}), d, r, o, k) : Nat}:
-  match y:
-    case By.Know.at{+b}:
-      open.unknown(b, d, r, o, k, x, env, l)
-    case By.Know.list{_, _}:
-      {==}
-    case By.Know.lab{}:
-      open.unknown(8n, d, r, o, k, x, env, l)
-    case By.Know.nil{}:
-      open.unknown(8n, d, r, o, k, x, env, l)
-    case By.Know.imm{}:
-      open.unknown(8n, d, r, o, k, x, env, l)
-
-def op.cost(op: Nv.Op, +d: Cd.Code, +r: Nat, +o: Nat, +k: Nat, s: St) -> {St.cost(s, Op.code(op, d), r, o, k) == St.cost(Op.st(op, r, o, s), d, r, o, k) : Nat}:
-  match op s:
-    case Nv.Op.open{+a} St{+x, +env, +l}:
-      open.cost(By.Atom.know(a, env), d, r, o, k, x, env, l)
-    case Nv.Op.con{+a, +b} St{+x, +env, +l}:
-      sum.four(x, Nat.add(6n, Nat.mul(2n, r)), By.Late(l, r, o), By.Atom.price(a, env, r), By.Atom.price(b, env, r), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.list{By.Atom.know(a, env), By.Atom.know(b, env)}]), k, False{}))
-    case Nv.Op.unpair{+a} St{+x, +env, _}:
-      sum.two(x, Nat.add(58n, Nat.mul(6n, r)), Nat.mul(3n, By.Atom.price(a, env, r)), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r), By.Know.load(r), By.Know.load(r)]), k, False{}))
-
-def code.con(op: Nv.Op, +rest: List<&2, Nv.Op>, +d: Cd.Code) -> {Nv.Ops.code(Con{op, rest}, d) == Nv.Ops.code(rest, Op.code(op, d)) : Cd.Code}:
-  match op:
-    case Nv.Op.open{_}:
-      {==}
-    case Nv.Op.con{_, _}:
-      {==}
-    case Nv.Op.unpair{_}:
-      {==}
+  L.eq([x, Nat.add(12n, Nat.mul(4n, r)), By.Late(l, r, o), Nat.mul(2n, y), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r), By.Know.loc(r)]), k, False{})], [], L.P{L.V{0n}, L.P{L.V{1n}, L.p.V6()}}, L.P{L.P{L.V{0n}, L.p.V3()}, L.V{4n}}, {==})
 
 # FACT: the cost of a code that begins with the steps ops
 def ops.cost(ops: List<&2, Nv.Op>, +d: Cd.Code, +r: Nat, +o: Nat, +k: Nat, +s: St) -> {St.cost(s, Nv.Ops.code(ops, d), r, o, k) == St.cost(Ops.st(ops, r, o, s), d, r, o, k) : Nat}:
@@ -118,9 +77,10 @@ def ops.cost(ops: List<&2, Nv.Op>, +d: Cd.Code, +r: Nat, +o: Nat, +k: Nat, +s: S
     case Nil{}:
       {==}
     case Con{+op, +rest}:
-      %Equal.sym(Cd.Code, Nv.Ops.code(ops, d), Nv.Ops.code(rest, Op.code(op, d)), code.con(op, rest, d)) : {St.cost(s, _, r, o, k) == St.cost(Op.st(op, r, o, Ops.st(rest, r, o, s)), d, r, o, k) : Nat}
-      Equal.trans(Nat, St.cost(s, Nv.Ops.code(rest, Op.code(op, d)), r, o, k), St.cost(Ops.st(rest, r, o, s), Op.code(op, d), r, o, k), St.cost(Op.st(op, r, o, Ops.st(rest, r, o, s)), d, r, o, k),
-        ops.cost(rest, Op.code(op, d), r, o, k, s), op.cost(op, d, r, o, k, Ops.st(rest, r, o, s)))
+      +t2 = Ops.st(rest, r, o, s)
+      %Equal.sym(Cd.Code, Nv.Ops.code(ops, d), Nv.Ops.code(rest, Op.code(op, d)), {\{Nv.Op.open: _ => {==}; \{Nv.Op.con: _ => _ => {==}; \{Nv.Op.unpair: _ => {==}; \{}}}} : @op3: Nv.Op -> {Nv.Ops.code(Con{op3, rest}, d) == Nv.Ops.code(rest, Op.code(op3, d)) : Cd.Code}}(op)) : {St.cost(s, _, r, o, k) == St.cost(Op.st(op, r, o, t2), d, r, o, k) : Nat}
+      Equal.trans(Nat, St.cost(s, Nv.Ops.code(rest, Op.code(op, d)), r, o, k), St.cost(t2, Op.code(op, d), r, o, k), St.cost(Op.st(op, r, o, t2), d, r, o, k),
+        ops.cost(rest, Op.code(op, d), r, o, k, s), {\{Nv.Op.open: a => \{St: +x => +env => +l => (+t1 = open.unknown(8n, d, r, o, k, x, env, l); {\{By.Know.at: b2 => open.unknown(b2, d, r, o, k, x, env, l); \{By.Know.list: _ => _ => {==}; \{By.Know.lab: t1; \{By.Know.nil: t1; \{By.Know.imm: t1; \{}}}}}} : @y2: By.Know -> {Nat.add(x, By.Open.cost(y2, r, o, l, u => v => m => By.Code.cost(d, r, o, By.Env.with(env, [u, v]), k, m))) == St.cost(St.open(y2, r, o, St{x, env, l}), d, r, o, k) : Nat}}(By.Atom.know(a, env))); \{}}; \{Nv.Op.con: +a => +b => \{St: x => +env => l => L.eq([x, Nat.add(6n, Nat.mul(2n, r)), By.Late(l, r, o), By.Atom.price(a, env, r), By.Atom.price(b, env, r), By.Code.cost(d, r, o, By.Env.with(env, [By.list.know(a, env, b)]), k, False{})], [], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.p.V2()}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.p.V6()}}, L.V{5n}}, {==}); \{}}; \{Nv.Op.unpair: a => \{St: x => +env => _ => L.eq([x, Nat.add(58n, Nat.mul(6n, r)), Nat.mul(3n, By.Atom.price(a, env, r)), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r), By.Know.load(r), By.Know.load(r)]), k, False{})], [], L.P{L.V{0n}, L.p.V3()}, L.P{L.p.V(), L.V{3n}}, {==}); \{}}; \{}}}} : @op2: Nv.Op -> @s2: St -> {St.cost(s2, Op.code(op2, d), r, o, k) == St.cost(Op.st(op2, r, o, s2), d, r, o, k) : Nat}}(op, t2))
 
 # Values of an environment
 # ------------------------
@@ -133,16 +93,18 @@ def with.with(env: Env(), +xs: Env(), +ys: Env()) -> {with(with(env, xs), ys) ==
     case Nil{}:
       {==}
     case Con{+x, +rest}:
-      Equal.cong(Env(), Env(), t => Con{x, t}, with(with(rest, xs), ys), with(rest, with(xs, ys)), with.with(rest, xs, ys))
+      %with.with(rest, xs, ys) : {Con{x, with(with(rest, xs), ys)} == Con{x, _} : Env()}
+      {==}
 
 def size.with(env: Env(), +xs: Env()) -> {size(with(env, xs)) == Nat.add(size(env), size(xs)) : Nat}:
   match env:
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, size(with(rest, xs)), Nat.add(size(rest), size(xs)), size.with(rest, xs))
+      %size.with(rest, xs) : {1n+size(with(rest, xs)) == 1n+_ : Nat}
+      {==}
 
-def get.old(env: Env(), +more: Env(), i: Nat, h: {Nat.is_lt(i, size(env)) == True{} : Bool}) -> {List.get(&2, By.Know, with(env, more), i) == List.get(&2, By.Know, env, i) : Maybe<&2, By.Know>}:
+def get.old(env: Env(), +more: Env(), i: Nat, h: K.Yes(Nat.is_lt(i, size(env)))) -> {List.get(&2, By.Know, with(env, more), i) == List.get(&2, By.Know, env, i) : Maybe<&2, By.Know>}:
   match env i:
     case Nil{} 0n:
       K.ff({List.get(&2, By.Know, more, 0n) == None{} : Maybe<&2, By.Know>}, h)
@@ -169,10 +131,11 @@ def get.next(env: Env(), +u: By.Know, +v: By.Know, +more: Env()) -> {List.get(&2
       get.next(rest, u, v, more)
 
 # FACT: an atom that env has is the same with more values
-def know.old(a: Cd.Atom, +env: Env(), +more: Env(), h: {Ws.Atom.is_old(a, size(env)) == True{} : Bool}) -> {By.Atom.know(a, with(env, more)) == By.Atom.know(a, env) : By.Know}:
+def know.old(a: Cd.Atom, +env: Env(), +more: Env(), h: K.Yes(Ws.Atom.is_old(a, size(env)))) -> {By.Atom.know(a, with(env, more)) == By.Atom.know(a, env) : By.Know}:
   match a:
     case Cd.Atom.loc{+i}:
-      Equal.cong(Maybe<&2, By.Know>, By.Know, m => By.Know.or(m), List.get(&2, By.Know, with(env, more), i), List.get(&2, By.Know, env, i), get.old(env, more, i, h))
+      %get.old(env, more, i, h) : {By.Know.or(List.get(&2, By.Know, with(env, more), i)) == By.Know.or(_) : By.Know}
+      {==}
     case Cd.Atom.lab{_}:
       {==}
     case Cd.Atom.rfl{}:
@@ -189,11 +152,13 @@ def know.old(a: Cd.Atom, +env: Env(), +more: Env(), h: {Ws.Atom.is_old(a, size(e
 # FACT: the new values
 def know.here(+env: Env(), +u: By.Know, +more: Env(), +n: Nat, e: {size(env) == n : Nat}) -> {By.Atom.know(Cd.Atom.loc{n}, with(env, Con{u, more})) == u : By.Know}:
   %e : {By.Atom.know(Cd.Atom.loc{_}, with(env, Con{u, more})) == u : By.Know}
-  Equal.cong(Maybe<&2, By.Know>, By.Know, m => By.Know.or(m), List.get(&2, By.Know, with(env, Con{u, more}), size(env)), Some{u}, get.here(env, u, more))
+  %get.here(env, u, more) : {By.Know.or(List.get(&2, By.Know, with(env, Con{u, more}), size(env))) == By.Know.or(_) : By.Know}
+  {==}
 
 def know.next(+env: Env(), +u: By.Know, +v: By.Know, +more: Env(), +n: Nat, e: {size(env) == n : Nat}) -> {By.Atom.know(Cd.Atom.loc{1n+n}, with(env, Con{u, Con{v, more}})) == v : By.Know}:
   %e : {By.Atom.know(Cd.Atom.loc{1n+_}, with(env, Con{u, Con{v, more}})) == v : By.Know}
-  Equal.cong(Maybe<&2, By.Know>, By.Know, m => By.Know.or(m), List.get(&2, By.Know, with(env, Con{u, Con{v, more}}), 1n+size(env)), Some{v}, get.next(env, u, v, more))
+  %get.next(env, u, v, more) : {By.Know.or(List.get(&2, By.Know, with(env, Con{u, Con{v, more}}), 1n+size(env))) == By.Know.or(_) : By.Know}
+  {==}
 
 # the value j places after env
 def get.at(env: Env(), +xs: Env(), +j: Nat) -> {List.get(&2, By.Know, with(env, xs), Nat.add(j, size(env))) == List.get(&2, By.Know, xs, j) : Maybe<&2, By.Know>}:
@@ -207,4 +172,5 @@ def get.at(env: Env(), +xs: Env(), +j: Nat) -> {List.get(&2, By.Know, with(env, 
 
 def know.at(+env: Env(), +xs: Env(), +j: Nat, +n: Nat, e: {size(env) == n : Nat}) -> {By.Atom.know(Cd.Atom.loc{Nat.add(j, n)}, with(env, xs)) == By.Know.or(List.get(&2, By.Know, xs, j)) : By.Know}:
   %e : {By.Atom.know(Cd.Atom.loc{Nat.add(j, _)}, with(env, xs)) == By.Know.or(List.get(&2, By.Know, xs, j)) : By.Know}
-  Equal.cong(Maybe<&2, By.Know>, By.Know, m => By.Know.or(m), List.get(&2, By.Know, with(env, xs), Nat.add(j, size(env))), List.get(&2, By.Know, xs, j), get.at(env, xs, j))
+  %get.at(env, xs, j) : {By.Know.or(List.get(&2, By.Know, with(env, xs), Nat.add(j, size(env)))) == By.Know.or(_) : By.Know}
+  {==}

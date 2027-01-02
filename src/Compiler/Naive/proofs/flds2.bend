@@ -8,7 +8,6 @@ import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
-import ./kit.bend as K
 import ./nodes3.bend as N3
 import ./ghost.bend as Gh
 import ./ghost2.bend as G2
@@ -19,63 +18,20 @@ import ./kwt.bend as Kt
 import ../../Names/proof.bend as Rn
 import ./kwj.bend as Kj
 import ./flds.bend as Fl
-
-def eq.ff(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +ek: {Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, e: {Sd.Name.is_eq(j, Cd.Name.unit()) == False{} : Bool}) -> {Sd.Name.is_eq(j, k) == False{} : Bool}:
-  %Equal.sym(List<&2, Word(8n)>, k, Cd.Name.unit(), Rn.name.eq(k, Cd.Name.unit(), ek)) : {Sd.Name.is_eq(j, _) == False{} : Bool}
-  e
-
-def nf.mat(+sg: Nm.Trie<Nv.Sig>, +tree: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Term, +e: List<&2, Bk.Term>, +t: Bool, +q: Bk.Quan, +x: Gh.G, +ys: List<&2, El.Arg>, v: G2.LV<sg, x>,
-  +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(tree, t, q, x, ds), +ek: {Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, +ef: {Cd.Val.fields(0n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}) ->
-  Fl.NF(tree, ds, Bk.Term.Mat{k, h, Bk.Term.Efq{}}, e, q, Gh.tm(x), ys):
-  match v:
-    case G2.LV.no{+ht, _}:
-      Ev.mat.no(tree, ds, k, h, Bk.Term.Efq{}, e, q, Gh.tm(x), ys, Kj.and.no(El.Quan.live(q), G2.isL(Gh.tm(x)), El.Quan.live(q), ht, {==}), Kt.vx.of(tree, t, q, x, ds, hx))
-    case G2.LV.lab{+j, +g}:
-      +xl = {Bk.Term.Lab{j} : Bk.Term}
-      +l = {Bk.Term.Mat{k, h, Bk.Term.Efq{}} : Bk.Term}
-      +vx = {(%Equal.sym(Gh.G, Gh.G.lab{j}, x, g) : Ev.Vx(tree, ds, q, Gh.tm(_)); Kt.vx.of(tree, t, q, x, ds, hx) : Ev.Vx(tree, ds, q, Gh.tm(x))) : Ev.Vx(tree, ds, q, Gh.tm(Gh.G.lab{j}))}
-      +el = {(%Equal.sym(Gh.G, Gh.G.lab{j}, x, g) : {Cd.Val.fields(0n, Gh.val(sg, _)) == None{} : Maybe<&2, Cd.Val>}; ef : {Cd.Val.fields(0n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}) : {Cd.Val.fields(0n, Gh.val(sg, Gh.G.lab{j})) == None{} : Maybe<&2, Cd.Val>}}
-      %g : Fl.NF(tree, ds, Bk.Term.Mat{k, h, Bk.Term.Efq{}}, e, q, Gh.tm(_), ys)
-      Fl.en.es(tree, ds, El.Term.spine(Con{El.Arg{q, xl}, ys}, El.Term.subst(l, e, 0n)), W.WP(l, e, Con{El.Arg{q, xl}, ys}),
-        El.Term.spine(Con{El.Arg{q, xl}, ys}, El.Term.subst(Bk.Term.Efq{}, e, 0n)), W.WP(Bk.Term.Efq{}, e, Con{El.Arg{q, xl}, ys}),
-        Ev.mat.miss(tree, ds, k, h, Bk.Term.Efq{}, e, q, j, ys, Pd.live.of(q, hq), eq.ff(j, k, ek, Fl.fe.none(Sd.Name.is_eq(j, Cd.Name.unit()), el)), vx),
-        Ev.efq.no(tree, ds, e, q, xl, ys, vx))
-
-def nofld.prj(+sg: Nm.Trie<Nv.Sig>, +tree: Bool, +ds: List<&2, Bk.Def>, +p: Bk.Quan, +b: Bk.Term, +e: List<&2, Bk.Term>, +t: Bool, +q: Bk.Quan, +x: Gh.G, +ys: List<&2, El.Arg>, +n: Nat,
-  +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(tree, t, q, x, ds), +ef: {Cd.Val.fields(n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>},
-  l: Sigma<&2, &2, Nat, k => K.P2({Cd.Quan.is_dead(p) == False{} : Bool}, K.P2({Nv.Mat.fields(b) == Some{k} : Maybe<&2, Nat>}, {1n+k == n : Nat}))>,
-  f: @+k: Nat -> @+a: Gh.G -> @+c: Gh.G -> @+hi: Pd.IOk(tree, t, q, c, ds) -> @+hk: {Cd.Val.fields(k, Gh.val(sg, c)) == None{} : Maybe<&2, Cd.Val>} -> @+hb: {Nv.Mat.fields(b) == Some{k} : Maybe<&2, Nat>} ->
-    Fl.NF(tree, ds, b, Con{Gh.tm(a), e}, q, Gh.tm(c), ys)) ->
-  Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Lam{p, b}}, e, q, Gh.tm(x), ys):
-  (+hv, +hw) = hx
-  (+k, hp, +hb, hn) = l
-  Fl.nf.prj(sg, tree, ds, p, b, e, t, q, x, ys, n, k, G2.tv(x, sg, ds, hw), hq, (hv, hw), hp, hn, ef, a => c => hi => hk => f(k, a, c, hi, hk, hb))
-
-def nofld.mat.go(+m: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tree: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Term, +e: List<&2, Bk.Term>, +t: Bool, +q: Bk.Quan, +x: Gh.G, +ys: List<&2, El.Arg>, -n: Nat,
-  +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(tree, t, q, x, ds), +ef: {Cd.Val.fields(n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>},
-  l: K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat}))) ->
-  Fl.NF(tree, ds, Bk.Term.Mat{k, h, m}, e, q, Gh.tm(x), ys):
-  (+hv, +hw) = hx
-  (hm, ek, hn) = l
-  %hm : Fl.NF(tree, ds, Bk.Term.Mat{k, h, _}, e, q, Gh.tm(x), ys)
-  nf.mat(sg, tree, ds, k, h, e, t, q, x, ys, G2.lv(x, sg, ds, hw), hq, (hv, hw), ek,
-    (%Equal.sym(Nat, 0n, n, hn) : {Cd.Val.fields(_, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}; ef : {Cd.Val.fields(n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}))
-
-def nofld.mat(+m: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tree: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Term, +e: List<&2, Bk.Term>, +t: Bool, +q: Bk.Quan, +x: Gh.G, +ys: List<&2, El.Arg>, +n: Nat,
-  +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(tree, t, q, x, ds), +ef: {Cd.Val.fields(n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}, en: {Nv.Mat.fields(Bk.Term.Mat{k, h, m}) == Some{n} : Maybe<&2, Nat>}) ->
-  Fl.NF(tree, ds, Bk.Term.Mat{k, h, m}, e, q, Gh.tm(x), ys):
-  nofld.mat.go(m, sg, tree, ds, k, h, e, t, q, x, ys, n, hq, hx, ef, Fl.fl.mat(m, k, h, n, en))
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
 # x is not the n fields that h takes first
 def nofld(h: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tree: Bool, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +t: Bool, +q: Bk.Quan, +x: Gh.G, +ys: List<&2, El.Arg>, +n: Nat,
-  +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hx: Pd.IOk(tree, t, q, x, ds), +en: {Nv.Mat.fields(h) == Some{n} : Maybe<&2, Nat>}, +ef: {Cd.Val.fields(n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}) ->
+  +hq: K1.No(Cd.Quan.is_dead(q)), +hx: Pd.IOk(tree, t, q, x, ds), +en: {Nv.Mat.fields(h) == Some{n} : Maybe<&2, Nat>}, +ef: {Cd.Val.fields(n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}) ->
   Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys):
   match h:
     case Bk.Term.Prj{Bk.Term.Lam{+p, +b}}:
-      nofld.prj(sg, tree, ds, p, b, e, t, q, x, ys, n, hq, hx, ef, Fl.fl.lam(Cd.Quan.is_dead(p), Nv.Mat.fields(b), n, en),
-        k => a => c => hi => hk => hb => nofld(b, sg, tree, ds, Con{Gh.tm(a), e}, t, q, c, ys, k, hq, hi, hb, hk))
+      {\{Tuple: hv => +hw => \{Tuple: +k2 => \{Tuple: hp => \{Tuple: hb2 => hn => Fl.nf.prj(sg, tree, ds, p, b, e, t, q, x, ys, n, k2, G2.tv(x, sg, ds, hw), hq, (hv, hw), hp, hn, ef, a2 => c2 => hi2 => hk2 => nofld(b, sg, tree, ds, Con{Gh.tm(a2), e}, t, q, c2, ys, k2, hq, hi2, hb2, hk2)); \{}}; \{}}; \{}}; \{}} : @+hx2: Pd.IOk(tree, t, q, x, ds) -> @l2: Sigma<&2, &2, Nat, k3 => K1.P2(K1.No(Cd.Quan.is_dead(p)), K1.P2({Nv.Mat.fields(b) == Some{k3} : Maybe<&2, Nat>}, {1n+k3 == n : Nat}))> -> Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Lam{p, b}}, e, q, Gh.tm(x), ys)}(hx, Fl.fl.lam(Cd.Quan.is_dead(p), Nv.Mat.fields(b), n, en))
     case Bk.Term.Mat{+k, +h1, +m}:
-      nofld.mat(m, sg, tree, ds, k, h1, e, t, q, x, ys, n, hq, hx, ef, en)
+      +t1: Bk.Term = Bk.Term.Mat{k, h1, Bk.Term.Efq{}}
+      {\{Tuple: +hv2 => +hw2 => \{Tuple: hm => \{Tuple: ek => hn2 => (%hm : Fl.NF(tree, ds, Bk.Term.Mat{k, h1, _}, e, q, Gh.tm(x), ys); {\{G2.LV.no: ht => _ => Ev.mat.no(tree, ds, k, h1, Bk.Term.Efq{}, e, q, Gh.tm(x), ys, Kj.and.no(El.Quan.live(q), G2.isL(Gh.tm(x)), El.Quan.live(q), ht, {==}), Kt.vx.of(tree, t, q, x, ds, (hv2, hw2))); \{G2.LV.lab: +j => +g => (+xl = {Bk.Term.Lab{j} : Bk.Term}; +l22 = {t1 : Bk.Term}; +vx = {(%Equal.sym(Gh.G, Gh.G.lab{j}, x, g) : Ev.Vx(tree, ds, q, Gh.tm(_)); Kt.vx.of(tree, t, q, x, ds, (hv2, hw2)) : Ev.Vx(tree, ds, q, Gh.tm(x))) : Ev.Vx(tree, ds, q, Gh.tm(Gh.G.lab{j}))}; +el = {(%Equal.sym(Gh.G, Gh.G.lab{j}, x, g) : {Cd.Val.fields(0n, Gh.val(sg, _)) == None{} : Maybe<&2, Cd.Val>}; (%Equal.sym(Nat, 0n, n, hn2) : {Cd.Val.fields(_, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}; ef : {Cd.Val.fields(n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}) : {Cd.Val.fields(0n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}) : {Cd.Val.fields(0n, Gh.val(sg, Gh.G.lab{j})) == None{} : Maybe<&2, Cd.Val>}}; %g : Fl.NF(tree, ds, t1, e, q, Gh.tm(_), ys); Fl.en.es(tree, ds, El.Term.spine(Con{El.Arg{q, xl}, ys}, El.Term.subst(l22, e, 0n)), W.WP(l22, e, Con{El.Arg{q, xl}, ys}), El.Term.spine(Con{El.Arg{q, xl}, ys}, El.Term.subst(Bk.Term.Efq{}, e, 0n)), W.WP(Bk.Term.Efq{}, e, Con{El.Arg{q, xl}, ys}), Ev.mat.miss(tree, ds, k, h1, Bk.Term.Efq{}, e, q, j, ys, Pd.live.of(q, hq), (%Equal.sym(List<&2, Word(8n)>, k, Cd.Name.unit(), Rn.name.eq(k, Cd.Name.unit(), ek)) : K1.No(Sd.Name.is_eq(j, _)); Fl.fe.none(Te.is_eq.unit(j), el)), vx), Ev.efq.no(tree, ds, e, q, xl, ys, vx))); \{}}} : @v2: G2.LV<sg, x> -> Fl.NF(tree, ds, t1, e, q, Gh.tm(x), ys)}(G2.lv(x, sg, ds, hw2))); \{}}; \{}}; \{}} : @+hx22: Pd.IOk(tree, t, q, x, ds) -> @l3: K1.P2({Bk.Term.Efq{} == m : Bk.Term}, K1.P2(K1.Yes(Te.is_eq.unit(k)), {0n == n : Nat})) -> Fl.NF(tree, ds, Bk.Term.Mat{k, h1, m}, e, q, Gh.tm(x), ys)}(hx, Fl.fl.mat(m, k, h1, n, en))
     case Bk.Term.Var{+z0}:
       Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Ref{+z0}:
@@ -155,46 +111,10 @@ type FV<-sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, -tree: Bool, -t: Bool, -n: 
     et: {Pd.bt(fs) == Gh.tm(x) : Bk.Term}, hf: Pd.FOk(fs, tree, t, ds)}
   FV.no{e: {Cd.Val.fields(n, Gh.val(sg, x)) == None{} : Maybe<&2, Cd.Val>}}
 
-def fv.lab(ok: Bool, +j: List<&2, Word(8n)>, -sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, -tree: Bool, -t: Bool, +e: {Sd.Name.is_eq(j, Cd.Name.unit()) == ok : Bool}) -> FV<sg, ds, tree, t, 0n, Gh.G.lab{j}>:
-  match ok:
-    case True{}:
-      FV.ok{Nil{}, {==}, (%Equal.sym(Bool, Sd.Name.is_eq(j, Cd.Name.unit()), ok, e) : {Cd.Val.fields.end(_) == Some{Cd.Val.nil{}} : Maybe<&2, Cd.Val>}; {==}),
-        Equal.cong(List<&2, Word(8n)>, Bk.Term, k => Bk.Term.Lab{k}, Cd.Name.unit(), j, Equal.sym(List<&2, Word(8n)>, j, Cd.Name.unit(), Rn.name.eq(j, Cd.Name.unit(), e))), {==}}
-    case False{}:
-      FV.no{(%Equal.sym(Bool, Sd.Name.is_eq(j, Cd.Name.unit()), ok, e) : {Cd.Val.fields.end(_) == None{} : Maybe<&2, Cd.Val>}; {==})}
-
-def con.none(d: Bool, -a: Cd.Val) -> {Cd.Val.fields.con(d, a, None{}) == None{} : Maybe<&2, Cd.Val>}:
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def fv.tup(d: Bool, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +tree: Bool, +t: Bool, -p: Nat, +r: Bk.Quan, +a: Gh.G, +c: Gh.G, +ed: {Cd.Quan.is_dead(r) == d : Bool}, hi: Pd.IOk(tree, t, El.Quan.fld(r, Bk.Quan.Q1{}), a, ds), v: FV<sg, ds, tree, t, p, c>) ->
-  FV<sg, ds, tree, t, 1n+p, Gh.G.tup{r, a, c}>:
-  match d v:
-    case True{} _:
-      FV.no{(%Equal.sym(Bool, Cd.Quan.is_dead(r), d, ed) : {Cd.Val.fields.con(_, Gh.val(sg, a), Cd.Val.fields(p, Gh.val(sg, c))) == None{} : Maybe<&2, Cd.Val>}; {==})}
-    case False{} FV.no{+e}:
-      FV.no{(%Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(p, Gh.val(sg, c)), None{}, e) : {Cd.Val.fields.con(Cd.Quan.is_dead(r), Gh.val(sg, a), _) == None{} : Maybe<&2, Cd.Val>}; con.none(Cd.Quan.is_dead(r), Gh.val(sg, a)))}
-    case False{} FV.ok{+fs, el, +ev, +et, hf}:
-      +w = N3.fds(Pd.fvs(sg, fs), Cd.Val.nil{})
-      FV.ok{Con{Pd.FI{r, a}, fs}, Equal.cong(Nat, Nat, n => 1n+n, Pd.flen(fs), p, el),
-        (%Equal.sym(Bool, Cd.Quan.is_dead(r), d, ed) : {Cd.Val.fields.con(_, Gh.val(sg, a), Cd.Val.fields(Pd.flen(fs), Gh.val(sg, c))) == Some{Cd.Val.con{Gh.val(sg, a), w}} : Maybe<&2, Cd.Val>};
-          (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(Pd.flen(fs), Gh.val(sg, c)), Some{w}, ev) : {Cd.Val.fields.con(d, Gh.val(sg, a), _) == Some{Cd.Val.con{Gh.val(sg, a), w}} : Maybe<&2, Cd.Val>}; {==}
-            : {Cd.Val.fields.con(d, Gh.val(sg, a), Cd.Val.fields(Pd.flen(fs), Gh.val(sg, c))) == Some{Cd.Val.con{Gh.val(sg, a), w}} : Maybe<&2, Cd.Val>})),
-        Equal.cong(Bk.Term, Bk.Term, u => Bk.Term.Tup{r, Gh.tm(a), u}, Pd.bt(fs), Gh.tm(c), et),
-        (ed, Kt.iok.q1(tree, t, El.Quan.fld(r, Bk.Quan.Q1{}), a, ds, Kj.fld.live(r, Bk.Quan.Q1{}, {==}, ed), hi), hf)}
-
-def fv.go(+sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +tree: Bool, +t: Bool, -p: Nat, +r: Bk.Quan, +a: Gh.G, +c: Gh.G, h: K.P2(Pd.IOk(tree, t, El.Quan.fld(r, Bk.Quan.Q1{}), a, ds), Pd.IOk(tree, t, Bk.Quan.Q1{}, c, ds)),
-  f: @+hc: Pd.IOk(tree, t, Bk.Quan.Q1{}, c, ds) -> FV<sg, ds, tree, t, p, c>) -> FV<sg, ds, tree, t, 1n+p, Gh.G.tup{r, a, c}>:
-  (h1, +h2) = h
-  fv.tup(Cd.Quan.is_dead(r), sg, ds, tree, t, p, r, a, c, {==}, h1, f(h2))
-
 def fv(n: Nat, x: Gh.G, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +tree: Bool, +t: Bool, +h: Pd.IOk(tree, t, Bk.Quan.Q1{}, x, ds)) -> FV<sg, ds, tree, t, n, x>:
   match n x:
     case 0n Gh.G.lab{+j}:
-      fv.lab(Sd.Name.is_eq(j, Cd.Name.unit()), j, sg, ds, tree, t, {==})
+      By.bool.of(Te.is_eq.unit(j), ok => FV<sg, ds, tree, t, 0n, Gh.G.lab{j}>, +e => FV.ok{Nil{}, {==}, (%Equal.sym(Bool, Te.is_eq.unit(j), True{}, e) : {Cd.Val.fields.end(_) == Some{Cd.Val.nil{}} : Maybe<&2, Cd.Val>}; {==}), (%Equal.sym(List<&2, Word(8n)>, j, Cd.Name.unit(), Rn.name.eq(j, Cd.Name.unit(), e)) : {Bk.Term.Lab{Cd.Name.unit()} == Bk.Term.Lab{_} : Bk.Term}; {==}), {==}}, e => FV.no{(%Equal.sym(Bool, Te.is_eq.unit(j), False{}, e) : {Cd.Val.fields.end(_) == None{} : Maybe<&2, Cd.Val>}; {==})})
     case 0n Gh.G.rfl{}:
       FV.no{{==}}
     case 0n Gh.G.opq{_}:
@@ -218,7 +138,8 @@ def fv(n: Nat, x: Gh.G, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +tree: Bool
     case 0n Gh.G.arg{_, _, _}:
       FV.no{{==}}
     case 1n+p Gh.G.tup{+r, +a, +c}:
-      fv.go(sg, ds, tree, t, p, r, a, c, Fl.nf.ok(tree, t, Bk.Quan.Q1{}, r, a, c, ds, {==}, h), hc => fv(p, c, sg, ds, tree, t, hc))
+      +t2 = Cd.Quan.is_dead(r)
+      {\{Tuple: h1 => h2 => {\{True: ed2 => _ => FV.no{(%Equal.sym(Bool, t2, True{}, ed2) : {Cd.Val.fields.con(_, Gh.val(sg, a), Cd.Val.fields(p, Gh.val(sg, c))) == None{} : Maybe<&2, Cd.Val>}; {==})}; \{False: +ed2 => \{FV.no: e2 => FV.no{(%Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(p, Gh.val(sg, c)), None{}, e2) : {Cd.Val.fields.con(t2, Gh.val(sg, a), _) == None{} : Maybe<&2, Cd.Val>}; By.bool(t2, d2 => {Cd.Val.fields.con(d2, Gh.val(sg, a), None{}) == None{} : Maybe<&2, Cd.Val>}, {==}, {==}))}; \{FV.ok: +fs => el => ev => et => hf => (-t1 = Cd.Val.fields(Pd.flen(fs), Gh.val(sg, c)); (+w = N3.fds(Pd.fvs(sg, fs), Cd.Val.nil{}); -t3: Cd.Val = Cd.Val.con{Gh.val(sg, a), w}; FV.ok{Con{Pd.FI{r, a}, fs}, (%el : {1n+Pd.flen(fs) == 1n+_ : Nat}; {==}), (%Equal.sym(Bool, t2, False{}, ed2) : {Cd.Val.fields.con(_, Gh.val(sg, a), t1) == Some{t3} : Maybe<&2, Cd.Val>}; (%Equal.sym(Maybe<&2, Cd.Val>, t1, Some{w}, ev) : {Cd.Val.fields.con(False{}, Gh.val(sg, a), _) == Some{t3} : Maybe<&2, Cd.Val>}; {==} : {Cd.Val.fields.con(False{}, Gh.val(sg, a), t1) == Some{t3} : Maybe<&2, Cd.Val>})), Equal.cong(Bk.Term, Bk.Term, u => Bk.Term.Tup{r, Gh.tm(a), u}, Pd.bt(fs), Gh.tm(c), et), (ed2, Kt.iok.q1(tree, t, El.Quan.fld(r, Bk.Quan.Q1{}), a, ds, Kj.fld.live(r, Bk.Quan.Q1{}, {==}, ed2), h1), hf)})); \{}}}; \{}}} : @d3: Bool -> @+ed2: {t2 == d3 : Bool} -> @v2: FV<sg, ds, tree, t, p, c> -> FV<sg, ds, tree, t, 1n+p, Gh.G.tup{r, a, c}>}(t2, {==}, fv(p, c, sg, ds, tree, t, h2)); \{}} : @h3: K1.P2(Pd.IOk(tree, t, El.Quan.fld(r, Bk.Quan.Q1{}), a, ds), Pd.IOk(tree, t, Bk.Quan.Q1{}, c, ds)) -> FV<sg, ds, tree, t, 1n+p, Gh.G.tup{r, a, c}>}(Fl.nf.ok(tree, t, Bk.Quan.Q1{}, r, a, c, ds, {==}, h))
     case 1n+p Gh.G.lab{_}:
       FV.no{{==}}
     case 1n+p Gh.G.rfl{}:

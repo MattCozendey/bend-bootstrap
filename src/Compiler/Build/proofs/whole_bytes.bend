@@ -24,8 +24,10 @@ def Term.whole(t: Bk.Term) -> Bk.Term:
 def of.all(v: Cd.Val) -> {Sp.Term.of(W.Val.all(v)) == Term.whole(Sp.Term.of(v)) : Bk.Term}:
   match v:
     case Cd.Val.tup{+q, +a, +b}:
-      %Equal.sym(Bk.Term, Sp.Term.of(W.Val.all(a)), Term.whole(Sp.Term.of(a)), of.all(a)) : {Bk.Term.Tup{Cd.Quan.whole(q), _, Sp.Term.of(W.Val.all(b))} == Bk.Term.Tup{Cd.Quan.whole(q), Term.whole(Sp.Term.of(a)), Term.whole(Sp.Term.of(b))} : Bk.Term}
-      %Equal.sym(Bk.Term, Sp.Term.of(W.Val.all(b)), Term.whole(Sp.Term.of(b)), of.all(b)) : {Bk.Term.Tup{Cd.Quan.whole(q), Term.whole(Sp.Term.of(a)), _} == Bk.Term.Tup{Cd.Quan.whole(q), Term.whole(Sp.Term.of(a)), Term.whole(Sp.Term.of(b))} : Bk.Term}
+      -t1 = Term.whole(Sp.Term.of(a))
+      -t2: Bk.Term = Bk.Term.Tup{Cd.Quan.whole(q), t1, Term.whole(Sp.Term.of(b))}
+      %Equal.sym(Bk.Term, Sp.Term.of(W.Val.all(a)), t1, of.all(a)) : {Bk.Term.Tup{Cd.Quan.whole(q), _, Sp.Term.of(W.Val.all(b))} == t2 : Bk.Term}
+      %Equal.sym(Bk.Term, Sp.Term.of(W.Val.all(b)), Term.whole(Sp.Term.of(b)), of.all(b)) : {Bk.Term.Tup{Cd.Quan.whole(q), t1, _} == t2 : Bk.Term}
       {==}
     case Cd.Val.lab{_}:
       {==}

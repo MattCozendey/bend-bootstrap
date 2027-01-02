@@ -16,6 +16,7 @@ import ./parts.bend as P
 import ./solve.bend as Q
 import ./types.bend as Ty
 import ./firsts.bend as F
+import ../../Shared/shared.bend as Sd
 
 # The kernel's book
 # =================
@@ -835,7 +836,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         +V : Maybe<&2, T.Term> = P.Typed.has(t, s)
         +said : Bool <- S.C.said
         # the variable of a - let is dead in f: it stays one
-        S.C.if(P.Res, Bool.and(Bool.not(T.Quan.is_none(q)), Bool.or(C.U32s.has(inl, j), Bool.and(said, P.Typed.is_alias(t)))), u => Emit.go(p, Job.inline{q, Bool.and(said, Sc.Typed.w(t)), Sc.Typed.x(t), V, v, bs, j, live, inl, z}, s),
+        S.C.if(P.Res, Bool.and(Bool.not(T.Quan.is_none(q)), Bool.or(Sd.U32s.has(inl, j), Bool.and(said, P.Typed.is_alias(t)))), u => Emit.go(p, Job.inline{q, Bool.and(said, Sc.Typed.w(t)), Sc.Typed.x(t), V, v, bs, j, live, inl, z}, s),
           u => do S.C<P.Res>:
             +at : Sc.Scope = Sc.Scope.below(s, z)
             o : Kr.Ker <- P.got(Emit.go(p, Job.term{v, Kr.Quan.runs(live, q)}, at))
@@ -1267,7 +1268,7 @@ def Term.lower_opt(m: Maybe<&2, T.Term>) -> S.C(Maybe<&2, T.Term>):
       S.C.pure(Maybe<&2, T.Term>, m)
 
 def Const.key(+j: U32, A: T.Term, m: Maybe<&2, T.Term>) -> X.Bytes:
-  Ky.tag(7, Ky.num(j, Ky.Term.key(A, Ky.Term.key(Maybe.default(&2, T.Term, m, T.Nul{}), Nil{}))))
+  Sd.Byte.put(7, Sd.Byte.put4(j, Ky.Term.key(A, Ky.Term.key(Maybe.default(&2, T.Term, m, T.Nul{}), Nil{}))))
 
 def Term.typed_opt(m: Maybe<&2, T.Term>, A: T.Term) -> Maybe<&2, T.Term>:
   match m:

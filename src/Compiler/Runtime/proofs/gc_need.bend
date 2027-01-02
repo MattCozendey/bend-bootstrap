@@ -23,11 +23,6 @@ def Few(+l: Nat, +a0: Nat, +o: Nat, +s: Nat, +k: Nat, +y: Nat, +g: Nat, +h: Nat,
   Sp.And(Sp.Le(full, Nat.add(o, Nat.add(Nat.add(40n, l), Nat.add(h, k)))), Sp.And(Sp.Le(Nat.add(h, h), Nat.add(40n, l)),
     Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, a0), Nat.add(o, Nat.add(Nat.mul(2n, Nat.add(k, Nat.add(y, s))), Nat.add(240n, g))))), p)))
 
-def Need.sum() -> L.E:
-  +z = {L.C{0n} : L.E}
-  +x = {L.P{L.V{4n}, L.P{L.V{5n}, L.V{3n}}} : L.E}
-  L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, z}}, L.P{L.V{2n}, L.P{L.P{x, L.P{x, z}}, L.P{L.C{240n}, L.V{6n}}}}}}
-
 def Full.fact() -> L.Hy:
   L.F{L.V{9n}, L.P{L.V{2n}, L.P{L.P{L.C{40n}, L.V{0n}}, L.P{L.V{7n}, L.V{4n}}}}}
 
@@ -35,7 +30,7 @@ def Half.fact() -> L.Hy:
   L.F{L.P{L.V{7n}, L.V{7n}}, L.P{L.C{40n}, L.V{0n}}}
 
 def Need.fact() -> L.Hy:
-  L.F{Need.sum(), L.V{8n}}
+  L.F{(+z = {L.C{0n} : L.E}; +x = {L.P{L.V{4n}, L.P{L.V{5n}, L.V{3n}}} : L.E}; L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, z}}, L.P{L.V{2n}, L.P{L.P{x, L.P{x, z}}, L.P{L.C{240n}, L.V{6n}}}}}}), L.V{8n}}
 
 # Rt.reserve: a copy of the nursery and the n roots
 def need.reserve(+l: Nat, +a0: Nat, +o: Nat, +s: Nat, +k: Nat, +y: Nat, +g: Nat, +h: Nat, +p: Nat, +full: Nat, +few: Few(l, a0, o, s, k, y, g, h, p, full), +r: Nat, +used: Nat, +n: Nat,

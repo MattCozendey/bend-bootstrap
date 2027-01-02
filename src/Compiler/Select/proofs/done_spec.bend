@@ -23,6 +23,8 @@ import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_val.bend as Sv
+import ../../../Shared/proofs/kit.bend as K
+import ../../Build/proofs/terms.bend as Te
 
 # What is read
 # ------------
@@ -31,16 +33,24 @@ import ./sim_val.bend as Sv
 def View.leaf(+c: Maybe<&2, Fl.View>) -> Bool:
   Bool.and(Nat.is_eq(1n, Sv.View.count(c)), Nt.Label.is(Sv.View.label(c), Sl.Name.leaf()))
 
+def leaf.View(j: List<&2, Word(8n)>, ws: Fl.Val) -> Bool:
+  View.leaf(Some{Fl.View{j, ws}})
+
+
 # the fields of the constructor c, at most n; a leaf has none here
 def Fields.open(+c: Maybe<&2, Fl.View>, n: Nat) -> Maybe<&2, Fl.Val>:
   Bool.pick(Maybe<&2, Fl.Val>, View.leaf(c), None{}, Fl.Fields.view(c, n))
+
+def map.open(x: Fl.Val, j: List<&2, Word(8n)>, ws: Fl.Val) -> Maybe<&2,  Fl.Val>:
+  Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fields.open(Some{Fl.View{j, ws}}, 14n))
+
 
 # the fields that the pairs of v hold, at most n, as Fl.Val.fields, but only for pairs of the
 # quantity Q1, and not for a leaf of an array: Rt.leaf would make a cell
 def Strict.fields(n: Nat, v: Fl.Val) -> Maybe<&2, Fl.Val>:
   match n v:
     case _ Fl.Val.lab{k}:
-      Fl.Fields.end(Sd.Name.is_eq(k, Pg.Program.name.unit()))
+      Fl.Fields.end(Te.is_eq.unit(k))
     case 1n+p Fl.Val.tup{Bk.Quan.Q1{}, a, b}:
       Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{a, vs}, Strict.fields(p, b))
     case n0 v0:
@@ -78,13 +88,13 @@ def Here.with(h: Ss.Here, m: List<&2, Nt.Wd>) -> Ss.Here:
 def Here.spare(x: Ss.Fix, h: Ss.Here) -> Data:
   match x h:
     case Ss.Fix{+y, _, _, _, _} Ss.Here{_, +r, _, _, _}:
-      Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r))
+      Gc.Le(Gc.add.hp(r), Hp.Regs.most(y, r))
 
 # the address a is past the words that such a run takes
 def Here.past(h: Ss.Here, a: Nat) -> Data:
   match h:
     case Ss.Here{_, r, _, _, _}:
-      Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a)
+      Gc.Le(Gc.add.hp(r), a)
 
 # in the memory m the cells of h are as they were, and so are the k words at the address a; the
 # flat arrays are good
@@ -113,9 +123,9 @@ law strict:
   for +live: Ss.Here.live(x, h)
   for +spare: Here.spare(x, h)
   for +v: Fl.Val
-  for +term: Ss.T(Fl.Val.is_term(v))
-  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
-  for +other: {Maybe.is_some(&2, Fl.View, Fl.Val.view(v)) == False{} : Bool}
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
+  for +other: K.No(Maybe.is_some(&2, Fl.View, Fl.Val.view(v)))
   for +w: Nt.Wd
   for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
   for +a: Nat
@@ -138,8 +148,8 @@ law byte:
   for +live: Ss.Here.live(x, h)
   for +spare: Here.spare(x, h)
   for +v: Fl.Val
-  for +term: Ss.T(Fl.Val.is_term(v))
-  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
   for +w: Nt.Wd
   for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
   for +a: Nat
@@ -182,7 +192,7 @@ def Ended(+x: Ss.Fix, t: Fs.Turn, +r: Nt.Res) -> Data:
       Hp.Ex(Nt.State, s => Gc.And({r == Nt.Res.ret{Nt.Status.ok(), s} : Nt.Res}, {Nt.State.read(s) == Some{out} : Maybe<&2, List<&2, Word(8n)>>}))
     case Fs.Turn.ask{+req, +k}:
       Hp.Ex(Ss.Here, h => Gc.And({r == Nt.Res.ret{Nt.Status.more(), Ss.Here.state(h)} : Nt.Res}, Gc.And({Nt.State.read(Ss.Here.state(h)) == Some{req} : Maybe<&2, List<&2, Word(8n)>>},
-        Gc.And(Ss.Here.live(x, h), Gc.And(Here.next(h, Re.Tree.of(k)), Ss.T(Fl.Val.is_term(k) && Re.Val.is_good(k, Re.Place.value{})))))))
+        Gc.And(Ss.Here.live(x, h), Gc.And(Here.next(h, Re.Tree.of(k)), Re.Yes.is_term(k))))))
     case Fs.Turn.none{}:
       Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res})
     case _:
@@ -190,14 +200,14 @@ def Ended(+x: Ss.Fix, t: Fs.Turn, +r: Nt.Res) -> Data:
 
 # there is no memory for the bytes: nothing is known of it then
 def Ends.full(x: Ss.Fix, r: Nt.Res) -> Data:
-  Gc.And(Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}), {Hp.Lim.is_none(Ss.Fix.q(x)) == True{} : Bool})
+  Gc.And(Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}), K.Yes(Hp.Lim.is_none(Ss.Fix.q(x))))
 
 # LAW: Rt.done ends the turn as Flow does
 law ends:
   for +x: Ss.Fix
   for +fine: Ss.Fix.fine(x)
   for +v: Fl.Val
-  for +good: Ss.T(Ss.Call.is_good(Ss.Call.done{v}))
+  for +good: K.Yes(Ss.Call.is_good(Ss.Call.done{v}))
   for +h: Ss.Here
   for +live: Ss.Here.tight(x, h)
   for +ws: List<&2, Nt.Wd>

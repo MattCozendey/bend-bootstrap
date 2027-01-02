@@ -5,17 +5,12 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/word.bend as W
 
 # Pairs
 # -----
-
-def P2(-A: Data, -B: Data) -> Data:
-  Sigma<&2, &2, A, _ => B>
-
-# the use of a pair that is computed
-def both(-A: Data, -B: Data, -G: Type, p: P2(A, B), f: @+a: A -> @+b: B -> G) -> G:
-  (+a, +b) = p
-  f(a, b)
 
 # Booleans
 # --------
@@ -33,33 +28,6 @@ def is_f(b: Bool) -> Type:
       Empty
     case False{}:
       Unit
-
-def ff(-G: Type, e: {False{} == True{} : Bool}) -> G:
-  Empty.absurd(G, (%Equal.sym(Bool, False{}, True{}, e) : is_t(_); Unit{} : Empty))
-
-def ft(-G: Type, e: {True{} == False{} : Bool}) -> G:
-  Empty.absurd(G, (%Equal.sym(Bool, True{}, False{}, e) : is_f(_); Unit{} : Empty))
-
-def and.l(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def and.r(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      ff({b == True{} : Bool}, h)
-
-def and.i(a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      g
-    case False{}:
-      h
 
 # Maybe
 # -----
@@ -84,57 +52,11 @@ def is_none2(-A: Data, m: Maybe<&2, A>) -> Type:
 def ns2(-A: Data, -x: A, -G: Type, h: {None{} == Some{x} : Maybe<&2, A>}) -> G:
   Empty.absurd(G, (%h : is_none2(A, _); Unit{}))
 
-def or_else(-A: Data, d: A, m: Maybe<A>) -> A:
-  match m:
-    case None{}:
-      d
-    case Some{x}:
-      x
-
 def inj(-A: Data, +x: A, +y: A, h: {Some{x} == Some{y} : Maybe<A>}) -> {x == y : A}:
-  Equal.cong(Maybe<A>, A, m => or_else(A, x, m), Some{x}, Some{y}, h)
-
-def or_else2(-A: Data, d: A, m: Maybe<&2, A>) -> A:
-  match m:
-    case None{}:
-      d
-    case Some{x}:
-      x
-
-def inj2(-A: Data, +x: A, +y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
-  Equal.cong(Maybe<&2, A>, A, m => or_else2(A, x, m), Some{x}, Some{y}, h)
-
-# Words and names
-# ---------------
-
-def cmp.fin.eq(x: Bool, y: Bool, c: Cmp, h: {Cmp.is_eq(Word.cmp.fin(x, y, c)) == True{} : Bool}) -> {Cmp.is_eq(c) == True{} : Bool}:
-  match c:
-    case LT{}:
-      h
-    case EQ{}:
-      {==}
-    case GT{}:
-      h
-
-def cmp.fin.bit(c: Cmp, x: Bool, y: Bool, h: {Cmp.is_eq(Word.cmp.fin(x, y, c)) == True{} : Bool}) -> {x == y : Bool}:
-  match c:
-    case LT{}:
-      ff({x == y : Bool}, h)
-    case EQ{}:
-      match x y:
-        case True{} True{}:
-          {==}
-        case False{} False{}:
-          {==}
-        case True{} False{}:
-          ff({x == y : Bool}, h)
-        case False{} True{}:
-          h
-    case GT{}:
-      ff({x == y : Bool}, h)
+  Equal.cong(Maybe<A>, A, m => {\{None: x; \{Some: x2 => x2; \{}}} : @m2: Maybe<A> -> A}(m), Some{x}, Some{y}, h)
 
 # words that compare equal are equal
-def word.eq(n: Nat, a: Word(n), b: Word(n), +h: {Cmp.is_eq(Word.cmp(n, a, b)) == True{} : Bool}) -> {a == b : Word(n)}:
+def word.eq(n: Nat, a: Word(n), b: Word(n), +h: K.Yes(Cmp.is_eq(Word.cmp(n, a, b)))) -> {a == b : Word(n)}:
   match n:
     case 0n:
       match a b:
@@ -144,49 +66,33 @@ def word.eq(n: Nat, a: Word(n), b: Word(n), +h: {Cmp.is_eq(Word.cmp(n, a, b)) ==
       match a b:
         case WCon{+x, +at} WCon{+y, +bt}:
           +c = Word.cmp(p, at, bt)
-          %cmp.fin.bit(c, x, y, h) : {a == WCon{_, bt} : Word(1n+p)}
-          %word.eq(p, at, bt, cmp.fin.eq(x, y, c, h)) : {a == WCon{x, _} : Word(1n+p)}
+          %{\{LT: x2 => y2 => h3 => K.ff({x2 == y2 : Bool}, h3); \{EQ: \{True: \{True: h3 => {==}; \{False: h3 => K.ff(K.No(True{}), h3); \{}}}; \{False: \{False: h3 => {==}; \{True: h3 => h3; \{}}}; \{}}}; \{GT: x2 => y2 => h3 => K.ff({x2 == y2 : Bool}, h3); \{}}}} : @c3: Cmp -> @x2: Bool -> @y2: Bool -> @h3: K.Yes(Cmp.is_eq(Word.cmp.fin(x2, y2, c3))) -> {x2 == y2 : Bool}}(c, x, y, h) : {a == WCon{_, bt} : Word(1n+p)}
+          %word.eq(p, at, bt, By.cmp(c, c2 => @h2: K.Yes(Cmp.is_eq(Word.cmp.fin(x, y, c2))) -> K.Yes(Cmp.is_eq(c2)), h2 => h2, h2 => {==}, h2 => h2)(h)) : {a == WCon{x, _} : Word(1n+p)}
           {==}
 
 # names that compare equal are equal
-def name.eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, +h: {Sd.Name.is_eq(a, b) == True{} : Bool}) -> {a == b : List<&2, Word(8n)>}:
+def name.eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, +h: K.Yes(Sd.Name.is_eq(a, b))) -> {a == b : List<&2, Word(8n)>}:
   match a b:
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{_, _}:
-      ff({a == b : List<&2, Word(8n)>}, h)
+      K.ff({a == b : List<&2, Word(8n)>}, h)
     case Con{_, _} Nil{}:
-      ff({a == b : List<&2, Word(8n)>}, h)
+      K.ff({a == b : List<&2, Word(8n)>}, h)
     case Con{+x, +xs} Con{+y, +ys}:
-      +e1 = word.eq(8n, x, y, and.l(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h))
-      +e2 = name.eq(xs, ys, and.r(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h))
+      +e1 = word.eq(8n, x, y, K.and.l(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h))
+      +e2 = name.eq(xs, ys, K.and.r(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h))
       %e1 : {a == Con{_, ys} : List<&2, Word(8n)>}
       %e2 : {a == Con{x, _} : List<&2, Word(8n)>}
       {==}
 
-# a word compares equal to itself
-def word.refl(n: Nat, a: Word(n)) -> {Word.cmp(n, a, a) == EQ{} : Cmp}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      match a:
-        case WCon{x, +t}:
-          match x:
-            case True{}:
-              %word.refl(p, t) : {Word.cmp.fin(x, x, Word.cmp(p, t, t)) == Word.cmp.fin(x, x, _) : Cmp}
-              {==}
-            case False{}:
-              %word.refl(p, t) : {Word.cmp.fin(x, x, Word.cmp(p, t, t)) == Word.cmp.fin(x, x, _) : Cmp}
-              {==}
-
 # a name compares equal to itself
-def name.refl(a: List<&2, Word(8n)>) -> {Sd.Name.is_eq(a, a) == True{} : Bool}:
+def name.refl(a: List<&2, Word(8n)>) -> K.Yes(Sd.Name.is_eq(a, a)):
   match a:
     case Nil{}:
       {==}
     case Con{+x, +xs}:
-      %Equal.sym(Cmp, Word.cmp(8n, x, x), EQ{}, word.refl(8n, x)) : {Bool.and(Cmp.is_eq(_), Sd.Name.is_eq(xs, xs)) == True{} : Bool}
+      %Equal.sym(Cmp, Word.cmp(8n, x, x), EQ{}, W.cmp.same(8n, x)) : K.Yes(Bool.and(Cmp.is_eq(_), Sd.Name.is_eq(xs, xs)))
       name.refl(xs)
 
 # Runs of Eval
@@ -224,10 +130,7 @@ def rn.step(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, -v: Bk.Term, h: {El
 def rn.trans(+ds: List<&2, Bk.Def>, +t: Bk.Term, -u: Bk.Term, -v: Bk.Term, p: Rn(ds, t, u), q: Rn(ds, u, v)) -> Rn(ds, t, v):
   (+n, e) = p
   (+m, g) = q
-  (Nat.add(n, m), Equal.trans(Maybe<Bk.Term>, El.Eval.run(Nat.add(n, m), ds, Some{t}), El.Eval.run(m, ds, El.Eval.run(n, ds, Some{t})), Some{v},
+  -t1 = El.Eval.run(n, ds, Some{t})
+  (Nat.add(n, m), Equal.trans(Maybe<Bk.Term>, El.Eval.run(Nat.add(n, m), ds, Some{t}), El.Eval.run(m, ds, t1), Some{v},
     run.add(n, m, ds, Some{t}),
-    (%Equal.sym(Maybe<Bk.Term>, El.Eval.run(n, ds, Some{t}), Some{u}, e) : {El.Eval.run(m, ds, _) == Some{v} : Maybe<Bk.Term>}; g : {El.Eval.run(m, ds, El.Eval.run(n, ds, Some{t})) == Some{v} : Maybe<Bk.Term>})))
-
-def rn.eq(-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, -v: Bk.Term, e: {u == v : Bk.Term}, p: Rn(ds, t, u)) -> Rn(ds, t, v):
-  %e : Rn(ds, t, _)
-  p
+    (%Equal.sym(Maybe<Bk.Term>, t1, Some{u}, e) : {El.Eval.run(m, ds, _) == Some{v} : Maybe<Bk.Term>}; g : {El.Eval.run(m, ds, t1) == Some{v} : Maybe<Bk.Term>})))

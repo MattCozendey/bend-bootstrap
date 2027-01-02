@@ -13,6 +13,8 @@ import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ./checks_go.bend as Go
 import ./checks_price.bend as Pc
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/arith.bend as A
 
 # The first page of a session
 # ===========================
@@ -90,51 +92,6 @@ type Start<-ws: List<&2, V.Want>, -ks: Names(), -out: Data> is Data:
 type Out<-x: Sh.Shelf, -ps: List<&2, V.Part>, -os: Nm.Trie<On.One>, -fs: Fs(), -ks: Names(), -open: Names(), -over: Nm.Trie<Bool>> is Data:
   Out.all{e: {Go.Wanted(True{}, x, ps, os, fs, ks, open, over) == Nil{} : List<&2, V.Want>}}
   Out.some{h: Go.Le(1n, V.Fails.step(fs, ks, V.Names.part(ks, x), open))}
-
-def clear_all(more: Bool, -near: Bool, +x: Sh.Shelf, +fs: Fs(), +ks: Names(), +open: Names(), en: {near == True{} : Bool}, ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == True{} : Bool}) ->
-  {V.Want.read(more, near, True{}, x, fs, ks, open, Nil{}) == Nil{} : List<&2, V.Want>}:
-  match more:
-    case True{}:
-      {==}
-    case False{}:
-      %Equal.sym(Bool, near, True{}, en) : {V.Want.read(more, _, True{}, x, fs, ks, open, Nil{}) == Nil{} : List<&2, V.Want>}
-      %Equal.sym(Bool, V.Fails.clear(fs, ks, V.Names.part(ks, x)), True{}, ec) : {V.Want.if(Bool.or(_, V.Fails.are_done(True{}, fs, ks, V.Names.part(ks, x), open)), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open), Nil{}) == Nil{} : List<&2, V.Want>}
-      {==}
-
-def start_done(clear: Bool, told: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +en: {V.Fails.near(fs, ks) == True{} : Bool}, +ep: {V.Known.all(ks, ps, os) == False{} : Bool},
-  ec: {V.Fails.clear(fs, ks, V.Names.part(ks, x)) == clear : Bool}, et: {V.Fails.told(fs, ks, V.Names.part(ks, x), open) == told : Bool}) ->
-  Start<V.Want.if(Bool.or(clear, told), ks, V.Fails.step(fs, ks, V.Names.part(ks, x), open), Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>:
-  match clear told:
-    case True{} _:
-      Start.none{{==}, Out.all{(%Equal.sym(Bool, V.Known.all(ks, ps, os), False{}, ep) : {V.Want.look(_, clear, x, fs, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>};
-        clear_all(V.Fails.enough(clear, fs, ks, Y.Names.meet(ks, over)), V.Fails.near(fs, ks), x, fs, ks, open, en, ec))}}
-    case False{} True{}:
-      Start.none{{==}, Out.some{told_step(fs, ks, V.Names.part(ks, x), open, et)}}
-    case False{} False{}:
-      Start.one{V.Fails.step(fs, ks, V.Names.part(ks, x), open), {==}}
-
-def start_if(proven: Bool, enough: Bool, near: Bool, +x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {Y.Names.meet(ks, over) == False{} : Bool}, +ep: {V.Known.all(ks, ps, os) == proven : Bool},
-  +ee: {V.Fails.enough(False{}, fs, ks, False{}) == enough : Bool}, +en: {V.Fails.near(fs, ks) == near : Bool}) -> Start<V.Want.look(proven, False{}, x, fs, ks, open, over, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>:
-  match proven enough near:
-    case True{} _ _:
-      Start.none{{==}, Out.all{(%Equal.sym(Bool, V.Known.all(ks, ps, os), True{}, ep) : {V.Want.look(_, True{}, x, fs, ks, open, over, Nil{}) == Nil{} : List<&2, V.Want>}; {==})}}
-    case False{} True{} _:
-      %Equal.sym(Bool, Y.Names.meet(ks, over), proven, hm) : Start<V.Want.read(V.Fails.enough(proven, fs, ks, _), V.Fails.near(fs, ks), proven, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
-      %Equal.sym(Bool, V.Fails.enough(proven, fs, ks, proven), True{}, ee) : Start<V.Want.read(_, V.Fails.near(fs, ks), proven, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
-      Start.none{{==}, Out.some{enough_step(fs, ks, V.Names.part(ks, x), open, ee)}}
-    case False{} False{} False{}:
-      %Equal.sym(Bool, Y.Names.meet(ks, over), proven, hm) : Start<V.Want.read(V.Fails.enough(proven, fs, ks, _), V.Fails.near(fs, ks), proven, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
-      %Equal.sym(Bool, V.Fails.enough(proven, fs, ks, proven), proven, ee) : Start<V.Want.read(_, V.Fails.near(fs, ks), proven, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
-      %Equal.sym(Bool, V.Fails.near(fs, ks), proven, en) : Start<V.Want.read(proven, _, proven, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
-      Start.one{0n, {==}}
-    case False{} False{} True{}:
-      %Equal.sym(Bool, Y.Names.meet(ks, over), proven, hm) : Start<V.Want.read(V.Fails.enough(proven, fs, ks, _), V.Fails.near(fs, ks), proven, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
-      %Equal.sym(Bool, V.Fails.enough(proven, fs, ks, proven), proven, ee) : Start<V.Want.read(_, V.Fails.near(fs, ks), proven, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
-      %Equal.sym(Bool, V.Fails.near(fs, ks), near, en) : Start<V.Want.read(proven, _, proven, x, fs, ks, open, Nil{}), ks, Out<x, ps, os, fs, ks, open, over>>
-      start_done(V.Fails.clear(fs, ks, V.Names.part(ks, x)), V.Fails.told(fs, ks, V.Names.part(ks, x), open), x, ps, os, fs, ks, open, over, en, ep, {==}, {==})
-
-def start(+x: Sh.Shelf, +ps: List<&2, V.Part>, +os: Nm.Trie<On.One>, +fs: Fs(), +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, +hm: {Y.Names.meet(ks, over) == False{} : Bool}) -> Start<Go.Wanted(False{}, x, ps, os, fs, ks, open, over), ks, Out<x, ps, os, fs, ks, open, over>>:
-  start_if(V.Known.all(ks, ps, os), V.Fails.enough(False{}, fs, ks, False{}), V.Fails.near(fs, ks), x, ps, os, fs, ks, open, over, hm, {==}, {==}, {==})
 
 # The first page
 # --------------

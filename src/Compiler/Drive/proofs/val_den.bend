@@ -15,18 +15,19 @@ import ./val_spec.bend as S
 import ./val_kit.bend as K
 import ./val_num.bend as N
 import ./val_fields.bend as F
+import ../../../Shared/proofs/kit.bend as K1
 
 # Lists and terms
 # ---------------
 
-def nat.term(n: Nat) -> R.True(Ks.Val.is_term(D.K.nat(n))):
+def nat.term(n: Nat) -> K1.Yes(Ks.Val.is_term(D.K.nat(n))):
   match n:
     case 0n:
       {==}
     case 1n+_:
       {==}
 
-def word.term(n: Nat, w: Word(n)) -> R.True(Ks.Val.is_term(D.K.word(n, w))):
+def word.term(n: Nat, w: Word(n)) -> K1.Yes(Ks.Val.is_term(D.K.word(n, w))):
   match n w:
     case 0n WNil{}:
       {==}
@@ -76,9 +77,8 @@ def S.val.term(E, v, x, h):
   term.of(v, E, x, h)
 
 # only nil{} and con{} stand for lists
-def no.list(-G: Type, v: Fl.Val, +E: D.Env, +x: Cd.Val, h: S.Is(E, v, x), t: R.True(Ks.Val.are_terms(x)), e: R.True(Fl.Val.is_term(v))) -> G:
-  K.ft(G, Equal.trans(Bool, True{}, Fl.Val.is_term(v), False{}, Equal.sym(Bool, Fl.Val.is_term(v), True{}, e),
-    Equal.trans(Bool, Fl.Val.is_term(v), Ks.Val.is_term(x), False{}, term.of(v, E, x, h), K.terms.list(x, t))))
+def no.list(-G: Type, v: Fl.Val, +E: D.Env, +x: Cd.Val, h: S.Is(E, v, x), t: K1.Yes(Ks.Val.are_terms(x)), e: K1.Yes(Fl.Val.is_term(v))) -> G:
+  K1.ft(G, (%e : {_ == False{} : Bool}; %K.terms.list(x, t) : {Fl.Val.is_term(v) == _ : Bool}; term.of(v, E, x, h)))
 
 # Data
 # ----
@@ -96,7 +96,7 @@ def Fields(in: Bool, -x: Cd.Val) -> Data:
     case False{}:
       Unit
     case True{}:
-      R.True(Ks.Val.are_terms(x))
+      K1.Yes(Ks.Val.are_terms(x))
 
 def data.go(+v: Fl.Val, in: Bool, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x), +t: Fields(in, x)) -> Same(in, v, x):
   match v in:
@@ -107,10 +107,12 @@ def data.go(+v: Fl.Val, in: Bool, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x), +t: 
     case Fl.Val.opq{} False{}:
       K.is.use(Cd.Val.opq{}, z => {in == Cd.Val.is_data(z) : Bool}, x, h, {==})
     case Fl.Val.tup{+q, +a, +b} False{}:
+      -t1 = Bool.or(Cd.Quan.is_dead(q), Fl.Val.is_data.go(a, in))
+      -t3 = Bool.and(t1, Fl.Val.is_data.go(b, in))
       K.pair.use(q, D.Val.den(E, a), D.Val.den(E, b), z => Same(in, Fl.Val.tup{q, a, b}, z), x, h, y => z => i => j => t2 =>
-        (%data.go(a, in, E, y, i, Unit{}) : {Bool.and(Bool.or(Cd.Quan.is_dead(q), Fl.Val.is_data.go(a, in)), Fl.Val.is_data.go(b, in)) == Bool.and(Bool.or(Cd.Quan.is_dead(q), _), Cd.Val.is_data(z)) : Bool};
-          (%data.go(b, in, E, z, j, Unit{}) : {Bool.and(Bool.or(Cd.Quan.is_dead(q), Fl.Val.is_data.go(a, in)), Fl.Val.is_data.go(b, in)) == Bool.and(Bool.or(Cd.Quan.is_dead(q), Fl.Val.is_data.go(a, in)), _) : Bool};
-            {==} : {Bool.and(Bool.or(Cd.Quan.is_dead(q), Fl.Val.is_data.go(a, in)), Fl.Val.is_data.go(b, in)) == Bool.and(Bool.or(Cd.Quan.is_dead(q), Fl.Val.is_data.go(a, in)), Cd.Val.is_data(z)) : Bool})
+        (%data.go(a, in, E, y, i, Unit{}) : {t3 == Bool.and(Bool.or(Cd.Quan.is_dead(q), _), Cd.Val.is_data(z)) : Bool};
+          (%data.go(b, in, E, z, j, Unit{}) : {t3 == Bool.and(t1, _) : Bool};
+            {==} : {t3 == Bool.and(t1, Cd.Val.is_data(z)) : Bool})
           : Same(in, Fl.Val.tup{q, a, b}, Cd.Val.tup{q, y, z})))
     case Fl.Val.ctor{+k, +vs} False{}:
       K.ctor.use(k, D.Val.den(E, vs), z => Same(in, Fl.Val.ctor{k, vs}, z), x, h, ys => i => t2 => data.go(vs, True{}, E, ys, i, t2))
@@ -133,10 +135,12 @@ def data.go(+v: Fl.Val, in: Bool, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x), +t: 
     case Fl.Val.nil{} True{}:
       K.is.use(Cd.Val.nil{}, z => {in == Cd.Val.is_data(D.K.row(z)) : Bool}, x, h, {==})
     case Fl.Val.con{+a, +b} True{}:
+      -t5 = Fl.Val.is_data.go(a, False{})
+      -t4 = Bool.and(t5, Fl.Val.is_data.go(b, in))
       K.con.use(D.Val.den(E, a), D.Val.den(E, b), z => @+t: Fields(in, z) -> Same(in, Fl.Val.con{a, b}, z), x, h, y => z => i => j => t2 =>
-        (%data.go(a, False{}, E, y, i, Unit{}) : {Bool.and(Fl.Val.is_data.go(a, False{}), Fl.Val.is_data.go(b, in)) == Bool.and(_, Cd.Val.is_data(D.K.row(z))) : Bool};
-          (%data.go(b, in, E, z, j, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(z), t2)) : {Bool.and(Fl.Val.is_data.go(a, False{}), Fl.Val.is_data.go(b, in)) == Bool.and(Fl.Val.is_data.go(a, False{}), _) : Bool};
-            {==} : {Bool.and(Fl.Val.is_data.go(a, False{}), Fl.Val.is_data.go(b, in)) == Bool.and(Fl.Val.is_data.go(a, False{}), Cd.Val.is_data(D.K.row(z))) : Bool})
+        (%data.go(a, False{}, E, y, i, Unit{}) : {t4 == Bool.and(_, Cd.Val.is_data(D.K.row(z))) : Bool};
+          (%data.go(b, in, E, z, j, K1.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(z), t2)) : {t4 == Bool.and(t5, _) : Bool};
+            {==} : {t4 == Bool.and(t5, Cd.Val.is_data(D.K.row(z))) : Bool})
           : Same(in, Fl.Val.con{a, b}, Cd.Val.con{y, z})))(t)
     case Fl.Val.odd{_} True{}:
       K.no.use({False{} == Cd.Val.is_data(D.K.row(x)) : Bool}, x, h)
@@ -167,26 +171,26 @@ def S.val.data(E, v, x, h):
 # Values of terms
 # ---------------
 
-def nat.clean(n: Nat) -> R.True(Ks.Val.is_clean(D.K.nat(n))):
+def nat.clean(n: Nat) -> K1.Yes(Ks.Val.is_clean(D.K.nat(n))):
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      K.and.i(Ks.Val.is_clean(D.K.nat(p)), True{}, nat.clean(p), {==})
+      K1.and.i(Ks.Val.is_clean(D.K.nat(p)), True{}, nat.clean(p), {==})
 
-def word.clean(n: Nat, w: Word(n)) -> R.True(Ks.Val.is_clean(D.K.word(n, w))):
+def word.clean(n: Nat, w: Word(n)) -> K1.Yes(Ks.Val.is_clean(D.K.word(n, w))):
   match n w:
     case 0n WNil{}:
       {==}
     case 1n+(+p) WCon{_, +t}:
-      K.and.i(Ks.Val.is_clean(D.K.word(p, t)), True{}, word.clean(p, t), {==})
+      K1.and.i(Ks.Val.is_clean(D.K.word(p, t)), True{}, word.clean(p, t), {==})
 
-def num.clean(z: Nt.Number) -> R.True(Ks.Val.is_clean(D.K.num(z))):
+def num.clean(z: Nt.Number) -> K1.Yes(Ks.Val.is_clean(D.K.num(z))):
   match z:
     case Nt.Number.nat{n}:
       nat.clean(n)
     case Nt.Number.u32{U32{+w}}:
-      K.and.i(Ks.Val.is_clean(D.K.word(32n, w)), True{}, word.clean(32n, w), {==})
+      K1.and.i(Ks.Val.is_clean(D.K.word(32n, w)), True{}, word.clean(32n, w), {==})
     case Nt.Number.word{+n, w}:
       word.clean(n, w)
 
@@ -194,16 +198,16 @@ def num.clean(z: Nt.Number) -> R.True(Ks.Val.is_clean(D.K.num(z))):
 def Clean(in: Bool, -x: Cd.Val) -> Data:
   match in:
     case False{}:
-      R.True(Ks.Val.is_clean(x))
+      K1.Yes(Ks.Val.is_clean(x))
     case True{}:
-      R.True(Ks.Val.is_clean(D.K.row(x)))
+      K1.Yes(Ks.Val.is_clean(D.K.row(x)))
 
 def Terms(in: Bool, -x: Cd.Val) -> Data:
   match in:
     case False{}:
-      R.True(Ks.Val.is_term(x))
+      K1.Yes(Ks.Val.is_term(x))
     case True{}:
-      R.True(Ks.Val.are_terms(x))
+      K1.Yes(Ks.Val.are_terms(x))
 
 def clean.go(+v: Fl.Val, in: Bool, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x), +t: Terms(in, x)) -> Clean(in, x):
   match v in:
@@ -215,7 +219,7 @@ def clean.go(+v: Fl.Val, in: Bool, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x), +t:
       K.is.use(Cd.Val.opq{}, z => Clean(in, z), x, h, {==})
     case Fl.Val.tup{+q, +a, +b} False{}:
       K.pair.use(q, D.Val.den(E, a), D.Val.den(E, b), z => Clean(in, z), x, h, +y => +z => i => j => +t2 =>
-        K.and.i(Ks.Val.is_clean(y), Ks.Val.is_clean(z), clean.go(a, in, E, y, i, K.and.l(Ks.Val.is_term(y), Ks.Val.is_term(z), t2)), clean.go(b, in, E, z, j, K.and.r(Ks.Val.is_term(y), Ks.Val.is_term(z), t2))))
+        K1.and.i(Ks.Val.is_clean(y), Ks.Val.is_clean(z), clean.go(a, in, E, y, i, K1.and.l(Ks.Val.is_term(y), Ks.Val.is_term(z), t2)), clean.go(b, in, E, z, j, K1.and.r(Ks.Val.is_term(y), Ks.Val.is_term(z), t2))))
     case Fl.Val.ctor{+k, +vs} False{}:
       K.ctor.use(k, D.Val.den(E, vs), z => Clean(in, z), x, h, ys => i => t2 => clean.go(vs, True{}, E, ys, i, t2))
     case Fl.Val.nat{+n} False{}:
@@ -224,7 +228,7 @@ def clean.go(+v: Fl.Val, in: Bool, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x), +t:
       K.is.use(D.K.u32(w), z => Clean(in, z), x, h, num.clean(Nt.Number.u32{w}))
     case Fl.Val.word{+n, +w} False{}:
       K.is.use(D.K.word(n, w), z => Clean(in, z), x, h, word.clean(n, w))
-    case Fl.Val.odd{_} False{}:
+    case Fl.Val.odd{_} _:
       K.no.use(Clean(in, x), x, h)
     case Fl.Val.fun{+f, +vs} False{}:
       fun.parts(E, f, vs, z => Clean(in, z), x, h, ys => a => d => c => xs => z => {==}, ys => a => k => e => xs => z => {==})
@@ -238,10 +242,7 @@ def clean.go(+v: Fl.Val, in: Bool, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x), +t:
       K.is.use(Cd.Val.nil{}, z => Clean(in, z), x, h, {==})
     case Fl.Val.con{+a, +b} True{}:
       K.con.use(D.Val.den(E, a), D.Val.den(E, b), z => @+t: Terms(in, z) -> Clean(in, z), x, h, +y => +z => i => j => +t2 =>
-        K.and.i(Ks.Val.is_clean(y), Ks.Val.is_clean(D.K.row(z)), clean.go(a, False{}, E, y, i, K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(z), t2)),
-          clean.go(b, in, E, z, j, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(z), t2))))(t)
-    case Fl.Val.odd{_} True{}:
-      K.no.use(Clean(in, x), x, h)
+        K1.and.i(Ks.Val.is_clean(y), Ks.Val.is_clean(D.K.row(z)), clean.go(a, False{}, E, y, i, K1.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(z), t2)), clean.go(b, in, E, z, j, K1.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(z), t2))))(t)
     case Fl.Val.lab{_} True{}:
       no.list(Clean(in, x), v, E, x, h, t, {==})
     case Fl.Val.rfl{} True{}:

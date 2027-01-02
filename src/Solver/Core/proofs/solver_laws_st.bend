@@ -5,6 +5,7 @@ import ../impl.bend as C
 import ../laws.bend as L
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
+import ./terms.bend as Te
 
 # The core that stays, as Data
 # ============================
@@ -22,7 +23,7 @@ def Stay.from(m: Maybe<&2, Cmds()>, +ds: List<&2, Bk.Def>) -> V.Stay:
     case None{}:
       V.Stay.none{}
     case Some{cs}:
-      V.Stay.kept{L.Core.after(cs, C.Core.first()), V.At.of(ds, 0)}
+      V.Stay.kept{Te.after.first(cs), V.At.of(ds, 0)}
 
 # the commands give the book ds
 def Reads(m: Maybe<&2, Cmds()>, ds: List<&2, Bk.Def>) -> Data:
@@ -41,8 +42,8 @@ def copy(st: V.Stay, -ds: List<&2, Bk.Def>, h: Sp.Stay.Ok(st, ds)) -> Copy<st, d
     case V.Stay.none{} _:
       Copy{None{}, {==}, Unit{}}
     case V.Stay.kept{c, at} Tuple{+cs, Tuple{+read, Tuple{+ec, +ea}}}:
-      %Equal.sym(C.Core, c, L.Core.after(cs, C.Core.first()), ec) : Copy<V.Stay.kept{_, at}, ds>
-      %Equal.sym(Nm.Trie<U32>, at, V.At.of(ds, 0), ea) : Copy<V.Stay.kept{L.Core.after(cs, C.Core.first()), _}, ds>
+      %Equal.sym(C.Core, c, Te.after.first(cs), ec) : Copy<V.Stay.kept{_, at}, ds>
+      %Equal.sym(Nm.Trie<U32>, at, V.At.of(ds, 0), ea) : Copy<V.Stay.kept{Te.after.first(cs), _}, ds>
       Copy{Some{cs}, {==}, read}
 
 # the core built again has the book

@@ -23,7 +23,7 @@ import ./gc_young.bend as Yo
 # --------------------
 
 # a word that is no pointer stays as it is
-def plain.shift(+x: Nat, +to: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> {Sl.Shift.word(x, to, w) == w : Nt.Wd}:
+def plain.shift(+x: Nat, +to: Nat, w: Nt.Wd, h: K.Yes(Sp.Wd.is_plain(w))) -> {Sl.Shift.word(x, to, w) == w : Nt.Wd}:
   match w:
     case Nt.Wd.ctor{_}:
       {==}
@@ -68,22 +68,6 @@ def plain.shift(+x: Nat, +to: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : B
     case Nt.Wd.arr{_, _, _, _}:
       {==}
 
-def side.out(-to: Nat, +top: Nat, +a: Nat, h: Sp.Alt(Sp.Le(1n+a, to), Sp.Le(top, a)), +e: Sp.Le(1n+a, top)) -> Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top))):
-  match h:
-    case Inl{_}:
-      h
-    case Inr{g}:
-      Sm.no.both(Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top))), a, top, e, g)
-
-# the cells ns move and the cells rest stay
-def cell.side(+to: Nat, +top: Nat, +ns: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +a: Nat, +k: Nat, +some: Sp.Le(1n, k), +fit: Sp.Spots.fit(ns, to, top), +fo: Sm.Spots.out(rest, to, top, top), h: Sp.Alt(Sp.Spots.has(ns, a, k), Sp.Spots.has(rest, a, k))) ->
-  Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top))):
-  match h:
-    case Inl{+g}:
-      Inr{(Wr.has.start(ns, to, top, a, k, fit, g), Wr.has.below(ns, to, top, a, k, fit, g))}
-    case Inr{+g}:
-      side.out(to, top, a, Sm.out.first(to, top, a, k, some, Sm.out.has(rest, to, top, top, a, k, fo, g)), K.le.trans(1n+a, Nat.add(k, a), top, L.le.right(1n, k, a, some), Sm.out.end(rest, to, top, top, a, k, fo, g)))
-
 def word.cell(+x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +t: Nt.Cell, +d: Bool, +ks: Sp.Tree, +w: Nt.Wd, +fit: Sp.Spots.fit(ns, to, top), +fo: Sm.Spots.out(rest, to, top, top), +low: Sp.Le(4n, to),
   c: Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Kp.Cell.in(t, ks, m, Nil{}, Kp.app(ns, rest), a))))) -> Sl.Slides.word(x, to, top, w):
   (+a, (+o, (+e, (_, (+some, wh))))) = c
@@ -91,7 +75,8 @@ def word.cell(+x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, S
     case Inl{(f, _)}:
       match f:
     case Inr{Inl{(+has, _)}}:
-      Inr{(t, (d, (a, (o, (e, cell.side(to, top, ns, rest, a, Sp.Tree.count(ks), some, fit, fo, Yo.has.either(ns, rest, a, Sp.Tree.count(ks), has)))))))}
+      -t1 = Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top)))
+      Inr{(t, (d, (a, (o, (e, {\{Inl: +g3 => Inr{(Wr.has.start(ns, to, top, a, Sp.Tree.count(ks), fit, g3), Wr.has.below(ns, to, top, a, Sp.Tree.count(ks), fit, g3))}; \{Inr: +g3 => {\{Inl: w1052 => Inl{w1052}; \{Inr: g2 => Sm.no.both(t1, a, top, K.le.trans(1n+a, Nat.add(Sp.Tree.count(ks), a), top, L.le.right(1n, Sp.Tree.count(ks), a, some), Sm.out.end(rest, to, top, top, a, Sp.Tree.count(ks), fo, g3)), g2); \{}}} : @h2: Sp.Alt(Sp.Le(1n+a, to), Sp.Le(top, a)) -> t1}(Sm.out.first(to, top, a, Sp.Tree.count(ks), some, Sm.out.has(rest, to, top, top, a, Sp.Tree.count(ks), fo, g3))); \{}}} : @h3: Sp.Alt(Sp.Spots.has(ns, a, Sp.Tree.count(ks)), Sp.Spots.has(rest, a, Sp.Tree.count(ks))) -> t1}(Yo.has.either(ns, rest, a, Sp.Tree.count(ks), has)))))))}
     case Inr{Inr{(_, (+g, _))}}:
       Inr{(t, (d, (a, (o, (e, Inl{(%Equal.sym(Nat, a, Rt.Bottom.frame(), g) : Sp.Le(1n+_, to); K.le.trans(3n, 4n, to, {==}, low) : Sp.Le(1n+a, to))})))))}
 
@@ -99,7 +84,7 @@ def word.cell(+x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, S
 def word.of(x0: Sp.Tree, +x: Nat, +to: Nat, +top: Nat, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +w: Nt.Wd, +fit: Sp.Spots.fit(ns, to, top), +fo: Sm.Spots.out(rest, to, top, top), +low: Sp.Le(4n, to), +h: Sp.Holds(x0, m, Nil{}, Kp.app(ns, rest), w)) -> Sl.Slides.word(x, to, top, w):
   match x0:
     case Sp.Tree.leaf{+v}:
-      +p = K.p2.snd({v == w : Nt.Wd}, {Sp.Wd.is_plain(w) == True{} : Bool}, h)
+      +p = K.p2.snd({v == w : Nt.Wd}, K.Yes(Sp.Wd.is_plain(w)), h)
       Inl{(Hd.plain.still(to, top, w, p), plain.shift(x, to, w, p))}
     case Sp.Tree.cell{+t, +d, +ks}:
       word.cell(x, to, top, m, ns, rest, t, d, ks, w, fit, fo, low, Kp.cell.inv(t, d, ks, m, Nil{}, Kp.app(ns, rest), w, h))
@@ -135,14 +120,11 @@ def marks.len(n: Nat, +x: Nat, +a: Nat) -> {List.length(&2, Nt.Wd, Marks(n, x, a
     case 0n:
       {==}
     case 1n+(+p):
-      Equal.cong(Nat, Nat, k => 1n+k, List.length(&2, Nt.Wd, Marks(p, x, 1n+a)), p, marks.len(p, x, 1n+a))
+      %marks.len(p, x, 1n+a) : {1n+List.length(&2, Nt.Wd, Marks(p, x, 1n+a)) == 1n+_ : Nat}
+      {==}
 
 def Marks.mem(+n: Nat, +x: Nat, +at: Nat) -> List<&2, Nt.Wd>:
   Nt.Mem.put(Marks(n, x, at), Nil{}, at)
-
-def marks.words(+n: Nat, +x: Nat, +at: Nat) -> {Hp.Mem.words(n, Marks.mem(n, x, at), at) == Marks(n, x, at) : List<&2, Nt.Wd>}:
-  %marks.len(n, x, at) : {Hp.Mem.words(_, Marks.mem(n, x, at), at) == Marks(n, x, at) : List<&2, Nt.Wd>}
-  Hp.put.words(Marks(n, x, at), Nil{}, at)
 
 def head(ws: List<&2, Nt.Wd>) -> Nt.Wd:
   Nt.Mem.get(ws, 0n)
@@ -152,35 +134,18 @@ def marks.get(n: Nat, c: Nat, +x: Nat, +f: List<&2, Nt.Wd>, +a: Nat, le: Sp.Le(1
     case 0n +c0:
       K.ff({Nt.Mem.get(f, Nat.add(c0, a)) == Nt.Wd.fwd{Nat.sub(Nat.add(c0, a), x)} : Nt.Wd}, le)
     case 1n+(+p) 0n:
-      Equal.cong(List<&2, Nt.Wd>, Nt.Wd, ws => head(ws), Hp.Mem.words(1n+p, f, a), Marks(1n+p, x, a), e)
+      %e : {head(Hp.Mem.words(1n+p, f, a)) == head(_) : Nt.Wd}
+      {==}
     case 1n+(+p) 1n+(+q):
       %K.add.succ(q, a) : {Nt.Mem.get(f, _) == Nt.Wd.fwd{Nat.sub(_, x)} : Nt.Wd}
-      marks.get(p, q, x, f, 1n+a, le, Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Kp.tail(ws), Hp.Mem.words(1n+p, f, a), Marks(1n+p, x, a), e))
+      marks.get(p, q, x, f, 1n+a, le, (%e : {Kp.tail(Hp.Mem.words(1n+p, f, a)) == Kp.tail(_) : List<&2, Nt.Wd>}; {==}))
 
 # the mark of an address between at and top
 def mark.at(+n: Nat, +x: Nat, +at: Nat, +top: Nat, +a: Nat, sum: {Nat.add(n, at) == top : Nat}, +from: Sp.Le(at, a), +to: Sp.Le(1n+a, top)) -> {Nt.Mem.get(Marks.mem(n, x, at), a) == Nt.Wd.fwd{Nat.sub(a, x)} : Nt.Wd}:
   +c = Nat.sub(a, at)
   +s = Equal.trans(Nat, Nat.add(c, at), Nat.add(at, c), a, K.add.comm(c, at), K.le.sub(at, a, from))
   %s : {Nt.Mem.get(Marks.mem(n, x, at), _) == Nt.Wd.fwd{Nat.sub(_, x)} : Nt.Wd}
-  marks.get(n, c, x, Marks.mem(n, x, at), at, L.le.cancel(at, 1n+c, n, L.le([at, c, n, a, top], [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{3n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{4n}}, L.F{L.V{4n}, L.P{L.V{2n}, L.V{0n}}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.V{0n}, L.V{2n}}, (L.eq.le(Nat.add(c, at), a, s), (to, (L.le.rev(top, Nat.add(n, at), sum), {==}))))), marks.words(n, x, at))
-
-# The slide as a move of all cells
-# --------------------------------
-
-def moved.of(+n: Nat, +x: Nat, +at: Nat, +top: Nat, +sum: {Nat.add(n, at) == top : Nat}, +w: Nt.Wd, h: Sl.Slides.word(x, at, top, w)) -> Sm.Moved(at, top, Marks.mem(n, x, at), w, Sl.Shift.word(x, at, w)):
-  match h:
-    case Inl{((_, s), e)}:
-      Inl{(e, s)}
-    case Inr{(+t, (+d, (+a, (+o, (+e, Inl{+low})))))}:
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sm.Moved(at, top, Marks.mem(n, x, at), _, Sl.Shift.word(x, at, _))
-      %Equal.sym(Bool, Nat.is_lt(a, at), True{}, K.le.lt(a, at, low)) : Sm.Moved(at, top, Marks.mem(n, x, at), Nt.Wd.ptr{t, d, a, o}, Nt.Wd.ptr{t, d, Bool.pick(Nat, _, a, Nat.sub(a, x)), o})
-      Inl{({==}, Inl{low})}
-    case Inr{(+t, (+d, (+a, (+o, (+e, Inr{+r})))))}:
-      +from = K.p2.fst(Sp.Le(at, a), Sp.Le(1n+a, top), r)
-      +to = K.p2.snd(Sp.Le(at, a), Sp.Le(1n+a, top), r)
-      %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sm.Moved(at, top, Marks.mem(n, x, at), _, Sl.Shift.word(x, at, _))
-      %Equal.sym(Bool, Nat.is_lt(a, at), False{}, O.not.lt(a, at, from)) : Sm.Moved(at, top, Marks.mem(n, x, at), Nt.Wd.ptr{t, d, a, o}, Nt.Wd.ptr{t, d, Bool.pick(Nat, _, a, Nat.sub(a, x)), o})
-      Inr{(t, (d, (a, (Nat.sub(a, x), (o, ({==}, ({==}, (mark.at(n, x, at, top, a, sum, from, to), (from, to)))))))))}
+  marks.get(n, c, x, Marks.mem(n, x, at), at, L.le.cancel(at, 1n+c, n, L.le([at, c, n, a, top], [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{3n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{4n}}, L.F{L.V{4n}, L.P{L.V{2n}, L.V{0n}}}], L.p.P(), L.P{L.V{0n}, L.V{2n}}, (L.eq.le(Nat.add(c, at), a, s), (to, (L.le.rev(top, Nat.add(n, at), sum), {==}))))), (%marks.len(n, x, at) : {Hp.Mem.words(_, Marks.mem(n, x, at), at) == Marks(n, x, at) : List<&2, Nt.Wd>}; Hp.put.words(Marks(n, x, at), Nil{}, at)))
 
 def moves.of(k: Nat, +n: Nat, +x: Nat, +at: Nat, +top: Nat, +sum: {Nat.add(n, at) == top : Nat}, +m: List<&2, Nt.Wd>, +a: Nat, +m2: List<&2, Nt.Wd>, +b: Nat, +e: {Hp.Mem.words(k, m2, b) == Sl.Shift.words(x, at, Hp.Mem.words(k, m, a)) : List<&2, Nt.Wd>},
   h: Sl.Slides(k, x, at, top, m, a)) -> Sm.Moves(k, at, top, Marks.mem(n, x, at), m, a, m2, b):
@@ -188,7 +153,9 @@ def moves.of(k: Nat, +n: Nat, +x: Nat, +at: Nat, +top: Nat, +sum: {Nat.add(n, at
     case 0n _:
       Unit{}
     case 1n+(+p) Tuple{w, t}:
-      +v = Sl.Shift.word(x, at, Nt.Mem.get(m, a))
-      ((%Equal.sym(Nt.Wd, Nt.Mem.get(m2, b), v, Equal.cong(List<&2, Nt.Wd>, Nt.Wd, ws => head(ws), Hp.Mem.words(1n+p, m2, b), Sl.Shift.words(x, at, Hp.Mem.words(1n+p, m, a)), e)) : Sm.Moved(at, top, Marks.mem(n, x, at), Nt.Mem.get(m, a), _);
-          moved.of(n, x, at, top, sum, Nt.Mem.get(m, a), w) : Sm.Moved(at, top, Marks.mem(n, x, at), Nt.Mem.get(m, a), Nt.Mem.get(m2, b))),
-        moves.of(p, n, x, at, top, sum, m, 1n+a, m2, 1n+b, Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Kp.tail(ws), Hp.Mem.words(1n+p, m2, b), Sl.Shift.words(x, at, Hp.Mem.words(1n+p, m, a)), e), t))
+      +t3 = Nt.Mem.get(m, a)
+      +t1 = Marks.mem(n, x, at)
+      +v = Sl.Shift.word(x, at, t3)
+      ((%Equal.sym(Nt.Wd, Nt.Mem.get(m2, b), v, (%e : {head(Hp.Mem.words(1n+p, m2, b)) == head(_) : Nt.Wd}; {==})) : Sm.Moved(at, top, t1, t3, _);
+          {\{Inl: \{Tuple: \{Tuple: _ => s => e2 => Inl{(e2, s)}; \{}}; \{}}; \{Inr: \{Tuple: +t2 => \{Tuple: +d => \{Tuple: +a2 => \{Tuple: +o => (-t4: Nt.Wd = Nt.Wd.ptr{t2, d, a2, o}; \{Tuple: +e2 => \{Inl: +low => (%Equal.sym(Nt.Wd, t3, t4, e2) : Sm.Moved(at, top, t1, _, Sl.Shift.word(x, at, _)); %Equal.sym(Bool, Nat.is_lt(a2, at), True{}, K.le.lt(a2, at, low)) : Sm.Moved(at, top, t1, t4, Nt.Wd.ptr{t2, d, Bool.pick(Nat, _, a2, Nat.sub(a2, x)), o}); Inl{({==}, Inl{low})}); \{Inr: +r => (+from = K.p2.fst(Sp.Le(at, a2), Sp.Le(1n+a2, top), r); +to = K.p2.snd(Sp.Le(at, a2), Sp.Le(1n+a2, top), r); %Equal.sym(Nt.Wd, t3, t4, e2) : Sm.Moved(at, top, t1, _, Sl.Shift.word(x, at, _)); %Equal.sym(Bool, Nat.is_lt(a2, at), False{}, O.not.lt(a2, at, from)) : Sm.Moved(at, top, t1, t4, Nt.Wd.ptr{t2, d, Bool.pick(Nat, _, a2, Nat.sub(a2, x)), o}); Inr{(t2, (d, (a2, (Nat.sub(a2, x), (o, ({==}, ({==}, (mark.at(n, x, at, top, a2, sum, from, to), (from, to)))))))))}); \{}}}; \{}}); \{}}; \{}}; \{}}; \{}}; \{}}} : @h2: Sl.Slides.word(x, at, top, t3) -> Sm.Moved(at, top, t1, t3, Sl.Shift.word(x, at, t3))}(w) : Sm.Moved(at, top, t1, t3, Nt.Mem.get(m2, b))),
+        moves.of(p, n, x, at, top, sum, m, 1n+a, m2, 1n+b, (%e : {Kp.tail(Hp.Mem.words(1n+p, m2, b)) == Kp.tail(_) : List<&2, Nt.Wd>}; {==}), t))

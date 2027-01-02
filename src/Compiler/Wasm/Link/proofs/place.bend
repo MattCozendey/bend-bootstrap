@@ -19,6 +19,7 @@ import ../../shared/proofs/memstep.bend as Ms
 import ../../shared/proofs/frag.bend as Fg
 import ./nums.bend as Nu
 import ./low.bend as Lo
+import ../../../Native/impl.bend as Im
 
 def Is() -> Data:
   List<&2, Em.Instr>
@@ -44,10 +45,22 @@ def Pl.n(p: Pl) -> Nu.Nums:
     case Pl{_, _, n, _, _, _, _, _, _, _, _, _}:
       n
 
+def hi.n(p: Pl) -> U32:
+  Em.Hi(Nu.Lab(Pl.n(p), Im.Name.bool(False{})), 16)
+
+
+def hi.Lab(p: Pl) -> U32:
+  Em.Hi(Nu.Lab(Pl.n(p), Im.Name.bool(True{})), 16)
+
+
 def Pl.t(p: Pl) -> U32:
   match p:
     case Pl{_, _, _, _, _, _, _, t, _, _, _, _}:
       t
+
+def put.At(e: Im.Exp, p: Pl, hp: Em.Hp, ps: List<&2, Em.Instr>) -> List<&2, Em.Instr>:
+  Em.Exp.put(e, Em.At{Pl.t(p), hp}, ps)
+
 
 def Pl.ls(p: Pl) -> Values():
   match p:

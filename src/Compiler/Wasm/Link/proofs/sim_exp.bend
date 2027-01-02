@@ -21,6 +21,11 @@ import ./sim_part.bend as Pa
 import ./sim_code.bend as Sc
 import ../../shared/proofs/access.bend as A
 import ./sim_op_exp.bend as Oe
+import ./near.bend as Nea
+import ./uses.bend as Use
+import ../../../../Shared/proofs/lin.bend as Lin
+import ../../../../Shared/proofs/split.bend as Spl
+import ../../../Spirv/Link/proofs/terms.bend as Te
 
 # Expressions
 # -----------
@@ -37,26 +42,14 @@ def if.of(t: Maybe<&2, Bool>, -t0: Maybe<&2, Bool>, -ra: Maybe<&2, Nt.Wd>, -rb: 
     case None{}:
       K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, e)
 
-# a constant
-def imm(+x: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +o: Re.Ok(Pc.Pl.n(p), x), +e: {Some{x} == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Wd.put(x, ps), st, h, l, ps, st, w):
-  %K.some.inj(Nt.Wd, x, w, e) : Sr.Gets(p, Em.Wd.put(x, ps), st, h, l, ps, st, _)
-  (Re.Hi(Pc.Pl.n(p), x), (Re.Lw(Pc.Pl.n(p), x), (Re.own(Pc.Pl.n(p), x, o), La.const(x, p, ps, st, h, l, r))))
-
-# the parts of a valid expression are valid. A case of an expression must not unfold the check of
-# a word: Bend would count up to Nt.Cell.limit()
-def op.vx(+o: Nt.Op, +x: Nt.Exp, -y: Nt.Exp, +n: Nat, v: {Nt.Exp.is_valid(Nt.Exp.op{o, x, y}, n) == True{} : Bool}) -> {Nt.Exp.is_valid(x, n) == True{} : Bool}:
-  K.and.r(Nt.Op.is_valid(o), Nt.Exp.is_valid(x, n), K.and.l(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(y, n), v))
-
-def op.vy(+o: Nt.Op, +x: Nt.Exp, -y: Nt.Exp, +n: Nat, v: {Nt.Exp.is_valid(Nt.Exp.op{o, x, y}, n) == True{} : Bool}) -> {Nt.Exp.is_valid(y, n) == True{} : Bool}:
-  K.and.r(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(y, n), v)
-
 # the code of the expression e pushes its word
-def exp(e: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +g: La.Labs(e, Pc.Pl.n(p)), +v: {Nt.Exp.is_valid(e, Sa.Len(ws)) == True{} : Bool}, +ew: {Nt.Exp.run(e, ws, m, gs, pages) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, ps, st, w):
+def exp(e: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +g: La.Labs(e, Pc.Pl.n(p)), +v: K.Yes(Nt.Exp.is_valid(e, Sa.Len(ws))), +ew: {Nt.Exp.run(e, ws, m, gs, pages) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, ps, st, w):
   match e:
     case Nt.Exp.loc{+i}:
       Sr.loc(p, i, ps, st, h, l, w, hp, ws, m, gs, pages, s, ew)
     case Nt.Exp.imm{+x}:
-      imm(x, p, ps, st, h, l, w, r, La.const.ok(x, Pc.Pl.n(p), v, g), ew)
+      %K.some.inj(Nt.Wd, x, w, ew) : Sr.Gets(p, Em.Wd.put(x, ps), st, h, l, ps, st, _)
+      (Re.Hi(Pc.Pl.n(p), x), (Re.Lw(Pc.Pl.n(p), x), (Re.own(Pc.Pl.n(p), x, La.const.ok(x, Pc.Pl.n(p), v, g)), La.const(x, p, ps, st, h, l, r))))
     case Nt.Exp.reg{+i}:
       Sr.reg(p, i, ps, st, h, l, r, w, hp, ws, m, gs, pages, s, ew, v)
     case Nt.Exp.load{+x, +i}:
@@ -71,9 +64,9 @@ def exp(e: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w:
       Sc.byte(Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y, ws, m, gs, pages), Nt.Exp.run(x, ws, m, gs, pages), Nt.Exp.run(y, ws, m, gs, pages), {==}, {==}, p, ps, st, h, l, w, r, hp, ws, m, gs, pages, few, s, Em.Exp.put(x, Em.At{Pc.Pl.t(p), hp}, Em.Exp.put(y, Em.At{Pc.Pl.t(p), hp}, Sl.Byte.put(ps))), Em.Exp.put(y, Em.At{Pc.Pl.t(p), hp}, Sl.Byte.put(ps)),
         c => ec => exp(x, p, Em.Exp.put(y, Em.At{Pc.Pl.t(p), hp}, Sl.Byte.put(ps)), st, h, l, c, r, md, hp, ws, m, gs, pages, few, s, gx, vx, ec), c => ec => su => h1 => l1 => exp(y, p, Sl.Byte.put(ps), su, h1, l1, c, r, md, hp, ws, m, gs, pages, few, s, gy, vy, ec), ew)
     case Nt.Exp.op{+o, +x, +y}:
-      (+gx, +go) = g
-      +vx = op.vx(o, x, y, Sa.Len(ws), v)
-      +vy = op.vy(o, x, y, Sa.Len(ws), v)
+      (+gx, go) = g
+      +vx = K.and.r(Nt.Op.is_valid(o), Nt.Exp.is_valid(x, Sa.Len(ws)), K.and.l(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, Sa.Len(ws)), Nt.Exp.is_valid(y, Sa.Len(ws)), v))
+      +vy = K.and.r(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, Sa.Len(ws)), Nt.Exp.is_valid(y, Sa.Len(ws)), v)
       Oe.op(o, y, x, p, ps, st, h, l, w, r, md, hp, ws, m, gs, pages, Sa.Len(ws), vy, go, ew,
         qs => c => ec => exp(x, p, qs, st, h, l, c, r, md, hp, ws, m, gs, pages, few, s, gx, vx, ec), qs => c => ec => g2 => su => h1 => l1 => exp(y, p, qs, su, h1, l1, c, r, md, hp, ws, m, gs, pages, few, s, g2, vy, ec))
     case Nt.Exp.if{+o, +x, +y, +a, +b}:
@@ -81,7 +74,7 @@ def exp(e: Nt.Exp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w:
       (+gm, g2) = g1
       (+gy, g3) = g2
       (+gf, g4) = g3
-      (+ga, +gb) = g4
+      (+ga, gb) = g4
       +v1 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, Sa.Len(ws)) && Nt.Exp.is_valid(y, Sa.Len(ws)) && Nt.Exp.is_valid(a, Sa.Len(ws)), Nt.Exp.is_valid(b, Sa.Len(ws)), v)
       +v2 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, Sa.Len(ws)) && Nt.Exp.is_valid(y, Sa.Len(ws)), Nt.Exp.is_valid(a, Sa.Len(ws)), v1)
       +v3 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, Sa.Len(ws)), Nt.Exp.is_valid(y, Sa.Len(ws)), v2)

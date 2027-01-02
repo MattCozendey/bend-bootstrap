@@ -5,6 +5,7 @@ import ./state.bend as S
 import ./tokens.bend as K
 import ./flat.bend as F
 import ./parse.bend as U
+import ../../Shared/shared.bend as Sd
 
 # The grammar
 # ===========
@@ -81,20 +82,13 @@ def P.sub(+t: String, why: String) -> S.P(Unit):
     hit : Bool <- S.P.take(t)
     S.P.need(hit, why)
 
-def Keyword.if(hit: Bool, rest: Unit -> Bool) -> Bool:
-  match hit:
-    case True{}:
-      hit
-    case False{}:
-      rest(Unit{})
-
 # whether k is one of ks, whose size is n
 def Keyword.go(ks: +List<String>, +k: X.Bytes, +n: Nat) -> Bool:
   match ks:
     case Nil{}:
       False{}
     case Con{+s, r}:
-      Keyword.if(Bool.and(Nat.is_eq(X.Text.len(s), n), X.Bytes.starts(s, k)), u => Keyword.go(r, k, n))
+      Sd.Bool.or_else(Bool.and(Nat.is_eq(X.Text.len(s), n), X.Bytes.starts(s, k)), u => Keyword.go(r, k, n))
 
 def Keyword.any(ks: +List<String>, +k: X.Bytes) -> Bool:
   Keyword.go(ks, k, List.length(&2, Word(8n), k))

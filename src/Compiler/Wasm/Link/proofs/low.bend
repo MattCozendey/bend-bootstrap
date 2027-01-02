@@ -170,6 +170,10 @@ def Low.code(xs: List<&2, Em.Instr>, +n: Nu.Nums) -> List<&2, C.As>:
     case Con{Em.Instr.flat_load{}, rest}:
       Con{C.As.far_load{}, Low.code(rest, n)}
 
+def code.code(ps: List<&2, Em.Instr>, n: Nu.Nums) -> List<&2, Sx.Wasm.Instr>:
+  C.As.code(Low.code(ps, n), Nil{})
+
+
 # Functions
 # ---------
 

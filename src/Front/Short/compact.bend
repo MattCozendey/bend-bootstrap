@@ -86,19 +86,12 @@ def Key.hash(ks: List<&2, U32>, +h: U32) -> U32:
     case Con{+k, r}:
       Key.hash(r, U32.mul(U32.xor(h, k), 16777619))
 
-def Key.same.if(hit: Bool, rest: Unit -> Bool) -> Bool:
-  match hit:
-    case True{}:
-      rest(Unit{})
-    case False{}:
-      hit
-
 def Key.same(a: List<&2, U32>, b: List<&2, U32>) -> Bool:
   match a b:
     case Nil{} Nil{}:
       True{}
     case Con{x, r} Con{y, s}:
-      Key.same.if(U32.is_eq(x, y), u => Key.same(r, s))
+      Sd.Bool.then(U32.is_eq(x, y), u => Key.same(r, s))
     case _ _:
       False{}
 

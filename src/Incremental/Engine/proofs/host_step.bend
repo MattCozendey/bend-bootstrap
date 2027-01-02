@@ -14,16 +14,19 @@ import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 import ./host_looks.bend as L
 import ./host_fns.bend as Fn
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Compiler/Wasm/Link/proofs/terms.bend as Te
 
 # The patches
 # -----------
 
 # the numbers of the runtime of the program o, which was there; None{} when it has none
 def Old.starts(o: Lk.Linked) -> Maybe<&2, L.Slots()>:
-  Lk.Slots.some(Lk.Runtime.slots(Lk.Linked.runtime(o)))
+  Lk.Slots.some(Te.slots.runtime(o))
 
 def Old.sum(+o: Lk.Linked) -> Lk.Sum:
-  Lk.Linked.sum(Lk.Runtime.slots(Lk.Linked.runtime(o)), o)
+  Lk.Linked.sum(Te.slots.runtime(o), o)
 
 # the looks of a step from o to l, with the changes cs
 def Looks(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes) -> L.Looks():
@@ -48,46 +51,10 @@ def Heads(+l: Lk.Linked, r: A.Patches()) -> A.Patches():
 def Sent(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, hs: Fn.Homes()) -> A.Patches():
   Heads(l, Starts(o, l, Low(deep, o, l, cs, hs)))
 
-def low.is(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +n: Lk.Naming, +r: A.Patches()) ->
-  {Lk.Part.patch(Old.starts(o), Lk.Linked.first(l), n, Lk.Pages.patches(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, Lk.Part.patch(Lk.Part.old(Lk.Linked.over(o), Lk.Linked.over(l)), Lk.Linked.over(l), n, r))) == L.Walk(Looks(deep, o, l, cs), n, r) : A.Patches()}:
-  +q = Lk.Linked.over(l)
-  Equal.cong(A.Patches(), A.Patches(), x => Lk.Part.patch(Old.starts(o), Lk.Linked.first(l), n, x), Lk.Pages.patches(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, L.Walk([L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}], n, r)),
-    L.Walk(L.tree(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), [L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}]), n, r),
-    L.tree.walk(deep, Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, [L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}], r))
-
-# FACT
-def patches.is(+o: Lk.Linked, +l: Lk.Linked, -es: List<&2, Lk.Edit>, -ps: List<&2, Lk.Put>, +cs: Lk.Changes, +hs: Fn.Homes()) -> {Lk.Step.patches(Lk.Step{o, l, es, ps, cs}, hs) == Sent(Lk.Pages.depth(), o, l, cs, hs) : A.Patches()}:
-  Equal.cong(A.Patches(), A.Patches(), x => Heads(l, Starts(o, l, x)),
-    Lk.Part.patch(Old.starts(o), Lk.Linked.first(l), Lk.Linked.naming(l), Lk.Pages.patches(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), Lk.Linked.naming(l), Lk.Part.patch(Lk.Part.old(Lk.Linked.over(o), Lk.Linked.over(l)), Lk.Linked.over(l), Lk.Linked.naming(l), Fns(o, l, hs)))),
-    Low(Lk.Pages.depth(), o, l, cs, hs), low.is(Lk.Pages.depth(), o, l, cs, Lk.Linked.naming(l), Fns(o, l, hs)))
-
-# Parts of the program before
-# ---------------------------
-
-def slots.some(ss: L.Slots(), -ts: L.Slots(), +os: L.Parts()) -> L.Had(Lk.Slots.some(ss), Con{Lk.Part{0, 0, ss}, os}, Lk.Part{0, 0, ts}):
-  match ss:
-    case Nil{}:
-      Unit{}
-    case Con{_, _}:
-      Inl{{==}}
-
-def had.first(+o: Lk.Linked, +l: Lk.Linked, +os: L.Parts()) -> L.Had(Old.starts(o), Con{Lk.Linked.first(o), os}, Lk.Linked.first(l)):
-  slots.some(Lk.Runtime.slots(Lk.Linked.runtime(o)), Lk.Runtime.slots(Lk.Linked.runtime(l)), os)
-
-def old.if(b: Bool, +j: U32, +i: U32, +ss: L.Slots(), +k: U32, +x: U32, +ts: L.Slots(), +os: L.Parts(), e: {Bool.and(Bool.not(U32.is_zero(i)), Bool.and(U32.is_eq(j, k), U32.is_eq(i, x))) == b : Bool}) -> L.Had(Lk.Part.old.if(b, ss), Con{Lk.Part{j, i, ss}, os}, Lk.Part{k, x, ts}):
-  match b:
-    case True{}:
-      +f = {K.and.r(Bool.not(U32.is_zero(i)), Bool.and(U32.is_eq(j, k), U32.is_eq(i, x)), e) : {Bool.and(U32.is_eq(j, k), U32.is_eq(i, x)) == b : Bool}}
-      %Fn.u32.is(j, k, K.and.l(U32.is_eq(j, k), U32.is_eq(i, x), f)) : L.In(Con{Lk.Part{j, i, ss}, os}, Lk.Part{_, x, ss})
-      %Fn.u32.is(i, x, K.and.r(U32.is_eq(j, k), U32.is_eq(i, x), f)) : L.In(Con{Lk.Part{j, i, ss}, os}, Lk.Part{j, _, ss})
-      Inl{{==}}
-    case False{}:
-      Unit{}
-
 def had.old(p: Lk.Part, q: Lk.Part, +os: L.Parts()) -> L.Had(Lk.Part.old(p, q), Con{p, os}, q):
   match p q:
     case Lk.Part{+j, +i, +ss} Lk.Part{+k, +x, +ts}:
-      old.if(Bool.and(Bool.not(U32.is_zero(i)), Bool.and(U32.is_eq(j, k), U32.is_eq(i, x))), j, i, ss, k, x, ts, os, {==})
+      By.bool.of(Bool.and(Bool.not(U32.is_zero(i)), Te.and.of2(j, k, i, x)), b => L.Had(Lk.Part.old.if(b, ss), Con{Lk.Part{j, i, ss}, os}, Lk.Part{k, x, ts}), e => (+f = {K.and.r(Bool.not(U32.is_zero(i)), Te.and.of2(j, k, i, x), e) : K.Yes(Te.and.of2(j, k, i, x))}; %Q.eq.of(j, k, K.and.l(U32.is_eq(j, k), U32.is_eq(i, x), f)) : L.In(Con{Lk.Part{j, i, ss}, os}, Lk.Part{_, x, ss}); %Q.eq.of(i, x, K.and.r(U32.is_eq(j, k), U32.is_eq(i, x), f)) : L.In(Con{Lk.Part{j, i, ss}, os}, Lk.Part{j, _, ss}); Inl{{==}}), e => Unit{})
 
 # before all other old parts come fo
 def in.app(fo: L.Parts(), +os: L.Parts(), +q: Lk.Part, h: L.In(os, q)) -> L.In(List.append(&2, Lk.Part, fo, os), q):
@@ -97,13 +64,6 @@ def in.app(fo: L.Parts(), +os: L.Parts(), +q: Lk.Part, h: L.In(os, q)) -> L.In(L
     case Con{_, +rest}:
       Inr{in.app(rest, os, q, h)}
 
-def had.app(m: L.Old(), +fo: L.Parts(), +os: L.Parts(), q: Lk.Part, h: L.Had(m, os, q)) -> L.Had(m, List.append(&2, Lk.Part, fo, os), q):
-  match m q:
-    case Some{+ss} Lk.Part{+j, +i, _}:
-      in.app(fo, os, Lk.Part{j, i, ss}, h)
-    case None{} _:
-      Unit{}
-
 def fair.app(ws: L.Looks(), +p: Lk.Part, +ts: L.Parts(), +fo: L.Parts(), +os: L.Parts(), h: L.Fair(ws, ts, os)) -> L.Fair(ws, Con{p, ts}, List.append(&2, Lk.Part, fo, os)):
   match ws:
     case Nil{}:
@@ -111,7 +71,7 @@ def fair.app(ws: L.Looks(), +p: Lk.Part, +ts: L.Parts(), +fo: L.Parts(), +os: L.
     case Con{L.Look.at{+m, +q}, +rest}:
       (g, k) = h
       (i, w) = g
-      ((Inr{i}, had.app(m, fo, os, q, w)), fair.app(rest, p, ts, fo, os, k))
+      ((Inr{i}, {\{Some: ss => \{Lk.Part: j => i2 => _ => h2 => in.app(fo, os, Lk.Part{j, i2, ss}, h2); \{}}; \{None: _ => h2 => Unit{}; \{}}} : @m2: L.Old() -> @q2: Lk.Part -> @h2: L.Had(m2, os, q2) -> L.Had(m2, List.append(&2, Lk.Part, fo, os), q2)}(m, q, w)), fair.app(rest, p, ts, fo, os, k))
 
 # the parts of o that a step to l can find. fo, vo: the first one and the last one, if they
 # count
@@ -128,31 +88,6 @@ def OldFirst(+o: Lk.Linked, +l: Lk.Linked, +os: L.Parts()) -> Data:
 def OldOver(+o: Lk.Linked, +l: Lk.Linked, +vo: L.Parts()) -> Data:
   L.Had(Lk.Part.old(Lk.Linked.over(o), Lk.Linked.over(l)), vo, Lk.Linked.over(l))
 
-# FACT: each look is at a part of l, and knows what it was
-def fair(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +fo: L.Parts(), +vo: L.Parts(), +e: Changed(deep, o, l, cs), hf: OldFirst(o, l, Olds(deep, o, l, fo, vo)), hv: OldOver(o, l, vo)) -> L.Fair(Looks(deep, o, l, cs), W.All(deep, l), Olds(deep, o, l, fo, vo)):
-  +t = Lk.Linked.pages(o)
-  +y = Lk.Linked.layout(l)
-  +q = Lk.Linked.over(l)
-  +ws = {[L.Look.at{Lk.Part.old(Lk.Linked.over(o), q), q}] : L.Looks()}
-  +n = U32.to_nat(Lk.Linked.width(l))
-  ((Inl{{==}}, hf), fair.app(L.tree(deep, t, Lk.Linked.pages(l), cs, 0, y, ws), Lk.Linked.first(l), Lk.Pages.parts(deep, Lk.Linked.pages(l), 0, y, [q]), fo, Lk.Pages.parts(deep, t, 0, y, vo),
-    (%Equal.sym(Lk.Pages, Lk.Linked.pages(l), Lk.Pages.change(deep, t, cs, n, 0, y, deep), e) : L.Fair(L.tree(deep, t, _, cs, 0, y, ws), Lk.Pages.parts(deep, _, 0, y, [q]), Lk.Pages.parts(deep, t, 0, y, vo));
-     L.tree.fair(deep, t, cs, n, 0, y, deep, [q], vo, ws, ((Inl{{==}}, hv), Unit{})))))
-
-def over.from(+m: L.Old(), +p: Lk.Part, +vo: L.Parts(), +q: Lk.Part, i: L.In([p], q)) -> L.From([L.Look.at{m, p}], vo, q):
-  match i:
-    case Inl{_}:
-      Inl{i}
-    case Inr{z}:
-      K.ff(L.From([L.Look.at{m, p}], vo, q), z)
-
-def later(+m: L.Old(), +p: Lk.Part, -ws: L.Looks(), +fo: L.Parts(), +os: L.Parts(), +q: Lk.Part, h: L.From(ws, os, q)) -> L.From(Con{L.Look.at{m, p}, ws}, List.append(&2, Lk.Part, fo, os), q):
-  match h:
-    case Inl{s}:
-      Inl{Inr{s}}
-    case Inr{i}:
-      Inr{in.app(fo, os, q, i)}
-
 # FACT: each part of l has a look, or it is an old one
 def from(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +fo: L.Parts(), +vo: L.Parts(), +e: Changed(deep, o, l, cs), +q: Lk.Part, m: L.In(W.All(deep, l), q)) -> L.From(Looks(deep, o, l, cs), Olds(deep, o, l, fo, vo), q):
   match m:
@@ -161,22 +96,10 @@ def from(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +fo: L.Parts
     case Inr{i}:
       +t = Lk.Linked.pages(o)
       +y = Lk.Linked.layout(l)
+      +t1 = Lk.Pages.parts(deep, t, 0, y, vo)
       +v = Lk.Linked.over(l)
-      +ws = {[L.Look.at{Lk.Part.old(Lk.Linked.over(o), v), v}] : L.Looks()}
+      +t2: L.Look = L.Look.at{Lk.Part.old(Lk.Linked.over(o), v), v}
+      +ws = {[t2] : L.Looks()}
+      -t3 = L.tree(deep, t, Lk.Linked.pages(l), cs, 0, y, ws)
       +n = U32.to_nat(Lk.Linked.width(l))
-      later(Old.starts(o), Lk.Linked.first(l), L.tree(deep, t, Lk.Linked.pages(l), cs, 0, y, ws), fo, Lk.Pages.parts(deep, t, 0, y, vo), q,
-        (%Equal.sym(Lk.Pages, Lk.Linked.pages(l), Lk.Pages.change(deep, t, cs, n, 0, y, deep), e) : L.From(L.tree(deep, t, _, cs, 0, y, ws), Lk.Pages.parts(deep, t, 0, y, vo), q);
-         L.tree.from(deep, t, cs, n, 0, y, deep, [v], vo, ws, q, k => over.from(Lk.Part.old(Lk.Linked.over(o), v), v, vo, q, k), (%e : L.In(Lk.Pages.parts(deep, _, 0, y, [v]), q); i))))
-
-# From nothing
-# ------------
-
-def none.first(+l: Lk.Linked, +os: L.Parts()) -> OldFirst(Lk.Linked.empty(), l, os):
-  Unit{}
-
-def none.over(+l: Lk.Linked, +vo: L.Parts()) -> OldOver(Lk.Linked.empty(), l, vo):
-  Unit{}
-
-# no old part counts
-def none.olds(+deep: Nat, +l: Lk.Linked) -> {Olds(deep, Lk.Linked.empty(), l, Nil{}, Nil{}) == Nil{} : L.Parts()}:
-  P.none.parts(deep, 0, Lk.Linked.layout(l), Nil{})
+      {\{Inl: s => Inl{Inr{s}}; \{Inr: i3 => Inr{in.app(fo, t1, q, i3)}; \{}}} : @h2: L.From(t3, t1, q) -> L.From(Con{L.Look.at{Old.starts(o), Lk.Linked.first(l)}, t3}, List.append(&2, Lk.Part, fo, t1), q)}((%Equal.sym(Lk.Pages, Lk.Linked.pages(l), Lk.Pages.change(deep, t, cs, n, 0, y, deep), e) : L.From(L.tree(deep, t, _, cs, 0, y, ws), t1, q); L.tree.from(deep, t, cs, n, 0, y, deep, [v], vo, ws, q, k => {\{Inl: w2825 => Inl{Inl{w2825}}; \{Inr: z => K.ff(L.From([t2], vo, q), z); \{}}} : @i2: L.In([v], q) -> L.From([t2], vo, q)}(k), (%e : L.In(Lk.Pages.parts(deep, _, 0, y, [v]), q); i))))

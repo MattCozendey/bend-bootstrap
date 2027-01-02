@@ -14,7 +14,6 @@ import ./rel.bend as Re
 import ./place.bend as Pc
 import ./good.bend as Go
 import ./state.bend as Sa
-import ./labs.bend as La
 import ./short.bend as Sh
 import ./sim_read.bend as Sr
 import ./sim_load.bend as Sl
@@ -25,6 +24,15 @@ import ./sim_ops.bend as Os
 import ./ops_prims.bend as Bt
 import ./uses.bend as Us
 import ../../shared/proofs/access.bend as A
+import ../../../../Shared/proofs/lin.bend as L
+import ../../../Native/proofs/fields.bend as Fie
+import ../../../Names/proof.bend as Pro
+import ./steps.bend as Ste
+import ../../../../Program/impl.bend as Imp
+import ./ops_table.bend as Ops
+import ../../../Native/proofs/calc.bend as Cal
+import ../../../../Shared/proofs/split.bend as Spl
+import ../../../Select/proofs/terms.bend as Te2
 
 # One code after another
 # ----------------------
@@ -60,54 +68,15 @@ def field(a: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, 
   +e: {Nt.Exp.field.run(m, pages, k, a, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, xs, st, h, l, ps, st, w):
   match a:
     case Some{+y}:
-      seq(p, xs, st, h, l, Em.Field.put(Nt.Special.of(k), i, Pc.Pl.t(p), ps), st, y, ps, st, w, ih(y, ea), hx => lx => rx => h2 => l2 => Sf.field(k, y, p, i, ps, st, h2, l2, hx, lx, w, r, hp, ws, m, gs, pages, few, s, md, rx, kn, e))
+      +t10 = Nt.Special.of(k)
+      +t5 = Ste.In(p, ps, st)
+      +t4 = Pa.in.ready(p, ps, st, r)
+      +t3 = Ste.In.n(p, ps, st)
+      +t2 = Imp.Program.name.wcon()
+      +t1 = Pc.Pl.n(t5)
+      seq(p, xs, st, h, l, Em.Field.put(t10, i, Pc.Pl.t(p), ps), st, y, ps, st, w, ih(y, ea), hx => lx => rx => h2 => l2 => (-t8: Fg.El = Fg.El.w{hx, lx}; Fie.field(k, y, i, m, pages, w, x2 => i2 => w2 => (Re.Is(Pc.Pl.n(p), x2, hx, lx) -> Us.Knows(Em.Field.put(t10, i2, 0, Nil{}), Pc.Pl.n(p)) -> Sr.Gets(p, Em.Field.put(t10, i2, Pc.Pl.t(p), ps), Con{t8, st}, h2, l2, ps, st, w2)), e, j => +c => d => a => u => e2 => +rx2 => _ => Sf.cell(t10, Te2.ptr.ctor(j, c, d, a, u), p, i, ps, st, h2, l2, hx, lx, w, r, hp, ws, m, gs, pages, few, s, md, rx2, rx2, {==}, {==}, e2), +n => +ek => +rx2 => _ => (%Pro.name.eq(Nt.Name.succ(), k, ek) : Sr.Gets(p, Em.Field.put(Nt.Special.of(_), 0n, Pc.Pl.t(p), ps), Con{t8, st}, h2, l2, ps, st, Nt.Wd.nat{n}); Sf.is.num(Nt.Special.succ{}, Nt.Wd.nat{1n+n}, p, 0n, ps, st, h2, l2, hx, lx, Nt.Wd.nat{n}, r, hp, ws, m, gs, pages, few, s, md, rx2, rx2, {==}, {==}, Pa.succ(n, 0n, t5, Nil{}, st, hx, lx, t4, (%Equal.sym(Nu.Nums, t1, Pc.Pl.n(p), t3) : Re.Is(_, Nt.Wd.nat{1n+n}, hx, lx); rx2 : Re.Is(t1, Nt.Wd.nat{1n+n}, hx, lx))))), +c => +b => +y2 => +ek => +rx2 => +kn2 => (+t9 = Pro.name.eq(t2, k, ek); (+t6: Nt.Wd = Nt.Wd.word{1n+c, WCon{b, y2}}; (%t9 : Sr.Gets(p, Em.Field.put(Nt.Special.of(_), 0n, Pc.Pl.t(p), ps), Con{t8, st}, h2, l2, ps, st, Nt.Wd.ctor{Nt.Name.bool(b)}); Sf.is.num(Nt.Special.wcon{}, t6, p, 0n, ps, st, h2, l2, hx, lx, Nt.Wd.ctor{Nt.Name.bool(b)}, r, hp, ws, m, gs, pages, few, s, md, rx2, rx2, {==}, {==}, Pa.first(c, b, y2, t5, Nil{}, st, hx, lx, t4, (%Equal.sym(Nu.Nums, t1, Pc.Pl.n(p), t3) : Re.Is(_, t6, hx, lx); rx2 : Re.Is(t1, t6, hx, lx)), (%Equal.sym(Nu.Nums, t1, Pc.Pl.n(p), t3) : Nu.Used(_, Nt.Name.bool(True{})); Sf.know.t(Pc.Pl.n(p), (%Equal.sym(Tb.Key(), t2, k, t9) : Us.Knows(Em.Field.put(Nt.Special.of(_), 0n, 0, Nil{}), Pc.Pl.n(p)); kn2)) : Nu.Used(t1, Nt.Name.bool(True{}))), (%Equal.sym(Nu.Nums, t1, Pc.Pl.n(p), t3) : Nu.Used(_, Nt.Name.bool(False{})); Sf.know.f(Pc.Pl.n(p), (%Equal.sym(Tb.Key(), t2, k, t9) : Us.Knows(Em.Field.put(Nt.Special.of(_), 0n, 0, Nil{}), Pc.Pl.n(p)); kn2)) : Nu.Used(t1, Nt.Name.bool(False{})))))))), +c => +b => +y2 => +ek => +rx2 => _ => (+t7: Nt.Wd = Nt.Wd.word{1n+c, WCon{b, y2}}; (%Pro.name.eq(t2, k, ek) : Sr.Gets(p, Em.Field.put(Nt.Special.of(_), 1n, Pc.Pl.t(p), ps), Con{t8, st}, h2, l2, ps, st, Nt.Wd.word{c, y2}); Sf.is.num(Nt.Special.wcon{}, t7, p, 1n, ps, st, h2, l2, hx, lx, Nt.Wd.word{c, y2}, r, hp, ws, m, gs, pages, few, s, md, rx2, rx2, {==}, {==}, Pa.others(c, b, y2, 0n, t5, Nil{}, st, hx, lx, t4, (%Equal.sym(Nu.Nums, t1, Pc.Pl.n(p), t3) : Re.Is(_, t7, hx, lx); rx2 : Re.Is(t1, t7, hx, lx)))))), +y2 => ek => +rx2 => _ => (%Pro.name.eq(Nt.Name.u32(), k, ek) : Sr.Gets(p, Em.Field.put(Nt.Special.of(_), 0n, Pc.Pl.t(p), ps), Con{t8, st}, h2, l2, ps, st, Nt.Wd.word{32n, y2}); Sf.is.num(Nt.Special.u32{}, Nt.Wd.u32{y2}, p, 0n, ps, st, h2, l2, hx, lx, Nt.Wd.word{32n, y2}, r, hp, ws, m, gs, pages, few, s, md, rx2, rx2, {==}, {==}, Pa.u32(y2, 0n, t5, Nil{}, st, hx, lx, t4, (%Equal.sym(Nu.Nums, t1, Pc.Pl.n(p), t3) : Re.Is(_, Nt.Wd.u32{y2}, hx, lx); rx2 : Re.Is(t1, Nt.Wd.u32{y2}, hx, lx))))))(rx, kn)))
     case None{}:
       K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, e)
-
-def byte.none(x: Nt.Wd, -m: Sa.Wds(), -pages: Nat) -> {Nt.Exp.byte.run(m, pages, Some{x}, None{}) == None{} : Maybe<&2, Nt.Wd>}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.hdr{_, _}:
-      {==}
-    case Nt.Wd.fwd{_}:
-      {==}
-    case Nt.Wd.adr{_}:
-      {==}
-    case Nt.Wd.num{_}:
-      {==}
-    case Nt.Wd.slot{_, _}:
-      {==}
-    case Nt.Wd.raw{_}:
-      {==}
-    case Nt.Wd.flat{_, _}:
-      {==}
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
 
 def byte(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +xs: Pc.Is(), +ys: Pc.Is(), ihx: @+x: Nt.Wd -> @ex: {x0 == Some{x} : Maybe<&2, Nt.Wd>} -> Sr.Gets(p, xs, st, h, l, ys, st, x),
   ihy: @+y: Nt.Wd -> @ey: {y0 == Some{y} : Maybe<&2, Nt.Wd>} -> @+su: Pc.Els() -> @+h1: U32 -> @+l1: U32 -> Sr.Gets(p, ys, su, h1, l1, Sl.Byte.put(ps), su, y), +e: {Nt.Exp.byte.run(m, pages, a, b) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, xs, st, h, l, ps, st, w):
@@ -116,7 +85,7 @@ def byte(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: M
       seq(p, xs, st, h, l, ys, st, x, ps, st, w, ihx(x, ea), hx => lx => rx => h2 => l2 =>
         seq(p, ys, Con{Fg.El.w{hx, lx}, st}, h2, l2, Sl.Byte.put(ps), Con{Fg.El.w{hx, lx}, st}, y, ps, st, w, ihy(y, eb, Con{Fg.El.w{hx, lx}, st}, h2, l2), hy => ly => ry => h3 => l3 => Sl.byte(x, y, p, ps, st, h3, l3, hx, lx, hy, ly, r, w, hp, ws, m, gs, pages, few, s, rx, ry, e)))
     case Some{+x} None{}:
-      K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, (%byte.none(x, m, pages) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {b == Some{w} : Maybe<&2, Nt.Wd>}))
+      K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, (%{\{Nt.Wd.ptr: _ => _ => _ => _ => {==}; \{Nt.Wd.ctor: _ => {==}; \{Nt.Wd.odd: _ => {==}; \{Nt.Wd.lab: _ => {==}; \{Nt.Wd.rfl: {==}; \{Nt.Wd.opq: {==}; \{Nt.Wd.nil: {==}; \{Nt.Wd.nat: _ => {==}; \{Nt.Wd.word: _ => _ => {==}; \{Nt.Wd.u32: _ => {==}; \{Nt.Wd.fun: _ => {==}; \{Nt.Wd.exp: _ => {==}; \{Nt.Wd.none: {==}; \{Nt.Wd.hdr: _ => _ => {==}; \{Nt.Wd.fwd: _ => {==}; \{Nt.Wd.adr: _ => {==}; \{Nt.Wd.num: _ => {==}; \{Nt.Wd.slot: _ => _ => {==}; \{Nt.Wd.raw: _ => {==}; \{Nt.Wd.flat: _ => _ => {==}; \{Nt.Wd.arr: _ => _ => _ => _ => {==}; \{}}}}}}}}}}}}}}}}}}}}}} : @x2: Nt.Wd -> {Nt.Exp.byte.run(m, pages, Some{x2}, None{}) == None{} : Maybe<&2, Nt.Wd>}}(x) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {b == Some{w} : Maybe<&2, Nt.Wd>}))
     case None{} _:
       K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, e)
 
@@ -124,7 +93,7 @@ def byte(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: M
 # ---------
 
 # the second word, when the operation looks at it. k: its code, before another one; G: its labels
-def second(two: Bool, +p: Pc.Pl, -k: Pc.Is() -> Pc.Is(), +qs: Pc.Is(), +mid: Fg.El, +st: Pc.Els(), +h: U32, +l: U32, -yw: Nt.Wd, -G: Data, g: La.Opt(two, G), ih: @g: G -> @+su: Pc.Els() -> @+h1: U32 -> @+l1: U32 -> Sr.Gets(p, k(qs), su, h1, l1, qs, su, yw)) ->
+def second(two: Bool, +p: Pc.Pl, -k: Pc.Is() -> Pc.Is(), +qs: Pc.Is(), +mid: Fg.El, +st: Pc.Els(), +h: U32, +l: U32, -yw: Nt.Wd, -G: Data, g: L.When(two, G), ih: @g: G -> @+su: Pc.Els() -> @+h1: U32 -> @+l1: U32 -> Sr.Gets(p, k(qs), su, h1, l1, qs, su, yw)) ->
   Sigma<&2, &2, U32, hy => Sigma<&2, &2, U32, ly => K.P2(Te.Second(two, Pc.Pl.n(p), yw, hy, ly), Pc.Runs(p, Em.Second.put(two, k, qs), Con{mid, st}, h, l, qs, Te.Opnds(two, hy, ly, mid, st)))>>:
   match two:
     case True{}:
@@ -132,63 +101,36 @@ def second(two: Bool, +p: Pc.Pl, -k: Pc.Is() -> Pc.Is(), +qs: Pc.Is(), +mid: Fg.
     case False{}:
       (0, (0, (Unit{}, Pc.none(p, qs, Con{mid, st}, h, l))))
 
-def test.last(+o: Nt.Test, +xw: Nt.Wd, +yw: Nt.Wd, +c: Bool, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +ye: Nt.Exp, +hp: Em.Hp, +hx: U32, +lx: U32, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), xw, hx, lx), gf: Us.Knows(Em.Test.fin(o, 0, Nil{}), Pc.Pl.n(p)), +v: {Nt.Test.is_valid(o) == True{} : Bool}, +e: {Nt.Test.run(o, xw, yw) == Some{c} : Maybe<&2, Bool>}, q: Sigma<&2, &2, U32, hy => Sigma<&2, &2, U32, ly => K.P2(Te.Second(Em.Test.is_two(o), Pc.Pl.n(p), yw, hy, ly), Pc.Runs(p, Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Test.fin(o, Pc.Pl.t(p), ps)), Con{Te.Mid(o, xw, hx, lx), st}, h, l, Em.Test.fin(o, Pc.Pl.t(p), ps), Te.Opnds(Em.Test.is_two(o), hy, ly, Te.Mid(o, xw, hx, lx), st)))>>) -> Sh.Fin(p, Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Test.fin(o, Pc.Pl.t(p), ps)), Con{Te.Mid(o, xw, hx, lx), st}, h, l, ps, c, st):
-  (+hy, q1) = q
-  (+ly, q2) = q1
-  (+ry, q3) = q2
-  (+h2, q4) = q3
-  (+l2, to) = q4
-  Pc.then.of(p, Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Test.fin(o, Pc.Pl.t(p), ps)), Con{Te.Mid(o, xw, hx, lx), st}, h, l, Em.Test.fin(o, Pc.Pl.t(p), ps), Te.Opnds(Em.Test.is_two(o), hy, ly, Te.Mid(o, xw, hx, lx), st), h2, l2, ps, Con{Fg.El.t{c}, st}, to, Te.fin(o, p, ps, xw, yw, hx, lx, hy, ly, st, h2, l2, c, r, md, rx, ry, v, gf, e))
-
-def test.first(+o: Nt.Test, +xw: Nt.Wd, +yw: Nt.Wd, +c: Bool, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +xs: Pc.Is(), +ye: Nt.Exp, +hp: Em.Hp, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), -G: Data, gm: Us.Knows(Em.Test.mid(o, 0, Nil{}), Pc.Pl.n(p)), gy: La.Opt(Em.Test.is_two(o), G), gf: Us.Knows(Em.Test.fin(o, 0, Nil{}), Pc.Pl.n(p)), +v: {Nt.Test.is_valid(o) == True{} : Bool}, +e: {Nt.Test.run(o, xw, yw) == Some{c} : Maybe<&2, Bool>}, q: Sr.Gets(p, xs, st, h, l, Em.Test.mid(o, Pc.Pl.t(p), Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Test.fin(o, Pc.Pl.t(p), ps))), st, xw), ih: @g: G -> @+su: Pc.Els() -> @+h1: U32 -> @+l1: U32 -> Sr.Gets(p, Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, Em.Test.fin(o, Pc.Pl.t(p), ps)), su, h1, l1, Em.Test.fin(o, Pc.Pl.t(p), ps), su, yw)) -> Sh.Fin(p, xs, st, h, l, ps, c, st):
-  (+hx, q1) = q
-  (+lx, q2) = q1
-  (+rx, q3) = q2
-  (+h1, q4) = q3
-  (+l1, to) = q4
-  Pc.then.of(p, xs, st, h, l, Em.Test.mid(o, Pc.Pl.t(p), Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Test.fin(o, Pc.Pl.t(p), ps))), Con{Fg.El.w{hx, lx}, st}, h1, l1, ps, Con{Fg.El.t{c}, st}, to, Pc.then(p, Em.Test.mid(o, Pc.Pl.t(p), Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Test.fin(o, Pc.Pl.t(p), ps))), Con{Fg.El.w{hx, lx}, st}, h1, l1, Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Test.fin(o, Pc.Pl.t(p), ps)), Con{Te.Mid(o, xw, hx, lx), st}, ps, Con{Fg.El.t{c}, st}, Te.mid(o, p, Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Test.fin(o, Pc.Pl.t(p), ps)), xw, yw, hx, lx, st, h1, l1, c, r, md, rx, gm, e), h2 => l2 => test.last(o, xw, yw, c, p, ps, st, h2, l2, ye, hp, hx, lx, r, md, rx, gf, v, e, second(Em.Test.is_two(o), p, qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Test.fin(o, Pc.Pl.t(p), ps), Te.Mid(o, xw, hx, lx), st, h2, l2, yw, G, gy, ih))))
-
 # the code of a test of two expressions
-def test(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, +o: Nt.Test, +c: Bool, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +xs: Pc.Is(), +ye: Nt.Exp, +hp: Em.Hp, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), -G: Data, gm: Us.Knows(Em.Test.mid(o, 0, Nil{}), Pc.Pl.n(p)), gy: La.Opt(Em.Test.is_two(o), G), gf: Us.Knows(Em.Test.fin(o, 0, Nil{}), Pc.Pl.n(p)), +v: {Nt.Test.is_valid(o) == True{} : Bool}, +e: {Nt.Exp.test.run(o, a, b) == Some{c} : Maybe<&2, Bool>},
-  ihx: @+x: Nt.Wd -> @ex: {x0 == Some{x} : Maybe<&2, Nt.Wd>} -> Sr.Gets(p, xs, st, h, l, Em.Test.mid(o, Pc.Pl.t(p), Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Test.fin(o, Pc.Pl.t(p), ps))), st, x),
+def test(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, +o: Nt.Test, +c: Bool, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +xs: Pc.Is(), +ye: Nt.Exp, +hp: Em.Hp, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), -G: Data, gm: Us.Knows(Em.Test.mid(o, 0, Nil{}), Pc.Pl.n(p)), gy: L.When(Em.Test.is_two(o), G), gf: Us.Knows(Em.Test.fin(o, 0, Nil{}), Pc.Pl.n(p)), +v: K.Yes(Nt.Test.is_valid(o)), +e: {Nt.Exp.test.run(o, a, b) == Some{c} : Maybe<&2, Bool>},
+  ihx: @+x: Nt.Wd -> @ex: {x0 == Some{x} : Maybe<&2, Nt.Wd>} -> Sr.Gets(p, xs, st, h, l, Em.Test.mid(o, Pc.Pl.t(p), Em.Second.put(Em.Test.is_two(o), qs => Pc.put.At(ye, p, hp, qs), Em.Test.fin(o, Pc.Pl.t(p), ps))), st, x),
   ihy: @+y: Nt.Wd -> @ey: {y0 == Some{y} : Maybe<&2, Nt.Wd>} -> @g: G -> @+su: Pc.Els() -> @+h1: U32 -> @+l1: U32 -> Sr.Gets(p, Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, Em.Test.fin(o, Pc.Pl.t(p), ps)), su, h1, l1, Em.Test.fin(o, Pc.Pl.t(p), ps), su, y)) -> Sh.Fin(p, xs, st, h, l, ps, c, st):
   match a b:
     case Some{+xw} Some{+yw}:
-      test.first(o, xw, yw, c, p, ps, st, h, l, xs, ye, hp, r, md, G, gm, gy, gf, v, e, ihx(xw, ea), ihy(yw, eb))
+      +t2 = Em.Test.is_two(o)
+      +t1 = Em.Test.fin(o, Pc.Pl.t(p), ps)
+      -t4 = Em.Second.put(t2, qs3 => Pc.put.At(ye, p, hp, qs3), t1)
+      {\{Tuple: +hx => \{Tuple: +lx => (+t3 = Te.Mid(o, xw, hx, lx); \{Tuple: +rx => \{Tuple: +h12 => \{Tuple: +l12 => to => Pc.then.of(p, xs, st, h, l, Em.Test.mid(o, Pc.Pl.t(p), Em.Second.put(t2, qs4 => Pc.put.At(ye, p, hp, qs4), t1)), Con{Fg.El.w{hx, lx}, st}, h12, l12, ps, Con{Fg.El.t{c}, st}, to, Pc.then(p, Em.Test.mid(o, Pc.Pl.t(p), Em.Second.put(t2, qs4 => Pc.put.At(ye, p, hp, qs4), t1)), Con{Fg.El.w{hx, lx}, st}, h12, l12, Em.Second.put(t2, qs4 => Pc.put.At(ye, p, hp, qs4), t1), Con{t3, st}, ps, Con{Fg.El.t{c}, st}, Te.mid(o, p, Em.Second.put(t2, qs4 => Pc.put.At(ye, p, hp, qs4), t1), xw, yw, hx, lx, st, h12, l12, c, r, md, rx, gm, e), h2 => l2 => {\{Tuple: +hy => \{Tuple: +ly => \{Tuple: ry => \{Tuple: +h22 => \{Tuple: +l22 => to2 => Pc.then.of(p, Em.Second.put(t2, qs2 => Pc.put.At(ye, p, hp, qs2), t1), Con{t3, st}, h2, l2, t1, Te.Opnds(t2, hy, ly, t3, st), h22, l22, ps, Con{Fg.El.t{c}, st}, to2, Te.fin(o, p, ps, xw, yw, hx, lx, hy, ly, st, h22, l22, c, r, md, rx, ry, v, gf, e)); \{}}; \{}}; \{}}; \{}}; \{}} : @q5: Sigma<&2, &2, U32, hy2 => Sigma<&2, &2, U32, ly2 => K.P2(Te.Second(t2, Pc.Pl.n(p), yw, hy2, ly2), Pc.Runs(p, t4, Con{t3, st}, h2, l2, t1, Te.Opnds(t2, hy2, ly2, t3, st)))>> -> Sh.Fin(p, t4, Con{t3, st}, h2, l2, ps, c, st)}(second(t2, p, qs4 => Pc.put.At(ye, p, hp, qs4), t1, t3, st, h2, l2, yw, G, gy, ihy(yw, eb))))); \{}}; \{}}; \{}}); \{}}; \{}} : @q6: Sr.Gets(p, xs, st, h, l, Em.Test.mid(o, Pc.Pl.t(p), Em.Second.put(t2, qs5 => Pc.put.At(ye, p, hp, qs5), t1)), st, xw) -> Sh.Fin(p, xs, st, h, l, ps, c, st)}(ihx(xw, ea))
     case Some{_} None{}:
       K.none.some(Bool, Sh.Fin(p, xs, st, h, l, ps, c, st), c, e)
     case None{} _:
       K.none.some(Bool, Sh.Fin(p, xs, st, h, l, ps, c, st), c, e)
-
-def op.last(+o: Nt.Op, +xw: Nt.Wd, +yw: Nt.Wd, +w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +ye: Nt.Exp, +hp: Em.Hp, +hx: U32, +lx: U32, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), xw, hx, lx), +e: {Nt.Op.run(o, xw, yw) == Some{w} : Maybe<&2, Nt.Wd>}, q: Sigma<&2, &2, U32, hy => Sigma<&2, &2, U32, ly => K.P2(Te.Second(Nt.Op.is_two(o), Pc.Pl.n(p), yw, hy, ly), Pc.Runs(p, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Op.fin(o, Pc.Pl.t(p), ps)), Con{Bt.Mid(o, xw, hx, lx), st}, h, l, Em.Op.fin(o, Pc.Pl.t(p), ps), Te.Opnds(Nt.Op.is_two(o), hy, ly, Bt.Mid(o, xw, hx, lx), st)))>>) -> Sr.Gets(p, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Op.fin(o, Pc.Pl.t(p), ps)), Con{Bt.Mid(o, xw, hx, lx), st}, h, l, ps, st, w):
-  (+hy, q1) = q
-  (+ly, q2) = q1
-  (+ry, q3) = q2
-  (+h2, q4) = q3
-  (+l2, to) = q4
-  +q0 = Go.calc(o, xw, yw, w, e)
-  Pa.after(p, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Op.fin(o, Pc.Pl.t(p), ps)), Con{Bt.Mid(o, xw, hx, lx), st}, h, l, Em.Op.fin(o, Pc.Pl.t(p), ps), Te.Opnds(Nt.Op.is_two(o), hy, ly, Bt.Mid(o, xw, hx, lx), st), h2, l2, ps, st, w, to, good.gets(p, Em.Op.fin(o, Pc.Pl.t(p), ps), Te.Opnds(Nt.Op.is_two(o), hy, ly, Bt.Mid(o, xw, hx, lx), st), h2, l2, ps, st, w, Os.fin(o, p, ps, xw, yw, hx, lx, hy, ly, st, h2, l2, w, r, md, rx, ry, K.p2.fst({Nt.Op.calc(o, xw, yw) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, q0), K.p2.snd({Nt.Op.calc(o, xw, yw) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, q0))))
 
 def op.mid(+p: Pc.Pl, +xs: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +ys: Pc.Is(), +su: Pc.Els(), +ps: Pc.Is(), +sv: Pc.Els(), +w: Nt.Wd, a: Pc.Runs(p, xs, st, h, l, ys, su), b: @+h2: U32 -> @+l2: U32 -> Sr.Gets(p, ys, su, h2, l2, ps, sv, w)) -> Sr.Gets(p, xs, st, h, l, ps, sv, w):
   (+h2, c) = a
   (+l2, d) = c
   Pa.after(p, xs, st, h, l, ys, su, h2, l2, ps, sv, w, d, b(h2, l2))
 
-def op.first(+o: Nt.Op, +xw: Nt.Wd, +yw: Nt.Wd, +w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +xs: Pc.Is(), +ye: Nt.Exp, +hp: Em.Hp, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), -G: Data, gm: Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)), gy: La.Opt(Nt.Op.is_two(o), G), +e: {Nt.Op.run(o, xw, yw) == Some{w} : Maybe<&2, Nt.Wd>}, q: Sr.Gets(p, xs, st, h, l, Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Op.fin(o, Pc.Pl.t(p), ps))), st, xw), ih: @g: G -> @+su: Pc.Els() -> @+h1: U32 -> @+l1: U32 -> Sr.Gets(p, Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, Em.Op.fin(o, Pc.Pl.t(p), ps)), su, h1, l1, Em.Op.fin(o, Pc.Pl.t(p), ps), su, yw)) -> Sr.Gets(p, xs, st, h, l, ps, st, w):
-  (+hx, q1) = q
-  (+lx, q2) = q1
-  (+rx, q3) = q2
-  (+h1, q4) = q3
-  (+l1, to) = q4
-  Pa.after(p, xs, st, h, l, Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Op.fin(o, Pc.Pl.t(p), ps))), Con{Fg.El.w{hx, lx}, st}, h1, l1, ps, st, w, to, op.mid(p, Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Op.fin(o, Pc.Pl.t(p), ps))), Con{Fg.El.w{hx, lx}, st}, h1, l1, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Op.fin(o, Pc.Pl.t(p), ps)), Con{Bt.Mid(o, xw, hx, lx), st}, ps, st, w, Os.mid(o, p, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Op.fin(o, Pc.Pl.t(p), ps)), xw, yw, hx, lx, st, h1, l1, w, r, md, rx, gm, e), h2 => l2 => op.last(o, xw, yw, w, p, ps, st, h2, l2, ye, hp, hx, lx, r, md, rx, e, second(Nt.Op.is_two(o), p, qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Op.fin(o, Pc.Pl.t(p), ps), Bt.Mid(o, xw, hx, lx), st, h2, l2, yw, G, gy, ih))))
-
 # the code of an operation on two expressions
-def op(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, +o: Nt.Op, +w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +xs: Pc.Is(), +ye: Nt.Exp, +hp: Em.Hp, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), -G: Data, gm: Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)), gy: La.Opt(Nt.Op.is_two(o), G), +e: {Nt.Exp.op.run(o, a, b) == Some{w} : Maybe<&2, Nt.Wd>},
-  ihx: @+x: Nt.Wd -> @ex: {x0 == Some{x} : Maybe<&2, Nt.Wd>} -> Sr.Gets(p, xs, st, h, l, Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, qs), Em.Op.fin(o, Pc.Pl.t(p), ps))), st, x),
+def op(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, +o: Nt.Op, +w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +xs: Pc.Is(), +ye: Nt.Exp, +hp: Em.Hp, +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), -G: Data, gm: Us.Knows(Em.Op.mid(o, Nil{}), Pc.Pl.n(p)), gy: L.When(Nt.Op.is_two(o), G), +e: {Nt.Exp.op.run(o, a, b) == Some{w} : Maybe<&2, Nt.Wd>},
+  ihx: @+x: Nt.Wd -> @ex: {x0 == Some{x} : Maybe<&2, Nt.Wd>} -> Sr.Gets(p, xs, st, h, l, Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Pc.put.At(ye, p, hp, qs), Em.Op.fin(o, Pc.Pl.t(p), ps))), st, x),
   ihy: @+y: Nt.Wd -> @ey: {y0 == Some{y} : Maybe<&2, Nt.Wd>} -> @g: G -> @+su: Pc.Els() -> @+h1: U32 -> @+l1: U32 -> Sr.Gets(p, Em.Exp.put(ye, Em.At{Pc.Pl.t(p), hp}, Em.Op.fin(o, Pc.Pl.t(p), ps)), su, h1, l1, Em.Op.fin(o, Pc.Pl.t(p), ps), su, y)) -> Sr.Gets(p, xs, st, h, l, ps, st, w):
   match a b:
     case Some{+xw} Some{+yw}:
-      op.first(o, xw, yw, w, p, ps, st, h, l, xs, ye, hp, r, md, G, gm, gy, e, ihx(xw, ea), ihy(yw, eb))
+      +t2 = Nt.Op.is_two(o)
+      +t1 = Em.Op.fin(o, Pc.Pl.t(p), ps)
+      -t4 = Em.Second.put(t2, qs3 => Pc.put.At(ye, p, hp, qs3), t1)
+      {\{Tuple: +hx => \{Tuple: +lx => (+t3 = Bt.Mid(o, xw, hx, lx); \{Tuple: +rx => \{Tuple: +h12 => \{Tuple: +l12 => to => Pa.after(p, xs, st, h, l, Em.Op.mid(o, Em.Second.put(t2, qs4 => Pc.put.At(ye, p, hp, qs4), t1)), Con{Fg.El.w{hx, lx}, st}, h12, l12, ps, st, w, to, op.mid(p, Em.Op.mid(o, Em.Second.put(t2, qs4 => Pc.put.At(ye, p, hp, qs4), t1)), Con{Fg.El.w{hx, lx}, st}, h12, l12, Em.Second.put(t2, qs4 => Pc.put.At(ye, p, hp, qs4), t1), Con{t3, st}, ps, st, w, Os.mid(o, p, Em.Second.put(t2, qs4 => Pc.put.At(ye, p, hp, qs4), t1), xw, yw, hx, lx, st, h12, l12, w, r, md, rx, gm, e), h2 => l2 => {\{Tuple: +hy => \{Tuple: +ly => \{Tuple: ry => \{Tuple: +h22 => \{Tuple: +l22 => to2 => (+q0 = Go.calc(o, xw, yw, w, e); Pa.after(p, Em.Second.put(t2, qs2 => Pc.put.At(ye, p, hp, qs2), t1), Con{t3, st}, h2, l2, t1, Te.Opnds(t2, hy, ly, t3, st), h22, l22, ps, st, w, to2, good.gets(p, t1, Te.Opnds(t2, hy, ly, t3, st), h22, l22, ps, st, w, Bt.op(o, xw, yw, w, p, ps, hx, lx, hy, ly, st, h22, l22, rx, ry, K.p2.fst({Nt.Op.calc(o, xw, yw) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, q0), K.p2.snd({Nt.Op.calc(o, xw, yw) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, q0), a => b => Ops.value(o, a, b, p, ps, hx, lx, hy, ly, st, h22, l22, r, md, xw))))); \{}}; \{}}; \{}}; \{}}; \{}} : @q5: Sigma<&2, &2, U32, hy2 => Sigma<&2, &2, U32, ly2 => K.P2(Te.Second(t2, Pc.Pl.n(p), yw, hy2, ly2), Pc.Runs(p, t4, Con{t3, st}, h2, l2, t1, Te.Opnds(t2, hy2, ly2, t3, st)))>> -> Sr.Gets(p, t4, Con{t3, st}, h2, l2, ps, st, w)}(second(t2, p, qs4 => Pc.put.At(ye, p, hp, qs4), t1, t3, st, h2, l2, yw, G, gy, ihy(yw, eb))))); \{}}; \{}}; \{}}); \{}}; \{}} : @q6: Sr.Gets(p, xs, st, h, l, Em.Op.mid(o, Em.Second.put(t2, qs5 => Pc.put.At(ye, p, hp, qs5), t1)), st, xw) -> Sr.Gets(p, xs, st, h, l, ps, st, w)}(ihx(xw, ea))
     case Some{_} None{}:
       K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, e)
     case None{} _:

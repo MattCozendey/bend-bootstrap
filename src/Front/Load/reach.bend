@@ -437,13 +437,6 @@ def Found.if(hit: Bool, +f: U32, +i: U32, +s: Scan, more: Unit -> Maybe<&2, Foun
     case False{}:
       more(Unit{})
 
-def Nat.if_add(c: Bool, n: Nat) -> Nat:
-  match c:
-    case True{}:
-      1n+n
-    case False{}:
-      n
-
 def Memo.if(c: Bool, yes: Unit -> Memo) -> Maybe<&2, Memo>:
   match c:
     case True{}:
@@ -527,7 +520,7 @@ def Scans.hits(fs: List<&2, Scan>, +path: X.Bytes, n: Nat) -> Nat:
     case Nil{}:
       n
     case Con{s, r}:
-      Scans.hits(r, path, Nat.if_add(Sd.Name.is_eq(Scan.path(s), path), n))
+      Scans.hits(r, path, Sd.Nat.inc_if(Sd.Name.is_eq(Scan.path(s), path), n))
 
 # only when the walk scans the file once: one that it scans twice has two places
 def Memo.once(c: Bool, yes: Unit -> Maybe<&2, Memo>) -> Maybe<&2, Memo>:

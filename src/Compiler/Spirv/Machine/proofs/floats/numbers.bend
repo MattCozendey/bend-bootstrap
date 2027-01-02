@@ -3,8 +3,6 @@ import ../../../../../Shared/shared.bend as Sd
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
-import ../../../../../Shared/proofs/double.bend as D
-import ../../../../../Shared/proofs/divide.bend as Dv
 import ../operand.bend as O
 import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
@@ -13,20 +11,14 @@ import ./group.bend as Gr
 # ===========================
 
 def Fits(+n: Nat) -> Data:
-  {N.fits(32n, n) == True{} : Bool}
-
-def of(+x: U32) -> {x == Gr.U(U32.to_nat(x)) : U32}:
-  Dv.U32.nat(x)
+  K.Yes(N.fits(32n, n))
 
 def to(+a: Nat, h: Fits(a)) -> {U32.to_nat(Gr.U(a)) == a : Nat}:
   N.fits.eq(32n, a, h)
 
-def to.fits(x: U32) -> Fits(U32.to_nat(x)):
-  D.fits.u32(x)
-
 # n has k bits, so 32
-def small(+k: Nat, +n: Nat, l: L.Le(k, 32n), h: {N.fits(k, n) == True{} : Bool}) -> Fits(n):
-  %K.le.sub(k, 32n, l) : {N.fits(_, n) == True{} : Bool}
+def small(+k: Nat, +n: Nat, l: L.Le(k, 32n), h: K.Yes(N.fits(k, n))) -> Fits(n):
+  %K.le.sub(k, 32n, l) : K.Yes(N.fits(_, n))
   N.fits.more(k, Nat.sub(32n, k), n, h)
 
 # Order
@@ -36,42 +28,49 @@ def cmp(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b)) -> {U32.cmp(Gr.U(a), Gr.U(b)
   Q.cmp(32n, a, b, ha, hb)
 
 def lt(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b)) -> {U32.is_lt(Gr.U(a), Gr.U(b)) == Nat.is_lt(a, b) : Bool}:
-  Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), U32.cmp(Gr.U(a), Gr.U(b)), Nat.cmp(a, b), cmp(a, b, ha, hb))
+  %cmp(a, b, ha, hb) : {Cmp.is_lt(U32.cmp(Gr.U(a), Gr.U(b))) == Cmp.is_lt(_) : Bool}
+  {==}
 
 def ge(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b)) -> {U32.is_ge(Gr.U(a), Gr.U(b)) == Nat.is_ge(a, b) : Bool}:
-  Equal.cong(Cmp, Bool, c => Cmp.is_ge(c), U32.cmp(Gr.U(a), Gr.U(b)), Nat.cmp(a, b), cmp(a, b, ha, hb))
+  %cmp(a, b, ha, hb) : {Cmp.is_ge(U32.cmp(Gr.U(a), Gr.U(b))) == Cmp.is_ge(_) : Bool}
+  {==}
 
 def eq(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b)) -> {U32.is_eq(Gr.U(a), Gr.U(b)) == Nat.is_eq(a, b) : Bool}:
-  Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), U32.cmp(Gr.U(a), Gr.U(b)), Nat.cmp(a, b), cmp(a, b, ha, hb))
+  %cmp(a, b, ha, hb) : {Cmp.is_eq(U32.cmp(Gr.U(a), Gr.U(b))) == Cmp.is_eq(_) : Bool}
+  {==}
 
-def lt.yes(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(1n+a, b)) -> {U32.is_lt(Gr.U(a), Gr.U(b)) == True{} : Bool}:
-  Equal.trans(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), Nat.is_lt(a, b), True{}, lt(a, b, ha, hb), K.le.lt(a, b, h))
+def lt.yes(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(1n+a, b)) -> K.Yes(U32.is_lt(Gr.U(a), Gr.U(b))):
+  %K.le.lt(a, b, h) : {U32.is_lt(Gr.U(a), Gr.U(b)) == _ : Bool}
+  lt(a, b, ha, hb)
 
-def lt.no(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(b, a)) -> {U32.is_lt(Gr.U(a), Gr.U(b)) == False{} : Bool}:
-  Equal.trans(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), Nat.is_lt(a, b), False{}, lt(a, b, ha, hb), Q.nle(b, a, h))
+def lt.no(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(b, a)) -> K.No(U32.is_lt(Gr.U(a), Gr.U(b))):
+  %K.nlt(a, b, h) : {U32.is_lt(Gr.U(a), Gr.U(b)) == _ : Bool}
+  lt(a, b, ha, hb)
 
-def nat.ge(a: Nat, b: Nat, h: L.Le(b, a)) -> {Nat.is_ge(a, b) == True{} : Bool}:
+def nat.ge(a: Nat, b: Nat, h: L.Le(b, a)) -> K.Yes(Nat.is_ge(a, b)):
   match a b:
-    case 0n 0n:
+    case _ 0n:
       {==}
     case 0n 1n+_:
-      K.ff({False{} == True{} : Bool}, h)
-    case 1n+_ 0n:
-      {==}
+      K.ff(K.Yes(False{}), h)
     case 1n+p 1n+q:
       nat.ge(p, q, h)
 
-def ge.yes(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(b, a)) -> {U32.is_ge(Gr.U(a), Gr.U(b)) == True{} : Bool}:
-  Equal.trans(Bool, U32.is_ge(Gr.U(a), Gr.U(b)), Nat.is_ge(a, b), True{}, ge(a, b, ha, hb), nat.ge(a, b, h))
+def ge.yes(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(b, a)) -> K.Yes(U32.is_ge(Gr.U(a), Gr.U(b))):
+  %nat.ge(a, b, h) : {U32.is_ge(Gr.U(a), Gr.U(b)) == _ : Bool}
+  ge(a, b, ha, hb)
 
-def ge.no(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(1n+a, b)) -> {U32.is_ge(Gr.U(a), Gr.U(b)) == False{} : Bool}:
-  Equal.trans(Bool, U32.is_ge(Gr.U(a), Gr.U(b)), Nat.is_ge(a, b), False{}, ge(a, b, ha, hb), Q.nge(a, b, K.le.lt(a, b, h)))
+def ge.no(+a: Nat, +b: Nat, ha: Fits(a), hb: Fits(b), h: L.Le(1n+a, b)) -> K.No(U32.is_ge(Gr.U(a), Gr.U(b))):
+  %Q.nge(a, b, K.le.lt(a, b, h)) : {U32.is_ge(Gr.U(a), Gr.U(b)) == _ : Bool}
+  ge(a, b, ha, hb)
 
 # Shifts
 # ------
 
 def left(+k: Nat, +a: Nat) -> {O.Left(Gr.U(a), k) == Gr.U(Q.times2(k, a)) : U32}:
-  Equal.cong(Word(32n), U32, w => U32{w}, Sd.Word.shl_by(32n, k, N.from(32n, a)), N.from(32n, Q.times2(k, a)), Q.shl(k, 32n, a))
+  %Q.shl(k, 32n, a) : {U32{Sd.Word.shl_by(32n, k, N.from(32n, a))} == U32{_} : U32}
+  {==}
 
 def right(+k: Nat, +a: Nat, +h: Fits(a)) -> {O.Right(Gr.U(a), k) == Gr.U(Q.halved(k, a)) : U32}:
-  Equal.cong(Word(32n), U32, w => U32{w}, Sd.Word.shr_by(32n, k, N.from(32n, a)), N.from(32n, Q.halved(k, a)), Q.shr(k, a, 31n, h))
+  %Q.shr(k, a, 31n, h) : {U32{Sd.Word.shr_by(32n, k, N.from(32n, a))} == U32{_} : U32}
+  {==}

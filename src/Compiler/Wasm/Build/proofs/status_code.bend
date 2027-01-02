@@ -15,18 +15,26 @@ import ../../shared/flo.bend as Fo
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/out.bend as Ou
-import ../../../Build/proofs/kit.bend as K
+import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/arith.bend as A
 
 # Tables
 # ------
 
 # how many names are in t
+def byte.byte(o1: Ob.Out) -> Ob.Out:
+  Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o1))))
+
 def Trie.count(-V: Data, t: Nm.Trie<V>) -> Nat:
   match t:
     case Nm.Trie.empty{}:
       0n
     case Nm.Trie.node{_, _, _, lo, hi}:
       1n+Nat.add(Trie.count(V, lo), Trie.count(V, hi))
+
+def count.labels(rt: Ob.Obj) -> Nat:
+  Trie.count(Ob.Place, Lk.Obj.labels(rt))
+
 
 def Tabs.labs(t: Ob.Tables) -> Nat:
   match t:
@@ -37,68 +45,38 @@ def Tabs.labs(t: Ob.Tables) -> Nat:
 def Labs(o: Ob.Out) -> Nat:
   Tabs.labs(Ou.tabs(o))
 
-def le.mono.l(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, c), Nat.add(b, c)) == True{} : Bool}:
-  %Kt.add.comm(c, a) : {Nat.is_le(_, Nat.add(b, c)) == True{} : Bool}
-  %Kt.add.comm(c, b) : {Nat.is_le(Nat.add(c, a), _) == True{} : Bool}
-  Kt.le.mono(c, a, b, h)
-
-def put.if(-V: Data, has: Bool, zero: Bool, -here: Unit -> Nm.Trie<V>, -lo: Unit -> Nm.Trie<V>, -hi: Unit -> Nm.Trie<V>, -n: Nat, a: {Nat.is_le(Trie.count(V, here(Unit{})), n) == True{} : Bool}, b: {Nat.is_le(Trie.count(V, lo(Unit{})), n) == True{} : Bool},
-  c: {Nat.is_le(Trie.count(V, hi(Unit{})), n) == True{} : Bool}) -> {Nat.is_le(Trie.count(V, Nm.Put.if(V, has, zero, here, lo, hi)), n) == True{} : Bool}:
-  match has zero:
-    case True{} _:
-      a
-    case False{} True{}:
-      b
-    case False{} False{}:
-      c
-
 # a table with one more name
-def put.count(-V: Data, t: Nm.Trie<V>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, +v: Maybe<&2, V>) -> {Nat.is_le(Trie.count(V, Nm.Trie.put(V, t, b, h, k, v)), 1n+Trie.count(V, t)) == True{} : Bool}:
+def put.count(-V: Data, t: Nm.Trie<V>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, +v: Maybe<&2, V>) -> Kt.Yes(Nat.is_le(Trie.count(V, Nm.Trie.put(V, t, b, h, k, v)), 1n+Trie.count(V, t))):
   match t:
     case Nm.Trie.empty{}:
       {==}
     case Nm.Trie.node{+i, +j, +u, +lo, +hi}:
+      -t1 = Nm.Trie.put(V, hi, U32.shr(b), h, k, v)
       +n = Trie.count(V, lo)
       +m = Trie.count(V, hi)
-      put.if(V, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), x => Nm.Trie.node{i, j, v, lo, hi}, x => Nm.Trie.node{i, j, u, Nm.Trie.put(V, lo, U32.shr(b), h, k, v), hi}, x => Nm.Trie.node{i, j, u, lo, Nm.Trie.put(V, hi, U32.shr(b), h, k, v)}, 1n+(1n+Nat.add(n, m)),
-        Kt.le.succ(1n+Nat.add(n, m), 1n+Nat.add(n, m), Kt.le.refl(1n+Nat.add(n, m))),
-        le.mono.l(Trie.count(V, Nm.Trie.put(V, lo, U32.shr(b), h, k, v)), 1n+n, m, put.count(V, lo, U32.shr(b), h, k, v)),
-        (%Kt.add.succ(n, m) : {Nat.is_le(Nat.add(n, Trie.count(V, Nm.Trie.put(V, hi, U32.shr(b), h, k, v))), _) == True{} : Bool}; Kt.le.mono(n, Trie.count(V, Nm.Trie.put(V, hi, U32.shr(b), h, k, v)), 1n+m, put.count(V, hi, U32.shr(b), h, k, v))))
+      {\{True: _ => Kt.le.succ(1n+Nat.add(n, m), 1n+Nat.add(n, m), Kt.le.refl(1n+Nat.add(n, m))); \{False: \{True: Kt.le.add.r(Trie.count(V, Nm.Trie.put(V, lo, U32.shr(b), h, k, v)), 1n+n, m, put.count(V, lo, U32.shr(b), h, k, v)); \{False: (%Kt.add.succ(n, m) : Kt.Yes(Nat.is_le(Nat.add(n, Trie.count(V, t1)), _)); Kt.le.mono(n, Trie.count(V, t1), 1n+m, put.count(V, hi, U32.shr(b), h, k, v))); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> {Nat.is_le(Trie.count(V, Nm.Put.if(V, has2, zero2, x => Nm.Trie.node{i, j, v, lo, hi}, x => Nm.Trie.node{i, j, u, Nm.Trie.put(V, lo, U32.shr(b), h, k, v), hi}, x => Nm.Trie.node{i, j, u, lo, t1})), 1n+(1n+Nat.add(n, m))) == True{} : Bool}}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b))
 
 def Added.table(a: Ob.Added) -> Nm.Trie<Ob.Place>:
   match a:
     case Ob.Added{t, _}:
       t
 
-def add.if(p: Maybe<&2, Ob.Place>, +k: List<&2, Word(8n)>, +t: Nm.Trie<Ob.Place>) -> {Nat.is_le(Trie.count(Ob.Place, Added.table(Ob.Table.add.if(p, Nm.Name.hash(k), k, t))), 1n+Trie.count(Ob.Place, t)) == True{} : Bool}:
-  match p:
-    case Some{_}:
-      Kt.le.succ(Trie.count(Ob.Place, t), Trie.count(Ob.Place, t), Kt.le.refl(Trie.count(Ob.Place, t)))
-    case None{}:
-      put.count(Ob.Place, t, Nm.Name.hash(k), Nm.Name.hash(k), k, Some{Ob.Table.free(t, Nm.Name.hash(k))})
-
-def add.count(+k: List<&2, Word(8n)>, +t: Nm.Trie<Ob.Place>) -> {Nat.is_le(Trie.count(Ob.Place, Added.table(Ob.Table.add(k, t))), 1n+Trie.count(Ob.Place, t)) == True{} : Bool}:
-  %Np.get.find(Ob.Place, k, t) : {Nat.is_le(Trie.count(Ob.Place, Added.table(Ob.Table.add.if(_, Nm.Name.hash(k), k, t))), 1n+Trie.count(Ob.Place, t)) == True{} : Bool}
-  add.if(Nm.Trie.get(Ob.Place, k, t), k, t)
-
 # Steps
 # -----
 
 # b is a with n more bytes, and at most m more labels
 def More(-a: Ob.Out, -b: Ob.Out, -n: Nat, -m: Nat) -> Data:
-  K.P2({Ou.size(b) == Nat.add(n, Ou.size(a)) : Nat}, {Nat.is_le(Labs(b), Nat.add(m, Labs(a))) == True{} : Bool})
-
-def swap(+n: Nat, +m: Nat, +a: Nat) -> {Nat.add(m, Nat.add(n, a)) == Nat.add(Nat.add(n, m), a) : Nat}:
-  Equal.trans(Nat, Nat.add(m, Nat.add(n, a)), Nat.add(n, Nat.add(m, a)), Nat.add(Nat.add(n, m), a), Kt.add.swap(n, m, a), Equal.sym(Nat, Nat.add(Nat.add(n, m), a), Nat.add(n, Nat.add(m, a)), Kt.add.assoc(n, m, a)))
+  Kt.P2({Ou.size(b) == Nat.add(n, Ou.size(a)) : Nat}, Kt.Yes(Nat.is_le(Labs(b), Nat.add(m, Labs(a)))))
 
 # from a to b, and then to c
 def more.next(+a: Ob.Out, +b: Ob.Out, +c: Ob.Out, +n: Nat, +x: Nat, +m: Nat, +y: Nat, p: More(a, b, n, x), q: More(b, c, m, y)) -> More(a, c, Nat.add(n, m), Nat.add(x, y)):
   (p1, p2) = p
   (q1, q2) = q
-  (Equal.trans(Nat, Ou.size(c), Nat.add(m, Ou.size(b)), Nat.add(Nat.add(n, m), Ou.size(a)), q1,
-    (%Equal.sym(Nat, Ou.size(b), Nat.add(n, Ou.size(a)), p1) : {Nat.add(m, _) == Nat.add(Nat.add(n, m), Ou.size(a)) : Nat}; swap(n, m, Ou.size(a)))),
+  -t1 = Nat.add(Nat.add(n, m), Ou.size(a))
+  (Equal.trans(Nat, Ou.size(c), Nat.add(m, Ou.size(b)), t1, q1,
+    (%Equal.sym(Nat, Ou.size(b), Nat.add(n, Ou.size(a)), p1) : {Nat.add(m, _) == t1 : Nat}; Equal.sym(Nat, t1, Nat.add(m, Nat.add(n, Ou.size(a))), A.add.turn(n, m, Ou.size(a))))),
    Kt.le.trans(Labs(c), Nat.add(y, Labs(b)), Nat.add(Nat.add(x, y), Labs(a)), q2,
-    (%swap(x, y, Labs(a)) : {Nat.is_le(Nat.add(y, Labs(b)), _) == True{} : Bool}; Kt.le.mono(y, Labs(b), Nat.add(x, Labs(a)), p2))))
+    (%Equal.sym(Nat, Nat.add(Nat.add(x, y), Labs(a)), Nat.add(y, Nat.add(x, Labs(a))), A.add.turn(x, y, Labs(a))) : Kt.Yes(Nat.is_le(Nat.add(y, Labs(b)), _)); Kt.le.mono(y, Labs(b), Nat.add(x, Labs(a)), p2))))
 
 def more.none(+o: Ob.Out) -> More(o, o, 0n, 0n):
   ({==}, Kt.le.refl(Labs(o)))
@@ -160,14 +138,19 @@ def sleb.more(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> More(o, Ob.Out.sleb.go(
     case 0n:
       more.none(o)
     case 1n++p:
+      +t1 = Lb.Leb.next(hi, lo)
       %sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo) : More(o, Ob.Out.sleb.go(1n+p, hi, lo, o), _, 0n)
-      %Ou.sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, o) : More(o, _, Lk.Room.if(U32.is_zero(hi) && U32.is_lt(lo, 64), u => Sleb.room(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo))), 0n)
-      leb.more(U32.is_zero(hi) && U32.is_lt(lo, 64), lo, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), u), o, Sleb.room(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo)),
-        sleb.more(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), Ob.Out.byte(Lb.Leb.more(lo), o)))
+      %Ou.sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo, o) : More(o, _, Lk.Room.if(U32.is_zero(hi) && U32.is_lt(lo, 64), u => Sleb.room(p, U32.shrn(hi, 7n), t1)), 0n)
+      leb.more(U32.is_zero(hi) && U32.is_lt(lo, 64), lo, u => Ob.Out.sleb.go(p, U32.shrn(hi, 7n), t1, u), o, Sleb.room(p, U32.shrn(hi, 7n), t1),
+        sleb.more(p, U32.shrn(hi, 7n), t1, Ob.Out.byte(Lb.Leb.more(lo), o)))
 
 # the bytes after the 4 bytes of a name
 def High.size(hi: U32) -> Nat:
   1n+Sleb.room(5n, 0, U32.shrn(hi, 3n))
+
+def size.Hi() -> Nat:
+  High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data()))
+
 
 def high.more(+hi: U32, +o: Ob.Out) -> More(o, Ob.Out.high(hi, o), High.size(hi), 0n):
   more.next(o, Ob.Out.byte(128, o), Ob.Out.high(hi, o), 1n, 0n, Sleb.room(5n, 0, U32.shrn(hi, 3n)), 0n, byte.more(128, o), sleb.more(5n, 0, U32.shrn(hi, 3n), Ob.Out.byte(128, o)))
@@ -201,45 +184,18 @@ def fill.more(n: Nat, +o: Ob.Out) -> More(o, Fill(n, o), n, 0n):
     case 1n++p:
       more.next(o, Ob.Out.byte(128, o), Fill(p, Ob.Out.byte(128, o)), 1n, 0n, p, 0n, byte.more(128, o), fill.more(p, Ob.Out.byte(128, o)))
 
-def mask.more(m: Em.Mask, +o: Ob.Out) -> More(o, Ob.Out.mask(m, o), Mask.size(m), 0n):
-  match m:
-    case Em.Mask.none{}:
-      byte.more(127, o)
-    case Em.Mask.aligned{}:
-      byte.more(120, o)
-    case Em.Mask.high{}:
-      more.next(o, Fill(4n, o), Ob.Out.byte(112, Fill(4n, o)), 4n, 0n, 1n, 0n, fill.more(4n, o), byte.more(112, Fill(4n, o)))
-    case Em.Mask.no_data{}:
-      more.next(o, Fill(4n, o), Ob.Out.byte(117, Ob.Out.byte(240, Fill(4n, o))), 4n, 0n, 2n, 0n, fill.more(4n, o),
-        more.next(Fill(4n, o), Ob.Out.byte(240, Fill(4n, o)), Ob.Out.byte(117, Ob.Out.byte(240, Fill(4n, o))), 1n, 0n, 1n, 0n, byte.more(240, Fill(4n, o)), byte.more(117, Ob.Out.byte(240, Fill(4n, o)))))
-    case Em.Mask.no_u{}:
-      more.next(o, Ob.Out.byte(255, o), Ob.Out.byte(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))), 1n, 0n, 5n, 0n, byte.more(255, o),
-        more.next(Ob.Out.byte(255, o), Ob.Out.byte(255, Ob.Out.byte(255, o)), Ob.Out.byte(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))), 1n, 0n, 4n, 0n, byte.more(255, Ob.Out.byte(255, o)),
-        more.next(Ob.Out.byte(255, Ob.Out.byte(255, o)), Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o))), Ob.Out.byte(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))), 1n, 0n, 3n, 0n, byte.more(255, Ob.Out.byte(255, Ob.Out.byte(255, o))),
-        more.next(Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o))), Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))), Ob.Out.byte(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))), 1n, 0n, 2n, 0n, byte.more(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))),
-        more.next(Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))), Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o))))), Ob.Out.byte(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))), 1n, 0n, 1n, 0n, byte.more(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o))))), byte.more(119, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, Ob.Out.byte(255, o)))))))))))
-
-# Names
-# -----
-
-def label.if(a: Ob.Added, -f: Ob.Place -> Ob.Part, +c: Nat, hf: @-p: Ob.Place -> {Ob.Part.size(f(p)) == c : Nat}, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +size: Nat, +ls: Nm.Trie<Ob.Place>, +cs: Nm.Trie<Ob.Place>, +vs: Nm.Trie<Ob.Place>, +ts: Nm.Trie<Ob.Place>,
-  h: {Nat.is_le(Trie.count(Ob.Place, Added.table(a)), 1n+Trie.count(Ob.Place, ls)) == True{} : Bool}) ->
-  More(Ob.Out{n, w, ps, size, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a, l => Ob.Tables{l, cs, vs, ts}, f), n, w, ps, size), c, 1n):
-  match a:
-    case Ob.Added{_, +p}:
-      (Equal.cong(Nat, Nat, x => Nat.add(x, size), Ob.Part.size(f(p)), c, hf(p)), h)
-
 # f: what is written for the place of the label k; it has c bytes
 def label.more(+k: List<&2, Word(8n)>, -f: Ob.Place -> Ob.Part, +c: Nat, hf: @-p: Ob.Place -> {Ob.Part.size(f(p)) == c : Nat}, o: Ob.Out) -> More(o, Ob.Out.label(k, f, o), c, 1n):
   match o:
     case Ob.Out{+n, +w, +ps, +size, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      label.if(Ob.Table.add(k, ls), f, c, hf, n, w, ps, size, ls, cs, vs, ts, add.count(k, ls))
+      +t1 = Nm.Name.hash(k)
+      {\{Ob.Added: _ => +p3 => h2 => (Equal.cong(Nat, Nat, x => Nat.add(x, size), Ob.Part.size(f(p3)), c, hf(p3)), h2); \{}} : @a2: Ob.Added -> @h2: Kt.Yes(Nat.is_le(Trie.count(Ob.Place, Added.table(a2)), 1n+Trie.count(Ob.Place, ls))) -> More(Ob.Out{n, w, ps, size, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a2, l => Ob.Tables{l, cs, vs, ts}, f), n, w, ps, size), c, 1n)}(Ob.Table.add(k, ls), (%Np.get.find(Ob.Place, k, ls) : Kt.Yes(Nat.is_le(Trie.count(Ob.Place, Added.table(Ob.Table.add.if(_, t1, k, ls))), 1n+Trie.count(Ob.Place, ls))); By.maybe(Ob.Place, Nm.Trie.get(Ob.Place, k, ls), p2 => Kt.Yes(Nat.is_le(Trie.count(Ob.Place, Added.table(Ob.Table.add.if(p2, t1, k, ls))), 1n+Trie.count(Ob.Place, ls))), put.count(Ob.Place, ls, t1, t1, k, Some{Ob.Table.free(ls, t1)}), _ => Kt.le.succ(Trie.count(Ob.Place, ls), Trie.count(Ob.Place, ls), Kt.le.refl(Trie.count(Ob.Place, ls))))))
 
 def def.if(a: Ob.Added, -f: Ob.Place -> Ob.Part, +c: Nat, hf: @-p: Ob.Place -> {Ob.Part.size(f(p)) == c : Nat}, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +size: Nat, +t: Ob.Tables, -g: Nm.Trie<Ob.Place> -> Ob.Tables,
   h: @-l: Nm.Trie<Ob.Place> -> {Tabs.labs(g(l)) == Tabs.labs(t) : Nat}) -> More(Ob.Out{n, w, ps, size, t}, Ob.Out.part(Ob.Added.named(a, g, f), n, w, ps, size), c, 0n):
   match a:
     case Ob.Added{+l, +p}:
-      (Equal.cong(Nat, Nat, x => Nat.add(x, size), Ob.Part.size(f(p)), c, hf(p)), (%Equal.sym(Nat, Tabs.labs(g(l)), Tabs.labs(t), h(l)) : {Nat.is_le(_, Tabs.labs(t)) == True{} : Bool}; Kt.le.refl(Tabs.labs(t))))
+      (Equal.cong(Nat, Nat, x => Nat.add(x, size), Ob.Part.size(f(p)), c, hf(p)), (%Equal.sym(Nat, Tabs.labs(g(l)), Tabs.labs(t), h(l)) : Kt.Yes(Nat.is_le(_, Tabs.labs(t))); Kt.le.refl(Tabs.labs(t))))
 
 def def.more(s: Nt.Side, +k: List<&2, Word(8n)>, -f: Ob.Place -> Ob.Part, +c: Nat, hf: @-p: Ob.Place -> {Ob.Part.size(f(p)) == c : Nat}, o: Ob.Out) -> More(o, Ob.Out.def(s, k, f, o), c, 0n):
   match s o:
@@ -257,13 +213,6 @@ def Fn.size(f: Nt.Fn) -> Nat:
       4n
     case Nt.Fn.rt{u}:
       Lk.Uleb.room(U32.from_nat(u))
-
-def fn.more(f: Nt.Fn, +o: Ob.Out) -> More(o, Ob.Out.fn(f, o), Fn.size(f), 0n):
-  match f:
-    case Nt.Fn.def{+s, +k, +u}:
-      def.more(s, k, p => Ob.Part.fn{s, p, u}, 4n, p => {==}, o)
-    case Nt.Fn.rt{+u}:
-      uleb.more(5n, U32.from_nat(u), o)
 
 # Code
 # ----
@@ -342,7 +291,7 @@ def Code.size(xs: List<&2, Em.Instr>) -> Nat:
     case Con{Em.Instr.i32{_}, rest}:
       2n+Code.size(rest)
     case Con{Em.Instr.lab{_}, rest}:
-      5n+Nat.add(High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), Code.size(rest))
+      5n+Nat.add(size.Hi(), Code.size(rest))
     case Con{Em.Instr.when{a}, rest}:
       2n+Nat.add(Code.size(a), 1n+Code.size(rest))
     case Con{Em.Instr.loop{a}, rest}:
@@ -456,9 +405,10 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
       +o1 = Ob.Out.byte(41, o)
       +o2 = Ob.Out.byte(3, o1)
       +o3 = Ob.Out.uleb(a, o2)
-      more.next(o, o1, Ob.Out.code(rest, o3), 1n, 0n, 1n+Nat.add(Lk.Uleb.room(a), Code.size(rest)), Code.labs(rest), byte.more(41, o),
-        more.next(o1, o2, Ob.Out.code(rest, o3), 1n, 0n, Nat.add(Lk.Uleb.room(a), Code.size(rest)), Code.labs(rest), byte.more(3, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o3), Lk.Uleb.room(a), 0n, Code.size(rest), Code.labs(rest), uleb.more(5n, a, o2),
+      +t1 = Ob.Out.code(rest, o3)
+      more.next(o, o1, t1, 1n, 0n, 1n+Nat.add(Lk.Uleb.room(a), Code.size(rest)), Code.labs(rest), byte.more(41, o),
+        more.next(o1, o2, t1, 1n, 0n, Nat.add(Lk.Uleb.room(a), Code.size(rest)), Code.labs(rest), byte.more(3, o1),
+        more.next(o2, o3, t1, Lk.Uleb.room(a), 0n, Code.size(rest), Code.labs(rest), uleb.more(5n, a, o2),
         code.more(rest, o3))))
     case Con{Em.Instr.set{+i}, +rest}:
       +o1 = Ob.Out.byte(33, o)
@@ -476,9 +426,10 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
       +o1 = Ob.Out.byte(55, o)
       +o2 = Ob.Out.byte(3, o1)
       +o3 = Ob.Out.uleb(a, o2)
-      more.next(o, o1, Ob.Out.code(rest, o3), 1n, 0n, 1n+Nat.add(Lk.Uleb.room(a), Code.size(rest)), Code.labs(rest), byte.more(55, o),
-        more.next(o1, o2, Ob.Out.code(rest, o3), 1n, 0n, Nat.add(Lk.Uleb.room(a), Code.size(rest)), Code.labs(rest), byte.more(3, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o3), Lk.Uleb.room(a), 0n, Code.size(rest), Code.labs(rest), uleb.more(5n, a, o2),
+      +t2 = Ob.Out.code(rest, o3)
+      more.next(o, o1, t2, 1n, 0n, 1n+Nat.add(Lk.Uleb.room(a), Code.size(rest)), Code.labs(rest), byte.more(55, o),
+        more.next(o1, o2, t2, 1n, 0n, Nat.add(Lk.Uleb.room(a), Code.size(rest)), Code.labs(rest), byte.more(3, o1),
+        more.next(o2, o3, t2, Lk.Uleb.room(a), 0n, Code.size(rest), Code.labs(rest), uleb.more(5n, a, o2),
         code.more(rest, o3))))
     case Con{Em.Instr.if{+a, +b}, +rest}:
       +o1 = Ob.Out.byte(4, o)
@@ -487,12 +438,13 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
       +o4 = Ob.Out.byte(5, o3)
       +o5 = Ob.Out.code(b, o4)
       +o6 = Ob.Out.byte(11, o5)
-      more.next(o, o1, Ob.Out.code(rest, o6), 1n, 0n, 1n+Nat.add(Code.size(a), 1n+Nat.add(Code.size(b), 1n+Code.size(rest))), Nat.add(Code.labs(a), Nat.add(Code.labs(b), Code.labs(rest))), byte.more(4, o),
-        more.next(o1, o2, Ob.Out.code(rest, o6), 1n, 0n, Nat.add(Code.size(a), 1n+Nat.add(Code.size(b), 1n+Code.size(rest))), Nat.add(Code.labs(a), Nat.add(Code.labs(b), Code.labs(rest))), byte.more(126, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o6), Code.size(a), Code.labs(a), 1n+Nat.add(Code.size(b), 1n+Code.size(rest)), Nat.add(Code.labs(b), Code.labs(rest)), code.more(a, o2),
-        more.next(o3, o4, Ob.Out.code(rest, o6), 1n, 0n, Nat.add(Code.size(b), 1n+Code.size(rest)), Nat.add(Code.labs(b), Code.labs(rest)), byte.more(5, o3),
-        more.next(o4, o5, Ob.Out.code(rest, o6), Code.size(b), Code.labs(b), 1n+Code.size(rest), Code.labs(rest), code.more(b, o4),
-        more.next(o5, o6, Ob.Out.code(rest, o6), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(11, o5),
+      +t3 = Ob.Out.code(rest, o6)
+      more.next(o, o1, t3, 1n, 0n, 1n+Nat.add(Code.size(a), 1n+Nat.add(Code.size(b), 1n+Code.size(rest))), Nat.add(Code.labs(a), Nat.add(Code.labs(b), Code.labs(rest))), byte.more(4, o),
+        more.next(o1, o2, t3, 1n, 0n, Nat.add(Code.size(a), 1n+Nat.add(Code.size(b), 1n+Code.size(rest))), Nat.add(Code.labs(a), Nat.add(Code.labs(b), Code.labs(rest))), byte.more(126, o1),
+        more.next(o2, o3, t3, Code.size(a), Code.labs(a), 1n+Nat.add(Code.size(b), 1n+Code.size(rest)), Nat.add(Code.labs(b), Code.labs(rest)), code.more(a, o2),
+        more.next(o3, o4, t3, 1n, 0n, Nat.add(Code.size(b), 1n+Code.size(rest)), Nat.add(Code.labs(b), Code.labs(rest)), byte.more(5, o3),
+        more.next(o4, o5, t3, Code.size(b), Code.labs(b), 1n+Code.size(rest), Code.labs(rest), code.more(b, o4),
+        more.next(o5, o6, t3, 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(11, o5),
         code.more(rest, o6)))))))
     case Con{Em.Instr.ctor{+k, +flags, +lo}, +rest}:
       +o1 = Ob.Out.byte(66, o)
@@ -522,9 +474,10 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
       +o1 = Ob.Out.byte(66, o)
       +o2 = Ob.Out.def(s, k, p => Ob.Part.fn_low{s, p, u}, o1)
       +o3 = Ob.Out.high(hi, o2)
-      more.next(o, o1, Ob.Out.code(rest, o3), 1n, 0n, 4n+Nat.add(High.size(hi), Code.size(rest)), Code.labs(rest), byte.more(66, o),
-        more.next(o1, o2, Ob.Out.code(rest, o3), 4n, 0n, Nat.add(High.size(hi), Code.size(rest)), Code.labs(rest), def.more(s, k, p => Ob.Part.fn_low{s, p, u}, 4n, p => {==}, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o3), High.size(hi), 0n, Code.size(rest), Code.labs(rest), high.more(hi, o2),
+      +t4 = Ob.Out.code(rest, o3)
+      more.next(o, o1, t4, 1n, 0n, 4n+Nat.add(High.size(hi), Code.size(rest)), Code.labs(rest), byte.more(66, o),
+        more.next(o1, o2, t4, 4n, 0n, Nat.add(High.size(hi), Code.size(rest)), Code.labs(rest), def.more(s, k, p => Ob.Part.fn_low{s, p, u}, 4n, p => {==}, o1),
+        more.next(o2, o3, t4, High.size(hi), 0n, Code.size(rest), Code.labs(rest), high.more(hi, o2),
         code.more(rest, o3))))
     case Con{Em.Instr.call{+u}, +rest}:
       +o1 = Ob.Out.byte(16, o)
@@ -542,21 +495,27 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
       +o1 = Ob.Out.byte(18, o)
       +o2 = Ob.Out.fn(f, o1)
       more.next(o, o1, Ob.Out.code(rest, o2), 1n, 0n, Nat.add(Fn.size(f), Code.size(rest)), Code.labs(rest), byte.more(18, o),
-        more.next(o1, o2, Ob.Out.code(rest, o2), Fn.size(f), 0n, Code.size(rest), Code.labs(rest), fn.more(f, o1),
+        more.next(o1, o2, Ob.Out.code(rest, o2), Fn.size(f), 0n, Code.size(rest), Code.labs(rest), {\{Nt.Fn.def: +s2 => k2 => u2 => def.more(s2, k2, p2 => Ob.Part.fn{s2, p2, u2}, 4n, p2 => {==}, o1); \{Nt.Fn.rt: u2 => uleb.more(5n, U32.from_nat(u2), o1); \{}}} : @f2: Nt.Fn -> More(o1, Ob.Out.fn(f2, o1), Fn.size(f2), 0n)}(f),
         code.more(rest, o2)))
     case Con{Em.Instr.goto{+y}, +rest}:
       +o1 = Ob.Out.byte(19, o)
       +o2 = Ob.Out.uleb(y, o1)
       +o3 = Ob.Out.byte(0, o2)
-      more.next(o, o1, Ob.Out.code(rest, o3), 1n, 0n, Nat.add(Lk.Uleb.room(y), 1n+Code.size(rest)), Code.labs(rest), byte.more(19, o),
-        more.next(o1, o2, Ob.Out.code(rest, o3), Lk.Uleb.room(y), 0n, 1n+Code.size(rest), Code.labs(rest), uleb.more(5n, y, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o3), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o2),
+      +t5 = Ob.Out.code(rest, o3)
+      more.next(o, o1, t5, 1n, 0n, Nat.add(Lk.Uleb.room(y), 1n+Code.size(rest)), Code.labs(rest), byte.more(19, o),
+        more.next(o1, o2, t5, Lk.Uleb.room(y), 0n, 1n+Code.size(rest), Code.labs(rest), uleb.more(5n, y, o1),
+        more.next(o2, o3, t5, 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o2),
         code.more(rest, o3))))
     case Con{Em.Instr.mask{+m}, +rest}:
       +o1 = Ob.Out.byte(66, o)
+      +t10 = Ob.Out.byte(255, o1)
+      +t9 = Ob.Out.byte(255, byte.byte(o1))
+      +t8 = Ob.Out.byte(240, Fill(4n, o1))
+      +t7 = Ob.Out.byte(255, t10)
+      +t6 = Ob.Out.byte(119, t9)
       +o2 = Ob.Out.mask(m, o1)
       more.next(o, o1, Ob.Out.code(rest, o2), 1n, 0n, Nat.add(Mask.size(m), Code.size(rest)), Code.labs(rest), byte.more(66, o),
-        more.next(o1, o2, Ob.Out.code(rest, o2), Mask.size(m), 0n, Code.size(rest), Code.labs(rest), mask.more(m, o1),
+        more.next(o1, o2, Ob.Out.code(rest, o2), Mask.size(m), 0n, Code.size(rest), Code.labs(rest), {\{Em.Mask.none: byte.more(127, o1); \{Em.Mask.aligned: byte.more(120, o1); \{Em.Mask.high: more.next(o1, Fill(4n, o1), Ob.Out.byte(112, Fill(4n, o1)), 4n, 0n, 1n, 0n, fill.more(4n, o1), byte.more(112, Fill(4n, o1))); \{Em.Mask.no_data: more.next(o1, Fill(4n, o1), Ob.Out.byte(117, t8), 4n, 0n, 2n, 0n, fill.more(4n, o1), more.next(Fill(4n, o1), t8, Ob.Out.byte(117, t8), 1n, 0n, 1n, 0n, byte.more(240, Fill(4n, o1)), byte.more(117, t8))); \{Em.Mask.no_u: more.next(o1, t10, t6, 1n, 0n, 5n, 0n, byte.more(255, o1), more.next(t10, t7, t6, 1n, 0n, 4n, 0n, byte.more(255, t10), more.next(t7, Ob.Out.byte(255, t7), t6, 1n, 0n, 3n, 0n, byte.more(255, t7), more.next(Ob.Out.byte(255, t7), byte.byte(o1), t6, 1n, 0n, 2n, 0n, byte.more(255, Ob.Out.byte(255, t7)), more.next(byte.byte(o1), t9, t6, 1n, 0n, 1n, 0n, byte.more(255, byte.byte(o1)), byte.more(119, t9)))))); \{}}}}}} : @m2: Em.Mask -> More(o1, Ob.Out.mask(m2, o1), Mask.size(m2), 0n)}(m),
         code.more(rest, o2)))
     case Con{Em.Instr.i32{+x}, +rest}:
       +o1 = Ob.Out.byte(65, o)
@@ -568,45 +527,50 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
       +o1 = Ob.Out.byte(66, o)
       +o2 = Ob.Out.label(k, p => Ob.Part.kind_low{p}, o1)
       +o3 = Ob.Out.high(Em.Hi(Em.Kind.lab(), Em.Flag.data()), o2)
-      more.next(o, o1, Ob.Out.code(rest, o3), 1n, 0n, 4n+Nat.add(High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), Code.size(rest)), 1n+Code.labs(rest), byte.more(66, o),
-        more.next(o1, o2, Ob.Out.code(rest, o3), 4n, 1n, Nat.add(High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), Code.size(rest)), Code.labs(rest), label.more(k, p => Ob.Part.kind_low{p}, 4n, p => {==}, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o3), High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), 0n, Code.size(rest), Code.labs(rest), high.more(Em.Hi(Em.Kind.lab(), Em.Flag.data()), o2),
+      +t11 = Ob.Out.code(rest, o3)
+      more.next(o, o1, t11, 1n, 0n, 4n+Nat.add(size.Hi(), Code.size(rest)), 1n+Code.labs(rest), byte.more(66, o),
+        more.next(o1, o2, t11, 4n, 1n, Nat.add(size.Hi(), Code.size(rest)), Code.labs(rest), label.more(k, p => Ob.Part.kind_low{p}, 4n, p => {==}, o1),
+        more.next(o2, o3, t11, size.Hi(), 0n, Code.size(rest), Code.labs(rest), high.more(Em.Hi(Em.Kind.lab(), Em.Flag.data()), o2),
         code.more(rest, o3))))
     case Con{Em.Instr.when{+a}, +rest}:
       +o1 = Ob.Out.byte(4, o)
       +o2 = Ob.Out.byte(64, o1)
       +o3 = Ob.Out.code(a, o2)
       +o4 = Ob.Out.byte(11, o3)
-      more.next(o, o1, Ob.Out.code(rest, o4), 1n, 0n, 1n+Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(4, o),
-        more.next(o1, o2, Ob.Out.code(rest, o4), 1n, 0n, Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(64, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o4), Code.size(a), Code.labs(a), 1n+Code.size(rest), Code.labs(rest), code.more(a, o2),
-        more.next(o3, o4, Ob.Out.code(rest, o4), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(11, o3),
+      +t12 = Ob.Out.code(rest, o4)
+      more.next(o, o1, t12, 1n, 0n, 1n+Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(4, o),
+        more.next(o1, o2, t12, 1n, 0n, Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(64, o1),
+        more.next(o2, o3, t12, Code.size(a), Code.labs(a), 1n+Code.size(rest), Code.labs(rest), code.more(a, o2),
+        more.next(o3, o4, t12, 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(11, o3),
         code.more(rest, o4)))))
     case Con{Em.Instr.loop{+a}, +rest}:
       +o1 = Ob.Out.byte(3, o)
       +o2 = Ob.Out.byte(126, o1)
       +o3 = Ob.Out.code(a, o2)
       +o4 = Ob.Out.byte(11, o3)
-      more.next(o, o1, Ob.Out.code(rest, o4), 1n, 0n, 1n+Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(3, o),
-        more.next(o1, o2, Ob.Out.code(rest, o4), 1n, 0n, Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(126, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o4), Code.size(a), Code.labs(a), 1n+Code.size(rest), Code.labs(rest), code.more(a, o2),
-        more.next(o3, o4, Ob.Out.code(rest, o4), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(11, o3),
+      +t13 = Ob.Out.code(rest, o4)
+      more.next(o, o1, t13, 1n, 0n, 1n+Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(3, o),
+        more.next(o1, o2, t13, 1n, 0n, Nat.add(Code.size(a), 1n+Code.size(rest)), Nat.add(Code.labs(a), Code.labs(rest)), byte.more(126, o1),
+        more.next(o2, o3, t13, Code.size(a), Code.labs(a), 1n+Code.size(rest), Code.labs(rest), code.more(a, o2),
+        more.next(o3, o4, t13, 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(11, o3),
         code.more(rest, o4)))))
     case Con{Em.Instr.load8{}, +rest}:
       +o1 = Ob.Out.byte(49, o)
       +o2 = Ob.Out.byte(0, o1)
       +o3 = Ob.Out.byte(0, o2)
-      more.next(o, o1, Ob.Out.code(rest, o3), 1n, 0n, 2n+Code.size(rest), Code.labs(rest), byte.more(49, o),
-        more.next(o1, o2, Ob.Out.code(rest, o3), 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(0, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o3), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o2),
+      +t14 = Ob.Out.code(rest, o3)
+      more.next(o, o1, t14, 1n, 0n, 2n+Code.size(rest), Code.labs(rest), byte.more(49, o),
+        more.next(o1, o2, t14, 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(0, o1),
+        more.next(o2, o3, t14, 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o2),
         code.more(rest, o3))))
     case Con{Em.Instr.store8{}, +rest}:
       +o1 = Ob.Out.byte(60, o)
       +o2 = Ob.Out.byte(0, o1)
       +o3 = Ob.Out.byte(0, o2)
-      more.next(o, o1, Ob.Out.code(rest, o3), 1n, 0n, 2n+Code.size(rest), Code.labs(rest), byte.more(60, o),
-        more.next(o1, o2, Ob.Out.code(rest, o3), 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(0, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o3), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o2),
+      +t15 = Ob.Out.code(rest, o3)
+      more.next(o, o1, t15, 1n, 0n, 2n+Code.size(rest), Code.labs(rest), byte.more(60, o),
+        more.next(o1, o2, t15, 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(0, o1),
+        more.next(o2, o3, t15, 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o2),
         code.more(rest, o3))))
     case Con{Em.Instr.grow{}, +rest}:
       +o1 = Ob.Out.byte(64, o)
@@ -619,20 +583,22 @@ def code.more(xs: List<&2, Em.Instr>, +o: Ob.Out) -> More(o, Ob.Out.code(xs, o),
       +o2 = Ob.Out.byte(67, o1)
       +o3 = Ob.Out.byte(1, o2)
       +o4 = Ob.Out.byte(0, o3)
-      more.next(o, o1, Ob.Out.code(rest, o4), 1n, 0n, 3n+Code.size(rest), Code.labs(rest), byte.more(41, o),
-        more.next(o1, o2, Ob.Out.code(rest, o4), 1n, 0n, 2n+Code.size(rest), Code.labs(rest), byte.more(67, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o4), 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(1, o2),
-        more.next(o3, o4, Ob.Out.code(rest, o4), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o3),
+      +t16 = Ob.Out.code(rest, o4)
+      more.next(o, o1, t16, 1n, 0n, 3n+Code.size(rest), Code.labs(rest), byte.more(41, o),
+        more.next(o1, o2, t16, 1n, 0n, 2n+Code.size(rest), Code.labs(rest), byte.more(67, o1),
+        more.next(o2, o3, t16, 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(1, o2),
+        more.next(o3, o4, t16, 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o3),
         code.more(rest, o4)))))
     case Con{Em.Instr.flat_store{}, +rest}:
       +o1 = Ob.Out.byte(55, o)
       +o2 = Ob.Out.byte(67, o1)
       +o3 = Ob.Out.byte(1, o2)
       +o4 = Ob.Out.byte(0, o3)
-      more.next(o, o1, Ob.Out.code(rest, o4), 1n, 0n, 3n+Code.size(rest), Code.labs(rest), byte.more(55, o),
-        more.next(o1, o2, Ob.Out.code(rest, o4), 1n, 0n, 2n+Code.size(rest), Code.labs(rest), byte.more(67, o1),
-        more.next(o2, o3, Ob.Out.code(rest, o4), 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(1, o2),
-        more.next(o3, o4, Ob.Out.code(rest, o4), 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o3),
+      +t17 = Ob.Out.code(rest, o4)
+      more.next(o, o1, t17, 1n, 0n, 3n+Code.size(rest), Code.labs(rest), byte.more(55, o),
+        more.next(o1, o2, t17, 1n, 0n, 2n+Code.size(rest), Code.labs(rest), byte.more(67, o1),
+        more.next(o2, o3, t17, 1n, 0n, 1n+Code.size(rest), Code.labs(rest), byte.more(1, o2),
+        more.next(o3, o4, t17, 1n, 0n, Code.size(rest), Code.labs(rest), byte.more(0, o3),
         code.more(rest, o4)))))
     case Con{Em.Instr.flo{+x, +t}, +rest}:
       +o1 = Ob.Out.flo(Fo.Flo.code(x), t, o)
@@ -653,15 +619,6 @@ def Locals.size(ls: Maybe<&2, U32>) -> Nat:
       1n
     case Some{n}:
       1n+Nat.add(Lk.Uleb.room(n), 1n)
-
-def locals.more(ls: Maybe<&2, U32>, +o: Ob.Out) -> More(o, Ob.Out.locals(ls, o), Locals.size(ls), 0n):
-  match ls:
-    case None{}:
-      byte.more(0, o)
-    case Some{+n}:
-      +o1 = Ob.Out.byte(1, o)
-      +o2 = Ob.Out.uleb(n, o1)
-      more.next(o, o1, Ob.Out.byte(126, o2), 1n, 0n, Nat.add(Lk.Uleb.room(n), 1n), 0n, byte.more(1, o), more.next(o1, o2, Ob.Out.byte(126, o2), Lk.Uleb.room(n), 0n, 1n, 0n, uleb.more(5n, n, o1), byte.more(126, o2)))
 
 # how many bytes the code of the function b is, with its locals and its end
 def Fun.size(b: Em.Body) -> Nat:
@@ -686,14 +643,10 @@ def fun.more(b: Em.Body, +t: Ob.Tables) -> More(Ob.Out{0n, 0, Nil{}, 0n, t}, Fun
       +o = {Ob.Out{0n, 0, Nil{}, 0n, t} : Ob.Out}
       +o1 = Ob.Out.locals(ls, o)
       +o2 = Ob.Out.code(xs, o1)
-      more.next(o, o1, Ob.Out.byte(11, o2), Locals.size(ls), 0n, Nat.add(Code.size(xs), 1n), Code.labs(xs), locals.more(ls, o),
+      more.next(o, o1, Ob.Out.byte(11, o2), Locals.size(ls), 0n, Nat.add(Code.size(xs), 1n), Code.labs(xs), By.maybe(U32, ls, ls2 => More(o, Ob.Out.locals(ls2, o), Locals.size(ls2), 0n), byte.more(0, o), +n => (+o12 = Ob.Out.byte(1, o); +o22 = Ob.Out.uleb(n, o12); more.next(o, o12, Ob.Out.byte(126, o22), 1n, 0n, Nat.add(Lk.Uleb.room(n), 1n), 0n, byte.more(1, o), more.next(o12, o22, Ob.Out.byte(126, o22), Lk.Uleb.room(n), 0n, 1n, 0n, uleb.more(5n, n, o12), byte.more(126, o22))))),
         (%Kt.add.zero(Code.labs(xs)) : More(o1, Ob.Out.byte(11, o2), Nat.add(Code.size(xs), 1n), _); more.next(o1, o2, Ob.Out.byte(11, o2), Code.size(xs), Code.labs(xs), 1n, 0n, code.more(xs, o1), byte.more(11, o2))))
 
 # FACT: how many bytes a function is
 def fun.size(+b: Em.Body, +t: Ob.Tables) -> {Ou.size(Fun.out(b, t)) == Fun.size(b) : Nat}:
-  Equal.trans(Nat, Ou.size(Fun.out(b, t)), Nat.add(Fun.size(b), 0n), Fun.size(b),
-    K.p2.fst({Ou.size(Fun.out(b, t)) == Nat.add(Fun.size(b), 0n) : Nat}, {Nat.is_le(Labs(Fun.out(b, t)), Nat.add(Fun.labs(b), Tabs.labs(t))) == True{} : Bool}, fun.more(b, t)), Kt.add.zero(Fun.size(b)))
-
-# FACT: and at most how many labels are in the table after it
-def fun.labs(+b: Em.Body, +t: Ob.Tables) -> {Nat.is_le(Labs(Fun.out(b, t)), Nat.add(Fun.labs(b), Tabs.labs(t))) == True{} : Bool}:
-  K.p2.snd({Ou.size(Fun.out(b, t)) == Nat.add(Fun.size(b), 0n) : Nat}, {Nat.is_le(Labs(Fun.out(b, t)), Nat.add(Fun.labs(b), Tabs.labs(t))) == True{} : Bool}, fun.more(b, t))
+  %Kt.add.zero(Fun.size(b)) : {Ou.size(Fun.out(b, t)) == _ : Nat}
+  Kt.p2.fst({Ou.size(Fun.out(b, t)) == Nat.add(Fun.size(b), 0n) : Nat}, Kt.Yes(Nat.is_le(Labs(Fun.out(b, t)), Nat.add(Fun.labs(b), Tabs.labs(t)))), fun.more(b, t))

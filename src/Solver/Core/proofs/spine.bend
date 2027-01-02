@@ -1,7 +1,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as Q
 import ../store.bend as S
 import ../eval.bend as E
 import ./meaning.bend as Mg
@@ -9,10 +8,13 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ../../../Shared/proofs/sums.bend as U
-import ./subst_terms.bend as Tm
 import ./subst_bits.bend as Bi
-import ./subst_peek.bend as Pe
 import ./subst_join.bend as Jo
+import ../../../Shared/proofs/split.bend as By
+import ../../../Theory/proofs/act.bend as Ac
+import ./store_parts.bend as Sto
+import ../../../Shared/proofs/u32.bend as U3
+import ./terms.bend as Te
 
 # Calls
 # =====
@@ -71,99 +73,96 @@ def spine_of(
 ) -> Opened<c, w, m, tight, E.Spine.of(St.st(m), h, xs), Calls(ys, H)>:
   Opened{h, xs, E.Ref.is_call(h), H, ys, {==}, {==}, ph, th, pa, {==}}
 
-# the parts of a call need no index
-def tights_l(tight: Bool, -q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, h: Tights(tight, Bk.Term.App{q, A, B})) -> Tights(tight, A):
-  match tight:
-    case True{}:
-      K.le.zero(Mg.Term.loose(A), Tm.most_l(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Mg.Most(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h) : {Nat.is_le(_, 0n) == tight : Bool}; {==})))
-    case False{}:
-      Unit{}
+# An application is a call
+# ------------------------
 
-def tights_r(tight: Bool, -q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, h: Tights(tight, Bk.Term.App{q, A, B})) -> Tights(tight, B):
-  match tight:
-    case True{}:
-      K.le.zero(Mg.Term.loose(B), Tm.most_r(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Mg.Most(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h) : {Nat.is_le(_, 0n) == tight : Bool}; {==})))
-    case False{}:
-      Unit{}
+# a term of the kind kd takes an argument, or is a call whose head does
+def Head.takes(+kd: U32) -> Bool:
+  Bool.or(U32.is_lt(U32.sub(kd, 9), 4), U32.is_eq(kd, S.K.APL()))
+
+def Tk(t: U32) -> Bool:
+  Head.takes(S.Ref.kind(t))
+
+type Called<-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term> is Data:
+  Called{
+    m: U32, a: U32, b: U32, e: U32, F: Bk.Term, X: Bk.Term, r: Mg.Rowed<w, t, m, a, b, e, T>, pf: St.Is(c, w, a, F), px: St.Is(c, w, b, X),
+    hk: {Tk(a) == Tk(t) : Bool}, eq: {T == Bk.Term.App{Mg.Quan.of(m), F, X} : Bk.Term}}
+
+def called_go(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, k: Nat, ek: {U.U(k) == S.Ref.kind(t) : U32}, h: K.Yes(U32.is_lt(U32.sub(U.U(k), 1), 2)), v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, T)) -> Called<c, w, t, T>:
+  match k:
+    case 0n:
+      K.ff(Called<c, w, t, T>, h)
+    case 1n:
+      Mg.View2{m, +a, b, e, F, X, r, pf, px, o, eq} = v
+      Called{m, a, b, e, F, X, r, pf, px, (%ek : {Tk(a) == Head.takes(_) : Bool}; K.not.t(Tk(a), o)), eq}
+    case 2n:
+      Mg.View2{m, +a, b, e, F, X, r, pf, px, o, eq} = v
+      Called{m, a, b, e, F, X, r, pf, px, (%ek : {Tk(a) == Head.takes(_) : Bool}; o), eq}
+    case 3n:
+      K.ff(Called<c, w, t, T>, h)
+    case 4n:
+      K.ff(Called<c, w, t, T>, h)
+    case 5n:
+      K.ff(Called<c, w, t, T>, h)
+    case 6n:
+      K.ff(Called<c, w, t, T>, h)
+    case 7n:
+      K.ff(Called<c, w, t, T>, h)
+    case 8n:
+      K.ff(Called<c, w, t, T>, h)
+    case 9n:
+      K.ff(Called<c, w, t, T>, h)
+    case 10n:
+      K.ff(Called<c, w, t, T>, h)
+    case 11n:
+      K.ff(Called<c, w, t, T>, h)
+    case 12n:
+      K.ff(Called<c, w, t, T>, h)
+    case 13n:
+      K.ff(Called<c, w, t, T>, h)
+    case 14n:
+      K.ff(Called<c, w, t, T>, h)
+    case 15n:
+      K.ff(Called<c, w, t, T>, h)
+    case 16n:
+      K.ff(Called<c, w, t, T>, h)
+    case 17n:
+      K.ff(Called<c, w, t, T>, h)
+    case 18n:
+      K.ff(Called<c, w, t, T>, h)
+    case 19n:
+      K.ff(Called<c, w, t, T>, h)
+    case 20n:
+      K.ff(Called<c, w, t, T>, h)
+    case 21n:
+      K.ff(Called<c, w, t, T>, h)
+    case 22n:
+      K.ff(Called<c, w, t, T>, h)
+    case 23n:
+      K.ff(Called<c, w, t, T>, h)
+    case 24n+_:
+      Empty.absurd(Called<c, w, t, T>, v)
+
+def called(-c: St.Ctx, -w: Mg.Rows, +t: U32, +T: Bk.Term, h: K.Yes(E.Ref.is_call(t)), p: St.Is(c, w, t, T)) -> Called<c, w, t, T>:
+  called_go(c, w, t, T, Mg.Knd(t), Equal.sym(U32, S.Ref.kind(t), U.U(Mg.Knd(t)), Equal.sym(U32, U32.from_nat(U32.to_nat(Te.and.of2(t))), Te.and.of2(t), U3.back(Te.and.of2(t)))), (%Equal.sym(U32, U32.from_nat(U32.to_nat(Te.and.of2(t))), Te.and.of2(t), U3.back(Te.and.of2(t))) : K.Yes(U32.is_lt(U32.sub(_, 1), 2)); h), Mg.Is.view.at(St.Ctx.N(c), w, t, T, p))
 
 def next_app(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +tight: Bool, +h: U32, +xs: E.Args, -H: Bk.Term, +ys: List<&2, Call>,
   th: Tights(tight, H), pa: Args.Of<c, w, tight, xs, ys>,
-  +mm: U32, +a: U32, +b: U32, -cc: U32, +A: Bk.Term, +B: Bk.Term, r: Mg.Rowed<w, h, mm, a, b, cc, H>, pA: St.Is(c, w, a, A), pB: St.Is(c, w, b, B), +eq: {H == Bk.Term.App{Mg.Quan.of(mm), A, B} : Bk.Term}
-) -> Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>:
-  +tq = {%eq : Tights(tight, _); th : Tights(tight, Bk.Term.App{Mg.Quan.of(mm), A, B})}
-  %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, h, mm, a, b, cc, H, r)) : Opened<c, w, m, tight, E.Spine.next(_, xs), Calls(ys, H)>
-  %Equal.sym(Bk.Term, H, Bk.Term.App{Mg.Quan.of(mm), A, B}, eq) : Opened<c, w, m, tight, E.Spine.of(St.st(m), a, E.Args.arg{S.Quan.of(mm), b, xs}), Calls(ys, _)>
-  %Bi.quan_quan(mm) : Opened<c, w, m, tight, E.Spine.of(St.st(m), a, E.Args.arg{S.Quan.of(mm), b, xs}), Calls(ys, Bk.Term.App{Mg.Quan.up(U32.to_nat(_)), A, B})>
-  spine_of(c, w, m, tight, a, E.Args.arg{S.Quan.of(mm), b, xs}, A, Con{Call{Mg.Quan.of(S.Quan.of(mm)), B}, ys}, pA, tights_l(tight, Mg.Quan.of(mm), A, B, tq),
-    Args.arg{S.Quan.of(mm), b, xs, B, ys, {==}, pB, tights_r(tight, Mg.Quan.of(mm), A, B, tq), Bi.keep_quan(mm), pa, {==}})
-
-# only an application is a call
-def next_at(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +tight: Bool, +h: U32, +xs: E.Args, -H: Bk.Term, +ys: List<&2, Call>,
-  th: Tights(tight, H), pa: Args.Of<c, w, tight, xs, ys>, k: Nat, hc: {U32.is_lt(U32.sub(U.U(k), 1), 2) == True{} : Bool}, v: Mg.Viewed(St.Ctx.N(c), w, h, Mg.Form(k), k, H)
+  k: Called<c, w, h, H>
 ) -> Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>:
   match k:
-    case 0n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 1n:
-      Mg.View2{mm, a, b, cc, A, B, r, pA, pB, ok2, eq} = v
-      next_app(c, w, m, ok, tight, h, xs, H, ys, th, pa, mm, a, b, cc, A, B, r, pA, pB, eq)
-    case 2n:
-      Mg.View2{mm, a, b, cc, A, B, r, pA, pB, ok2, eq} = v
-      next_app(c, w, m, ok, tight, h, xs, H, ys, th, pa, mm, a, b, cc, A, B, r, pA, pB, eq)
-    case 3n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 4n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 5n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 6n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 7n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 8n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 9n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 10n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 11n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 12n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 13n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 14n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 15n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 16n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 17n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 18n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 19n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 20n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 21n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 22n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 23n:
-      Tm.no(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, hc)
-    case 24n+j:
-      Empty.absurd(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, v)
+    case Called{+mm, +a, +b, cc, +A, +B, r, pA, pB, hk, +eq}:
+      -t2 = Mg.App.of(mm, A, B)
+      -t1 = E.Spine.of(St.st(m), a, E.Args.arg{S.Quan.of(mm), b, xs})
+      +tq = {%eq : Tights(tight, _); th : Tights(tight, t2)}
+      %Equal.sym(S.View, S.Row.view(St.st(m), h), St.View.st(m, mm, a, b, cc), St.view_is(c, w, m, ok, h, mm, a, b, cc, H, r)) : Opened<c, w, m, tight, E.Spine.next(_, xs), Calls(ys, H)>
+      %Equal.sym(Bk.Term, H, t2, eq) : Opened<c, w, m, tight, t1, Calls(ys, _)>
+      %Sto.quan_quan(mm) : Opened<c, w, m, tight, t1, Calls(ys, Bk.Term.App{Mg.Quan.up(U32.to_nat(_)), A, B})>
+      spine_of(c, w, m, tight, a, E.Args.arg{S.Quan.of(mm), b, xs}, A, Con{Call{Mg.Quan.of(S.Quan.of(mm)), B}, ys}, pA, By.bool(tight, tight2 => @h2: Tights(tight2, t2) -> Tights(tight2, A), h2 => K.le.zero(Mg.Term.loose(A), K.most_l(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Nat.max(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h2) : K.Yes(Nat.is_le(_, 0n)); {==}))), h2 => Unit{})(tq),
+        Args.arg{S.Quan.of(mm), b, xs, B, ys, {==}, pB, By.bool(tight, tight3 => @h3: Tights(tight3, t2) -> Tights(tight3, B), h3 => K.le.zero(Mg.Term.loose(B), K.most_r(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Nat.max(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h3) : K.Yes(Nat.is_le(_, 0n)); {==}))), h3 => Unit{})(tq), Bi.keep_quan(mm), pa, {==}})
 
-# one argument of the call h
-def spine_next(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +tight: Bool, +h: U32, +xs: E.Args, +H: Bk.Term, +ys: List<&2, Call>,
-  hc: {E.Ref.is_call(h) == True{} : Bool}, ph: St.Is(c, w, h, H), th: Tights(tight, H), pa: Args.Of<c, w, tight, xs, ys>
-) -> Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>:
-  next_at(c, w, m, ok, tight, h, xs, H, ys, th, pa, Mg.Knd(h), (%Bi.kind_u(h) : {U32.is_lt(U32.sub(_, 1), 2) == True{} : Bool}; hc), Mg.Is.view.at(St.Ctx.N(c), w, h, H, ph))
-
+# only an application is a call
 def open_go(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +tight: Bool, -r: E.Spine, -T: Bk.Term, o: Opened<c, w, m, tight, r, T>) -> Opened<c, w, m, tight, E.Spine.open(n, r), T>:
   match n o:
     case 0n o:
@@ -174,7 +173,7 @@ def open_go(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +tig
     case 1n+p Opened{+h, +xs, True{}, +H, +ys, e, ec, ph, th, pa, eq}:
       %Equal.sym(E.Spine, r, E.Spine{St.st(m), h, xs, True{}}, e) : Opened<c, w, m, tight, E.Spine.open(1n+p, _), T>
       %eq : Opened<c, w, m, tight, E.Spine.open(p, E.Spine.next(S.Row.view(St.st(m), h), xs)), _>
-      open_go(p, c, w, m, ok, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H), spine_next(c, w, m, ok, tight, h, xs, H, ys, ec, ph, th, pa))
+      open_go(p, c, w, m, ok, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H), next_app(c, w, m, ok, tight, h, xs, H, ys, th, pa, called(c, w, h, H, ec, ph)))
 
 # the head of the call h on xs, and all its arguments
 def spine_open(
@@ -182,16 +181,6 @@ def spine_open(
   ph: St.Is(c, w, h, H), th: Tights(tight, H), pa: Args.Of<c, w, tight, xs, ys>
 ) -> Opened<c, w, m, tight, E.Spine.open(n, E.Spine.of(St.st(m), h, xs)), Calls(ys, H)>:
   open_go(n, c, w, m, ok, tight, E.Spine.of(St.st(m), h, xs), Calls(ys, H), spine_of(c, w, m, tight, h, xs, H, ys, ph, th, pa))
-
-def app_tight(-T: Bk.Term, -q: Bk.Quan, -F: Bk.Term, -X: Bk.Term, tf: Sl.Tight(F), tx: Sl.Tight(X), p: Sl.Made<T, Bk.Term.App{q, F, X}>) -> Sl.Tight(T):
-  match p:
-    case Sl.Made.is{e}:
-      %Equal.sym(Bk.Term, T, Bk.Term.App{q, F, X}, e) : Sl.Tight(_)
-      %Equal.sym(Nat, Mg.Term.loose(F), 0n, tf) : {Mg.Most(_, Mg.Term.loose(X)) == 0n : Nat}
-      tx
-    case Sl.Made.rfl{e}:
-      %Equal.sym(Bk.Term, T, Bk.Term.Rfl{}, e) : Sl.Tight(_)
-      {==}
 
 def app_eq(-m: St.M, -T: Bk.Term, -q: Bk.Quan, -F: Bk.Term, -H: Bk.Term, -X: Bk.Term, a: St.May<m, {F == H : Bk.Term}>, b: St.May<m, {T == Bk.Term.App{q, F, X} : Bk.Term}>) -> St.May<m, {T == Bk.Term.App{q, H, X} : Bk.Term}>:
   match a b:
@@ -208,7 +197,7 @@ def app_ran(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: St.
 ) -> St.Ran<c, w, m, r, R => Sl.Tight(R), R => {R == Bk.Term.App{q, H, X} : Bk.Term}>:
   match g:
     case St.Ran{w2, +m2, +t, +T, e, ok, +l2, pt, ol, p, b}:
-      St.Ran{w2, m2, t, T, e, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), pt, ol, app_tight(T, q, F, X, tf, tx, p),
+      St.Ran{w2, m2, t, T, e, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), pt, ol, {\{Sl.Made.is: e2 => (%Equal.sym(Bk.Term, T, Bk.Term.App{q, F, X}, e2) : Sl.Tight(_); %Equal.sym(Nat, Mg.Term.loose(F), 0n, tf) : {Nat.max(_, Mg.Term.loose(X)) == 0n : Nat}; tx); \{Sl.Made.rfl: e2 => (%Equal.sym(Bk.Term, T, Bk.Term.Rfl{}, e2) : Sl.Tight(_); {==}); \{}}} : @p2: Sl.Made<T, Bk.Term.App{q, F, X}> -> Sl.Tight(T)}(p),
         app_eq(m2, T, q, F, H, X, Sl.may_later(w1, m1, w2, m2, {F == H : Bk.Term}, l2, a), b)}
 
 # r is H so far
@@ -225,10 +214,3 @@ def close_go(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), -xs: E.Args, 
       close_go(c, w, m, hc, rest, more, S.Mk.app(St.st(m1), q, t, x), Bk.Term.App{Mg.Quan.of(q), H, X}, p,
         app_ran(c, w, m, w1, m1, la, S.Mk.app(St.st(m1), q, t, x), Mg.Quan.of(q), F, H, X, tf, tx, a,
           Sl.mk_app(c, w1, m1, ok, q, t, x, F, X, hq, pt, Sl.is_later(c, w, m, w1, m1, la, x, X, px), Jo.old(c, hc, t), Jo.old(c, hc, x))))
-
-# h on the arguments xs
-def spine_close(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +h: U32, +xs: E.Args, +H: Bk.Term, +ys: List<&2, Call>,
-  ph: St.Is(c, w, h, H), th: Sl.Tight(H), pa: Args.Is(c, w, xs, ys)
-) -> St.Ran<c, w, m, E.Spine.close(xs, (St.st(m), h)), R => Sl.Tight(R), R => {R == Calls(ys, H) : Bk.Term}>:
-  close_go(c, w, m, hc, xs, ys, (St.st(m), h), H, pa, St.Ran{w, m, h, H, {==}, ok, Sl.later_refl(w, m), ph, Jo.old(c, hc, h), th, St.May.yes{{==}}})

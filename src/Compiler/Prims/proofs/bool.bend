@@ -10,6 +10,7 @@ import ./walk.bend as W
 import ./expr.bend as E
 import ./good.bend as G
 import ./plain.bend as P
+import ../../../Shared/proofs/word.bend as W1
 
 def b1(a: Bool) -> List<&2, W.A>:
   [W.A.l{Sp.T.bool(a)}]
@@ -72,15 +73,8 @@ def sum(a: Bool, +b: Bool, +c: Bool) -> Bool:
     case True{}:
       Bool.not(Bool.xor(b, c))
 
-def carry(a: Bool, b: Bool, c: Bool) -> Bool:
-  match a:
-    case False{}:
-      Bool.and(b, c)
-    case True{}:
-      Bool.or(b, c)
-
 def full_add(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I4<ds, n, Pm.Prim.bool_full_add{}, Pm.Prim.bool_xor{}, Pm.Prim.bool_and{}, Pm.Prim.bool_not{}, Pm.Prim.bool_or{}>, a: Bool, +b: Bool, +c: Bool) ->
-  E.Cl<ds, n, b3(a, b, c), two(sum(a, b, c), carry(a, b, c))>:
+  E.Cl<ds, n, b3(a, b, c), two(sum(a, b, c), W1.out.next(a, b, c))>:
   match i a:
     case G.I4.mk{+j, +k, +l, +m, +hb, +gx, +ga, _, _} False{}:
       +x = {E.X.v{Sp.T.bool(b)} : E.X}

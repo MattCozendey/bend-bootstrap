@@ -936,7 +936,7 @@ def Ims.is_eq(a: List<&2, Item>, b: List<&2, Item>) -> Bool:
     case Nil{} Nil{}:
       True{}
     case Con{Item{i, at}, r} Con{Item{j, bt}, q}:
-      X.Bool.and_then(Bool.and(U32.is_eq(at, bt), Import.is_eq(i, j)), u => Ims.is_eq(r, q))
+      Sd.Bool.then(Bool.and(U32.is_eq(at, bt), Import.is_eq(i, j)), u => Ims.is_eq(r, q))
     case _ _:
       False{}
 

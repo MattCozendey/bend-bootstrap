@@ -1,4 +1,5 @@
 import Base
+import ../../Shared/shared.bend as Sd
 
 # IO through the host
 # ===================
@@ -44,21 +45,6 @@ def Host.IO(-A: Type) -> Type:
 #
 # Each writer puts the bytes of its value before r.
 
-def Live.low(n: Nat, m: Nat, w: Word(Nat.add(n, m))) -> Word(n):
-  match n:
-    case 0n:
-      WNil{}
-    case 1n+p:
-      match w:
-        case WCon{b, t}:
-          WCon{b, Live.low(p, m, t)}
-
-# the low byte of x
-def Live.byte(x: U32) -> Word(8n):
-  match x:
-    case U32{w}:
-      Live.low(8n, 24n, w)
-
 def Live.if(c: Bool, yes: Unit -> List<&2, Word(8n)>, no: Unit -> List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match c:
     case True{}:
@@ -72,12 +58,12 @@ def Live.u32(n: Nat, +x: U32, +r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
     case 0n:
       r
     case 1n+p:
-      Live.if(U32.is_lt(x, 128), u => Con{Live.byte(x), r}, u => Con{Live.byte(U32.or(x, 128)), Live.u32(p, U32.shrn(x, 7n), r)})
+      Live.if(U32.is_lt(x, 128), u => Con{Sd.Byte.from_u32(x), r}, u => Con{Sd.Byte.from_u32(U32.or(x, 128)), Live.u32(p, U32.shrn(x, 7n), r)})
 
 def Live.string(s: String, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match s:
     case SNil{}:
-      Con{Live.byte(128), Con{Live.byte(0), r}}
+      Con{Sd.Byte.from_u32(128), Con{Sd.Byte.from_u32(0), r}}
     case SCon{Chr{c}, t}:
       Live.u32(5n, c, Live.string(t, r))
 

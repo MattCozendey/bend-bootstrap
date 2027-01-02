@@ -21,11 +21,11 @@ import ./kind_way.bend as KW
 # the parts of a row of the kind k, by the shape of the kind (E.Shape.of)
 type Node<-c: St.Ctx, -w: Mg.Rows, -k: Nat, -mm: U32, -a: U32, -b: U32, -cc: U32, -X: Bk.Term> is Data:
   Node.two{A: Bk.Term, B: Bk.Term, f: {KW.Shape.old(k) == 2n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}}
-  Node.bind{A: Bk.Term, B: Bk.Term, f: {KW.Shape.old(k) == 3n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), ok: {Mg.Row.ab.ok(k, mm, a, B) == True{} : Bool}, eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}}
+  Node.bind{A: Bk.Term, B: Bk.Term, f: {KW.Shape.old(k) == 3n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), ok: K.Yes(Mg.Row.ab.ok(k, mm, a, B)), eX: {X == Mg.Made2(St.Ctx.N(c), k, mm, a, A, B) : Bk.Term}}
   Node.lam{A: Bk.Term, f: {k == 9n : Nat}, px: St.Is(c, w, a, A), eX: {X == Mg.Made1(St.Ctx.N(c), 9n, mm, a, A) : Bk.Term}}
   Node.one{A: Bk.Term, f: {KW.Shape.old(k) == 5n : Nat}, px: St.Is(c, w, a, A), eX: {X == Mg.Made1(St.Ctx.N(c), k, mm, a, A) : Bk.Term}}
-  Node.suc{A: Bk.Term, f: {k == 14n : Nat}, px: St.Is(c, w, b, A), ok: {Mg.Row.b.ok(14n, a, A) == True{} : Bool}, eX: {X == Mg.Made1(St.Ctx.N(c), 14n, mm, a, A) : Bk.Term}}
-  Node.mat{A: Bk.Term, B: Bk.Term, f: {k == 11n : Nat}, px: St.Is(c, w, b, A), py: St.Is(c, w, cc, B), ok: {Mg.Names.has(St.Ctx.N(c), a) == True{} : Bool}, eX: {X == Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B) : Bk.Term}}
+  Node.suc{A: Bk.Term, f: {k == 14n : Nat}, px: St.Is(c, w, b, A), ok: K.Yes(Mg.Row.b.ok(14n, a, A)), eX: {X == Mg.Made1(St.Ctx.N(c), 14n, mm, a, A) : Bk.Term}}
+  Node.mat{A: Bk.Term, B: Bk.Term, f: {k == 11n : Nat}, px: St.Is(c, w, b, A), py: St.Is(c, w, cc, B), ok: K.Yes(Mg.Names.has(St.Ctx.N(c), a)), eX: {X == Mg.Made2(St.Ctx.N(c), 11n, mm, a, A, B) : Bk.Term}}
   Node.eql{A: Bk.Term, B: Bk.Term, C: Bk.Term, f: {k == 21n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), pz: St.Is(c, w, cc, C), eX: {X == Mg.Made3(21n, A, B, C) : Bk.Term}}
   Node.rwt{A: Bk.Term, B: Bk.Term, C: Bk.Term, f: {k == 7n : Nat}, px: St.Is(c, w, a, A), py: St.Is(c, w, b, B), pz: St.Is(c, w, cc, C), eX: {X == Mg.Made3(7n, A, B, C) : Bk.Term}}
 
@@ -35,32 +35,32 @@ def Rowy(k: Nat) -> Bool:
 
 type Look<-c: St.Ctx, -w: Mg.Rows, -t: U32, -X: Bk.Term> is Data:
   # a def, a label, <> or {==}
-  Look.old{cl: {S.Ref.is_closed(t) == True{} : Bool}, nn: {Mg.Ref.is_new(t) == False{} : Bool}}
+  Look.old{cl: K.Yes(S.Ref.is_closed(t)), nn: K.No(Mg.Ref.is_new(t))}
   Look.var{
-    ek: {Mg.Knd(t) == 23n : Nat}, nn: {Mg.Ref.is_new(t) == False{} : Bool}, lo: {U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)) == True{} : Bool},
-    lt: {U32.is_lt(S.Ref.at(t), S.LEVELS()) == True{} : Bool}, eX: {X == Bk.Term.Var{U32.to_nat(S.Ref.at(t))} : Bk.Term}}
-  Look.free{ek: {Mg.Knd(t) == 16n : Nat}, cl: {S.Ref.is_closed(t) == True{} : Bool}, nw: {Mg.Ref.is_new(t) == True{} : Bool}, eX: {X == Bk.Term.Ref{Mg.Free.name(S.Ref.at(t))} : Bk.Term}}
-  Look.enu{ks: List<&2, Mg.Name>, ek: {Mg.Knd(t) == 20n : Nat}, cl: {S.Ref.is_closed(t) == True{} : Bool}, eX: {X == Bk.Term.Enu{ks} : Bk.Term}}
-  Look.flt{mm: U32, a: U32, b: U32, cc: U32, ek: {Mg.Knd(t) == 4n : Nat}, r: Mg.Rowed<w, t, mm, a, b, cc, X>, tX: Sl.Tight(X), be: {Mg.Term.below(X, U32.to_nat(a)) == True{} : Bool}}
-  Look.row{k: Nat, mm: U32, a: U32, b: U32, cc: U32, ek: {Mg.Knd(t) == k : Nat}, rk: {Rowy(k) == True{} : Bool}, r: Mg.Rowed<w, t, mm, a, b, cc, X>, nd: Node<c, w, k, mm, a, b, cc, X>}
+    ek: {Mg.Knd(t) == 23n : Nat}, nn: K.No(Mg.Ref.is_new(t)), lo: K.Yes(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3))),
+    lt: K.Yes(U32.is_lt(S.Ref.at(t), S.LEVELS())), eX: {X == Bk.Term.Var{U32.to_nat(S.Ref.at(t))} : Bk.Term}}
+  Look.free{ek: {Mg.Knd(t) == 16n : Nat}, cl: K.Yes(S.Ref.is_closed(t)), nw: K.Yes(Mg.Ref.is_new(t)), eX: {X == Bk.Term.Ref{Mg.Free.name(S.Ref.at(t))} : Bk.Term}}
+  Look.enu{ks: List<&2, Mg.Name>, ek: {Mg.Knd(t) == 20n : Nat}, cl: K.Yes(S.Ref.is_closed(t)), eX: {X == Bk.Term.Enu{ks} : Bk.Term}}
+  Look.flt{mm: U32, a: U32, b: U32, cc: U32, ek: {Mg.Knd(t) == 4n : Nat}, r: Mg.Rowed<w, t, mm, a, b, cc, X>, tX: Sl.Tight(X), be: K.Yes(Mg.Term.below(X, U32.to_nat(a)))}
+  Look.row{k: Nat, mm: U32, a: U32, b: U32, cc: U32, ek: {Mg.Knd(t) == k : Nat}, rk: K.Yes(Rowy(k)), r: Mg.Rowed<w, t, mm, a, b, cc, X>, nd: Node<c, w, k, mm, a, b, cc, X>}
 
-def look_flt(-c: St.Ctx, -w: Mg.Rows, -t: U32, -X: Bk.Term, +mm: U32, +a: U32, +b: U32, +cc: U32, +A: Bk.Term, ek: {Mg.Knd(t) == 4n : Nat}, r: Mg.Rowed<w, t, mm, a, b, cc, X>, +ok: {Mg.Row.b.ok(4n, a, A) == True{} : Bool}, +eX: {X == A : Bk.Term}) -> Look<c, w, t, X>:
-  Look.flt{mm, a, b, cc, ek, r,
-    (%Equal.sym(Bk.Term, X, A, eX) : Sl.Tight(_); K.eq.nat(Mg.Term.loose(A), 0n, K.and.l(Nat.is_eq(Mg.Term.loose(A), 0n), Mg.Term.below(A, U32.to_nat(a)), ok))),
-    (%Equal.sym(Bk.Term, X, A, eX) : {Mg.Term.below(_, U32.to_nat(a)) == True{} : Bool}; K.and.r(Nat.is_eq(Mg.Term.loose(A), 0n), Mg.Term.below(A, U32.to_nat(a)), ok))}
+def look_name(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, -h: Bool, +ok: K.Yes(Bool.and(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), h)))) -> Look<c, w, t, X>:
+  +p = Bool.not(Mg.Ref.is_new(t))
+  Look.old{K.and.l(S.Ref.is_closed(t), h, K.and.r(p, Bool.and(S.Ref.is_closed(t), h), ok)), K.not.t(Mg.Ref.is_new(t), K.and.l(p, Bool.and(S.Ref.is_closed(t), h), ok))}
 
-def look_var(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, ek: {Mg.Knd(t) == 23n : Nat}, +ok: {Mg.Leaf.ok(St.Ctx.N(c), 23n, t) == True{} : Bool}, eX: {X == Bk.Term.Var{U32.to_nat(S.Ref.at(t))} : Bk.Term}) -> Look<c, w, t, X>:
+def look_leaf(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, +ok: K.Yes(Bool.and(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t)))) -> Look<c, w, t, X>:
+  Look.old{K.and.r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok), K.not.t(Mg.Ref.is_new(t), K.and.l(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok))}
+
+def look_var(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, ek: {Mg.Knd(t) == 23n : Nat}, +ok: K.Yes(Mg.Leaf.ok(St.Ctx.N(c), 23n, t)), eX: {X == Bk.Term.Var{U32.to_nat(S.Ref.at(t))} : Bk.Term}) -> Look<c, w, t, X>:
   +p = Bool.not(Mg.Ref.is_new(t))
   +q = U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3))
   +r = U32.is_lt(S.Ref.at(t), S.LEVELS())
   Look.var{ek, K.not.t(Mg.Ref.is_new(t), K.and.l(p, Bool.and(q, r), ok)), K.and.l(q, r, K.and.r(p, Bool.and(q, r), ok)), K.and.r(q, r, K.and.r(p, Bool.and(q, r), ok)), eX}
 
-def look_name(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, -h: Bool, +ok: {Bool.and(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), h)) == True{} : Bool}) -> Look<c, w, t, X>:
-  +p = Bool.not(Mg.Ref.is_new(t))
-  Look.old{K.and.l(S.Ref.is_closed(t), h, K.and.r(p, Bool.and(S.Ref.is_closed(t), h), ok)), K.not.t(Mg.Ref.is_new(t), K.and.l(p, Bool.and(S.Ref.is_closed(t), h), ok))}
-
-def look_leaf(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, +ok: {Bool.and(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t)) == True{} : Bool}) -> Look<c, w, t, X>:
-  Look.old{K.and.r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok), K.not.t(Mg.Ref.is_new(t), K.and.l(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok))}
+def look_flt(-c: St.Ctx, -w: Mg.Rows, -t: U32, -X: Bk.Term, +mm: U32, +a: U32, +b: U32, +cc: U32, +A: Bk.Term, ek: {Mg.Knd(t) == 4n : Nat}, r: Mg.Rowed<w, t, mm, a, b, cc, X>, +ok: K.Yes(Mg.Row.b.ok(4n, a, A)), +eX: {X == A : Bk.Term}) -> Look<c, w, t, X>:
+  Look.flt{mm, a, b, cc, ek, r,
+    (%Equal.sym(Bk.Term, X, A, eX) : Sl.Tight(_); K.eq.nat(Mg.Term.loose(A), 0n, K.and.l(Nat.is_eq(Mg.Term.loose(A), 0n), Mg.Term.below(A, U32.to_nat(a)), ok))),
+    (%Equal.sym(Bk.Term, X, A, eX) : K.Yes(Mg.Term.below(_, U32.to_nat(a))); K.and.r(Nat.is_eq(Mg.Term.loose(A), 0n), Mg.Term.below(A, U32.to_nat(a)), ok))}
 
 def look_at(-c: St.Ctx, -w: Mg.Rows, +t: U32, -X: Bk.Term, k: Nat, ek: {Mg.Knd(t) == k : Nat}, v: Mg.Viewed(St.Ctx.N(c), w, t, Mg.Form(k), k, X)) -> Look<c, w, t, X>:
   match k:

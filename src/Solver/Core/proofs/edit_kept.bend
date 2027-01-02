@@ -29,6 +29,9 @@ import ./solver_index.bend as Si
 import ./solver_rest.bend as R
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Theory/proofs/part_book.bend as Pb
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/bools.bend as Bo
+import ./terms.bend as Te
 
 # A failed run that stays over an edit
 # ====================================
@@ -59,9 +62,6 @@ def Todo(r: Y.Reach) -> Names():
     case Y.Reach{ks, _}:
       ks
 
-def go_none(-G: Type, -y: Y.Seen, e: {None{} == Some{y} : Maybe<&2, Y.Seen>}) -> G:
-  K.ff(G, Equal.cong(Maybe<&2, Y.Seen>, Bool, m => Maybe.is_some(&2, Y.Seen, m), None{}, Some{y}, e))
-
 # a walk that ends with these looks ends the same with more of them
 def go_more(n: Nat, m: Nat, r: Y.Reach, +refs: Index(), -y: Y.Seen, le: {Nat.is_le(n, m) == True{} : Bool}, e: {Y.Reach.go(n, r, refs) == Some{y} : Maybe<&2, Y.Seen>}) ->
   {Y.Reach.go(m, r, refs) == Some{y} : Maybe<&2, Y.Seen>}:
@@ -71,18 +71,11 @@ def go_more(n: Nat, m: Nat, r: Y.Reach, +refs: Index(), -y: Y.Seen, le: {Nat.is_
     case _ 1n+_ Y.Reach{Nil{}, _}:
       e
     case 0n +q Y.Reach{Con{+k, +ks}, +x}:
-      go_none({Y.Reach.go(q, r, refs) == Some{y} : Maybe<&2, Y.Seen>}, y, e)
+      K.ff({Y.Reach.go(q, r, refs) == Some{y} : Maybe<&2, Y.Seen>}, Equal.cong(Maybe<&2, Y.Seen>, Bool, m => Maybe.is_some(&2, Y.Seen, m), None{}, Some{y}, e))
     case 1n+_ 0n Y.Reach{Con{_, _}, _}:
       K.ff({Y.Reach.go(0n, r, refs) == Some{y} : Maybe<&2, Y.Seen>}, le)
     case 1n+p 1n+q Y.Reach{Con{+k, ks}, +x}:
       go_more(p, q, Y.Reach.if(Y.Seen.has(x, k), Nm.Trie.get(Names(), k, refs), k, ks, x), refs, y, le, e)
-
-def or_false_l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
 
 def or_false_r(a: Bool, b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
   match a:
@@ -91,6 +84,12 @@ def or_false_r(a: Bool, b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == 
     case False{}:
       h
 
+def or_false_l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
+  match a:
+    case True{}:
+      h
+    case False{}:
+      {==}
 def meet_append(js: Names(), +ks: Names(), +s: Marks(), +a: {Y.Names.meet(js, s) == False{} : Bool}, b: {Y.Names.meet(ks, s) == False{} : Bool}) ->
   {Y.Names.meet(List.append(&2, List<&2, Word(8n)>, js, ks), s) == False{} : Bool}:
   match js:
@@ -99,18 +98,6 @@ def meet_append(js: Names(), +ks: Names(), +s: Marks(), +a: {Y.Names.meet(js, s)
     case Con{+j, +rest}:
       %Equal.sym(Bool, Y.Marks.has(j, s), False{}, or_false_l(Y.Marks.has(j, s), Y.Names.meet(rest, s), a)) : {Bool.or(_, Y.Names.meet(List.append(&2, List<&2, Word(8n)>, rest, ks), s)) == False{} : Bool}
       meet_append(rest, ks, s, or_false_r(Y.Marks.has(j, s), Y.Names.meet(rest, s), a), b)
-
-def step_same(b: Bool, m: Maybe<&2, Names()>, n: Nat, +k: Name(), +ks: Names(), +x: Y.Seen, +a: Index(), +c: Index(), +g: Marks(),
-  hm: {Y.Names.meet(Y.Refs.list(m), g) == False{} : Bool}, hk: {Y.Names.meet(ks, g) == False{} : Bool},
-  go: @r: Y.Reach -> {Y.Names.meet(Todo(r), g) == False{} : Bool} -> {Y.Reach.go(n, r, a) == Y.Reach.go(n, r, c) : Maybe<&2, Y.Seen>}) ->
-  {Y.Reach.go(n, Y.Reach.if(b, m, k, ks, x), a) == Y.Reach.go(n, Y.Reach.if(b, m, k, ks, x), c) : Maybe<&2, Y.Seen>}:
-  match b m x:
-    case False{} Some{+js} Y.Seen{+out, +s}:
-      go(Y.Reach{List.append(&2, List<&2, Word(8n)>, js, ks), Y.Seen{Con{k, out}, Y.Marks.put(k, s)}}, meet_append(js, ks, g, hm, hk))
-    case False{} None{} +x:
-      go(Y.Reach{ks, x}, hk)
-    case True{} +m +x:
-      go(Y.Reach{ks, x}, hk)
 
 # What a name names, by its defs
 # ------------------------------
@@ -136,28 +123,6 @@ def spec_keep(ds: Defs(), +k: Name()) -> {Re.Spec(ds, k) == Re.Spec(D.Defs.keep(
       {==}
     case Con{Bk.Def{+j, +T, +v, +o}, +rest}:
       spec_if(Sd.Name.is_eq(j, k), j, k, T, v, o, rest, {==}, spec_keep(rest, k))
-
-def not_n(b: Bool, +k: Name(), +n: Name(), +g: Marks(), eb: {Sd.Name.is_eq(k, n) == b : Bool}, hk: {Y.Marks.has(k, g) == False{} : Bool}, hn: {Y.Marks.has(n, g) == True{} : Bool}) ->
-  {Th.Names.has([k], n) == False{} : Bool}:
-  match b:
-    case True{}:
-      +t1 = Equal.cong(Name(), Bool, z => Y.Marks.has(z, g), k, n, Np.name.eq(k, n, eb))
-      +t2 = Equal.trans(Bool, Y.Marks.has(n, g), Y.Marks.has(k, g), False{}, Equal.sym(Bool, Y.Marks.has(k, g), Y.Marks.has(n, g), t1), hk)
-      K.ft({Th.Names.has([k], n) == False{} : Bool}, Equal.trans(Bool, b, Y.Marks.has(n, g), False{}, Equal.sym(Bool, Y.Marks.has(n, g), b, hn), t2))
-    case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(k, n), b, eb) : {Bool.or(_, b) == b : Bool}
-      {==}
-
-# a name that does not go names after the change what it named before
-def spec_change(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool},
-  +k: Name(), hk: {Y.Marks.has(k, g) == False{} : Bool}) ->
-  {Re.Spec(D.Instance.fill(i, w), k) == Re.Spec(D.Instance.fill(Sl.Instance.change(i, c), Fl.Next(i, w, c)), k) : Re.Found()}:
-  +f = D.Instance.fill(i, w)
-  +f2 = D.Instance.fill(Sl.Instance.change(i, c), Fl.Next(i, w, c))
-  %Equal.sym(Re.Found(), Re.Spec(f, k), Re.Spec(D.Defs.keep(f, [k]), k), spec_keep(f, k)) : {_ == Re.Spec(f2, k) : Re.Found()}
-  %Equal.sym(Re.Found(), Re.Spec(f2, k), Re.Spec(D.Defs.keep(f2, [k]), k), spec_keep(f2, k)) : {Re.Spec(D.Defs.keep(f, [k]), k) == _ : Re.Found()}
-  %Equal.sym(Defs(), D.Defs.keep(f2, [k]), D.Defs.keep(f, [k]), Fl.change_keep(i, w, c, [k], not_n(Sd.Name.is_eq(k, Sl.Change.name(c)), k, Sl.Change.name(c), g, {==}, hk, hn), e)) : {Re.Spec(D.Defs.keep(f, [k]), k) == Re.Spec(_, k) : Re.Found()}
-  {==}
 
 # What the index of a shelf says
 # ------------------------------
@@ -199,12 +164,28 @@ def Before(+i: D.Instance, +w: List<&2, Bk.Term>) -> Defs():
 def After(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change) -> Defs():
   D.Instance.fill(Sl.Instance.change(i, c), Fl.Next(i, w, c))
 
-def agree_at(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x: Sh.Shelf, +p: Sp.Shelf.For<x, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
-  +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +k: Name(), hk: {Y.Marks.has(k, g) == False{} : Bool}) ->
-  {Nm.Trie.get(Names(), k, Eu.Rf(x)) == Nm.Trie.get(Names(), k, Eu.Rf(x2)) : Maybe<&2, Names()>}:
-  Equal.trans(Re.Found(), Sf.At2(Sh.Shelf.x(x), k), Re.Spec(After(i, w, c), k), Sf.At2(Sh.Shelf.x(x2), k),
-    Equal.trans(Re.Found(), Sf.At2(Sh.Shelf.x(x), k), Re.Spec(Before(i, w), k), Re.Spec(After(i, w, c), k), Sf.serves(x, Before(i, w), p, k), spec_change(i, w, c, g, e, hn, k, hk)),
-    Equal.sym(Re.Found(), Sf.At2(Sh.Shelf.x(x2), k), Re.Spec(After(i, w, c), k), Sf.serves(x2, After(i, w, c), p2, k)))
+def step_same(b: Bool, m: Maybe<&2, Names()>, n: Nat, +k: Name(), +ks: Names(), +x: Y.Seen, +a: Index(), +c: Index(), +g: Marks(),
+  hm: {Y.Names.meet(Y.Refs.list(m), g) == False{} : Bool}, hk: {Y.Names.meet(ks, g) == False{} : Bool},
+  go: @r: Y.Reach -> {Y.Names.meet(Todo(r), g) == False{} : Bool} -> {Y.Reach.go(n, r, a) == Y.Reach.go(n, r, c) : Maybe<&2, Y.Seen>}) ->
+  {Y.Reach.go(n, Y.Reach.if(b, m, k, ks, x), a) == Y.Reach.go(n, Y.Reach.if(b, m, k, ks, x), c) : Maybe<&2, Y.Seen>}:
+  match b m x:
+    case False{} Some{+js} Y.Seen{+out, +s}:
+      go(Y.Reach{List.append(&2, List<&2, Word(8n)>, js, ks), Y.Seen{Con{k, out}, Y.Marks.put(k, s)}}, meet_append(js, ks, g, hm, hk))
+    case False{} None{} +x:
+      go(Y.Reach{ks, x}, hk)
+    case True{} +m +x:
+      go(Y.Reach{ks, x}, hk)
+
+def not_n(b: Bool, +k: Name(), +n: Name(), +g: Marks(), eb: {Sd.Name.is_eq(k, n) == b : Bool}, hk: {Y.Marks.has(k, g) == False{} : Bool}, hn: {Y.Marks.has(n, g) == True{} : Bool}) ->
+  {Th.Names.has([k], n) == False{} : Bool}:
+  match b:
+    case True{}:
+      +t1 = Equal.cong(Name(), Bool, z => Y.Marks.has(z, g), k, n, Np.name.eq(k, n, eb))
+      +t2 = Equal.trans(Bool, Y.Marks.has(n, g), Y.Marks.has(k, g), False{}, Equal.sym(Bool, Y.Marks.has(k, g), Y.Marks.has(n, g), t1), hk)
+      K.ft({Th.Names.has([k], n) == False{} : Bool}, Equal.trans(Bool, b, Y.Marks.has(n, g), False{}, Equal.sym(Bool, Y.Marks.has(n, g), b, hn), t2))
+    case False{}:
+      %Equal.sym(Bool, Sd.Name.is_eq(k, n), b, eb) : {Bool.or(_, b) == b : Bool}
+      {==}
 
 # the two walk the same from names that do not go
 def go_same(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x: Sh.Shelf, +p: Sp.Shelf.For<x, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
@@ -217,7 +198,7 @@ def go_same(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +
       {==}
     case 1n++q Y.Reach{Con{+k, +ks}, +y}:
       +hk = or_false_l(Y.Marks.has(k, g), Y.Names.meet(ks, g), h)
-      %agree_at(i, w, c, g, x, p, x2, p2, e, hn, k, hk) :
+      %Equal.trans(Re.Found(), Sf.At2(Sh.Shelf.x(x), k), Re.Spec(After(i, w, c), k), Sf.At2(Sh.Shelf.x(x2), k), Equal.trans(Re.Found(), Sf.At2(Sh.Shelf.x(x), k), Re.Spec(Before(i, w), k), Re.Spec(After(i, w, c), k), Sf.serves(x, Before(i, w), p, k), (+f = D.Instance.fill(i, w); +f2 = D.Instance.fill(Sl.Instance.change(i, c), Fl.Next(i, w, c)); %Equal.sym(Re.Found(), Re.Spec(f, k), Re.Spec(D.Defs.keep(f, [k]), k), spec_keep(f, k)) : {_ == Re.Spec(f2, k) : Re.Found()}; %Equal.sym(Re.Found(), Re.Spec(f2, k), Re.Spec(D.Defs.keep(f2, [k]), k), spec_keep(f2, k)) : {Re.Spec(D.Defs.keep(f, [k]), k) == _ : Re.Found()}; %Equal.sym(Defs(), D.Defs.keep(f2, [k]), D.Defs.keep(f, [k]), Fl.change_keep(i, w, c, [k], not_n(Sd.Name.is_eq(k, Sl.Change.name(c)), k, Sl.Change.name(c), g, {==}, hk, hn), e)) : {Re.Spec(D.Defs.keep(f, [k]), k) == Re.Spec(_, k) : Re.Found()}; {==})), Equal.sym(Re.Found(), Sf.At2(Sh.Shelf.x(x2), k), Re.Spec(After(i, w, c), k), Sf.serves(x2, After(i, w, c), p2, k))) :
         {Y.Reach.go(q, Y.Reach.if(Y.Seen.has(y, k), Nm.Trie.get(Names(), k, Eu.Rf(x)), k, ks, y), Eu.Rf(x)) == Y.Reach.go(q, Y.Reach.if(Y.Seen.has(y, k), _, k, ks, y), Eu.Rf(x2)) : Maybe<&2, Y.Seen>}
       step_same(Y.Seen.has(y, k), Nm.Trie.get(Names(), k, Eu.Rf(x)), q, k, ks, y, Eu.Rf(x), Eu.Rf(x2), g,
         refs_apart(Eu.Refs(Eu.Rf(x), k), x, Before(i, w), p, Sl.Change.name(c), g, wk, k, hk, O.in_self(Eu.Refs(Eu.Rf(x), k))), or_false_r(Y.Marks.has(k, g), Y.Names.meet(ks, g), h),
@@ -258,7 +239,7 @@ def part_same(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(),
 
 def into_step(h: Bool, a: Bool, +ds: Defs(), +ks: Names(), +cs: Names(), +i: Nat, +hw: Rc.Closed.in(ds, cs), +hc: {Th.Names.within(ks, cs) == True{} : Bool}, +n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: Defs(),
   eh: {Pb.kept(ds, i, cs) == h : Bool}, ea: {Th.Names.has(ks, n) == a : Bool}, ehn: {Th.Names.has(cs, n) == h : Bool}, x: Sp.Known.if(a, ds, i),
-  more: Sp.KnownsIn(D.Defs.keep(ds, cs), ks, Pb.rank.if(h, Pb.rank(ds, i, cs)), r)) -> Sp.KnownsIn(D.Defs.keep(ds, cs), ks, Pb.rank(ds, i, cs), D.Defs.keep.if(h, Bk.Def{n, T, v, o}, r)):
+  more: Sp.KnownsIn(D.Defs.keep(ds, cs), ks, Sd.Nat.inc_if(h, Pb.rank(ds, i, cs)), r)) -> Sp.KnownsIn(D.Defs.keep(ds, cs), ks, Pb.rank(ds, i, cs), D.Defs.keep.if(h, Bk.Def{n, T, v, o}, r)):
   match h a:
     case True{} True{}:
       %Equal.sym(Bool, Th.Names.has(ks, n), h, ea) : Sp.And<Sp.Known.if(_, D.Defs.keep(ds, cs), Pb.rank(ds, i, cs)), Sp.KnownsIn(D.Defs.keep(ds, cs), ks, 1n+Pb.rank(ds, i, cs), r)>
@@ -282,7 +263,7 @@ def into(+ds: Defs(), rest: Defs(), +ks: Names(), +cs: Names(), +i: Nat, +hw: Rc
          into(ds, r, ks, cs, 1n+i, hw, hc, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e), more)))
 
 type Onto<-a: Bool, -h: Bool, -ds: Defs(), -ks: Names(), -cs: Names(), -i: Nat, -r: Defs()> is Data:
-  Onto{x: Sp.Known.if(a, ds, i), more: Sp.KnownsIn(D.Defs.keep(ds, cs), ks, Pb.rank.if(h, Pb.rank(ds, i, cs)), D.Defs.keep(r, cs))}
+  Onto{x: Sp.Known.if(a, ds, i), more: Sp.KnownsIn(D.Defs.keep(ds, cs), ks, Sd.Nat.inc_if(h, Pb.rank(ds, i, cs)), D.Defs.keep(r, cs))}
 
 def onto_step(h: Bool, a: Bool, +ds: Defs(), +ks: Names(), +cs: Names(), +i: Nat, +hw: Rc.Closed.in(ds, cs), +hc: {Th.Names.within(ks, cs) == True{} : Bool}, +n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: Defs(),
   eh: {Pb.kept(ds, i, cs) == h : Bool}, ea: {Th.Names.has(ks, n) == a : Bool}, ehn: {Th.Names.has(cs, n) == h : Bool},
@@ -298,7 +279,7 @@ def onto_step(h: Bool, a: Bool, +ds: Defs(), +ks: Names(), +cs: Names(), +i: Nat
       Onto{Unit{}, more}
 
 def onto_next(-a: Bool, -h: Bool, -ds: Defs(), -ks: Names(), -cs: Names(), -i: Nat, -r: Defs(), -R: Data, x: Onto<a, h, ds, ks, cs, i, r>,
-  go: Sp.KnownsIn(D.Defs.keep(ds, cs), ks, Pb.rank.if(h, Pb.rank(ds, i, cs)), D.Defs.keep(r, cs)) -> R) -> Sp.And<Sp.Known.if(a, ds, i), R>:
+  go: Sp.KnownsIn(D.Defs.keep(ds, cs), ks, Sd.Nat.inc_if(h, Pb.rank(ds, i, cs)), D.Defs.keep(r, cs)) -> R) -> Sp.And<Sp.Known.if(a, ds, i), R>:
   match x:
     case Onto{x, more}:
       Sp.And{x, go(more)}
@@ -312,17 +293,7 @@ def onto(+ds: Defs(), rest: Defs(), +ks: Names(), +cs: Names(), +i: Nat, +hw: Rc
       onto_next(Th.Names.has(ks, n), Th.Names.has(cs, n), ds, ks, cs, i, r, Sp.KnownsIn(ds, ks, 1n+i, r),
         onto_step(Th.Names.has(cs, n), Th.Names.has(ks, n), ds, ks, cs, i, hw, hc, n, T, v, o, r, Pa.kept_drop(ds, i, cs, n, T, v, o, r, e), {==}, {==}, xs),
         more => onto(ds, r, ks, cs, 1n+i, hw, hc, Pa.drop_next(ds, i, Bk.Def{n, T, v, o}, r, e),
-          (%Equal.sym(Nat, Pb.rank(ds, 1n+i, cs), Pb.rank.if(Th.Names.has(cs, n), Pb.rank(ds, i, cs)), Pa.rank_drop(ds, i, cs, n, T, v, o, r, e)) : Sp.KnownsIn(D.Defs.keep(ds, cs), ks, _, D.Defs.keep(r, cs)); more)))
-
-# what is known of ks in a book stays known in each book with the same defs of the closed names cs
-def knowns_same(+ds: Defs(), +ds2: Defs(), +ks: Names(), +cs: Names(), +hw: Rc.Closed.in(ds, cs), +hc: {Th.Names.within(ks, cs) == True{} : Bool},
-  +ek: {D.Defs.keep(ds2, cs) == D.Defs.keep(ds, cs) : Defs()}, xs: Sp.KnownsIn(ds, ks, 0n, ds)) -> Sp.KnownsIn(ds2, ks, 0n, ds2):
-  +a = into(ds, ds, ks, cs, 0n, hw, hc, Pa.drop_zero(ds), xs)
-  +hw2 : Rc.Closed.in(ds2, cs) = (%Equal.sym(Defs(), D.Defs.keep(ds2, cs), D.Defs.keep(ds, cs), ek) : {Sl.Defs.within(_, cs) == True{} : Bool}; hw)
-  onto(ds2, ds2, ks, cs, 0n, hw2, hc, Pa.drop_zero(ds2),
-    (%Equal.sym(Nat, Pb.rank(ds2, 0n, cs), 0n, Pa.rank_zero(ds2, cs)) : Sp.KnownsIn(D.Defs.keep(ds2, cs), ks, _, D.Defs.keep(ds2, cs));
-     %Equal.sym(Defs(), D.Defs.keep(ds2, cs), D.Defs.keep(ds, cs), ek) : Sp.KnownsIn(_, ks, 0n, _);
-     %Pa.rank_zero(ds, cs) : Sp.KnownsIn(D.Defs.keep(ds, cs), ks, _, D.Defs.keep(ds, cs)); a))
+          (%Equal.sym(Nat, Pb.rank(ds, 1n+i, cs), Sd.Nat.inc_if(Th.Names.has(cs, n), Pb.rank(ds, i, cs)), Pa.rank_drop(ds, i, cs, n, T, v, o, r, e)) : Sp.KnownsIn(D.Defs.keep(ds, cs), ks, _, D.Defs.keep(r, cs)); more)))
 
 # The holes after the change
 # --------------------------
@@ -340,6 +311,9 @@ def drop_if(b: Bool, +j: Name(), +rest: Names(), +n: Name(), +k: Name(), eb: {Sd
     case False{}:
       %Equal.sym(Bool, Th.Names.has(Sl.Names.drop(rest, n), k), Th.Names.has(rest, k), ih) : {Bool.or(Sd.Name.is_eq(j, k), _) == Bool.or(Sd.Name.is_eq(j, k), Th.Names.has(rest, k)) : Bool}
       {==}
+
+# The holes after the change
+# --------------------------
 
 # a name that does not go is in the names after one goes as it was before
 def drop_has(ks: Names(), +n: Name(), +k: Name(), +hk: {Sd.Name.is_eq(k, n) == False{} : Bool}) -> {Th.Names.has(Sl.Names.drop(ks, n), k) == Th.Names.has(ks, k) : Bool}:
@@ -376,17 +350,6 @@ def put_has(b: Bool, +ks: Names(), +n: Name(), +k: Name(), +hk: {Sd.Name.is_eq(k
     case False{}:
       drop_has(ks, n, k, hk)
 
-# a name that is not the changed one is a hole after the change when it was before
-def open_same(i: D.Instance, c: Sl.Change, +k: Name(), +hk: {Sd.Name.is_eq(k, Sl.Change.name(c)) == False{} : Bool}) ->
-  {Th.Names.has(Sl.Instance.open(Sl.Instance.change(i, c)), k) == Th.Names.has(Sl.Instance.open(i), k) : Bool}:
-  match i c:
-    case D.Instance{_, +open} Sl.Change.put{+d, +b}:
-      put_has(b, open, L.Def.name(d), k, hk)
-    case D.Instance{_, +open} Sl.Change.before{+d, _, +b}:
-      put_has(b, open, L.Def.name(d), k, hk)
-    case D.Instance{_, +open} Sl.Change.drop{+j}:
-      drop_has(open, j, k, hk)
-
 # A part that does not meet the names that go
 # ------------------------------------------
 
@@ -415,6 +378,17 @@ def ne_in(b: Bool, +k: Name(), +n: Name(), +cs: Names(), eb: {Sd.Name.is_eq(k, n
       K.ft({b == False{} : Bool}, Equal.trans(Bool, b, Th.Names.has(cs, k), False{}, Equal.sym(Bool, Th.Names.has(cs, k), b, hk), t))
     case False{}:
       {==}
+
+# a name that is not the changed one is a hole after the change when it was before
+def open_same(i: D.Instance, c: Sl.Change, +k: Name(), +hk: {Sd.Name.is_eq(k, Sl.Change.name(c)) == False{} : Bool}) ->
+  {Th.Names.has(Sl.Instance.open(Sl.Instance.change(i, c)), k) == Th.Names.has(Sl.Instance.open(i), k) : Bool}:
+  match i c:
+    case D.Instance{_, +open} Sl.Change.put{+d, +b}:
+      put_has(b, open, L.Def.name(d), k, hk)
+    case D.Instance{_, +open} Sl.Change.before{+d, _, +b}:
+      put_has(b, open, L.Def.name(d), k, hk)
+    case D.Instance{_, +open} Sl.Change.drop{+j}:
+      drop_has(open, j, k, hk)
 
 def choices_if(b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Defs(), +cs: Names(), +i: D.Instance, +c: Sl.Change, eb: {Th.Names.has(cs, k) == b : Bool}, +hc: {Th.Names.has(cs, Sl.Change.name(c)) == False{} : Bool},
   ih: {V.Choices.of(D.Defs.keep(r, cs), Sl.Instance.open(Sl.Instance.change(i, c))) == V.Choices.of(D.Defs.keep(r, cs), Sl.Instance.open(i)) : List<&2, Sl.Choice>}) ->
@@ -446,87 +420,6 @@ def Job.part(j: V.Job) -> V.Part:
   match j:
     case V.Job{_, p, _, _, _, _}:
       p
-
-def Job.choices(j: V.Job) -> List<&2, Sl.Choice>:
-  match j:
-    case V.Job{_, _, _, _, cs, _}:
-      cs
-
-def Made2(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +p: V.Part, +ks: Names(), +old: V.Part, +step: Nat) -> V.Job:
-  +i2 = Sl.Instance.change(i, c)
-  +w2 = Fl.Next(i, w, c)
-  V.Job{ks, p, old, step, H.Chosen(i2, w2, Sp.Part.ks(p)), Fd.Fit(i2, H.Kept(i2, w2, Sp.Part.ks(p)))}
-
-# the job for the names ks, which do not meet what goes, is the same after the change
-def job_after(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
-  +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>,
-  +ks: Names(), +pp: V.Part, +old: V.Part, +step: Nat, +fit: Bool, +hka: {Y.Names.meet(ks, g) == False{} : Bool}, +hkp: {Y.Names.meet(Sp.Part.ks(pp), g) == False{} : Bool},
-  +ej: {V.Job{ks, pp, old, step, Nil{}, fit} == Sp.Job.over(ks, old, step, i, x0) : V.Job}) -> {V.Job{ks, pp, old, step, Nil{}, fit} == Sp.Job.over(ks, old, step, Sl.Instance.change(i, c), x2) : V.Job}:
-  +x = Sh.Shelf.users(x0)
-  +p : Sp.Shelf.For<x, Before(i, w)> = Sp.For.users{x0, p0, {==}}
-  +i2 = Sl.Instance.change(i, c)
-  +w2 = Fl.Next(i, w, c)
-  +j : V.Job = V.Job{ks, pp, old, step, Nil{}, fit}
-  +P0 = Pt.P(x0, ks)
-  +e0 = Equal.trans(V.Job, j, Sp.Job.over(ks, old, step, i, x0), Fd.Made(i, w, x0, ks, old, step), ej, Fd.job_is(i, w, x0, p0, ks, old, step))
-  +eP = Equal.trans(V.Part, Pt.P(x2, ks), V.Names.part(ks, x), P0, Equal.sym(V.Part, V.Names.part(ks, x), Pt.P(x2, ks), part_same(i, w, c, g, x, p, x2, p2, e, hn, wk, ks, hka)), Ln.part_users(ks, x0))
-  +epp = Equal.cong(V.Job, V.Part, q => Job.part(q), j, Fd.Made(i, w, x0, ks, old, step), e0)
-  +hkc : {Y.Names.meet(Sp.Part.ks(P0), g) == False{} : Bool} = (%epp : {Y.Names.meet(Sp.Part.ks(_), g) == False{} : Bool}; hkp)
-  +C0 = Sp.Part.ks(P0)
-  +hC = meet_not(C0, g, Sl.Change.name(c), hkc, hn)
-  +K0 = H.Kept(i, w, C0)
-  +enil = Equal.cong(V.Job, List<&2, Sl.Choice>, q => Job.choices(q), j, Fd.Made(i, w, x0, ks, old, step), e0)
-  +same : {Fd.Made(i, w, x0, ks, old, step) == Fd.Made(i2, w2, x2, ks, old, step) : V.Job} =
-    (%Equal.sym(V.Part, Pt.P(x2, ks), P0, eP) : {Fd.Made(i, w, x0, ks, old, step) == Made2(i, w, c, _, ks, old, step) : V.Job};
-     %Equal.sym(Defs(), H.Kept(i2, w2, C0), K0, Fl.change_keep(i, w, c, C0, hC, e)) :
-       {Fd.Made(i, w, x0, ks, old, step) == V.Job{ks, P0, old, step, H.Of(_, Sl.Instance.open(i2)), Fd.Fit(i2, _)} : V.Job};
-     %Equal.sym(List<&2, Sl.Choice>, H.Of(K0, Sl.Instance.open(i2)), H.Of(K0, Sl.Instance.open(i)), choices_keep(Before(i, w), C0, i, c, hC)) :
-       {Fd.Made(i, w, x0, ks, old, step) == V.Job{ks, P0, old, step, _, Bool.and(V.Index.fits(List.length(&2, Bk.Def, K0)), Sl.Choices.fit(_, Sl.Instance.open(i2), Sl.Defs.names(K0)))} : V.Job};
-     %enil : {V.Job{ks, P0, old, step, _, Bool.and(V.Index.fits(List.length(&2, Bk.Def, K0)), Sl.Choices.fit(_, Sl.Instance.open(i), Sl.Defs.names(K0)))} ==
-       V.Job{ks, P0, old, step, _, Bool.and(V.Index.fits(List.length(&2, Bk.Def, K0)), Sl.Choices.fit(_, Sl.Instance.open(i2), Sl.Defs.names(K0)))} : V.Job};
-     {==})
-  Equal.trans(V.Job, j, Fd.Made(i2, w2, x2, ks, old, step), Sp.Job.over(ks, old, step, i2, x2), Equal.trans(V.Job, j, Fd.Made(i, w, x0, ks, old, step), Fd.Made(i2, w2, x2, ks, old, step), e0, same),
-    Equal.sym(V.Job, Sp.Job.over(ks, old, step, i2, x2), Fd.Made(i2, w2, x2, ks, old, step), Fd.job_is(i2, w2, x2, p2, ks, old, step)))
-
-# the core hears the same of a job whose part reads the same defs
-def heard_if(b: Bool, +p: V.Part, +old: V.Part, +step: Nat, +x: Sh.Shelf, +x2: Sh.Shelf, eb: {V.Part.book(p, x2) == V.Part.book(p, x) : Defs()}) ->
-  {V.Job.heard.if(b, p, old, step, x2) == V.Job.heard.if(b, p, old, step, x) : V.Heard}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      %Equal.sym(Defs(), V.Part.book(p, x2), V.Part.book(p, x), eb) : {V.Part.heard(V.Sizes.of(step, _), _, old) == V.Part.heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x), old) : V.Heard}
-      {==}
-
-def heard_after(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
-  +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>,
-  +ks: Names(), +pp: V.Part, +old: V.Part, +step: Nat, +fit: Bool, +hka: {Y.Names.meet(ks, g) == False{} : Bool}, +hkp: {Y.Names.meet(Sp.Part.ks(pp), g) == False{} : Bool},
-  +ej: {V.Job{ks, pp, old, step, Nil{}, fit} == Sp.Job.over(ks, old, step, i, x0) : V.Job}) ->
-  {V.Job.heard(V.Job{ks, pp, old, step, Nil{}, fit}, x2) == V.Job.heard(V.Job{ks, pp, old, step, Nil{}, fit}, x0) : V.Heard}:
-  +x = Sh.Shelf.users(x0)
-  +p : Sp.Shelf.For<x, Before(i, w)> = Sp.For.users{x0, p0, {==}}
-  +j : V.Job = V.Job{ks, pp, old, step, Nil{}, fit}
-  +P0 = Pt.P(x0, ks)
-  +P2 = Pt.P(x2, ks)
-  +e0 = Equal.trans(V.Job, j, Sp.Job.over(ks, old, step, i, x0), Fd.Made(i, w, x0, ks, old, step), ej, Fd.job_is(i, w, x0, p0, ks, old, step))
-  +eP = Equal.trans(V.Part, P2, V.Names.part(ks, x), P0, Equal.sym(V.Part, V.Names.part(ks, x), P2, part_same(i, w, c, g, x, p, x2, p2, e, hn, wk, ks, hka)), Ln.part_users(ks, x0))
-  +epp = Equal.cong(V.Job, V.Part, q => Job.part(q), j, Fd.Made(i, w, x0, ks, old, step), e0)
-  +C0 = Sp.Part.ks(P0)
-  +hC = meet_not(C0, g, Sl.Change.name(c), (%epp : {Y.Names.meet(Sp.Part.ks(_), g) == False{} : Bool}; hkp), hn)
-  +t1 = Equal.cong(V.Part, Defs(), q => V.Part.book(q, x2), pp, P0, epp)
-  +t2 = Equal.cong(V.Part, Defs(), q => V.Part.book(q, x2), P0, P2, Equal.sym(V.Part, P2, P0, eP))
-  +t3 = Pt.book_is(x2, After(i, w, c), p2, ks)
-  +t4 = Equal.cong(V.Part, Defs(), q => D.Defs.keep(After(i, w, c), Sp.Part.ks(q)), P2, P0, eP)
-  +t5 = Fl.change_keep(i, w, c, C0, hC, e)
-  +t6 = Equal.sym(Defs(), V.Part.book(P0, x0), D.Defs.keep(Before(i, w), C0), Pt.book_is(x0, Before(i, w), p0, ks))
-  +t7 = Equal.cong(V.Part, Defs(), q => V.Part.book(q, x0), P0, pp, Equal.sym(V.Part, pp, P0, epp))
-  +eb = Equal.trans(Defs(), V.Part.book(pp, x2), V.Part.book(P0, x2), V.Part.book(pp, x0), t1,
-    Equal.trans(Defs(), V.Part.book(P0, x2), V.Part.book(P2, x2), V.Part.book(pp, x0), t2,
-      Equal.trans(Defs(), V.Part.book(P2, x2), D.Defs.keep(After(i, w, c), Sp.Part.ks(P2)), V.Part.book(pp, x0), t3,
-        Equal.trans(Defs(), D.Defs.keep(After(i, w, c), Sp.Part.ks(P2)), D.Defs.keep(After(i, w, c), C0), V.Part.book(pp, x0), t4,
-          Equal.trans(Defs(), D.Defs.keep(After(i, w, c), C0), D.Defs.keep(Before(i, w), C0), V.Part.book(pp, x0), t5,
-            Equal.trans(Defs(), D.Defs.keep(Before(i, w), C0), V.Part.book(P0, x0), V.Part.book(pp, x0), t6, t7))))))
-  heard_if(Y.Names.in(V.Part.ks(pp), V.Part.s(old)), pp, old, step, x0, x2, eb)
 
 # A closed part with the names that its defs name
 # ------------------------------------------------
@@ -619,11 +512,6 @@ def all_names(ls: Names(), +ds: Defs(), +cs: Names(), +h: O.In(ls, cs), +c: Re.A
       all_join(Y.Refs.list(Re.Spec(ds, l)), Mof(ds, rest), ds, Re.Join(cs, Mof(ds, cs)), refs_all(Y.Refs.list(Re.Spec(ds, l)), ds, cs, Re.spec_cover(ds, l, cs, ds, hl, c)),
         all_names(rest, ds, cs, K.and.r(Th.Names.has(cs, l), Th.Names.within(rest, cs), h), c))
 
-# the part with the names its defs name is closed
-def closed_ext(+ds: Defs(), +cs: Names(), +c: Re.AllClosed(D.Defs.keep(ds, cs), cs, ds)) -> Rc.Closed.in(ds, Re.Join(cs, Mof(ds, cs))):
-  +ks = Re.Join(cs, Mof(ds, cs))
-  Si.kept(ds, ks, all_join(cs, Mof(ds, cs), ds, ks, all_part(cs, ds, cs, O.in_self(cs)), all_names(cs, ds, cs, O.in_self(cs), c)))
-
 # what names of names that do not go name does not go
 def meet_mof(ls: Names(), +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +p: Sp.Shelf.For<x, Before(i, w)>, +n: Name(), +g: Marks(), +wk: Eu.Walk<x, n, g>,
   +h: {Y.Names.meet(ls, g) == False{} : Bool}) -> {Y.Names.meet(Mof(Before(i, w), ls), g) == False{} : Bool}:
@@ -637,20 +525,15 @@ def meet_mof(ls: Names(), +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +
          refs_apart(Eu.Refs(Eu.Rf(x), l), x, Before(i, w), p, n, g, wk, l, hl, O.in_self(Eu.Refs(Eu.Rf(x), l))))
       meet_append(Y.Refs.list(Re.Spec(Before(i, w), l)), Mof(Before(i, w), rest), g, a, meet_mof(rest, i, w, x, p, n, g, wk, or_false_r(Y.Marks.has(l, g), Y.Names.meet(rest, g), h)))
 
-# what is known of names in a part that does not meet what goes is known after the change
-def knowns_after(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>,
-  +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>,
-  +ks: Names(), +os: Names(), +hkc: {Y.Names.meet(Pt.C(x0, ks), g) == False{} : Bool}, +ho: O.In(os, Pt.C(x0, ks)), xs: Sp.KnownsIn(Before(i, w), os, 0n, Before(i, w))) ->
-  Sp.KnownsIn(After(i, w, c), os, 0n, After(i, w, c)):
-  +x = Sh.Shelf.users(x0)
-  +p : Sp.Shelf.For<x, Before(i, w)> = Sp.For.users{x0, p0, {==}}
-  +C0 = Pt.C(x0, ks)
-  +M = Mof(Before(i, w), C0)
-  +C1 = Re.Join(C0, M)
-  +hw = closed_ext(Before(i, w), C0, Pt.closed(x0, Before(i, w), p0, ks))
-  +hm = meet_append(C0, M, g, hkc, meet_mof(C0, i, w, x, p, Sl.Change.name(c), g, wk, hkc))
-  +hc1 = meet_not(C1, g, Sl.Change.name(c), hm, hn)
-  knowns_same(Before(i, w), After(i, w, c), os, C1, hw, Re.in_join_l(os, C0, M, ho), Fl.change_keep(i, w, c, C1, hc1, e), xs)
+# the core hears the same of a job whose part reads the same defs
+def heard_if(b: Bool, +p: V.Part, +old: V.Part, +step: Nat, +x: Sh.Shelf, +x2: Sh.Shelf, eb: {V.Part.book(p, x2) == V.Part.book(p, x) : Defs()}) ->
+  {V.Job.heard.if(b, p, old, step, x2) == V.Job.heard.if(b, p, old, step, x) : V.Heard}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      %Equal.sym(Defs(), V.Part.book(p, x2), V.Part.book(p, x), eb) : {V.Part.heard(V.Sizes.of(step, _), _, old) == V.Part.heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x), old) : V.Heard}
+      {==}
 
 # The runs that stay
 # ------------------
@@ -665,13 +548,18 @@ def heard_kept(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks()
   match eh:
     case Sp.Heard.fresh{e1}:
       +j : V.Job = V.Job{ks, pp, old, step, Nil{}, fit}
-      Sp.Heard.fresh{Equal.trans(V.Heard, V.Job.heard(j, x2), V.Job.heard(j, x0), V.Heard{why, sure}, heard_after(i, w, c, g, x0, p0, x2, p2, e, hn, wk, ks, pp, old, step, fit, hka, hkp, ej), e1)}
+      Sp.Heard.fresh{Equal.trans(V.Heard, V.Job.heard(j, x2), V.Job.heard(j, x0), V.Heard{why, sure}, (+x = Sh.Shelf.users(x0); +p : Sp.Shelf.For<x, Before(i, w)> = Sp.For.users{x0, p0, {==}}; +j : V.Job = V.Job{ks, pp, old, step, Nil{}, fit}; +P0 = Pt.P(x0, ks); +P2 = Pt.P(x2, ks); +e0 = Equal.trans(V.Job, j, Sp.Job.over(ks, old, step, i, x0), Fd.Made(i, w, x0, ks, old, step), ej, Fd.job_is(i, w, x0, p0, ks, old, step)); +eP = Equal.trans(V.Part, P2, V.Names.part(ks, x), P0, Equal.sym(V.Part, V.Names.part(ks, x), P2, part_same(i, w, c, g, x, p, x2, p2, e, hn, wk, ks, hka)), Ln.part_users(ks, x0)); +epp = Equal.cong(V.Job, V.Part, q => Job.part(q), j, Fd.Made(i, w, x0, ks, old, step), e0); +C0 = Sp.Part.ks(P0); +hC = meet_not(C0, g, Sl.Change.name(c), (%epp : {Y.Names.meet(Sp.Part.ks(_), g) == False{} : Bool}; hkp), hn); +t1 = Equal.cong(V.Part, Defs(), q => V.Part.book(q, x2), pp, P0, epp); +t2 = Equal.cong(V.Part, Defs(), q => V.Part.book(q, x2), P0, P2, Equal.sym(V.Part, P2, P0, eP)); +t3 = Pt.book_is(x2, After(i, w, c), p2, ks); +t4 = Equal.cong(V.Part, Defs(), q => D.Defs.keep(After(i, w, c), Sp.Part.ks(q)), P2, P0, eP); +t5 = Fl.change_keep(i, w, c, C0, hC, e); +t6 = Equal.sym(Defs(), V.Part.book(P0, x0), D.Defs.keep(Before(i, w), C0), Pt.book_is(x0, Before(i, w), p0, ks)); +t7 = Equal.cong(V.Part, Defs(), q => V.Part.book(q, x0), P0, pp, Equal.sym(V.Part, pp, P0, epp)); +eb = Equal.trans(Defs(), V.Part.book(pp, x2), V.Part.book(P0, x2), V.Part.book(pp, x0), t1, Equal.trans(Defs(), V.Part.book(P0, x2), V.Part.book(P2, x2), V.Part.book(pp, x0), t2, Equal.trans(Defs(), V.Part.book(P2, x2), D.Defs.keep(After(i, w, c), Sp.Part.ks(P2)), V.Part.book(pp, x0), t3, Equal.trans(Defs(), D.Defs.keep(After(i, w, c), Sp.Part.ks(P2)), D.Defs.keep(After(i, w, c), C0), V.Part.book(pp, x0), t4, Equal.trans(Defs(), D.Defs.keep(After(i, w, c), C0), D.Defs.keep(Before(i, w), C0), V.Part.book(pp, x0), t5, Equal.trans(Defs(), D.Defs.keep(Before(i, w), C0), V.Part.book(P0, x0), V.Part.book(pp, x0), t6, t7)))))); heard_if(Y.Names.in(V.Part.ks(pp), V.Part.s(old)), pp, old, step, x0, x2, eb)), e1)}
     case Sp.Heard.kept{_, fits, stays, _, _, _, _}:
       +j : V.Job = V.Job{ks, pp, old, step, Nil{}, fit}
       +t : {Bool.not(Bool.and(True{}, True{})) == True{} : Bool} =
         (%stays : {Bool.not(Bool.and(_, True{})) == True{} : Bool};
          %Equal.trans(Bool, kp, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), True{}, hf, fits) : {Bool.not(Bool.and(V.Job.stays(j), _)) == True{} : Bool}; hs)
       K.ff(Sp.Heard.Of<Sl.Instance.change(i, c), Fl.Next(i, w, c), x2, j, V.Heard{why, sure}>, t)
+
+def Job.choices(j: V.Job) -> List<&2, Sl.Choice>:
+  match j:
+    case V.Job{_, _, _, _, cs, _}:
+      cs
 
 def failed_after(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks(), +x0: Sh.Shelf, +p0: Sp.Shelf.For<x0, Before(i, w)>, +x2: Sh.Shelf, +p2: Sp.Shelf.For<x2, After(i, w, c)>,
   +e: Fl.Fits(Sl.Instance.open(i), w), +hn: {Y.Marks.has(Sl.Change.name(c), g) == True{} : Bool}, +wk: Eu.Walk<Sh.Shelf.users(x0), Sl.Change.name(c), g>,
@@ -685,8 +573,8 @@ def failed_after(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Marks
       +epp = Equal.cong(V.Job, V.Part, q => Job.part(q), j, Fd.Made(i, w, x0, ks, old, step), e0)
       +hkc : {Y.Names.meet(Pt.C(x0, ks), g) == False{} : Bool} = (%epp : {Y.Names.meet(Sp.Part.ks(_), g) == False{} : Bool}; hkp)
       +ho : O.In(Sp.Part.ks(old), Pt.C(x0, ks)) = (%epp : {Th.Names.within(Sp.Part.ks(old), Sp.Part.ks(_)) == True{} : Bool}; hin)
-      Sp.And{Sp.And{job_after(i, w, c, g, x0, p0, x2, p2, e, hn, wk, ks, pp, old, step, fit, hka, hkp, ej),
-          Sp.And{mc, Sp.And{hin, knowns_after(i, w, c, g, x0, p0, e, hn, wk, ks, Sp.Part.ks(old), hkc, ho, kn)}}},
+      Sp.And{Sp.And{(+x = Sh.Shelf.users(x0); +p : Sp.Shelf.For<x, Before(i, w)> = Sp.For.users{x0, p0, {==}}; +i2 = Sl.Instance.change(i, c); +w2 = Fl.Next(i, w, c); +j : V.Job = V.Job{ks, pp, old, step, Nil{}, fit}; +P0 = Pt.P(x0, ks); +e0 = Equal.trans(V.Job, j, Sp.Job.over(ks, old, step, i, x0), Fd.Made(i, w, x0, ks, old, step), ej, Fd.job_is(i, w, x0, p0, ks, old, step)); +eP = Equal.trans(V.Part, Pt.P(x2, ks), V.Names.part(ks, x), P0, Equal.sym(V.Part, V.Names.part(ks, x), Pt.P(x2, ks), part_same(i, w, c, g, x, p, x2, p2, e, hn, wk, ks, hka)), Ln.part_users(ks, x0)); +epp = Equal.cong(V.Job, V.Part, q => Job.part(q), j, Fd.Made(i, w, x0, ks, old, step), e0); +hkc : {Y.Names.meet(Sp.Part.ks(P0), g) == False{} : Bool} = (%epp : {Y.Names.meet(Sp.Part.ks(_), g) == False{} : Bool}; hkp); +C0 = Sp.Part.ks(P0); +hC = meet_not(C0, g, Sl.Change.name(c), hkc, hn); +K0 = H.Kept(i, w, C0); +enil = Equal.cong(V.Job, List<&2, Sl.Choice>, q => Job.choices(q), j, Fd.Made(i, w, x0, ks, old, step), e0); +same : {Fd.Made(i, w, x0, ks, old, step) == Fd.Made(i2, w2, x2, ks, old, step) : V.Job} = (%Equal.sym(V.Part, Pt.P(x2, ks), P0, eP) : {Fd.Made(i, w, x0, ks, old, step) == (+i2 = Sl.Instance.change(i, c); +w2 = Fl.Next(i, w, c); V.Job{ks, _, old, step, H.Chosen(i2, w2, Sp.Part.ks(_)), Fd.Fit(i2, H.Kept(i2, w2, Sp.Part.ks(_)))}) : V.Job}; %Equal.sym(Defs(), H.Kept(i2, w2, C0), K0, Fl.change_keep(i, w, c, C0, hC, e)) : {Fd.Made(i, w, x0, ks, old, step) == V.Job{ks, P0, old, step, H.Of(_, Sl.Instance.open(i2)), Fd.Fit(i2, _)} : V.Job}; %Equal.sym(List<&2, Sl.Choice>, H.Of(K0, Sl.Instance.open(i2)), H.Of(K0, Sl.Instance.open(i)), choices_keep(Before(i, w), C0, i, c, hC)) : {Fd.Made(i, w, x0, ks, old, step) == V.Job{ks, P0, old, step, _, Bool.and(V.Index.fits(List.length(&2, Bk.Def, K0)), Sl.Choices.fit(_, Sl.Instance.open(i2), Sl.Defs.names(K0)))} : V.Job}; %enil : {V.Job{ks, P0, old, step, _, Bool.and(V.Index.fits(List.length(&2, Bk.Def, K0)), Sl.Choices.fit(_, Sl.Instance.open(i), Sl.Defs.names(K0)))} == V.Job{ks, P0, old, step, _, Bool.and(V.Index.fits(List.length(&2, Bk.Def, K0)), Sl.Choices.fit(_, Sl.Instance.open(i2), Sl.Defs.names(K0)))} : V.Job}; {==}); Equal.trans(V.Job, j, Fd.Made(i2, w2, x2, ks, old, step), Sp.Job.over(ks, old, step, i2, x2), Equal.trans(V.Job, j, Fd.Made(i, w, x0, ks, old, step), Fd.Made(i2, w2, x2, ks, old, step), e0, same), Equal.sym(V.Job, Sp.Job.over(ks, old, step, i2, x2), Fd.Made(i2, w2, x2, ks, old, step), Fd.job_is(i2, w2, x2, p2, ks, old, step)))),
+          Sp.And{mc, Sp.And{hin, (+x = Sh.Shelf.users(x0); +p : Sp.Shelf.For<x, Before(i, w)> = Sp.For.users{x0, p0, {==}}; +C0 = Pt.C(x0, ks); +M = Mof(Before(i, w), C0); +C1 = Re.Join(C0, M); +hw = {(+ks2 = Re.Join(C0, Mof(Before(i, w), C0)); Si.kept(Before(i, w), ks2, all_join(C0, Mof(Before(i, w), C0), Before(i, w), ks2, all_part(C0, Before(i, w), C0, O.in_self(C0)), all_names(C0, Before(i, w), C0, O.in_self(C0), Pt.closed(x0, Before(i, w), p0, ks))))) : Rc.Closed.in(Before(i, w), Re.Join(C0, Mof(Before(i, w), C0)))}; +hm = meet_append(C0, M, g, hkc, meet_mof(C0, i, w, x, p, Sl.Change.name(c), g, wk, hkc)); +hc1 = meet_not(C1, g, Sl.Change.name(c), hm, hn); +a = into(Before(i, w), Before(i, w), Sp.Part.ks(old), C1, 0n, hw, Re.in_join_l(Sp.Part.ks(old), C0, M, ho), Pa.drop_zero(Before(i, w)), kn); +hw2 : Rc.Closed.in(After(i, w, c), C1) = (%Equal.sym(Defs(), D.Defs.keep(After(i, w, c), C1), D.Defs.keep(Before(i, w), C1), Fl.change_keep(i, w, c, C1, hc1, e)) : {Sl.Defs.within(_, C1) == True{} : Bool}; hw); onto(After(i, w, c), After(i, w, c), Sp.Part.ks(old), C1, 0n, hw2, Re.in_join_l(Sp.Part.ks(old), C0, M, ho), Pa.drop_zero(After(i, w, c)), (%Equal.sym(Nat, Pb.rank(After(i, w, c), 0n, C1), 0n, Pa.rank_zero(After(i, w, c), C1)) : Sp.KnownsIn(D.Defs.keep(After(i, w, c), C1), Sp.Part.ks(old), _, D.Defs.keep(After(i, w, c), C1)); %Equal.sym(Defs(), D.Defs.keep(After(i, w, c), C1), D.Defs.keep(Before(i, w), C1), Fl.change_keep(i, w, c, C1, hc1, e)) : Sp.KnownsIn(_, Sp.Part.ks(old), 0n, _); %Pa.rank_zero(Before(i, w), C1) : Sp.KnownsIn(D.Defs.keep(Before(i, w), C1), Sp.Part.ks(old), _, D.Defs.keep(Before(i, w), C1)); a)))}}},
         heard_kept(i, w, c, g, x0, p0, x2, p2, e, hn, wk, ks, pp, old, step, fit, why, sure, hka, hkp, ej, kp, hf, hs, eh)}
 
 def Ok2(+i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +x2: Sh.Shelf, f: V.Failed) -> Data:
@@ -742,22 +630,12 @@ def kept_ok(m: Maybe<&2, Marks()>, +i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl
     case None{}:
       Unit{}
 
-# The runs that go, and the ones that stay
-# ----------------------------------------
-
-def went_if(b: Bool, -f: V.Failed, -rest: List<&2, V.Failed>, -P: V.Failed -> Data, a: P(f), r: Sp.Every(V.Failed, rest, P)) -> Sp.Every(V.Failed, E.Fails.if(b, f, rest), P):
-  match b:
-    case True{}:
-      Sp.And{a, r}
-    case False{}:
-      r
-
 def went_ok(fs: List<&2, V.Failed>, +g: Marks(), +kp: Bool, -P: V.Failed -> Data, ok: Sp.Every(V.Failed, fs, P)) -> Sp.Every(V.Failed, E.Fails.went(fs, g, kp), P):
   match fs ok:
     case Nil{} _:
       Unit{}
-    case Con{+f, +rest} Sp.And{a, b}:
-      went_if(Bool.not(E.Failed.stays(f, g, kp)), f, E.Fails.went(rest, g, kp), P, a, went_ok(rest, g, kp, P, b))
+    case Con{+f, +rest} Sp.And{a, +b}:
+      By.bool(Bool.not(E.Failed.stays(f, g, kp)), b2 => Sp.Every(V.Failed, E.Fails.if(b2, f, E.Fails.went(rest, g, kp)), P), Sp.And{a, went_ok(rest, g, kp, P, b)}, went_ok(rest, g, kp, P, b))
 
 def gone_ok(m: Maybe<&2, Marks()>, fs: List<&2, V.Failed>, +kp: Bool, -P: V.Failed -> Data, ok: Sp.Every(V.Failed, fs, P)) -> Sp.Every(V.Failed, E.Fails.gone(fs, m, kp), P):
   match m:
@@ -766,29 +644,14 @@ def gone_ok(m: Maybe<&2, Marks()>, fs: List<&2, V.Failed>, +kp: Bool, -P: V.Fail
     case None{}:
       ok
 
-def split_if(st: Bool, cl: Bool, +f: V.Failed, +r: List<&2, V.Failed>, +g: Marks(), +kp: Bool, +js: Names(), +c: V.Part, ec: {V.Failed.clears(f, js, c) == cl : Bool},
-  h: {Bool.or(cl, V.Fails.clear(r, js, c)) == True{} : Bool},
-  ih: {V.Fails.clear(r, js, c) == True{} : Bool} -> {Bool.or(V.Fails.clear(E.Fails.went(r, g, kp), js, c), V.Fails.clear(E.Fails.less(r, g, kp), js, c)) == True{} : Bool}) ->
-  {Bool.or(V.Fails.clear(E.Fails.if(Bool.not(st), f, E.Fails.went(r, g, kp)), js, c), V.Fails.clear(E.Fails.if(st, f, E.Fails.less(r, g, kp)), js, c)) == True{} : Bool}:
-  match st cl:
-    case True{} True{}:
-      %Equal.sym(Bool, V.Failed.clears(f, js, c), st, ec) : {Bool.or(V.Fails.clear(E.Fails.went(r, g, kp), js, c), Bool.or(_, V.Fails.clear(E.Fails.less(r, g, kp), js, c))) == st : Bool}
-      K.or.t(V.Fails.clear(E.Fails.went(r, g, kp), js, c))
-    case False{} True{}:
-      %Equal.sym(Bool, V.Failed.clears(f, js, c), cl, ec) : {Bool.or(Bool.or(_, V.Fails.clear(E.Fails.went(r, g, kp), js, c)), V.Fails.clear(E.Fails.less(r, g, kp), js, c)) == cl : Bool}
-      {==}
-    case True{} False{}:
-      %Equal.sym(Bool, V.Failed.clears(f, js, c), cl, ec) : {Bool.or(V.Fails.clear(E.Fails.went(r, g, kp), js, c), Bool.or(_, V.Fails.clear(E.Fails.less(r, g, kp), js, c))) == st : Bool}
-      ih(h)
-    case False{} False{}:
-      %Equal.sym(Bool, V.Failed.clears(f, js, c), st, ec) : {Bool.or(Bool.or(_, V.Fails.clear(E.Fails.went(r, g, kp), js, c)), V.Fails.clear(E.Fails.less(r, g, kp), js, c)) == True{} : Bool}
-      ih(h)
-
 # a run that told of the names either goes, and leaves parts, or stays
-def clear_split(fs: List<&2, V.Failed>, +g: Marks(), +kp: Bool, +js: Names(), +c: V.Part, h: {V.Fails.clear(fs, js, c) == True{} : Bool}) ->
-  {Bool.or(V.Fails.clear(E.Fails.went(fs, g, kp), js, c), V.Fails.clear(E.Fails.less(fs, g, kp), js, c)) == True{} : Bool}:
+def clear_split(fs: List<&2, V.Failed>, +g: Marks(), +kp: Bool, +js: Names(), +c: V.Part, h: K.Yes(V.Fails.clear(fs, js, c))) ->
+  K.Yes(Bool.or(V.Fails.clear(E.Fails.went(fs, g, kp), js, c), V.Fails.clear(E.Fails.less(fs, g, kp), js, c))):
   match fs:
     case Nil{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff(K.Yes(False{}), h)
     case Con{+f, +r}:
-      split_if(E.Failed.stays(f, g, kp), V.Failed.clears(f, js, c), f, r, g, kp, js, c, {==}, h, y => clear_split(r, g, kp, js, c, y))
+      +t3 = V.Failed.clears(f, js, c)
+      -t2 = V.Fails.clear(E.Fails.less(r, g, kp), js, c)
+      +t1 = V.Fails.clear(E.Fails.went(r, g, kp), js, c)
+      {\{True: \{True: ec2 => h2 => (%Equal.sym(Bool, t3, True{}, ec2) : K.Yes(Bool.or(t1, Bool.or(_, t2))); K.or.t(t1)); \{False: ec2 => h2 => (%Equal.sym(Bool, t3, False{}, ec2) : K.Yes(Bool.or(t1, Bool.or(_, t2))); clear_split(r, g, kp, js, c, h2)); \{}}}; \{False: \{True: ec2 => h2 => (%Equal.sym(Bool, t3, True{}, ec2) : K.Yes(Bool.or(Bool.or(_, t1), t2)); {==}); \{False: ec2 => h2 => (%Equal.sym(Bool, t3, False{}, ec2) : K.Yes(Bool.or(Bool.or(_, t1), t2)); clear_split(r, g, kp, js, c, h2)); \{}}}; \{}}} : @st2: Bool -> @cl2: Bool -> @ec2: {t3 == cl2 : Bool} -> @h2: K.Yes(Bool.or(cl2, V.Fails.clear(r, js, c))) -> K.Yes(Bool.or(V.Fails.clear(E.Fails.if(Bool.not(st2), f, E.Fails.went(r, g, kp)), js, c), V.Fails.clear(E.Fails.if(st2, f, E.Fails.less(r, g, kp)), js, c)))}(E.Failed.stays(f, g, kp), t3, {==}, h)

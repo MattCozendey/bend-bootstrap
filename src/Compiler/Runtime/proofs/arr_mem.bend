@@ -8,37 +8,30 @@ import ./gc_spec.bend as Sp
 import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./arr_spec.bend as A
+import ../../Spirv/Link/proofs/terms.bend as Te
 
 # One word
 # --------
 
 def sets.same(ws: List<&2, Nt.Wd>, x: Nat, +w: Nt.Wd) -> A.Is(Nt.Flat.sets(ws, x, w), x, w):
   match ws x:
-    case Nil{} 0n:
+    case _ 0n:
       {==}
     case Nil{} 1n+p:
       sets.same(ws, p, w)
-    case Con{_, _} 0n:
-      {==}
     case Con{_, rest} 1n+p:
       sets.same(rest, p, w)
 
-def sets.other(ws: List<&2, Nt.Wd>, x: Nat, y: Nat, +w: Nt.Wd, h: {Nat.is_eq(x, y) == False{} : Bool}) -> {A.At(Nt.Flat.sets(ws, x, w), y) == A.At(ws, y) : Nt.Wd}:
+def sets.other(ws: List<&2, Nt.Wd>, x: Nat, y: Nat, +w: Nt.Wd, h: K.No(Nat.is_eq(x, y))) -> {A.At(Nt.Flat.sets(ws, x, w), y) == A.At(ws, y) : Nt.Wd}:
   match ws x y:
-    case Nil{} 0n 0n:
+    case _ 0n 0n:
       K.ft({A.At(Nt.Flat.sets(ws, 0n, w), 0n) == A.At(ws, 0n) : Nt.Wd}, h)
-    case Nil{} 0n 1n+_:
+    case _ 0n 1n+_:
       {==}
-    case Nil{} 1n+_ 0n:
+    case _ 1n+_ 0n:
       {==}
     case Nil{} 1n+p 1n+q:
       sets.other(ws, p, q, w, h)
-    case Con{_, _} 0n 0n:
-      K.ft({A.At(Nt.Flat.sets(ws, 0n, w), 0n) == A.At(ws, 0n) : Nt.Wd}, h)
-    case Con{_, _} 0n 1n+_:
-      {==}
-    case Con{_, _} 1n+_ 0n:
-      {==}
     case Con{_, rest} 1n+p 1n+q:
       sets.other(rest, p, q, w, h)
 
@@ -63,40 +56,26 @@ def Out(ps: List<&2, Put>, +lo: Nat, +hi: Nat) -> Data:
     case Con{Put{+x, _}, rest}:
       Sp.And(Sp.Alt(Sp.Le(1n+x, lo), Sp.Le(hi, x)), Out(rest, lo, hi))
 
-def ne.out(+x: Nat, +lo: Nat, +hi: Nat, +y: Nat, +a: Sp.Le(lo, y), +b: Sp.Le(1n+y, hi), h: Sp.Alt(Sp.Le(1n+x, lo), Sp.Le(hi, x))) -> {Nat.is_eq(x, y) == False{} : Bool}:
-  match h:
-    case Inl{+l}:
-      M.ne.lt(x, y, L.le([x, y, lo], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.V{2n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (l, (a, {==}))))
-    case Inr{+l}:
-      M.ne.gt(x, y, L.le([y, x, hi], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.V{2n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (b, (l, {==}))))
-
 def puts.out(ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +lo: Nat, +hi: Nat, +y: Nat, +a: Sp.Le(lo, y), +b: Sp.Le(1n+y, hi), out: Out(ps, lo, hi)) -> {A.At(Puts(ps, ws), y) == A.At(ws, y) : Nt.Wd}:
   match ps:
     case Nil{}:
       {==}
     case Con{Put{+x, +w}, +rest}:
       (o, more) = out
-      Equal.trans(Nt.Wd, A.At(Puts(rest, Nt.Flat.sets(ws, x, w)), y), A.At(Nt.Flat.sets(ws, x, w), y), A.At(ws, y),
-        puts.out(rest, Nt.Flat.sets(ws, x, w), lo, hi, y, a, b, more), sets.other(ws, x, y, w, ne.out(x, lo, hi, y, a, b, o)))
+      %sets.other(ws, x, y, w, {\{Inl: l => M.ne.lt(x, y, L.le([x, y, lo], [L.f.P8(), L.F{L.V{2n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (l, (a, {==})))); \{Inr: l => M.ne.gt(x, y, L.le([y, x, hi], [L.f.P8(), L.F{L.V{2n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (b, (l, {==})))); \{}}} : @h2: Sp.Alt(Sp.Le(1n+x, lo), Sp.Le(hi, x)) -> K.No(Nat.is_eq(x, y))}(o)) : {A.At(Puts(rest, Nt.Flat.sets(ws, x, w)), y) == _ : Nt.Wd}
+      puts.out(rest, Nt.Flat.sets(ws, x, w), lo, hi, y, a, b, more)
 
 # a word that stays
 def is.out(+ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +lo: Nat, +hi: Nat, +y: Nat, +w: Nt.Wd, +a: Sp.Le(lo, y), +b: Sp.Le(1n+y, hi), out: Out(ps, lo, hi), h: A.Is(ws, y, w)) -> A.Is(Puts(ps, ws), y, w):
-  Equal.trans(Nt.Wd, A.At(Puts(ps, ws), y), A.At(ws, y), w, puts.out(ps, ws, lo, hi, y, a, b, out), h)
+  %h : {A.At(Puts(ps, ws), y) == _ : Nt.Wd}
+  puts.out(ps, ws, lo, hi, y, a, b, out)
 
 # Blocks that stay
 # ----------------
 
 # a * c is at most b * c
-def mul.le(a: Nat, b: Nat, +c: Nat, h: Sp.Le(a, b)) -> Sp.Le(Nat.mul(a, c), Nat.mul(b, c)):
-  match a b:
-    case 0n +b0:
-      K.le.of_zero(Nat.mul(b0, c))
-    case 1n+(+p) 0n:
-      K.ff(Sp.Le(Nat.mul(1n+p, c), 0n), h)
-    case 1n+(+p) 1n+(+q):
-      L.le([c, Nat.mul(p, c), Nat.mul(q, c)], [L.F{L.V{1n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, (mul.le(p, q, c, h), {==}))
 
-def row.out(w: List<&2, Nt.Wd>, +ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +lo: Nat, +hi: Nat, +x: Nat, +l: Sp.Le(lo, x), +h: Sp.Le(Nat.add(List.length(&2, Nt.Wd, w), x), hi), +out: Out(ps, lo, hi), in: A.Row.in(w, ws, x)) -> A.Row.in(w, Puts(ps, ws), x):
+def row.out(w: List<&2, Nt.Wd>, +ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +lo: Nat, +hi: Nat, +x: Nat, +l: Sp.Le(lo, x), +h: Sp.Le(Te.add.of2(w, x), hi), +out: Out(ps, lo, hi), in: A.Row.in(w, ws, x)) -> A.Row.in(w, Puts(ps, ws), x):
   match w:
     case Nil{}:
       Unit{}
@@ -127,10 +106,10 @@ def ent.out(e: A.Ent, +ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +lo: Nat, +hi: N
     case A.Ent{+t, +b, +p, +j, +w}:
       (i, (k, (m, o))) = in
       +n = List.length(&2, Nt.Wd, w)
-      (is.out(ps, ws, lo, hi, q, A.Sh.wd(t, b), l, L.le([q, hi, n], [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (h, {==})), out, i),
-        (is.out(ps, ws, lo, hi, 1n+q, Nt.Wd.num{p}, L.le([lo, q], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{1n}, L.V{1n}}, (l, {==})), L.le([q, hi, n], [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (h, {==})), out, k),
-          (is.out(ps, ws, lo, hi, 2n+q, Nt.Wd.num{j}, L.le([lo, q], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{2n}, L.V{1n}}, (l, {==})), L.le([q, hi, n], [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, (h, {==})), out, m),
-            row.out(w, ps, ws, lo, hi, 3n+q, L.le([lo, q], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{3n}, L.V{1n}}, (l, {==})), L.le([q, hi, n], [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}, (h, {==})), out, o))))
+      (is.out(ps, ws, lo, hi, q, A.Sh.wd(t, b), l, L.le([q, hi, n], [L.f.P11()], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (h, {==})), out, i),
+        (is.out(ps, ws, lo, hi, 1n+q, Nt.Wd.num{p}, L.le([lo, q], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{1n}, L.V{1n}}, (l, {==})), L.le([q, hi, n], [L.f.P11()], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (h, {==})), out, k),
+          (is.out(ps, ws, lo, hi, 2n+q, Nt.Wd.num{j}, L.le([lo, q], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{2n}, L.V{1n}}, (l, {==})), L.le([q, hi, n], [L.f.P11()], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, (h, {==})), out, m),
+            row.out(w, ps, ws, lo, hi, 3n+q, L.le([lo, q], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{3n}, L.V{1n}}, (l, {==})), L.le([q, hi, n], [L.f.P11()], L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}, (h, {==})), out, o))))
 
 def ents.low(vs: List<&2, A.Ent>, +b: Nat) -> Sp.Le(3n+b, A.Ents.end(vs, b)):
   match vs:
@@ -151,7 +130,7 @@ def ents.out(vs: List<&2, A.Ent>, +ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +lo:
 
 def els.end(+r: Nat, +e: Nat, +n: Nat, +b: Nat, +eq: {e == n : Nat}) -> Sp.Le(Nat.add(Nat.mul(e, r), 3n+b), Nat.add(A.Block.size(r, n), b)):
   %Equal.sym(Nat, e, n, eq) : Sp.Le(Nat.add(Nat.mul(_, r), 3n+b), Nat.add(A.Block.size(r, n), b))
-  L.le([Nat.mul(n, r), b], [], L.P{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, {==})
+  L.le([Nat.mul(n, r), b], [], L.p.V4(), L.p.P5(), {==})
 
 def blk.out(x: A.Blk, +ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +b: Nat, fine: A.Blk.fine(x, b), +out: Out(ps, b, Nat.add(A.Blk.size(x), b)), in: A.Blk.in(x, ws, b)) -> A.Blk.in(x, Puts(ps, ws), b):
   match x:
@@ -161,9 +140,9 @@ def blk.out(x: A.Blk, +ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +b: Nat, fine: A
       +n = Nt.Flat.size(k)
       +r = A.Sh.r(t)
       +hi = Nat.add(A.Block.size(r, n), b)
-      (is.out(ps, ws, b, hi, b, Nt.Wd.num{A.Olds.top(us, 2n+b)}, K.le.refl(b), L.le([Nat.mul(n, r), b], [], L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, {==}), out, i),
-        (is.out(ps, ws, b, hi, 1n+b, Nt.Wd.num{n}, L.le([b], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), L.le([Nat.mul(n, r), b], [], L.P{L.C{2n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, {==}), out, j),
-          (is.out(ps, ws, b, hi, 2n+b, A.Sh.wd(t, b), L.le([b], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([Nat.mul(n, r), b], [], L.P{L.C{3n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, {==}), out, s),
+      (is.out(ps, ws, b, hi, b, Nt.Wd.num{A.Olds.top(us, 2n+b)}, K.le.refl(b), L.le([Nat.mul(n, r), b], [], L.P{L.C{1n}, L.V{1n}}, L.p.P5(), {==}), out, i),
+        (is.out(ps, ws, b, hi, 1n+b, Nt.Wd.num{n}, L.le([b], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), L.le([Nat.mul(n, r), b], [], L.P{L.C{2n}, L.V{1n}}, L.p.P5(), {==}), out, j),
+          (is.out(ps, ws, b, hi, 2n+b, A.Sh.wd(t, b), L.le([b], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([Nat.mul(n, r), b], [], L.P{L.C{3n}, L.V{1n}}, L.p.P5(), {==}), out, s),
             els.out(r, es, ps, ws, b, hi, 3n+b, L.le([b], [], L.V{0n}, L.P{L.C{3n}, L.V{0n}}, {==}), els.end(r, A.Els.len(es), n, b, len), out, fe, l))))
     case A.Gap{+n}:
       (i, j) = in
@@ -173,9 +152,9 @@ def blk.out(x: A.Blk, +ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +b: Nat, fine: A
     case A.Log{+n, +vs}:
       (i, (j, (s, l))) = in
       +hi = Nat.add(3n+n, b)
-      (is.out(ps, ws, b, hi, b, Nt.Wd.num{1n}, K.le.refl(b), L.le([b, n], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==}), out, i),
-        (is.out(ps, ws, b, hi, 1n+b, Nt.Wd.num{3n+n}, L.le([b], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), L.le([b, n], [], L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==}), out, j),
-          (is.out(ps, ws, b, hi, 2n+b, Nt.Wd.num{A.Ents.end(vs, b)}, L.le([b], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([b, n], [], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==}), out, s),
+      (is.out(ps, ws, b, hi, b, Nt.Wd.num{1n}, K.le.refl(b), L.le([b, n], [], L.P{L.C{1n}, L.V{0n}}, L.p.P8(), {==}), out, i),
+        (is.out(ps, ws, b, hi, 1n+b, Nt.Wd.num{3n+n}, L.le([b], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), L.le([b, n], [], L.P{L.C{2n}, L.V{0n}}, L.p.P8(), {==}), out, j),
+          (is.out(ps, ws, b, hi, 2n+b, Nt.Wd.num{A.Ents.end(vs, b)}, L.le([b], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([b, n], [], L.P{L.C{3n}, L.V{0n}}, L.p.P8(), {==}), out, s),
             ents.out(vs, ps, ws, b, hi, b, L.le([b], [], L.V{0n}, L.P{L.C{3n}, L.V{0n}}, {==}), K.p2.fst(Sp.Le(A.Ents.end(vs, b), 3n+Nat.add(n, b)), A.Ents.fine(vs), fine), out, l))))
 
 # Directories that stay

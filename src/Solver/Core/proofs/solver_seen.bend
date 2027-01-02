@@ -1,14 +1,16 @@
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../spec.bend as S
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
-import ./edit_refs.bend as R
 import ./look_near.bend as Ln
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/bools.bend as Bo
+import ./terms.bend as Te
+import ./edit_refs.bend as R
 
 # A look at a question
 # ====================
@@ -18,14 +20,14 @@ import ./look_near.bend as Ln
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
 
-def same_refl(ks: Names()) -> {V.Names.same(ks, ks) == True{} : Bool}:
+def same_refl(ks: Names()) -> K.Yes(V.Names.same(ks, ks)):
   match ks:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
       K.and.i(Sd.Name.is_eq(k, k), V.Names.same(rest, rest), Np.name.refl(k), same_refl(rest))
 
-def pick_same(-ks: Names(), -g: V.Glance, -new: Unit -> V.Glance, e: {V.Names.same(ks, ks) == True{} : Bool}) -> {V.Glance.pick(V.Names.same(ks, ks), g, new) == g : V.Glance}:
+def pick_same(-ks: Names(), -g: V.Glance, -new: Unit -> V.Glance, e: K.Yes(V.Names.same(ks, ks))) -> {V.Glance.pick(V.Names.same(ks, ks), g, new) == g : V.Glance}:
   %Equal.sym(Bool, V.Names.same(ks, ks), True{}, e) : {V.Glance.pick(_, g, new) == g : V.Glance}
   {==}
 
@@ -37,7 +39,7 @@ def or_kept(clear: Bool, +ks: Names(), +hs: List<&2, Sl.Hint>, -new: Unit -> V.G
     case False{}:
       pick_same(ks, V.Glance{ks, clear, hs}, new, same_refl(ks))
 
-def or_new(m: Maybe<&2, V.Glance>, +ks: Names(), -new: Unit -> V.Glance, h: {V.Glance.is_for(m, ks) == False{} : Bool}) -> {V.Glance.or(m, ks, new) == new(Unit{}) : V.Glance}:
+def or_new(m: Maybe<&2, V.Glance>, +ks: Names(), -new: Unit -> V.Glance, h: K.No(V.Glance.is_for(m, ks))) -> {V.Glance.or(m, ks, new) == new(Unit{}) : V.Glance}:
   match m:
     case None{}:
       {==}
@@ -45,30 +47,24 @@ def or_new(m: Maybe<&2, V.Glance>, +ks: Names(), -new: Unit -> V.Glance, h: {V.G
       %Equal.sym(Bool, V.Names.same(js, ks), False{}, h) : {V.Glance.pick(_, V.Glance{js, clear, hs}, new) == new(Unit{}) : V.Glance}
       {==}
 
-def look_same(+t: V.Tried, +g: Nm.Trie<V.Glance>, +open: Names(), +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +ks: Names(), +t2: V.Tried, et: {V.Tried.glances(t2) == Nm.Trie.set(V.Glance, V.Names.key(ks), Some{V.Glance.of(t, open, names, bad, ks)}, g) : Nm.Trie<V.Glance>},
-  h: {V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks) == False{} : Bool}) -> {V.Glance.get(t2, open, names, bad, ks) == V.Glance.get(t, open, names, bad, ks) : V.Glance}:
-  Equal.trans(V.Glance, V.Glance.get(t2, open, names, bad, ks), V.Glance.of(t, open, names, bad, ks), V.Glance.get(t, open, names, bad, ks),
-    (%Equal.sym(Nm.Trie<V.Glance>, V.Tried.glances(t2), Nm.Trie.set(V.Glance, V.Names.key(ks), Some{V.Glance.of(t, open, names, bad, ks)}, g), et) :
-       {V.Glance.or(Nm.Trie.get(V.Glance, V.Names.key(ks), _), ks, u => V.Glance.of(t2, open, names, bad, ks)) == V.Glance.of(t, open, names, bad, ks) : V.Glance};
-     %Equal.sym(Maybe<&2, V.Glance>, Nm.Trie.get(V.Glance, V.Names.key(ks), Nm.Trie.set(V.Glance, V.Names.key(ks), Some{V.Glance.of(t, open, names, bad, ks)}, g)), Some{V.Glance.of(t, open, names, bad, ks)}, Np.get.same(V.Glance, V.Names.key(ks), Some{V.Glance.of(t, open, names, bad, ks)}, g)) :
-       {V.Glance.or(_, ks, u => V.Glance.of(t2, open, names, bad, ks)) == V.Glance.of(t, open, names, bad, ks) : V.Glance};
-     or_kept(V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), ks, V.Tried.hints(t, open, names, bad, ks, V.Names.part(ks, V.Tried.x(t))), u => V.Glance.of(t2, open, names, bad, ks))),
-    Equal.sym(V.Glance, V.Glance.get(t, open, names, bad, ks), V.Glance.of(t, open, names, bad, ks), or_new(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks, u => V.Glance.of(t, open, names, bad, ks), h)))
-
 # The answer
 # ----------
 
 def put_same(told: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Names(),
-  h: {V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks) == False{} : Bool}) ->
+  h: K.No(V.Glance.is_for(Te.get.key(ks, t), ks))) ->
   {V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, V.Tried.glance.put(told, u => V.Glance.of(t, Sl.Instance.open(i), names, bad, ks), t, ks), more, turns, room) == V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, t, more, turns, room) : V.Say}:
   match told t:
     case False{} t:
       {==}
     case True{} V.Tried{+w, +x, +ps, +os, +fs, +runs, +gs}:
+      +t3 = Sl.Instance.open(i)
       +t0 : V.Tried = t
-      +t2 : V.Tried = V.Tried{w, x, ps, os, fs, runs, Nm.Trie.set(V.Glance, V.Names.key(ks), Some{V.Glance.of(t0, Sl.Instance.open(i), names, bad, ks)}, gs)}
+      +t1 = V.Glance.of(t0, t3, names, bad, ks)
+      +t4 = Nm.Trie.set(V.Glance, V.Names.key(ks), Some{t1}, gs)
+      +t2 : V.Tried = V.Tried{w, x, ps, os, fs, runs, t4}
+      -t5 = V.Glance.of(t2, t3, names, bad, ks)
       Equal.cong(V.Glance, V.Say, z => V.Say.if(V.Known.all(ks, ps, os), room, w, u => V.Goals.say(z, i, names, whole, w, more, turns, room, ks)),
-        V.Glance.get(t2, Sl.Instance.open(i), names, bad, ks), V.Glance.get(t0, Sl.Instance.open(i), names, bad, ks), look_same(t0, gs, Sl.Instance.open(i), names, bad, ks, t2, {==}, h))
+        V.Glance.get(t2, t3, names, bad, ks), V.Glance.get(t0, t3, names, bad, ks), (%Equal.sym(V.Glance, V.Glance.get(t0, t3, names, bad, ks), t1, or_new(Te.get.key(ks, t0), ks, u2 => t1, h)) : {V.Glance.get(t2, t3, names, bad, ks) == _ : V.Glance}; (%Equal.sym(Nm.Trie<V.Glance>, V.Tried.glances(t2), t4, {==}) : {V.Glance.or(Nm.Trie.get(V.Glance, V.Names.key(ks), _), ks, u2 => t5) == t1 : V.Glance}; %Equal.sym(Maybe<&2, V.Glance>, Nm.Trie.get(V.Glance, V.Names.key(ks), t4), Some{t1}, Np.get.same(V.Glance, V.Names.key(ks), Some{t1}, gs)) : {V.Glance.or(_, ks, u2 => t5) == t1 : V.Glance}; or_kept(Te.clear.fails(t0, ks), ks, V.Tried.hints(t0, t3, names, bad, ks, Te.part.x(ks, t0)), u2 => t5))))
 
 def new_same(seen: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Names(),
   e: {Bool.or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)) == seen : Bool}) ->

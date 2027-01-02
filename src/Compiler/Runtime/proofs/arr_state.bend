@@ -18,6 +18,7 @@ import ./arr_get.bend as Ag
 import ./arr_push.bend as Au
 import ./arr_dir.bend as Ad
 import ./arr_tree.bend as At
+import ./terms.bend as Te
 
 # States
 # ------
@@ -88,9 +89,9 @@ def moves.with(s: Nt.State, +f: Nt.Wd) -> Moves(s, Ao.With(s, f)):
 # ---------------------
 
 # the memory of arrays has at most the pages that an address can name
-def flat.cap(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), h: A.Flat.is(f, ds, max)) -> Ft.Cap(Sp.Pages.most(), A.Flat.end(f)):
+def flat.cap(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +most: Sp.le.most(max), h: A.Flat.is(f, ds, max)) -> Ft.Cap(Sp.Pages.most(), A.Flat.end(f)):
   (_, (_, (_, (_, (_, le))))) = h
   +pages = Nt.Flat.pages(f)
-  +e = {{==} : {Nat.mul(pages, Nt.Page.words()) == A.Flat.end(f) : Nat}}
+  +e = {{==} : {Te.mul.of2(pages) == A.Flat.end(f) : Nat}}
   %e : Ft.Cap(Sp.Pages.most(), _)
   Ft.cap.of(Sp.Pages.most(), pages, Kt.le.trans(pages, max, U32.to_nat(Sp.Pages.most()), le, most))

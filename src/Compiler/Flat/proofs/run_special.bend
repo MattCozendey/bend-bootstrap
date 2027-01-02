@@ -20,6 +20,7 @@ import ../../Drive/proofs/run_spec.bend as S
 import ../impl.bend as Fa
 import ./specs.bend as Ps
 import ./run_spec.bend as Pr
+import ../../../Shared/proofs/kit.bend as Kt
 
 def Block.code(b: Fl.Block) -> Fl.Code:
   match b:
@@ -74,7 +75,7 @@ law entry.right:
   for tree: Fun.tree(E, k, dead, c)
   for +ds: List<&2, Bool>
   for args: Fun.args(E, k, ds)
-  for one: R.True(Nat.is_lt(0n, List.length(&2, Bool, ds)))
+  for one: Kt.Yes(Nat.is_lt(0n, List.length(&2, Bool, ds)))
   for calls: S.Entries(E)
   for +p: Fs.Prog
   N.Block.right(p, E, Nt.Fn.call(k), R.Call.tpl(Cd.Def.fun{k, dead, c}, E, k), Fa.Args.code(k, ds, Fa.Atoms.levels(List.length(&2, Bool, ds), 0n), List.length(&2, Bool, ds)))
@@ -93,16 +94,6 @@ law part.right:
   for +u: Nat
   for +d: Bool
   for next: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}
-  for more: R.True(Nat.is_lt(1n+u, List.length(&2, Bool, ds)))
+  for more: Kt.Yes(Nat.is_lt(1n+u, List.length(&2, Bool, ds)))
   for +p: Fs.Prog
   N.Block.right(p, E, Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds), Fa.Val.code(False{}, k, u, ds))
-
-# They are the blocks of Flat
-# ---------------------------
-
-def pap.block(-k: List<&2, Word(8n)>, on: Bool) -> {Fa.Block.pap(k, on) == Dr.Tpl.block(D.Tree.fun(k, on), Fa.Fn.pap(k, on), Block.code(Fa.Block.pap(k, on))) : Fl.Block}:
-  {==}
-
-def joined.block(-k: List<&2, Word(8n)>, -c: Cd.Code) ->
-  {Pr.Joined.block(k) == Dr.Tpl.block(Ps.Way.tpl(Fl.Way.frame{}, c, Nil{}), Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Block.code(Pr.Joined.block(k))) : Fl.Block}:
-  {==}

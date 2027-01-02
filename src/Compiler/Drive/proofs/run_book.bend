@@ -28,6 +28,8 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./run.bend as N
 import ./run_spec.bend as S
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
 # Templates
 # ---------
@@ -63,31 +65,39 @@ def Def.scope(+ds: List<&2, Bk.Def>, d: Bk.Def) -> Nm.Trie<Fc.Info>:
 def Def.infos(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> Dr.Infos:
   Dr.Info.own(Def.scope(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))
 
+def opt.infos(p: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> Dr.Opt:
+  Dr.Value.opt(1n+p, Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))
+
+
 def Def.own(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> Nm.Trie<Fc.Info>:
   Dr.Infos.defs(Def.infos(ds, d))
 
+def specs.own(s: Nt.Side, ds: List<&2, Bk.Def>, d: Bk.Def) -> List<&2, D.Spec>:
+  Fx.Side.specs(s, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))
+
+
 # what the optimizer knows of d as a loop, before it looks at its code
 def Def.loop(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> Dr.Loop:
-  Dr.Loop.of(Nm.Trie.get(Fc.Info, Cd.Def.name(S.Def.code(ds, d)), Def.scope(ds, d)))
+  Dr.Loop.of(Nm.Trie.get(Fc.Info, S.name.code(ds, d), Def.scope(ds, d)))
 
 # the templates of the side s of the def d, but for the blocks call(k,0) and value(k,i),
 # where the optimizer may put n defs in place of calls
 def Def.specs(s: Nt.Side, n: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> List<&2, D.Spec>:
   match s n:
     case Nt.Side.call{} 0n:
-      Fx.Side.specs(s, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))
+      specs.own(s, ds, d)
     case Nt.Side.call{} 1n+p:
       +cx = S.Def.ctx(ds, s, d)
-      +z = Fc.Def.size(S.Def.code(ds, d))
+      +z = S.size.code(ds, d)
       Blocks.specs(Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), cx, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), cx,
-        u => Fx.Side.specs(s, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))
+        u => specs.own(s, ds, d))
     case Nt.Side.value{} 0n:
-      Fx.Side.specs(s, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))
+      specs.own(s, ds, d)
     case Nt.Side.value{} 1n+p:
       +cx = S.Def.ctx(ds, s, d)
-      +z = Fc.Def.size(S.Def.code(ds, d))
+      +z = S.size.code(ds, d)
       Blocks.specs(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), cx, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), cx,
-        u => Fx.Side.specs(s, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))
+        u => specs.own(s, ds, d))
     case Nt.Side.tree{} _:
       Fx.Side.specs(s, Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))
 
@@ -101,7 +111,7 @@ def Home.specs.of(d: Maybe<&2, Bk.Def>, s: Nt.Side, n: Nat, +ds: List<&2, Bk.Def
 def Home.specs(h: Nt.Home, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, D.Spec>:
   match h:
     case Nt.Home.def{s, k}:
-      Home.specs.of(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), s, n, ds)
+      Home.specs.of(Te.get.of(k, ds), s, n, ds)
     case Nt.Home.rt{}:
       Nil{}
 
@@ -126,9 +136,13 @@ def Start.specs(+ds: List<&2, Bk.Def>) -> List<&2, D.Spec>:
   Fx.Start.specs(Rt.Rt.start(), Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], S.Defs.ifaces(ds))),
     Nv.Book.start(Nv.Sigs.of(ds), Pg.Program.name.main()))
 
+def append.specs(+ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>, n: Nat) -> List<&2,  D.Spec>:
+  List.append(&2, D.Spec, Start.specs(ds), Homes.specs(hs, n, ds))
+
+
 # the templates of the program Bp.Book.prog(n, ds, hs)
 def Book.env(n: Nat, +ds: List<&2, Bk.Def>, hs: List<&2, Nt.Home>) -> D.Env:
-  D.Env{ds, List.append(&2, D.Spec, Entries.specs(Bw.Book.made(ds), ds), List.append(&2, D.Spec, Start.specs(ds), Homes.specs(hs, n, ds)))}
+  D.Env{ds, List.append(&2, D.Spec, Entries.specs(Bw.Book.made(ds), ds), append.specs(ds, hs, n))}
 
 # LAW: a call of each def has its block
 law book.entries:
@@ -174,7 +188,7 @@ law evals.words:
 def Waiting.raw(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, -E: D.Env, -p: Fs.Prog) -> Data:
   match k u:
     case Some{f} Some{g}:
-      R.P3(R.Is(D.Val.den(E, f), g), R.True(Ks.Val.is_term(g)), R.True(Bp.Homes.within(Bp.Val.homes(f, Nil{}), S.Env.names(E), S.Prog.parts(p))))
+      K1.P3(R.Is(D.Val.den(E, f), g), K1.Yes(Ks.Val.is_term(g)), K1.Yes(Bp.Homes.within(Bp.Val.homes(f, Nil{}), S.Env.names(E), S.Prog.parts(p))))
     case None{} None{}:
       Unit
     case _ _:
@@ -183,7 +197,7 @@ def Waiting.raw(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, -E: D.Env, -p: Fs.Pr
 def Waiting(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, -E: D.Env, -p: Fs.Prog) -> Data:
   match k u:
     case Some{f} Some{g}:
-      R.P3(R.Is(D.Val.den(E, f), N.Val.with(Bw.Book.found(D.Env.book(E)), g)), R.True(Ks.Val.is_term(N.Val.with(Bw.Book.found(D.Env.book(E)), g))), R.True(Bp.Homes.within(Bp.Val.homes(f, Nil{}), S.Env.names(E), S.Prog.parts(p))))
+      K1.P3(R.Is(D.Val.den(E, f), N.Val.with(Bw.Book.found(D.Env.book(E)), g)), K1.Yes(Ks.Val.is_term(N.Val.with(Bw.Book.found(D.Env.book(E)), g))), K1.Yes(Bp.Homes.within(Bp.Val.homes(f, Nil{}), S.Env.names(E), S.Prog.parts(p))))
     case None{} None{}:
       Unit
     case _ _:
@@ -195,7 +209,7 @@ def Turn.same.raw(a: Fs.Turn, b: Nu.Turn, -E: D.Env, -p: Fs.Prog) -> Data:
     case Fs.Turn.halt{o} Nu.Turn.halt{o2}:
       {o == o2 : List<&2, Word(8n)>}
     case Fs.Turn.ask{r, k} Nu.Turn.ask{r2, u}:
-      R.P2({r == r2 : List<&2, Word(8n)>}, Waiting.raw(Some{k}, Some{u}, E, p))
+      K1.P2({r == r2 : List<&2, Word(8n)>}, Waiting.raw(Some{k}, Some{u}, E, p))
     case Fs.Turn.none{} Nu.Turn.none{}:
       Unit
     case _ _:
@@ -207,7 +221,7 @@ def Turn.same(a: Fs.Turn, b: Nu.Turn, -E: D.Env, -p: Fs.Prog) -> Data:
     case Fs.Turn.halt{o} Nu.Turn.halt{o2}:
       {o == o2 : List<&2, Word(8n)>}
     case Fs.Turn.ask{r, k} Nu.Turn.ask{r2, u}:
-      R.P2({r == r2 : List<&2, Word(8n)>}, Waiting(Some{k}, Some{u}, E, p))
+      K1.P2({r == r2 : List<&2, Word(8n)>}, Waiting(Some{k}, Some{u}, E, p))
     case Fs.Turn.none{} Nu.Turn.none{}:
       Unit
     case _ _:
@@ -220,8 +234,8 @@ law last.same:
   for +v: Fl.Val
   for +u: Cd.Val
   for den: R.Is(D.Val.den(E, v), u)
-  for term: R.True(Ks.Val.is_term(u))
-  for homes: R.True(Bp.Homes.within(Bp.Val.homes(v, Nil{}), S.Env.names(E), S.Prog.parts(p)))
+  for term: K1.Yes(Ks.Val.is_term(u))
+  for homes: K1.Yes(Bp.Homes.within(Bp.Val.homes(v, Nil{}), S.Env.names(E), S.Prog.parts(p)))
   Turn.same.raw(Fs.Val.turn(v), Nu.Val.turn(u), E, p)
 
 # LAW: the input of a turn stands for the one of the plain code
@@ -277,7 +291,7 @@ law turn.sound:
   for h: Waiting(k, u, Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))
   for +i: List<&2, Word(8n)>
   for +m: Nat
-  for over: R.True(Turn.is_over(Fs.Flow.turn(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i)))
+  for over: K1.Yes(Turn.is_over(Fs.Flow.turn(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i)))
   exs j: Nat
   Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i), Nu.Book.turn(j, ds, u, i), Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))
 
@@ -294,7 +308,7 @@ law turn.complete:
   for h: Waiting(k, u, Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))
   for +i: List<&2, Word(8n)>
   for +j: Nat
-  for over: R.True(Turn.is_past(Nu.Book.turn(j, ds, u, i)))
+  for over: K1.Yes(Turn.is_past(Nu.Book.turn(j, ds, u, i)))
   exs m: Nat
   Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i), Nu.Book.turn(j, ds, u, i), Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))
 
@@ -312,4 +326,4 @@ law turn.words:
   for +i: List<&2, Word(8n)>
   for +m: Nat
   exs j: Nat
-  R.True(Nat.is_le(Fs.Turn.words(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i), 8n+Nu.Turn.words(j, ds, u, i)))
+  K1.Yes(Nat.is_le(Fs.Turn.words(m, Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), k, i), 8n+Nu.Turn.words(j, ds, u, i)))

@@ -11,9 +11,10 @@ import ./rel.bend as R
 import ./val_spec.bend as S
 import ./val_kit.bend as K
 import ../../../Shared/proofs/kit.bend as Q
+import ../../../Shared/proofs/lin.bend as L
 
 # no fields: the label ()
-def end.use(ok: Bool, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(Cd.Val.fields.end(ok), x), f: @+a: R.True(ok) -> G(Cd.Val.nil{})) -> G(x):
+def end.use(ok: Bool, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(Cd.Val.fields.end(ok), x), f: @+a: Q.Yes(ok) -> G(Cd.Val.nil{})) -> G(x):
   match ok:
     case True{}:
       K.is.use(Cd.Val.nil{}, G, x, h, f({==}))
@@ -22,30 +23,22 @@ def end.use(ok: Bool, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(Cd.Val.fields.end(
 
 # a live pair and the fields after it
 def more.use(dead: Bool, -a: Cd.Val, r: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(Cd.Val.fields.con(dead, a, r), x),
-  f: @+d: {dead == False{} : Bool} -> @+ys: Cd.Val -> @+e: R.Is(r, ys) -> G(Cd.Val.con{a, ys})) -> G(x):
+  f: @+d: Q.No(dead) -> @+ys: Cd.Val -> @+e: R.Is(r, ys) -> G(Cd.Val.con{a, ys})) -> G(x):
   match dead r:
     case False{} Some{+ys}:
       K.is.use(Cd.Val.con{a, ys}, G, x, h, f({==}, ys, {==}))
-    case False{} None{}:
+    case _ None{}:
       K.no.use(G(x), x, h)
     case True{} Some{_}:
       K.no.use(G(x), x, h)
-    case True{} None{}:
-      K.no.use(G(x), x, h)
-
-def count.end(ok: Bool, h: R.True(ok)) -> {R.K.count.end(ok) == Some{0n} : Maybe<&2, Nat>}:
+def count.end(ok: Bool, h: Q.Yes(ok)) -> {R.K.count.end(ok) == Some{0n} : Maybe<&2, Nat>}:
   match ok:
     case True{}:
       {==}
     case False{}:
-      K.ff({None{} == Some{0n} : Maybe<&2, Nat>}, h)
+      Q.ff({None{} == Some{0n} : Maybe<&2, Nat>}, h)
 
-def count.con(dead: Bool, r: Maybe<&2, Nat>, +n: Nat, d: {dead == False{} : Bool}, h: {r == Some{n} : Maybe<&2, Nat>}) -> {R.K.count.con(dead, r) == Some{1n+n} : Maybe<&2, Nat>}:
-  %Equal.sym(Bool, dead, False{}, d) : {R.K.count.con(_, r) == Some{1n+n} : Maybe<&2, Nat>}
-  %Equal.sym(Maybe<&2, Nat>, r, Some{n}, h) : {R.K.count.con(False{}, _) == Some{1n+n} : Maybe<&2, Nat>}
-  {==}
-
-def fields.count(+n: Nat, +m: Nat, +t: Cd.Val, -xs: Cd.Val, +h: R.Is(Cd.Val.fields(n, t), xs), l: R.True(Nat.is_le(n, m))) -> {R.K.count(m, t) == Some{n} : Maybe<&2, Nat>}:
+def fields.count(+n: Nat, +m: Nat, +t: Cd.Val, -xs: Cd.Val, +h: R.Is(Cd.Val.fields(n, t), xs), l: Q.Yes(Nat.is_le(n, m))) -> {R.K.count(m, t) == Some{n} : Maybe<&2, Nat>}:
   match n m t:
     case 0n 0n Cd.Val.lab{_}:
       end.use(Cd.Val.is_unit(t), z => {R.K.count.end(Cd.Val.is_unit(t)) == Some{0n} : Maybe<&2, Nat>}, xs, h, e => count.end(Cd.Val.is_unit(t), e))
@@ -69,7 +62,7 @@ def fields.count(+n: Nat, +m: Nat, +t: Cd.Val, -xs: Cd.Val, +h: R.Is(Cd.Val.fiel
       K.no.use({R.K.count(m, t) == Some{0n} : Maybe<&2, Nat>}, xs, h)
     case 1n+p 1n+q Cd.Val.tup{u, a, b}:
       more.use(Cd.Quan.is_dead(u), a, Cd.Val.fields(p, b), z => {R.K.count(1n+q, t) == Some{1n+p} : Maybe<&2, Nat>}, xs, h,
-        d => ys => e => count.con(Cd.Quan.is_dead(u), R.K.count(q, b), p, d, fields.count(p, q, b, ys, e, l)))
+        d => ys => e => (%Equal.sym(Bool, Cd.Quan.is_dead(u), False{}, d) : {R.K.count.con(_, R.K.count(q, b)) == Some{1n+p} : Maybe<&2, Nat>}; %Equal.sym(Maybe<&2, Nat>, R.K.count(q, b), Some{p}, fields.count(p, q, b, ys, e, l)) : {R.K.count.con(False{}, _) == Some{1n+p} : Maybe<&2, Nat>}; {==}))
     case 1n+p 1n+q Cd.Val.lab{_}:
       K.no.use({R.K.count(m, t) == Some{1n+p} : Maybe<&2, Nat>}, xs, h)
     case 1n+p 1n+q Cd.Val.rfl{}:
@@ -87,19 +80,14 @@ def fields.count(+n: Nat, +m: Nat, +t: Cd.Val, -xs: Cd.Val, +h: R.Is(Cd.Val.fiel
     case 1n+p 1n+q Cd.Val.con{_, _}:
       K.no.use({R.K.count(m, t) == Some{1n+p} : Maybe<&2, Nat>}, xs, h)
     case 1n+p 0n _:
-      K.ff({R.K.count(m, t) == Some{1n+p} : Maybe<&2, Nat>}, l)
+      Q.ff({R.K.count(m, t) == Some{1n+p} : Maybe<&2, Nat>}, l)
 
 def S.fields.count(n, m, t, xs, h, l):
   fields.count(n, m, t, xs, h, l)
 
-def le.right(+n: Nat, +m: Nat) -> R.True(Nat.is_le(m, Nat.add(n, m))):
-  %Q.add.comm(m, n) : R.True(Nat.is_le(m, _))
-  Q.le.add(m, n)
-
 def S.fields.one(n, m, t, xs, ys, h, g):
   +k = Nat.add(n, m)
-  K.some.inj(Nat, n, m, Equal.trans(Maybe<&2, Nat>, Some{n}, R.K.count(k, t), Some{m},
-    Equal.sym(Maybe<&2, Nat>, R.K.count(k, t), Some{n}, fields.count(n, k, t, xs, h, Q.le.add(n, m))), fields.count(m, k, t, ys, g, le.right(n, m))))
+  Q.some.inj(Nat, n, m, (%fields.count(n, k, t, xs, h, Q.le.add(n, m)) : {_ == Some{m} : Maybe<&2, Nat>}; fields.count(m, k, t, ys, g, L.le.up(n, m))))
 
 # how many values the list xs has
 def Val.length(xs: Cd.Val) -> Nat:
@@ -110,31 +98,31 @@ def Val.length(xs: Cd.Val) -> Nat:
       0n
 
 # the pairs of the terms xs are these fields
-def row.fields(xs: Cd.Val, +t: R.True(Ks.Val.are_terms(xs))) -> R.Is(Cd.Val.fields(Val.length(xs), D.K.row(xs)), xs):
+def row.fields(xs: Cd.Val, +t: Q.Yes(Ks.Val.are_terms(xs))) -> R.Is(Cd.Val.fields(Val.length(xs), D.K.row(xs)), xs):
   match xs:
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.con{+a, +b}:
-      %Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(Val.length(b), D.K.row(b)), Some{b}, row.fields(b, K.and.r(Ks.Val.is_term(a), Ks.Val.are_terms(b), t))) :
+      %Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(Val.length(b), D.K.row(b)), Some{b}, row.fields(b, Q.and.r(Ks.Val.is_term(a), Ks.Val.are_terms(b), t))) :
         R.Is(Cd.Val.fields.con(False{}, a, _), xs)
       {==}
     case Cd.Val.lab{_}:
-      K.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
+      Q.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
     case Cd.Val.rfl{}:
-      K.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
+      Q.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
     case Cd.Val.opq{}:
-      K.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
+      Q.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
     case Cd.Val.tup{_, _, _}:
-      K.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
+      Q.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
     case Cd.Val.fun{_, _, _}:
-      K.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
+      Q.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
     case Cd.Val.exp{_, _}:
-      K.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
+      Q.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
     case Cd.Val.pap{_, _, _}:
-      K.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
+      Q.ff(R.Is(Cd.Val.fields(0n, D.K.row(xs)), xs), t)
 
 # more terms than n are more than n fields
-def row.many(n: Nat, xs: Cd.Val, h: R.True(Nat.is_lt(n, Val.length(xs)))) -> {R.K.count(n, D.K.row(xs)) == None{} : Maybe<&2, Nat>}:
+def row.many(n: Nat, xs: Cd.Val, h: Q.Yes(Nat.is_lt(n, Val.length(xs)))) -> {R.K.count(n, D.K.row(xs)) == None{} : Maybe<&2, Nat>}:
   match n xs:
     case 0n Cd.Val.con{_, _}:
       {==}
@@ -142,34 +130,34 @@ def row.many(n: Nat, xs: Cd.Val, h: R.True(Nat.is_lt(n, Val.length(xs)))) -> {R.
       %Equal.sym(Maybe<&2, Nat>, R.K.count(p, D.K.row(b)), None{}, row.many(p, b, h)) : {R.K.count.con(False{}, _) == None{} : Maybe<&2, Nat>}
       {==}
     case 0n Cd.Val.lab{_}:
-      K.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 0n Cd.Val.rfl{}:
-      K.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 0n Cd.Val.opq{}:
-      K.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 0n Cd.Val.tup{_, _, _}:
-      K.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 0n Cd.Val.fun{_, _, _}:
-      K.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 0n Cd.Val.exp{_, _}:
-      K.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 0n Cd.Val.pap{_, _, _}:
-      K.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 0n Cd.Val.nil{}:
-      K.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(0n, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 1n+(+p) Cd.Val.lab{_}:
-      K.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 1n+(+p) Cd.Val.rfl{}:
-      K.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 1n+(+p) Cd.Val.opq{}:
-      K.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 1n+(+p) Cd.Val.tup{_, _, _}:
-      K.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 1n+(+p) Cd.Val.fun{_, _, _}:
-      K.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 1n+(+p) Cd.Val.exp{_, _}:
-      K.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 1n+(+p) Cd.Val.pap{_, _, _}:
-      K.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
     case 1n+(+p) Cd.Val.nil{}:
-      K.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)
+      Q.ff({R.K.count(1n+p, Cd.Val.lab{Cd.Name.unit()}) == None{} : Maybe<&2, Nat>}, h)

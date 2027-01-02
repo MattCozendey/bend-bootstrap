@@ -8,6 +8,8 @@ import ./kinds.bend as K
 import ./ops.bend as O
 import ./codes.bend as C
 import ./outs.bend as Ou
+import ../../../Shared/proofs/split.bend as By
+import ../../Flat/proofs/terms.bend as Te
 
 # A variable that is an argument
 # ------------------------------
@@ -18,7 +20,8 @@ def arg.enter(+me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Ops, +dead: Bool, +s: Li
   K.Kd(Nv.Call.arg.enter(me, o, dead, s, v, x, ps, c), kd, C.E3(), K.Sort.term{}):
   match o:
     case Nv.Ops{+ops, +p, +n}:
-      (+X, he, +hz, ha, +hn) = t
+      (+X, he, +hz, ha, hn_c) = t
+      +hn = {hn_c : {O.len(X) == n : Nat}}
       +L = {K.Sort.list{} : K.Sort}
       +Y1 = K.Sorts.snoc(X, L)
       +n1 = O.len.snoc2(X, L, n, hn)
@@ -39,20 +42,11 @@ def arg.found(+me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Ops, +dead: Bool, +s: Li
       arg.enter(me, Nv.Pend.args.ops(ps, Nv.Atom.p(), n, ops), dead, s, v, x, Con{Nv.Pend.arg{t}, Nv.Pend.args(ps)}, c, kd, X,
         O.tr.args(ps, kd, Nv.Atom.p(), n, ops, C.E3(), X, he, hn, O.as.ext(Nv.Atom.p(), kd, C.E3(), X, K.Sort.list{}, hz, {==})), ha, hz, k)
 
-def arg.code(+me: Maybe<&2, List<&2, Word(8n)>>, v: Maybe<&2, Nat>, +dead: Bool, +s: List<&2, Bool>, +t: Bool, +ps: List<&2, Nv.Pend>, +c: Cd.Code, +kd: List<&2, Cd.Def>, k: K.Kd(c, kd, C.E3(), K.Sort.term{})) ->
-  K.Kd(Nv.Call.arg.code(me, v, dead, s, t, ps, c), kd, C.E3(), K.Sort.term{}):
-  match v:
-    case Some{+i}:
-      arg.found(me, Nv.Ops.entry(Nv.Mask.rank(s, i), Nv.Atom.e(), 3n, Nil{}), dead, s, Nv.Mask.one(i), t, ps, c, kd,
-        O.tr.entry(Nv.Mask.rank(s, i), kd, Nv.Atom.e(), 3n, Nil{}, C.E3(), C.E3(), {==}, {==}, {==}), k)
-    case None{}:
-      arg.found(me, Nv.Ops{Nil{}, Cd.Atom.bad{}, 3n}, dead, s, Nil{}, t, ps, c, kd, (C.E3(), {==}, O.ext.refl(C.E3()), {==}, {==}), k)
-
 def arg.out(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -s: List<&2, Bool>, -c: Cd.Code, -kd: List<&2, Cd.Def>, k: K.Kd(c, kd, C.E3(), K.Sort.term{})) ->
   Ou.OutK(Nv.Call.arg.out(ps, me, s, c), kd, C.Env(ps, me)):
   match ps me:
     case Nil{} None{}:
-      Ou.run.k(s, Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.nil{}, Cd.Atom.nil{}], c}, kd, k)
+      Ou.run.k(s, Te.cut.e(c), kd, k)
     case Nil{} Some{_}:
       Ou.value.k(s, c, kd, C.E3(), k)
     case Con{_, _} _:
@@ -70,35 +64,18 @@ def spine.call(ds: List<&2, Bool>, +l: Cd.Atom, +n: Nat, +k: List<&2, Word(8n)>,
       (hl, spine.call(rest, Cd.Atom.loc{1n+n}, 2n+n, k, Con{Nv.Atom.flag(d), Con{Cd.Atom.loc{n}, as}}, kd, O.Xo(X), O.open.tail(kd, X, n, hn), O.open.n(X, n, hn),
         ({==}, O.open.head(kd, X, n, hn), O.terms.open(as, kd, X, ha))))
 
-# the arguments are a list
-def spine.args(ds: List<&2, Bool>, +sf: List<&2, Bool>, +a: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +kd: List<&2, Cd.Def>, ka: K.Kd(a, kd, C.E1(), K.Sort.list{}), kx: K.Kd(x, kd, C.E1(), K.Sort.term{})) ->
-  K.Kd(Nv.Spine.args(ds, sf, a, sx, x), kd, C.E1(), K.Sort.list{}):
-  match ds:
-    case Nil{}:
-      (K.Sort.term{}, kx, ({==}, {==}, {==}))
-    case Con{_, _}:
-      C.wait.kd(sx, sf, Nv.Code.then(Nv.Spine.next(), x), a, kd, K.Sort.list{}, K.Sort.list{}, (K.Sort.term{}, kx, ({==}, {==}, {==})), ka)
-
-def spine.run(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +a: Cd.Code, +x: Cd.Code, +kd: List<&2, Cd.Def>, ka: K.Kd(a, kd, C.E1(), K.Sort.list{}), kx: K.Kd(x, kd, C.E1(), K.Sort.term{})) ->
-  K.Kd(Nv.Spine.run(ds, k, d, a, x), kd, C.E1(), K.Sort.term{}):
-  match ds:
-    case Nil{}:
-      (K.Sort.term{}, kx, (({==}, {==}, Unit{}), {==}))
-    case Con{+e, +rest}:
-      (K.Sort.list{}, ka, spine.call(Con{d, ds}, Nv.Atom.e(), 1n, k, Nil{}, kd, C.E1(), {==}, {==}, Unit{}))
-
 def call.run(+dead: Bool, p: Nv.Spine, +sf: List<&2, Bool>, +cf: Cd.Code, +af: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +kd: List<&2, Cd.Def>,
   kf: K.Kd(cf, kd, C.E1(), K.Sort.term{}), ka: K.Kd(af, kd, C.E1(), K.Sort.list{}), +kx: K.Kd(x, kd, C.E1(), K.Sort.term{})) -> Ou.OutK(Nv.Call.run.out(dead, p, sf, cf, af, sx, x), kd, C.E1()):
   match p:
     case Nv.Spine.of{+k, +ds, 1n+r}:
       +a = Nv.Spine.args(ds, sf, af, sx, x)
-      +kz = spine.args(ds, sf, af, sx, x, kd, ka, kx)
-      Ou.call.k(Nv.Mask.or(sf, sx), Nv.Spine.run(ds, k, dead, a, x), a, Nv.Spine.of{k, Con{dead, ds}, r}, kd, spine.run(ds, k, dead, a, x, kd, kz, kx), kz)
+      +kz = {\{Nil: (K.Sort.term{}, kx, ({==}, {==}, {==})); \{Con: _ => _ => C.wait.kd(sx, sf, Te.then.next(x), af, kd, K.Sort.list{}, K.Sort.list{}, (K.Sort.term{}, kx, ({==}, {==}, {==})), ka); \{}}} : @ds2: List<&2, Bool> -> K.Kd(Nv.Spine.args(ds2, sf, af, sx, x), kd, C.E1(), K.Sort.list{})}(ds)
+      (({\{Nil: (K.Sort.term{}, kx, (({==}, {==}, Unit{}), {==})); \{Con: e => rest => (K.Sort.list{}, kz, spine.call(Con{dead, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}, kd, C.E1(), {==}, {==}, Unit{})); \{}}} : @ds3: List<&2, Bool> -> K.Kd(Nv.Spine.run(ds3, k, dead, a, x), kd, C.E1(), K.Sort.term{})}(ds)), (({\{Nil: (K.Sort.term{}, kx, (({==}, {==}, Unit{}), {==})); \{Con: e => rest => (K.Sort.list{}, kz, spine.call(Con{dead, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}, kd, C.E1(), {==}, {==}, Unit{})); \{}}} : @ds3: List<&2, Bool> -> K.Kd(Nv.Spine.run(ds3, k, dead, a, x), kd, C.E1(), K.Sort.term{})}(ds)), {==}), kz)
     case Nv.Spine.of{_, _, 0n}:
-      +f = Nv.Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x)
+      +f = Nv.Code.then(Te.app.loc(dead), x)
       Ou.run.k(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, f, cf), kd, C.wait.kd(sx, sf, f, cf, kd, K.Sort.term{}, K.Sort.term{}, (K.Sort.term{}, kx, ({==}, {==}, {==})), kf))
     case Nv.Spine.none{}:
-      +f = Nv.Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x)
+      +f = Nv.Code.then(Te.app.loc(dead), x)
       Ou.run.k(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, f, cf), kd, C.wait.kd(sx, sf, f, cf, kd, K.Sort.term{}, K.Sort.term{}, (K.Sort.term{}, kx, ({==}, {==}, {==})), kf))
 
 def pick.k(raw: Bool, -c: Cd.Code, -r: Cd.Code, -kd: List<&2, Cd.Def>, kc: K.Kd(c, kd, C.E1(), K.Sort.term{}), kr: K.Kd(r, kd, C.E1(), K.Sort.term{})) -> K.Kd(Nv.Code.pick(raw, c, r), kd, C.E1(), K.Sort.term{}):
@@ -114,12 +91,12 @@ def app.k(+me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Call, +dead: Bool, +ps: List
     case Nv.Call.arg{+v, +t}:
       match f:
         case Nv.Out{+s, +c, _, _, _}:
-          (kc, _, _) = hf
-          arg.out(ps, me, Nv.Call.arg.needs(v, s), Nv.Call.arg.code(me, v, dead, s, t, ps, c), kd, arg.code(me, v, dead, s, t, ps, c, kd, kc))
+          (+kc, _, _) = hf
+          arg.out(ps, me, Nv.Call.arg.needs(v, s), Nv.Call.arg.code(me, v, dead, s, t, ps, c), kd, By.maybe(Nat, v, v2 => K.Kd(Nv.Call.arg.code(me, v2, dead, s, t, ps, c), kd, C.E3(), K.Sort.term{}), arg.found(me, Te.Ops.bad(), dead, s, Nil{}, t, ps, c, kd, (C.E3(), {==}, O.ext.refl(C.E3()), {==}, {==}), kc), +i => arg.found(me, Te.entry.rank(s, i), dead, s, Nv.Mask.one(i), t, ps, c, kd, O.tr.entry(Nv.Mask.rank(s, i), kd, Nv.Atom.e(), 3n, Nil{}, C.E3(), C.E3(), {==}, {==}, {==}), kc)))
     case Nv.Call.run{}:
       match f x:
         case Nv.Out{+sf, +cf, _, +af, +p} Nv.Out{+sx, +cx, +rx, _, _}:
           (kf, _, ka) = hf
-          (kc, kr, _) = hx
+          (+kc, kr, _) = hx
           Ou.leaf.k(ps, me, Nv.Call.run.out(dead, p, sf, cf, af, sx, Nv.Code.pick(dead, cx, rx)), kd,
             call.run(dead, p, sf, cf, af, sx, Nv.Code.pick(dead, cx, rx), kd, kf, ka, pick.k(dead, cx, rx, kd, kc, kr)))

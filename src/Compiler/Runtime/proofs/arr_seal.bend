@@ -22,6 +22,7 @@ import ./arr_tree.bend as At
 import ./arr_state.bend as As
 import ./arr_fill.bend as Af
 import ./arr_take.bend as Ak
+import ./arr_alike.bend as Sarr_al
 
 # The new block
 # -------------
@@ -33,7 +34,7 @@ def Head(+t: A.Sh, +n: Nat, +b: Nat) -> List<&2, Am.Put>:
   [Am.Put{b, Nt.Wd.num{2n+b}}, Am.Put{1n+b, Nt.Wd.num{n}}, Am.Put{2n+b, A.Sh.wd(t, b)}]
 
 def head.inside(+t: A.Sh, +n: Nat, +b: Nat, +hi: Nat, +le: Sp.Le(3n+b, hi)) -> Au.Inside(Head(t, n, b), b, hi):
-  ((K.le.refl(b), L.le([b, hi], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (le, {==}))), ((L.le.up(1n, b), L.le([b, hi], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (le, {==}))), ((L.le.up(2n, b), le), Unit{})))
+  ((K.le.refl(b), L.le([b, hi], [L.f.P3()], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (le, {==}))), ((L.le.up(1n, b), L.le([b, hi], [L.f.P3()], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (le, {==}))), ((L.le.up(2n, b), le), Unit{})))
 
 def Fresh(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>) -> Data:
   Sp.And(A.Sh.fine(t), Sp.And(Sp.Le(k, Nt.Flat.depth()), Sp.And({A.Els.len(es) == Nt.Flat.size(k) : Nat}, A.Els.fine(A.Sh.r(t), es))))
@@ -42,20 +43,7 @@ def New(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>) -> A.Blk:
   A.Blk{t, k, es, Nil{}}
 
 def size.head(+t: A.Sh, +n: Nat, +b: Nat) -> Sp.Le(3n+b, Nat.add(Size(t, n), b)):
-  L.le([b, Nat.mul(n, A.Sh.r(t))], [], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==})
-
-def new.ready(+t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +b: Nat, +ws: List<&2, Nt.Wd>, fresh: Fresh(t, k, es), els: A.Els.in(A.Sh.r(t), es, ws, 3n+b)) -> Ak.Ready(New(t, k, es), b, Size(t, Nt.Flat.size(k)), Am.Puts(Head(t, Nt.Flat.size(k), b), ws)):
-  (shf, (deep, (len, fine0))) = fresh
-  +fine = {fine0 : A.Els.fine(A.Sh.r(t), es)}
-  +n = Nt.Flat.size(k)
-  +r = A.Sh.r(t)
-  +tw = A.Sh.wd(t, b)
-  +ws1 = Nt.Flat.sets(ws, b, Nt.Wd.num{2n+b})
-  +ws2 = Nt.Flat.sets(ws1, 1n+b, Nt.Wd.num{n})
-  +hi = Nat.add(Nat.mul(A.Els.len(es), r), 3n+b)
-  (((shf, (deep, len)), (fine, Unit{})), ((Am.is.out([Am.Put{1n+b, Nt.Wd.num{n}}, Am.Put{2n+b, tw}], ws1, b, 1n+b, b, Nt.Wd.num{2n+b}, K.le.refl(b), K.le.refl(1n+b), (Inr{K.le.refl(1n+b)}, (Inr{L.le.up(1n, 1n+b)}, Unit{})), Am.sets.same(ws, b, Nt.Wd.num{2n+b})),
-    (Am.is.out([Am.Put{2n+b, tw}], ws2, 1n+b, 2n+b, 1n+b, Nt.Wd.num{n}, K.le.refl(1n+b), K.le.refl(2n+b), (Inr{K.le.refl(2n+b)}, Unit{}), Am.sets.same(ws1, 1n+b, Nt.Wd.num{n})),
-      (Am.sets.same(ws2, 2n+b, tw), Am.els.out(r, es, Head(t, n, b), ws, 3n+b, hi, 3n+b, K.le.refl(3n+b), K.le.refl(hi), Au.out.above(Head(t, n, b), b, 3n+b, 3n+b, hi, K.le.refl(3n+b), head.inside(t, n, b, 3n+b, K.le.refl(3n+b))), fine, els)))), ({==}, {==})))
+  L.le([b, Nat.mul(n, A.Sh.r(t))], [], L.P{L.C{3n}, L.V{0n}}, L.p.P8(), {==})
 
 # The run
 # -------
@@ -74,33 +62,11 @@ def Seal.found(+fs: List<&2, Nt.Fun>) -> Data:
 def Size.exp(+er: Maybe<&2, Nt.Wd>, +en: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
   Nt.Exp.op.run(Nt.Op.add{}, Nt.Exp.op.run(Nt.Op.mul{}, er, en), Some{Nt.Wd.num{3n}})
 
-def size.exp(+er: Maybe<&2, Nt.Wd>, +en: Maybe<&2, Nt.Wd>, +r: Nat, +n: Nat, +hr: {er == Some{Nt.Wd.num{r}} : Maybe<&2, Nt.Wd>}, +hn: {en == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>}, +fits: {Nt.Nat.fits(A.Block.size(r, n)) == True{} : Bool}) ->
+def size.exp(+er: Maybe<&2, Nt.Wd>, +en: Maybe<&2, Nt.Wd>, +r: Nat, +n: Nat, +hr: {er == Some{Nt.Wd.num{r}} : Maybe<&2, Nt.Wd>}, +hn: {en == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>}, +fits: K.Yes(Nt.Nat.fits(A.Block.size(r, n)))) ->
   {Size.exp(er, en) == Some{Nt.Wd.num{A.Block.size(r, n)}} : Maybe<&2, Nt.Wd>}:
   +x = Nat.mul(n, r)
   Ao.op.at(Nt.Op.add{}, Nt.Exp.op.run(Nt.Op.mul{}, er, en), Some{Nt.Wd.num{3n}}, Nt.Wd.num{x}, Nt.Wd.num{3n}, Some{Nt.Wd.num{A.Block.size(r, n)}},
     Ao.op.at(Nt.Op.mul{}, er, en, Nt.Wd.num{r}, Nt.Wd.num{n}, Some{Nt.Wd.num{x}}, hr, hn, Ao.mul(r, n, Ak.fits.less(x, A.Block.size(r, n), L.le.up(3n, x), fits))), {==}, Ao.add(x, 3n, A.Block.size(r, n), {==}, fits))
-
-def move.exp(t: A.Sh, +b0: Nat, +o: Bool, +b: Nat, h: {Nt.Nat.fits8(b) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.move{}, A.Sh.word(t, b0, o), Nt.Wd.adr{b}) == Some{A.Sh.word(t, b, o)} : Maybe<&2, Nt.Wd>}:
-  match t o:
-    case A.Sh{+k, +r, +d} True{}:
-      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, o}, Nt.Nat.fits8(b), h)
-    case A.Sh{+k, +r, +d} False{}:
-      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, o}, Nt.Nat.fits8(b), h)
-
-def sh.size(t: A.Sh, +b: Nat, +o: Bool, h: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.size{}, Nt.Wd.none{}, A.Sh.word(t, b, o)) == Some{Nt.Wd.num{A.Sh.r(t)}} : Maybe<&2, Nt.Wd>}:
-  match t o:
-    case A.Sh{_, +r, _} True{}:
-      O.fit.yes(Nt.Wd.num{r}, Nt.Nat.fits(r), h)
-    case A.Sh{_, +r, _} False{}:
-      O.fit.yes(Nt.Wd.num{r}, Nt.Nat.fits(r), h)
-
-# the block keeps its shape without the bit u
-def share.exp(t: A.Sh, +b: Nat, +o: Bool, +y: Nt.Wd, h: {Nt.Nat.fits8(b) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.share{}, A.Sh.word(t, b, o), y) == Some{A.Sh.wd(t, b)} : Maybe<&2, Nt.Wd>}:
-  match t o:
-    case A.Sh{+k, +r, +d} True{}:
-      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, False{}}, Nt.Nat.fits8(b), h)
-    case A.Sh{+k, +r, +d} False{}:
-      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, o}, Nt.Nat.fits8(b), h)
 
 def Seal.f1(+f: Nt.Wd, +b: Nat) -> Nt.Wd:
   Ao.Wrote(f, b, Nt.Wd.num{2n+b})
@@ -116,59 +82,11 @@ def Seal.s3(+s: Nt.State, +f: Nt.Wd, +t: A.Sh, +n: Nat, +b: Nat) -> Nt.State:
 
 # a block has one element at least
 def row.le(+k: Nat, +r: Nat) -> Sp.Le(r, Nat.mul(Nt.Flat.size(k), r)):
-  L.le([r, Nat.mul(1n, r), Nat.mul(Nt.Flat.size(k), r)], [L.F{L.V{1n}, L.V{2n}}, L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.V{2n}, (Am.mul.le(1n, Nt.Flat.size(k), r, At.size.some(k)), (K.le.add(r, 0n), {==})))
-
-def seal.goes(s: Nt.State, u: Nt.State, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +b: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Seal.code(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +deep: Sp.Le(k, Nt.Flat.depth()), +hi: Sp.Le(Nat.add(Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)),
-  take: {Ak.Take.run(q, b, Size(t, Nt.Flat.size(k)), Seal.s3(s, f, t, Nt.Flat.size(k), b), fs) == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res}) -> {Seal.run(1n+q, b, Nt.Flat.size(k), t, b0, o, s, fs) == Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k, True{}}, u} : Nt.Res}:
-  match s u:
-    case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1}:
-      +s0 = {s : Nt.State}
-      +u0 = {u : Nt.State}
-      +n = Nt.Flat.size(k)
-      +r = A.Sh.r(t)
-      +end = A.Flat.end(f)
-      +z = Size(t, n)
-      +f1 = Seal.f1(f, b)
-      +f2 = Seal.f2(f, n, b)
-      +f3 = Seal.f3(f, t, n, b)
-      +s1 = Ao.With(s0, f1)
-      +s2 = Ao.With(s1, f2)
-      +wb = {Nt.Wd.adr{b} : Nt.Wd}
-      +wn = {Nt.Wd.num{n} : Nt.Wd}
-      +t0 = A.Sh.word(t, b0, o)
-      +hz = {hi : Sp.Le(Nat.add(3n+Nat.mul(n, r), b), end)}
-      +in2 = {L.le([b, end, Nat.mul(n, r)], [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, (hz, {==})) : Sp.Le(3n+b, end)}
-      +in1 = {K.le.trans(2n+b, 3n+b, end, L.le.up(1n, 2n+b), in2) : Sp.Le(2n+b, end)}
-      +in0 = {K.le.trans(1n+b, 2n+b, end, L.le.up(1n, 1n+b), in1) : Sp.Le(1n+b, end)}
-      +fp = {Ft.below(2n+b, end, c, in1) : {Nt.Nat.fits(2n+b) == True{} : Bool}}
-      +ep = Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{2n})
-      +hp = {Ao.plus(b, 2n, 2n+b, {==}, fp) : {ep == Some{Nt.Wd.adr{2n+b}} : Maybe<&2, Nt.Wd>}}
-      +er = Nt.Op.run(Nt.Op.size{}, Nt.Wd.none{}, t0)
-      +fr = {Ft.below(r, end, c, K.le.trans(r, z, end, L.le([r, Nat.mul(n, r)], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{3n}, L.V{1n}}, (row.le(k, r), {==})), K.le.trans(z, Nat.add(z, b), end, K.le.add(z, b), hi))) : {Nt.Nat.fits(r) == True{} : Bool}}
-      +hr = {sh.size(t, b0, o, fr) : {er == Some{Nt.Wd.num{r}} : Maybe<&2, Nt.Wd>}}
-      +es = {size.exp(er, Some{wn}, r, n, hr, {==}, Ft.below(z, end, c, K.le.trans(z, Nat.add(z, b), end, K.le.add(z, b), hi))) : {Size.exp(er, Some{wn}) == Some{Nt.Wd.num{z}} : Maybe<&2, Nt.Wd>}}
-      D.fun.run(Rt.Fun.array.seal(), q, [wb, wn, t0], s0, fs, Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k, True{}}, u0}, found, {==},
-        (Nt.Wd.num{2n+b}, (s1, (Ao.op.at(Nt.Op.span{}, ep, Some{Nt.Wd.adr{0n}}, Nt.Wd.adr{2n+b}, Nt.Wd.adr{0n}, Some{Nt.Wd.num{2n+b}}, hp, {==}, Ao.num.adr(2n+b, fp)), (Ao.store(s0, f, Some{wb}, b, Nt.Wd.num{2n+b}, hf, {==}, in0),
-          (wn, (s2, ({==}, (Ao.store(s1, f1, Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{1n}), 1n+b, wn, Ao.flat.with(s0, f1), Ao.plus(b, 1n, 1n+b, {==}, Ft.below(1n+b, end, c, in0)), in1),
-            (A.Sh.wd(t, b), (Ao.With(s2, f3), (Ao.op.at(Nt.Op.share{}, Nt.Exp.op.run(Nt.Op.move{}, Some{t0}, Some{wb}), Some{Nt.Wd.none{}}, A.Sh.word(t, b, o), Nt.Wd.none{}, Some{A.Sh.wd(t, b)}, Ao.op.at(Nt.Op.move{}, Some{t0}, Some{wb}, t0, wb, Some{A.Sh.word(t, b, o)}, {==}, {==}, move.exp(t, b0, o, b, Ft.eight(b, end, c, in0))), {==}, share.exp(t, b, o, Nt.Wd.none{}, Ft.eight(b, end, c, in0))), (Ao.store(s2, f2, ep, 2n+b, A.Sh.wd(t, b), Ao.flat.with(s1, f2), hp, in2),
-              ([wb, Nt.Wd.num{z}], (Nt.Wd.num{0n}, (u0, (Ao.cons(Some{wb}, wb, Nt.Wds.cons(Size.exp(er, Some{wn}), Some{Nil{}}), [Nt.Wd.num{z}], {==}, Ao.cons(Size.exp(er, Some{wn}), Nt.Wd.num{z}, Some{Nil{}}, Nil{}, es, {==})), (take,
-                (Nt.Wd.arr{2n+b, 0n, k, True{}}, (Ao.op.at(Nt.Op.arr{}, ep, Some{wn}, Nt.Wd.adr{2n+b}, wn, Some{Nt.Wd.arr{2n+b, 0n, k, True{}}}, hp, {==}, An.whole(2n+b, k, deep, Ft.eight(2n+b, end, c, in2))), {==}))))))))))))))))))))
-
-def s3.moves(+s: Nt.State, +f: Nt.Wd, +t: A.Sh, +n: Nat, +b: Nat) -> As.Moves(s, Seal.s3(s, f, t, n, b)):
-  +s1 = Ao.With(s, Seal.f1(f, b))
-  Ak.step.moves(s, Ao.With(s1, Seal.f2(f, n, b)), Seal.f3(f, t, n, b), Ak.step.moves(s, s1, Seal.f2(f, n, b), As.moves.with(s, Seal.f1(f, b))))
-
-def s3.flat(+s: Nt.State, +f: Nt.Wd, +t: A.Sh, +n: Nat, +b: Nat) -> {Nt.State.flat(Seal.s3(s, f, t, n, b)) == Ak.Wrote(f, Head(t, n, b)) : Nt.Wd}:
-  Ao.flat.with(Ao.With(Ao.With(s, Seal.f1(f, b)), Seal.f2(f, n, b)), Seal.f3(f, t, n, b))
+  L.le([r, Nat.mul(1n, r), Nat.mul(Nt.Flat.size(k), r)], [L.F{L.V{1n}, L.V{2n}}, L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.V{2n}, (L.le.mul(1n, Nt.Flat.size(k), r, At.size.some(k)), (K.le.add(r, 0n), {==})))
 
 # the run r gives the block x at b
 def Done(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +b: Nat, +x: A.Blk) -> Data:
   Hp.Ex(Nt.State, u => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k, True{}}, u} : Nt.Res}, Sp.And(As.Moves(s, u), Ak.Put.in(ds, max, Nt.State.flat(u), b, x))))
-
-def seal.of(+q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Seal.code(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +deep: Sp.Le(k, Nt.Flat.depth()), +hi: Sp.Le(Nat.add(Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)),
-  h: Ak.Taken(ds, max, Seal.s3(s, f, t, Nt.Flat.size(k), b), Ak.Take.run(q, b, Size(t, Nt.Flat.size(k)), Seal.s3(s, f, t, Nt.Flat.size(k), b), fs), b, New(t, k, es))) -> Done(ds, max, s, Seal.run(1n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, b, New(t, k, es)):
-  (+u, (e, (mv, more))) = h
-  (u, (seal.goes(s, u, q, t, b0, o, k, b, f, fs, found, hf, c, deep, hi, e), (As.moves.trans(s, Seal.s3(s, f, t, Nt.Flat.size(k), b), u, s3.moves(s, f, t, Nt.Flat.size(k), b), mv), more)))
 
 # LAW: Rt.array.seal makes a block of the elements that the loops put in a free place
 def seal.is(+q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, found: Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
@@ -176,8 +94,10 @@ def seal.is(+q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row(
   Done(ds, max, s, Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, b, New(t, k, es)):
   (code, take) = found
   (_, (+deep, _)) = fresh
+  +t6: Nt.Wd = Nt.Wd.num{2n+b}
+  +t5 = Seal.s3(s, f, t, Nt.Flat.size(k), b)
+  +t4: Nt.Wd = Nt.Wd.arr{2n+b, 0n, k, True{}}
   +n = Nt.Flat.size(k)
   +z = Size(t, n)
   +s3 = Seal.s3(s, f, t, n, b)
-  seal.of(1n+q, t, b0, o, k, es, ds, max, s, f, b, fs, code, hf, c, deep, hi, Ak.take.run(q, New(t, k, es), b, z, Head(t, n, b), ds, max, s3, f, fs, take, s3.flat(s, f, t, n, b), c, +a => +zs => Unit{}, flat, place,
-    head.inside(t, n, b, Nat.add(z, b), size.head(t, n, b)), new.ready(t, k, es, b, Nt.Flat.ws(f), fresh, els), hi))
+  {\{Tuple: +u => \{Tuple: e => \{Tuple: mv => more => (u, ({\{Nt.State: m => gs => pages => max2 => oks => \{Nt.State: m1 => gs1 => pages1 => max1 => oks1 => hf2 => take2 => (+s0 = {Nt.State{m, gs, pages, max2, oks} : Nt.State}; +u0 = {Nt.State{m1, gs1, pages1, max1, oks1} : Nt.State}; +n3 = Nt.Flat.size(k); +r4 = A.Sh.r(t); +end = A.Flat.end(f); +z2 = Size(t, n3); +t7 = K.le.trans(z2, Nat.add(z2, b), end, K.le.add(z2, b), hi); +f1 = Seal.f1(f, b); +f2 = Seal.f2(f, n3, b); +f3 = Seal.f3(f, t, n3, b); +s1 = Ao.With(s0, f1); +s2 = Ao.With(s1, f2); +wb = {Nt.Wd.adr{b} : Nt.Wd}; +wn = {Nt.Wd.num{n3} : Nt.Wd}; +t0 = A.Sh.word(t, b0, o); +hz = {hi : Sp.Le(Nat.add(3n+Nat.mul(n3, r4), b), end)}; +in2 = {L.le([b, end, Nat.mul(n3, r4)], [L.f.P11()], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, (hz, {==})) : Sp.Le(3n+b, end)}; +in1 = {K.le.trans(2n+b, 3n+b, end, L.le.up(1n, 2n+b), in2) : Sp.Le(2n+b, end)}; +in0 = {L.trans.up2(b, end, in1) : Sp.Le(1n+b, end)}; +t8 = Ft.eight(b, end, c, in0); +fp = {Ft.below(2n+b, end, c, in1) : K.Yes(Nt.Nat.fits(2n+b))}; +ep = Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{2n}); +hp = {Ao.plus(b, 2n, 2n+b, {==}, fp) : {ep == Some{Nt.Wd.adr{2n+b}} : Maybe<&2, Nt.Wd>}}; +er = Nt.Op.run(Nt.Op.size{}, Nt.Wd.none{}, t0); -t9 = Size.exp(er, Some{wn}); +fr = {Ft.below(r4, end, c, K.le.trans(r4, z2, end, L.le([r4, Nat.mul(n3, r4)], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{3n}, L.V{1n}}, (row.le(k, r4), {==})), t7)) : K.Yes(Nt.Nat.fits(r4))}; +hr = {Sarr_al.sh.size(t, b0, o, fr) : {er == Some{Nt.Wd.num{r4}} : Maybe<&2, Nt.Wd>}}; +es2 = {size.exp(er, Some{wn}, r4, n3, hr, {==}, Ft.below(z2, end, c, t7)) : {t9 == Some{Nt.Wd.num{z2}} : Maybe<&2, Nt.Wd>}}; D.fun.run(Rt.Fun.array.seal(), 1n+q, [wb, wn, t0], s0, fs, Nt.Res.ret{t4, u0}, code, {==}, (t6, (s1, (Ao.op.at(Nt.Op.span{}, ep, Some{Nt.Wd.adr{0n}}, Nt.Wd.adr{2n+b}, Nt.Wd.adr{0n}, Some{t6}, hp, {==}, Ao.num.adr(2n+b, fp)), (Ao.store(s0, f, Some{wb}, b, t6, hf2, {==}, in0), (wn, (s2, ({==}, (Ao.store(s1, f1, Nt.Op.run(Nt.Op.plus{}, wb, Nt.Wd.num{1n}), 1n+b, wn, Ao.flat.with(s0, f1), Ao.plus(b, 1n, 1n+b, {==}, Ft.below(1n+b, end, c, in0)), in1), (A.Sh.wd(t, b), (Ao.With(s2, f3), (Ao.op.at(Nt.Op.share{}, Nt.Exp.op.run(Nt.Op.move{}, Some{t0}, Some{wb}), Some{Nt.Wd.none{}}, A.Sh.word(t, b, o), Nt.Wd.none{}, Some{A.Sh.wd(t, b)}, Ao.op.at(Nt.Op.move{}, Some{t0}, Some{wb}, t0, wb, Some{A.Sh.word(t, b, o)}, {==}, {==}, {\{A.Sh: +k2 => +r2 => +d => \{True: O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k2, r2}, d, b, True{}}, Nt.Nat.fits8(b), t8); \{False: O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k2, r2}, d, b, False{}}, Nt.Nat.fits8(b), t8); \{}}}; \{}} : @t2: A.Sh -> @+o2: Bool -> {Nt.Op.run(Nt.Op.move{}, A.Sh.word(t2, b0, o2), Nt.Wd.adr{b}) == Some{A.Sh.word(t2, b, o2)} : Maybe<&2, Nt.Wd>}}(t, o)), {==}, {\{A.Sh: +k3 => +r3 => +d2 => (+t1 = O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k3, r3}, d2, b, False{}}, Nt.Nat.fits8(b), t8); \{True: t1; \{False: t1; \{}}}); \{}} : @t3: A.Sh -> @+o3: Bool -> {Nt.Op.run(Nt.Op.share{}, A.Sh.word(t3, b, o3), Nt.Wd.none{}) == Some{A.Sh.wd(t3, b)} : Maybe<&2, Nt.Wd>}}(t, o)), (Ao.store(s2, f2, ep, 2n+b, A.Sh.wd(t, b), Ao.flat.with(s1, f2), hp, in2), ([wb, Nt.Wd.num{z2}], (Nt.Wd.num{0n}, (u0, (Ao.cons(Some{wb}, wb, Nt.Wds.cons(t9, Some{Nil{}}), [Nt.Wd.num{z2}], {==}, Ao.cons(t9, Nt.Wd.num{z2}, Some{Nil{}}, Nil{}, es2, {==})), (take2, (t4, (Ao.op.at(Nt.Op.arr{}, ep, Some{wn}, Nt.Wd.adr{2n+b}, wn, Some{t4}, hp, {==}, An.whole(2n+b, k, deep, Ft.eight(2n+b, end, c, in2))), {==}))))))))))))))))))))); \{}}; \{}} : @s32: Nt.State -> @u2: Nt.State -> @+hf2: {Nt.State.flat(s32) == f : Nt.Wd} -> @take2: {Ak.Take.run(1n+q, b, Size(t, Nt.Flat.size(k)), Seal.s3(s32, f, t, Nt.Flat.size(k), b), fs) == Nt.Res.ret{Nt.Wd.num{0n}, u2} : Nt.Res} -> {Seal.run(1n+(1n+q), b, Nt.Flat.size(k), t, b0, o, s32, fs) == Nt.Res.ret{t4, u2} : Nt.Res}}(s, u, hf, e), (As.moves.trans(s, t5, u, (+s12 = Ao.With(s, Seal.f1(f, b)); Ak.step.moves(s, Ao.With(s12, Seal.f2(f, Nt.Flat.size(k), b)), Seal.f3(f, t, Nt.Flat.size(k), b), Ak.step.moves(s, s12, Seal.f2(f, Nt.Flat.size(k), b), As.moves.with(s, Seal.f1(f, b))))), mv), more))); \{}}; \{}}; \{}} : @h2: Ak.Taken(ds, max, t5, Ak.Take.run(1n+q, b, Size(t, Nt.Flat.size(k)), t5, fs), b, New(t, k, es)) -> Done(ds, max, s, Seal.run(1n+(1n+q), b, Nt.Flat.size(k), t, b0, o, s, fs), k, b, New(t, k, es))}(Ak.take.run(q, New(t, k, es), b, z, Head(t, n, b), ds, max, s3, f, fs, take, Ao.flat.with(Ao.With(Ao.With(s, Seal.f1(f, b)), Seal.f2(f, n, b)), Seal.f3(f, t, n, b)), c, a => zs => Unit{}, flat, place, head.inside(t, n, b, Nat.add(z, b), size.head(t, n, b)), {\{Tuple: shf => \{Tuple: deep2 => \{Tuple: len => fine0 => (+fine = {fine0 : A.Els.fine(A.Sh.r(t), es)}; +n2 = Nt.Flat.size(k); +r = A.Sh.r(t); +tw = A.Sh.wd(t, b); +ws1 = Nt.Flat.sets(Nt.Flat.ws(f), b, t6); +ws2 = Nt.Flat.sets(ws1, 1n+b, Nt.Wd.num{n2}); +hi2 = Nat.add(Nat.mul(A.Els.len(es), r), 3n+b); (((shf, (deep2, len)), (fine, Unit{})), ((Am.is.out([Am.Put{1n+b, Nt.Wd.num{n2}}, Am.Put{2n+b, tw}], ws1, b, 1n+b, b, t6, K.le.refl(b), K.le.refl(1n+b), (Inr{K.le.refl(1n+b)}, (Inr{L.le.up(1n, 1n+b)}, Unit{})), Am.sets.same(Nt.Flat.ws(f), b, t6)), (Am.is.out([Am.Put{2n+b, tw}], ws2, 1n+b, 2n+b, 1n+b, Nt.Wd.num{n2}, K.le.refl(1n+b), K.le.refl(2n+b), (Inr{K.le.refl(2n+b)}, Unit{}), Am.sets.same(ws1, 1n+b, Nt.Wd.num{n2})), (Am.sets.same(ws2, 2n+b, tw), Am.els.out(r, es, Head(t, n2, b), Nt.Flat.ws(f), 3n+b, hi2, 3n+b, K.le.refl(3n+b), K.le.refl(hi2), Au.out.above(Head(t, n2, b), b, 3n+b, 3n+b, hi2, K.le.refl(3n+b), head.inside(t, n2, b, 3n+b, K.le.refl(3n+b))), fine, els)))), ({==}, {==})))); \{}}; \{}}; \{}} : @fresh2: Fresh(t, k, es) -> Ak.Ready(New(t, k, es), b, Size(t, Nt.Flat.size(k)), Am.Puts(Head(t, Nt.Flat.size(k), b), Nt.Flat.ws(f)))}(fresh), hi))

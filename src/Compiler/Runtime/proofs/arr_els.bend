@@ -21,7 +21,8 @@ def len.set(es: List<&2, A.Row()>, j: Nat, +e: A.Row()) -> {A.Els.len(A.Els.set(
     case Con{_, _} 0n:
       {==}
     case Con{_, +rest} 1n+(+p):
-      Equal.cong(Nat, Nat, x => 1n+x, A.Els.len(A.Els.set(rest, p, e)), A.Els.len(rest), len.set(rest, p, e))
+      %len.set(rest, p, e) : {1n+A.Els.len(A.Els.set(rest, p, e)) == 1n+_ : Nat}
+      {==}
 
 def get.same(es: List<&2, A.Row()>, j: Nat, +e: A.Row(), -x: A.Row(), h: {A.Els.get(es, j) == Some{x} : Maybe<&2, A.Row()>}) -> {A.Els.get(A.Els.set(es, j, e), j) == Some{e} : Maybe<&2, A.Row()>}:
   match es j:
@@ -32,7 +33,7 @@ def get.same(es: List<&2, A.Row()>, j: Nat, +e: A.Row(), -x: A.Row(), h: {A.Els.
     case Con{_, rest} 1n+p:
       get.same(rest, p, e, x, h)
 
-def get.other(es: List<&2, A.Row()>, j: Nat, i: Nat, +e: A.Row(), h: {Nat.is_eq(j, i) == False{} : Bool}) -> {A.Els.get(A.Els.set(es, j, e), i) == A.Els.get(es, i) : Maybe<&2, A.Row()>}:
+def get.other(es: List<&2, A.Row()>, j: Nat, i: Nat, +e: A.Row(), h: K.No(Nat.is_eq(j, i))) -> {A.Els.get(A.Els.set(es, j, e), i) == A.Els.get(es, i) : Maybe<&2, A.Row()>}:
   match es j i:
     case Nil{} _ _:
       {==}
@@ -52,7 +53,8 @@ def set.back(es: List<&2, A.Row()>, j: Nat, +e: A.Row(), +x: A.Row(), h: {A.Els.
     case Con{+y, +rest} 0n:
       Equal.cong(A.Row(), List<&2, A.Row()>, z => Con{z, rest}, x, y, Equal.sym(A.Row(), y, x, K.some.inj(A.Row(), y, x, h)))
     case Con{+y, +rest} 1n+(+p):
-      Equal.cong(List<&2, A.Row()>, List<&2, A.Row()>, z => Con{y, z}, A.Els.set(A.Els.set(rest, p, e), p, x), rest, set.back(rest, p, e, x, h))
+      %set.back(rest, p, e, x, h) : {Con{y, A.Els.set(A.Els.set(rest, p, e), p, x)} == Con{y, _} : List<&2, A.Row()>}
+      {==}
 
 # there is an element
 def get.some(es: List<&2, A.Row()>, j: Nat, h: Sp.Le(1n+j, A.Els.len(es))) -> Hp.Ex(A.Row(), x => {A.Els.get(es, j) == Some{x} : Maybe<&2, A.Row()>}):
@@ -87,15 +89,15 @@ def els.at(+r: Nat, es: List<&2, A.Row()>, +ws: List<&2, Nt.Wd>, +a: Nat, j: Nat
 # Versions
 # --------
 
-def pick.yes(-b: Bool, +es: List<&2, A.Row()>, +rest: Maybe<&2, List<&2, A.Row()>>, +ea: List<&2, A.Row()>, h: {b == True{} : Bool}, g: {A.Pick(b, es, rest) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {es == ea : List<&2, A.Row()>}:
+def pick.yes(-b: Bool, +es: List<&2, A.Row()>, +rest: Maybe<&2, List<&2, A.Row()>>, +ea: List<&2, A.Row()>, h: K.Yes(b), g: {A.Pick(b, es, rest) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {es == ea : List<&2, A.Row()>}:
   K.some.inj(List<&2, A.Row()>, es, ea, (%h : {A.Pick(_, es, rest) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}; g))
 
-def pick.no(-b: Bool, +es: List<&2, A.Row()>, +rest: Maybe<&2, List<&2, A.Row()>>, +ea: List<&2, A.Row()>, h: {b == False{} : Bool}, g: {A.Pick(b, es, rest) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {rest == Some{ea} : Maybe<&2, List<&2, A.Row()>>}:
+def pick.no(-b: Bool, +es: List<&2, A.Row()>, +rest: Maybe<&2, List<&2, A.Row()>>, +ea: List<&2, A.Row()>, h: K.No(b), g: {A.Pick(b, es, rest) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {rest == Some{ea} : Maybe<&2, List<&2, A.Row()>>}:
   (%h : {A.Pick(_, es, rest) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}; g)
 
 # a test and its result
 def Known(+b: Bool) -> Data:
-  Sp.Alt({b == True{} : Bool}, {b == False{} : Bool})
+  Sp.Alt(K.Yes(b), K.No(b))
 
 def known(b: Bool) -> Known(b):
   match b:
@@ -123,38 +125,13 @@ def vers.next(+u: A.Old, +rest: List<&2, A.Old>, +es: List<&2, A.Row()>, +p: Nat
     case Inr{+e}:
       Inr{pick.no(Nat.is_eq(A.Old.adr(u), a), es, A.Vers.at(rest, A.Els.undo(es, u), p, a), ea, e, h)}
 
-# an address that no version has is not that of a version
-def vers.fresh.go(+u: A.Old, +rest: List<&2, A.Old>, +es: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, +q: Nat, ne: {Nat.is_eq(q, A.Old.adr(u)) == False{} : Bool}, n: Vers.next(u, rest, es, p, a, ea),
-  ih: {A.Vers.at(rest, A.Els.undo(es, u), p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>} -> {Nat.is_eq(q, a) == False{} : Bool}) -> {Nat.is_eq(q, a) == False{} : Bool}:
-  match n:
-    case Inl{Tuple{e, _}}:
-      %e : {Nat.is_eq(q, _) == False{} : Bool}
-      ne
-    case Inr{h}:
-      ih(h)
-
-def vers.fresh(us: List<&2, A.Old>, +es: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, +q: Nat, f: A.Olds.fresh(q, us, p), +h: {A.Vers.at(us, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {Nat.is_eq(q, a) == False{} : Bool}:
+def vers.fresh(us: List<&2, A.Old>, +es: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, +q: Nat, f: A.Olds.fresh(q, us, p), +h: {A.Vers.at(us, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> K.No(Nat.is_eq(q, a)):
   match us f:
     case Nil{} ne:
-      %K.p2.fst({p == a : Nat}, {es == ea : List<&2, A.Row()>}, vers.first(p, a, es, ea, h, known(Nat.is_eq(p, a)))) : {Nat.is_eq(q, _) == False{} : Bool}
+      %K.p2.fst({p == a : Nat}, {es == ea : List<&2, A.Row()>}, vers.first(p, a, es, ea, h, known(Nat.is_eq(p, a)))) : K.No(Nat.is_eq(q, _))
       ne
     case Con{+u, +rest} Tuple{ne, +more}:
-      vers.fresh.go(u, rest, es, p, a, ea, q, ne, vers.next(u, rest, es, p, a, ea, h, known(Nat.is_eq(A.Old.adr(u), a))), g => vers.fresh(rest, A.Els.undo(es, u), p, a, ea, q, more, g))
-
-# all versions have as many elements, and only scalars
-def len.undo(+es: List<&2, A.Row()>, u: A.Old) -> {A.Els.len(A.Els.undo(es, u)) == A.Els.len(es) : Nat}:
-  match u:
-    case A.Old{_, +j, +w}:
-      len.set(es, j, w)
-
-def vers.len.go(+u: A.Old, +rest: List<&2, A.Old>, +es: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, n: Vers.next(u, rest, es, p, a, ea),
-  ih: {A.Vers.at(rest, A.Els.undo(es, u), p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>} -> {A.Els.len(ea) == A.Els.len(A.Els.undo(es, u)) : Nat}) -> {A.Els.len(ea) == A.Els.len(es) : Nat}:
-  match n:
-    case Inl{Tuple{_, e}}:
-      %e : {A.Els.len(_) == A.Els.len(es) : Nat}
-      {==}
-    case Inr{h}:
-      Equal.trans(Nat, A.Els.len(ea), A.Els.len(A.Els.undo(es, u)), A.Els.len(es), ih(h), len.undo(es, u))
+      {\{Inl: \{Tuple: e => _ => (%e : K.No(Nat.is_eq(q, _)); ne); \{}}; \{Inr: h2 => vers.fresh(rest, A.Els.undo(es, u), p, a, ea, q, more, h2); \{}}} : @n2: Vers.next(u, rest, es, p, a, ea) -> K.No(Nat.is_eq(q, a))}(vers.next(u, rest, es, p, a, ea, h, known(Nat.is_eq(A.Old.adr(u), a))))
 
 def vers.len(us: List<&2, A.Old>, +es: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, +h: {A.Vers.at(us, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {A.Els.len(ea) == A.Els.len(es) : Nat}:
   match us:
@@ -162,7 +139,7 @@ def vers.len(us: List<&2, A.Old>, +es: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea:
       %K.p2.snd({p == a : Nat}, {es == ea : List<&2, A.Row()>}, vers.first(p, a, es, ea, h, known(Nat.is_eq(p, a)))) : {A.Els.len(_) == A.Els.len(es) : Nat}
       {==}
     case Con{+u, +rest}:
-      vers.len.go(u, rest, es, p, a, ea, vers.next(u, rest, es, p, a, ea, h, known(Nat.is_eq(A.Old.adr(u), a))), g => vers.len(rest, A.Els.undo(es, u), p, a, ea, g))
+      {\{Inl: \{Tuple: _ => e => (%e : {A.Els.len(_) == A.Els.len(es) : Nat}; {==}); \{}}; \{Inr: h2 => Equal.trans(Nat, A.Els.len(ea), A.Els.len(A.Els.undo(es, u)), A.Els.len(es), vers.len(rest, A.Els.undo(es, u), p, a, ea, h2), {\{A.Old: _ => j => w => len.set(es, j, w); \{}} : @u2: A.Old -> {A.Els.len(A.Els.undo(es, u2)) == A.Els.len(es) : Nat}}(u)); \{}}} : @n2: Vers.next(u, rest, es, p, a, ea) -> {A.Els.len(ea) == A.Els.len(es) : Nat}}(vers.next(u, rest, es, p, a, ea, h, known(Nat.is_eq(A.Old.adr(u), a))))
 
 def fine.set(+r: Nat, es: List<&2, A.Row()>, j: Nat, +w: A.Row(), +sc: A.Row.is(r, w), h: A.Els.fine(r, es)) -> A.Els.fine(r, A.Els.set(es, j, w)):
   match es j h:
@@ -183,15 +160,6 @@ def fine.get(+r: Nat, es: List<&2, A.Row()>, j: Nat, +w: A.Row(), h: A.Els.fine(
     case Con{_, rest} 1n+p Tuple{_, more}:
       fine.get(r, rest, p, w, more, g)
 
-def vers.fine.go(+r: Nat, +u: A.Old, +rest: List<&2, A.Old>, +es: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, n: Vers.next(u, rest, es, p, a, ea), f: A.Els.fine(r, es),
-  ih: {A.Vers.at(rest, A.Els.undo(es, u), p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>} -> A.Els.fine(r, ea)) -> A.Els.fine(r, ea):
-  match n:
-    case Inl{Tuple{_, e}}:
-      %e : A.Els.fine(r, _)
-      f
-    case Inr{h}:
-      ih(h)
-
 def vers.fine(+r: Nat, us: List<&2, A.Old>, +es: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, +f: A.Els.fine(r, es), g: A.Olds.fine(r, us), +h: {A.Vers.at(us, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> A.Els.fine(r, ea):
   match us g:
     case Nil{} _:
@@ -199,4 +167,4 @@ def vers.fine(+r: Nat, us: List<&2, A.Old>, +es: List<&2, A.Row()>, +p: Nat, +a:
       f
     case Con{A.Old{+q, +j, +w}, +rest} Tuple{+sc, +g2}:
       +u = {A.Old{q, j, w} : A.Old}
-      vers.fine.go(r, u, rest, es, p, a, ea, vers.next(u, rest, es, p, a, ea, h, known(Nat.is_eq(q, a))), f, g => vers.fine(r, rest, A.Els.set(es, j, w), p, a, ea, fine.set(r, es, j, w, sc, f), g2, g))
+      {\{Inl: \{Tuple: _ => e => (%e : A.Els.fine(r, _); f); \{}}; \{Inr: h2 => vers.fine(r, rest, A.Els.set(es, j, w), p, a, ea, fine.set(r, es, j, w, sc, f), g2, h2); \{}}} : @n2: Vers.next(u, rest, es, p, a, ea) -> A.Els.fine(r, ea)}(vers.next(u, rest, es, p, a, ea, h, known(Nat.is_eq(q, a))))

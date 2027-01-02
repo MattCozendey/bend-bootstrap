@@ -2,6 +2,7 @@
 # =============================================================
 
 import Base
+import ./sim_run.bend as Sr
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -26,6 +27,7 @@ import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
 import ./rt_kit.bend as Rk
 import ./rt_norm.bend as Rn
+import ./sim_env.bend as Ssim_en
 
 def Here.hp(h: Ss.Here) -> Nat:
   match h:
@@ -57,7 +59,7 @@ def hop.holds(h: Ss.Here, +z: Gc.Tree, +w: Nt.Wd, holds: Ss.Here.holds(h, z, w))
 def Next.wd(+h: Ss.Here) -> Nt.Wd:
   Nt.Wd.adr{8n+Here.hp(h)}
 
-def hp.fits(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 8n)) -> {Nt.Nat.fits(8n+Here.hp(h)) == True{} : Bool}:
+def hp.fits(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 8n)) -> K.Yes(Nt.Nat.fits(8n+Here.hp(h))):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
       +live0 = {Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live) : Hp.Live(y, q, max, r, g, new, old)}
@@ -66,10 +68,10 @@ def hp.fits(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, +live: Ss.Here.live(x, 
       Ft.below(8n+Gc.Regs.hp(r), end, En.cap.of(g, end, Gr.live.engine(y, q, max, r, g, new, old, live0), Gr.live.pages(y, q, max, r, g, new, old, live0)),
         K.le.trans(8n+Gc.Regs.hp(r), Hp.Regs.most(y, r), end, Sh.cell.most(y, r, 8n, room), top))
 
-def next.of(h: Ss.Here, +ls: List<&2, Nt.Wd>, f: {Nt.Nat.fits(8n+Here.hp(h)) == True{} : Bool}) -> Aw.Next.is(Ss.Here.state(h), ls, Next.wd(h)):
+def next.of(h: Ss.Here, +ls: List<&2, Nt.Wd>, f: K.Yes(Nt.Nat.fits(8n+Here.hp(h)))) -> Aw.Next.is(Ss.Here.state(h), ls, Next.wd(h)):
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      Rk.exp.op(h, Nt.Op.plus{}, Rt.Reg(Nt.Reg.hp()), Rt.N(8n), ls, Nt.Wd.adr{Gc.Regs.hp(r)}, Nt.Wd.num{8n}, Some{Nt.Wd.adr{8n+Gc.Regs.hp(r)}}, Rn.reg.hp(m, r, g, ls), Rk.exp.imm(h, Nt.Wd.num{8n}, ls), O.plus(Gc.Regs.hp(r), 8n, f))
+      Rk.exp.op(h, Nt.Op.plus{}, Rt.Reg(Nt.Reg.hp()), Rt.N(8n), ls, Nt.Wd.adr{Gc.Regs.hp(r)}, Nt.Wd.num{8n}, Some{Nt.Wd.adr{8n+Gc.Regs.hp(r)}}, Rn.reg.hp(m, r, g, ls), Ssim_en.exp.imm(h, Nt.Wd.num{8n}, ls), O.plus(Gc.Regs.hp(r), 8n, f))
 
 def set.of(h: Ss.Here) -> {Nt.State.set(Ss.Here.state(h), Nt.Reg.hp(), Next.wd(h)) == Ss.Here.state(Hop(h)) : Nt.State}:
   match h:

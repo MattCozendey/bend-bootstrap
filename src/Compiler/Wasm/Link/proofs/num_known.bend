@@ -20,6 +20,8 @@ import ./num_state.bend as St
 import ./num_cells.bend as C
 import ./num_made.bend as Mk
 import ./num_new.bend as Nw
+import ../../../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
 
 def Homes() -> Data:
   List<&2, Nb.Part>
@@ -38,7 +40,7 @@ def Slots.known(ss: List<&2, Nb.Slot>, -ps: List<&2, Nb.Part>) -> Data:
     case Con{Nb.Slot.empty{}, rest}:
       Slots.known(rest, ps)
     case Con{Nb.Slot.fn{h, u, b}, rest}:
-      K.P2(Sigma<&2, &2, Ob.Obj, o => K.P2({Nb.Parts.find(ps, h) == Some{o} : Maybe<&2, Ob.Obj>}, {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>})>, Slots.known(rest, ps))
+      K.P2(Sigma<&2, &2, Ob.Obj, o => K.P2({Nb.Parts.find(ps, h) == Some{o} : Maybe<&2, Ob.Obj>}, {Te.get.of2(o, u) == Some{b} : Maybe<&2, Ob.Body>})>, Slots.known(rest, ps))
 
 # f is the function of its number in the object that ps has for its home
 def Known(-ps: Homes(), +f: Lk.Func) -> Data:
@@ -117,7 +119,8 @@ def past.con(n: Nat, +b: Ob.Body, +r: List<&2, Ob.Body>) -> {Past(Con{b, r}, 1n+
     case 0n:
       {==}
     case 1n++m:
-      Equal.cong(List<&2, Ob.Body>, List<&2, Ob.Body>, l => Tail(l), Past(Con{b, r}, 1n+m), Past(r, m), past.con(m, b, r))
+      %past.con(m, b, r) : {Tail(Past(Con{b, r}, 1n+m)) == Tail(_) : List<&2, Ob.Body>}
+      {==}
 
 def First(bs: List<&2, Ob.Body>) -> Maybe<&2, Ob.Body>:
   match bs:
@@ -143,66 +146,41 @@ def own.all(bs: List<&2, Ob.Body>, +n: Nat, +rt: Ob.Obj, +ps: Homes(), +e: {Past
     case Nil{}:
       Unit{}
     case Con{+b, +rest}:
-      ((rt, ({==}, Equal.trans(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Lk.Obj.bodies(rt), n), First(Past(Lk.Obj.bodies(rt), n)), Some{b}, past.get(Lk.Obj.bodies(rt), n),
-        Equal.cong(List<&2, Ob.Body>, Maybe<&2, Ob.Body>, l => First(l), Past(Lk.Obj.bodies(rt), n), bs, e)))),
-        own.all(rest, 1n+n, rt, ps, Equal.cong(List<&2, Ob.Body>, List<&2, Ob.Body>, l => Tail(l), Past(Lk.Obj.bodies(rt), n), bs, e)))
-
-def runtime.all(+rt: Ob.Obj, +ps: Homes()) -> C.Slots.All(Lk.Runtime.slots(rt), f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)):
-  slots.all(Lk.Home.funcs(Nt.Home.rt{}, rt, Nil{}), Lk.Slots.free(Lk.Runtime.free(Lk.Obj.count(rt)), Nil{}), f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f),
-    (%Equal.sym(Fns(), Lk.Home.funcs(Nt.Home.rt{}, rt, Nil{}), F.Fns.of(Lk.Obj.bodies(rt), Nt.Home.rt{}, 0n, Nil{}), F.home.funcs(Nt.Home.rt{}, rt, Nil{})) : S.All(Lk.Func, _, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f));
-     own.all(Lk.Obj.bodies(rt), 0n, rt, ps, {==})),
-    free.all(Lk.Runtime.free(Lk.Obj.count(rt)), Nil{}, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f), Unit{}))
+      ((rt, ({==}, (%e : {Te.get.of2(rt, n) == First(_) : Maybe<&2, Ob.Body>}; past.get(Lk.Obj.bodies(rt), n)))),
+        own.all(rest, 1n+n, rt, ps, (%e : {Tail(Past(Lk.Obj.bodies(rt), n)) == Tail(_) : List<&2, Ob.Body>}; {==})))
 
 # The homes
 # ---------
 
 def some.no(-G: Type, -A: Data, -x: A, e: {None{} == Some{x} : Maybe<&2, A>}) -> G:
-  K.ff(G, Equal.cong(Maybe<&2, A>, Bool, m => Maybe.is_some(&2, A, m), None{}, Some{x}, e))
-
-def func.or(m: Maybe<&2, Lk.Func>, f: Lk.Func) -> Lk.Func:
-  match m:
-    case Some{g}:
-      g
-    case None{}:
-      f
+  K.ff(G, (%e : {Maybe.is_some(&2, A, None{}) == Maybe.is_some(&2, A, _) : Bool}; {==}))
 
 # b: what the object of a home has at the number u
 def its.get(m: Maybe<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +f: Lk.Func, e: {E.Its(h, u, m) == Some{f} : E.One()}) -> {m == Some{F.B(f)} : Maybe<&2, Ob.Body>}:
   match m:
     case Some{+b}:
-      %Equal.cong(E.One(), Lk.Func, x => func.or(x, f), Some{F.Fn(h, u, b)}, Some{f}, e) : {m == Some{F.B(_)} : Maybe<&2, Ob.Body>}
+      %e : {m == Some{F.B(By.maybe(Lk.Func, _, m2 => Lk.Func, f, g => g))} : Maybe<&2, Ob.Body>}
       {==}
     case None{}:
       some.no({m == Some{F.B(f)} : Maybe<&2, Ob.Body>}, Lk.Func, f, e)
 
 # a home of ps is not the runtime
-def find.rest(h: Nt.Home, +rt: Ob.Obj, +ps: Homes(), +o: Ob.Obj, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, e: {Nb.Parts.find(ps, h) == Some{o} : G.Obj()}) -> {Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : G.Obj()}:
+def find.rest(h: Nt.Home, +rt: Ob.Obj, +ps: Homes(), +o: Ob.Obj, +new: K.Yes(Te.are_new.Part(ps, rt)), e: {Nb.Parts.find(ps, h) == Some{o} : G.Obj()}) -> {Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : G.Obj()}:
   match h:
     case Nt.Home.def{_, _}:
       e
     case Nt.Home.rt{}:
       some.no({Nb.Parts.find(Con{Nb.Part{h, rt}, ps}, h) == Some{o} : G.Obj()}, Ob.Obj, o,
-        Equal.trans(G.Obj(), None{}, Nb.Parts.find(ps, h), Some{o}, Equal.sym(G.Obj(), Nb.Parts.find(ps, h), None{}, Nw.gone(ps, Nw.Rt(rt), h, {==}, new)), e))
+        (%Nw.gone(ps, Nw.Rt(rt), h, {==}, new) : {_ == Some{o} : G.Obj()}; e))
 
-def home.known(m: G.Obj(), +rt: Ob.Obj, +ps: Homes(), +f: Lk.Func, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +e: {Nb.Parts.find(ps, F.H(f)) == m : G.Obj()}, g: {E.Of(m, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f):
-  match m:
-    case Some{+o}:
-      (o, (find.rest(F.H(f), rt, ps, o, new, e), its.get(List.get(&2, Ob.Body, Lk.Obj.bodies(o), F.U(f)), F.H(f), F.U(f), f, g)))
-    case None{}:
-      some.no(Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f), Lk.Func, f, g)
-
-# a function of a page
-def its.known(-deep: Nat, -b: U32, -p: Nat, +rt: Ob.Obj, +ps: Homes(), +f: Lk.Func, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, h: St.Its(deep, St.Homes.of(ps), b, p, f)) -> Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f):
-  (_, (_, g)) = h
-  home.known(Nb.Parts.find(ps, F.H(f)), rt, ps, f, new, {==}, (%Nw.get(ps, rt, F.H(f), new) : {E.Of(_, F.H(f), F.U(f)) == Some{f} : E.One()}; g))
-
-def fns.known(fs: Fns(), -deep: Nat, -b: U32, -p: Nat, +rt: Ob.Obj, +ps: Homes(), +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, h: S.All(Lk.Func, fs, f => St.Its(deep, St.Homes.of(ps), b, p, f))) -> S.All(Lk.Func, fs, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)):
+def fns.known(fs: Fns(), -deep: Nat, -b: U32, -p: Nat, +rt: Ob.Obj, +ps: Homes(), +new: K.Yes(Te.are_new.Part(ps, rt)), h: S.All(Lk.Func, fs, f => St.Its(deep, St.Homes.of(ps), b, p, f))) -> S.All(Lk.Func, fs, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)):
   match fs:
     case Nil{}:
       Unit{}
     case Con{+f, +rest}:
       (a, r) = h
-      (its.known(deep, b, p, rt, ps, f, new, a), fns.known(rest, deep, b, p, rt, ps, new, r))
+      -t1 = Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)
+      ({\{Tuple: _ => \{Tuple: _ => g => {\{Some: +o => e2 => g2 => (o, (find.rest(F.H(f), rt, ps, o, new, e2), its.get(List.get(&2, Ob.Body, Lk.Obj.bodies(o), F.U(f)), F.H(f), F.U(f), f, g2))); \{None: e2 => g2 => some.no(t1, Lk.Func, f, g2); \{}}} : @m2: G.Obj() -> @+e2: {Nb.Parts.find(ps, F.H(f)) == m2 : G.Obj()} -> @g2: {E.Of(m2, F.H(f), F.U(f)) == Some{f} : E.One()} -> t1}(Nb.Parts.find(ps, F.H(f)), {==}, (%Nw.get(ps, rt, F.H(f), new) : {E.Of(_, F.H(f), F.U(f)) == Some{f} : E.One()}; g)); \{}}; \{}} : @h2: St.Its(deep, St.Homes.of(ps), b, p, f) -> t1}(a), fns.known(rest, deep, b, p, rt, ps, new, r))
 
 # Pages
 # -----
@@ -245,18 +223,18 @@ def leaf.all(n: Nat, t: Lk.Pages, +a: U32, +y: Lk.Layout, +deep: Nat, -p: Lk.Fun
     case _ Lk.Pages.none{}:
       Unit{}
     case 0n Lk.Pages.page{+s, +q}:
-      K.ft(Tree.All(0n, t, p), Equal.cong(Lk.Pages, Bool, x => Pages.is_page(x), t, Lk.Pages.none{}, e))
+      K.ft(Tree.All(0n, t, p), (%e : {Pages.is_page(t) == Pages.is_page(_) : Bool}; {==}))
     case 1n+_ Lk.Pages.page{+s, +q}:
       %Equal.sym(Lk.Page, q, Lk.Page.of(Lk.Page.funcs(q), Lk.Layout.places(y)),
-        Equal.cong(Lk.Pages, Lk.Page, x => Page.or(x, q), t, Lk.Pages.made(Lk.Page.of(Lk.Page.funcs(q), Lk.Layout.places(y)), a, y, deep), e)) : C.Page.All(_, p)
+        (%e : {Page.or(t, q) == Page.or(_, q) : Lk.Page}; {==})) : C.Page.All(_, p)
       C.page.all(Lk.Page.funcs(q), Lk.Layout.places(y), p, h)
     case 0n Lk.Pages.node{+s, +l, +r}:
-      K.ft(Tree.All(0n, t, p), Equal.cong(Lk.Pages, Bool, x => Pages.is_node(x), t, Lk.Pages.none{}, e))
+      K.ft(Tree.All(0n, t, p), (%e : {Pages.is_node(t) == Pages.is_node(_) : Bool}; {==}))
     case 1n+_ Lk.Pages.node{+s, +l, +r}:
-      K.ft(Tree.All(0n, t, p), Equal.cong(Lk.Pages, Bool, x => Pages.is_node(x), t, Lk.Pages.made(Lk.Page.of(Nil{}, Lk.Layout.places(y)), a, y, deep), e))
+      K.ft(Tree.All(0n, t, p), (%e : {Pages.is_node(t) == Pages.is_node(_) : Bool}; {==}))
 
 # FACT: each function in the pages of the homes ps is known
-def tree.all(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, +rt: Ob.Obj, +ps: Homes(), +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool},
+def tree.all(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, +rt: Ob.Obj, +ps: Homes(), +new: K.Yes(Te.are_new.Part(ps, rt)),
   good: R.Good(d, n, a, y, deep, t), sound: St.Sound(d, deep, St.Homes.of(ps), b, z, t)) -> Tree.All(d, t, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)):
   match d t:
     case 0n +t0:
@@ -266,7 +244,7 @@ def tree.all(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +dee
       Unit{}
     case 1n++e Lk.Pages.page{+s, +q}:
       (e1, _) = good
-      K.ft(Tree.All(1n+e, t, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)), Equal.cong(Lk.Pages, Bool, x => Pages.is_page(x), t, Lk.Pages.none{}, e1))
+      K.ft(Tree.All(1n+e, t, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)), (%e1 : {Pages.is_page(t) == Pages.is_page(_) : Bool}; {==}))
     case 1n++e Lk.Pages.node{_, +lo, +hi}:
       (_, (gl, gh)) = good
       (sl, sh) = sound
@@ -274,9 +252,7 @@ def tree.all(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +dee
 
 def parts.all(d: Nat, t: Lk.Pages, +a: U32, +y: Lk.Layout, +r: List<&2, Lk.Part>, -p: Lk.Func -> Data, h: Tree.All(d, t, p), g: Parts.All(r, p)) -> Parts.All(Lk.Pages.parts(d, t, a, y, r), p):
   match d t:
-    case 0n Lk.Pages.none{}:
-      g
-    case 1n+_ Lk.Pages.none{}:
+    case _ Lk.Pages.none{}:
       g
     case 0n Lk.Pages.page{_, Lk.Page{_, _, _}}:
       (x, _) = h
@@ -297,13 +273,6 @@ def app.all(xs: Fns(), +ys: Fns(), -p: Lk.Func -> Data, h: S.All(Lk.Func, xs, p)
       (a, b) = h
       (a, app.all(rest, ys, p, b, g))
 
-def leaving.all(b: Bool, +r: Fns(), -more: Fns() -> Fns(), -p: Lk.Func -> Data, h: S.All(Lk.Func, r, p), g: S.All(Lk.Func, more(r), p)) -> S.All(Lk.Func, Lk.Leaving.if(b, r, more), p):
-  match b:
-    case True{}:
-      g
-    case False{}:
-      h
-
 # those without a place too
 def over.all(d: Nat, t: Lk.Pages, +r: Fns(), -p: Lk.Func -> Data, h: Tree.All(d, t, p), +g: S.All(Lk.Func, r, p)) -> S.All(Lk.Func, Lk.Pages.over(t, r), p):
   match d t:
@@ -318,43 +287,39 @@ def over.all(d: Nat, t: Lk.Pages, +r: Fns(), -p: Lk.Func -> Data, h: Tree.All(d,
       Empty.absurd(S.All(Lk.Func, Lk.Pages.over(t, r), p), h)
     case 1n++e Lk.Pages.node{+s, +lo, +hi}:
       (x, z) = h
-      leaving.all(Bool.not(Nat.is_eq(Lk.Sum.over(s), 0n)), r, q => Lk.Pages.over(lo, Lk.Pages.over(hi, q)), p, g, over.all(e, lo, Lk.Pages.over(hi, r), p, x, over.all(e, hi, r, p, z, g)))
+      By.bool(Bool.not(Nat.is_eq(Lk.Sum.over(s), 0n)), b => S.All(Lk.Func, Lk.Leaving.if(b, r, q => Lk.Pages.over(lo, Lk.Pages.over(hi, q))), p), over.all(e, lo, Lk.Pages.over(hi, r), p, x, over.all(e, hi, r, p, z, g)), g)
 
 # The program
 # -----------
 
-def first.all(+l: Lk.Linked, +rt: Ob.Obj, +ps: Homes(), e: {Lk.Linked.runtime(l) == rt : Ob.Obj}) -> C.Slots.All(Lk.Runtime.slots(Lk.Linked.runtime(l)), f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)):
-  %Equal.sym(Ob.Obj, Lk.Linked.runtime(l), rt, e) : C.Slots.All(Lk.Runtime.slots(_), f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f))
-  runtime.all(rt, ps)
+def first.all(+l: Lk.Linked, +rt: Ob.Obj, +ps: Homes(), e: {Lk.Linked.runtime(l) == rt : Ob.Obj}) -> C.Slots.All(Te.slots.runtime(l), f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)):
+  -t1: Nb.Part = Nb.Part{Nt.Home.rt{}, rt}
+  %Equal.sym(Ob.Obj, Lk.Linked.runtime(l), rt, e) : C.Slots.All(Lk.Runtime.slots(_), f => Known(Con{t1, ps}, f))
+  slots.all(Lk.Home.funcs(Nt.Home.rt{}, rt, Nil{}), Lk.Slots.free(Lk.Runtime.free(Lk.Obj.count(rt)), Nil{}), f2 => Known(Con{t1, ps}, f2), (%Equal.sym(Fns(), Lk.Home.funcs(Nt.Home.rt{}, rt, Nil{}), F.of.bodies(rt), F.home.funcs(Nt.Home.rt{}, rt, Nil{})) : S.All(Lk.Func, _, f2 => Known(Con{t1, ps}, f2)); own.all(Lk.Obj.bodies(rt), 0n, rt, ps, {==})), free.all(Lk.Runtime.free(Lk.Obj.count(rt)), Nil{}, f2 => Known(Con{t1, ps}, f2), Unit{}))
 
 # the program l with pages of the depth deep
-def linked.known(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: Homes(), +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, e: {Lk.Linked.runtime(l) == rt : Ob.Obj}, h: St.Paged(deep, St.Homes.of(ps), l)) ->
+def linked.known(+deep: Nat, +l: Lk.Linked, +rt: Ob.Obj, +ps: Homes(), +new: K.Yes(Te.are_new.Part(ps, rt)), e: {Lk.Linked.runtime(l) == rt : Ob.Obj}, h: St.Paged(deep, St.Homes.of(ps), l)) ->
   Slots.known(Nb.Parts.slots(Con{Lk.Linked.first(l), Lk.Pages.parts(deep, Lk.Linked.pages(l), 0, Lk.Linked.layout(l), [Lk.Linked.over(l)])}), Con{Nb.Part{Nt.Home.rt{}, rt}, ps}):
   (_, (good, (sound, _))) = h
-  +t = {tree.all(deep, Lk.Linked.pages(l), U32.to_nat(Lk.Linked.width(l)), 0n, 0n, Lk.Linked.layout(l), deep, Lk.Linked.width(l), rt, ps, new, good, sound) : Tree.All(deep, Lk.Linked.pages(l), f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f))}
-  parts.of(Con{Lk.Linked.first(l), Lk.Pages.parts(deep, Lk.Linked.pages(l), 0, Lk.Linked.layout(l), [Lk.Linked.over(l)])}, Con{Nb.Part{Nt.Home.rt{}, rt}, ps},
-    (first.all(l, rt, ps, e), parts.all(deep, Lk.Linked.pages(l), 0, Lk.Linked.layout(l), [Lk.Linked.over(l)], f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f), t,
-      (slots.all(Lk.Pages.over(Lk.Linked.pages(l), Nil{}), Nil{}, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f), over.all(deep, Lk.Linked.pages(l), Nil{}, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f), t, Unit{}), Unit{}), Unit{}))))
+  -t2: Nb.Part = Nb.Part{Nt.Home.rt{}, rt}
+  +t1 = Lk.Linked.pages(l)
+  +t = {tree.all(deep, t1, U32.to_nat(Lk.Linked.width(l)), 0n, 0n, Lk.Linked.layout(l), deep, Lk.Linked.width(l), rt, ps, new, good, sound) : Tree.All(deep, t1, f => Known(Con{t2, ps}, f))}
+  parts.of(Con{Lk.Linked.first(l), Lk.Pages.parts(deep, t1, 0, Lk.Linked.layout(l), [Lk.Linked.over(l)])}, Con{t2, ps},
+    (first.all(l, rt, ps, e), parts.all(deep, t1, 0, Lk.Linked.layout(l), [Lk.Linked.over(l)], f => Known(Con{t2, ps}, f), t,
+      (slots.all(Lk.Pages.over(t1, Nil{}), Nil{}, f => Known(Con{t2, ps}, f), over.all(deep, t1, Nil{}, f => Known(Con{t2, ps}, f), t, Unit{}), Unit{}), Unit{}))))
 
 def slots.is(+l: Lk.Linked) -> {Nb.Parts.slots(Con{Lk.Linked.first(l), Lk.Pages.parts(Lk.Pages.depth(), Lk.Linked.pages(l), 0, Lk.Linked.layout(l), [Lk.Linked.over(l)])}) == Nb.Linked.slots(l) : List<&2, Nb.Slot>}:
   {==}
 
-def step.runtime(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat) -> {Lk.Linked.runtime(Lk.Step.linked(Lk.Step.on(o, m, es, deep))) == Lk.Linked.runtime(m) : Ob.Obj}:
-  match m:
-    case Lk.Linked{_, _, _, _, _}:
-      {==}
-
-def edited.runtime(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {Lk.Linked.runtime(Lk.Linked.edited(Lk.Linked.empty(), rt, es)) == rt : Ob.Obj}:
-  {==}
-
 # FACT: the runtime of a program
 def runtime.is(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Linked.runtime(Nb.Parts.linked(rt, ps)) == rt : Ob.Obj}:
-  %Equal.sym(Lk.Linked, Nb.Parts.linked(rt, ps), Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth())), Mk.parts(rt, ps)) : {Lk.Linked.runtime(_) == rt : Ob.Obj}
-  Equal.trans(Ob.Obj, Lk.Linked.runtime(Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()))), Lk.Linked.runtime(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps))), rt,
-    step.runtime(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()), edited.runtime(rt, Nb.Parts.edits(ps)))
+  +t1 = Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps))
+  %Equal.sym(Lk.Linked, Nb.Parts.linked(rt, ps), Te.linked.on(rt, ps), Mk.parts(rt, ps)) : {Lk.Linked.runtime(_) == rt : Ob.Obj}
+  Equal.trans(Ob.Obj, Lk.Linked.runtime(Te.linked.on(rt, ps)), Lk.Linked.runtime(t1), rt,
+    {\{Lk.Linked: _ => _ => _ => _ => _ => {==}; \{}} : @m2: Lk.Linked -> {Lk.Linked.runtime(Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), m2, Nb.Parts.edits(ps), Lk.Pages.depth()))) == Lk.Linked.runtime(m2) : Ob.Obj}}(t1), {==})
 
 # FACT: each function of the program of the homes ps is one of them, or of the runtime
-def slots.known(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}) ->
+def slots.known(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +new: K.Yes(Te.are_new.Part(ps, rt)), fits: K.Yes(Te.fits.linked(rt, ps))) ->
   Slots.known(Nb.Linked.slots(Nb.Parts.linked(rt, ps)), Con{Nb.Part{Nt.Home.rt{}, rt}, ps}):
   %slots.is(Nb.Parts.linked(rt, ps)) : Slots.known(_, Con{Nb.Part{Nt.Home.rt{}, rt}, ps})
   linked.known(Lk.Pages.depth(), Nb.Parts.linked(rt, ps), rt, ps, new, runtime.is(rt, ps), Nw.paged(rt, ps, new, fits))

@@ -13,6 +13,7 @@ import ../../Flow/spec.bend as Fs
 import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/program.bend as Rup
+import ../../../Shared/proofs/kit.bend as K
 
 # Programs
 # --------
@@ -58,7 +59,7 @@ def End.said(e: Nt.End) -> Nt.End:
 
 # at most how many pages an engine gives a memory with addresses of 32 bits
 def Pages.fit(max: Nat) -> Data:
-  {Nat.is_le(max, 65536n) == True{} : Bool}
+  K.Yes(Nat.is_le(max, 65536n))
 
 # Memory
 # ------
@@ -75,7 +76,7 @@ def Need.words(w: Nat, m: Nat, k: Nat) -> Nat:
 # LAW, no wrong end: what the run in the low language says, the run in Flow says too
 law a_run_says_what_flow_says:
   for +p: Fs.Prog
-  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for ok: K.Yes(Fs.Prog.is_ok(p))
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for safe: Fs.Safe(p, i, rs)
@@ -83,7 +84,7 @@ law a_run_says_what_flow_says:
   for +max: Nat
   for few: Pages.fit(max)
   for +oks: List<&2, Bool>
-  for said: {End.is_said(Nt.Program.run(n, Rup.Source.program(Prog.source(p)), i, rs, max, oks)) == True{} : Bool}
+  for said: K.Yes(End.is_said(Nt.Program.run(n, Rup.Source.program(Prog.source(p)), i, rs, max, oks)))
   exs m: Nat
   {Fs.Flow.run(m, p, i, rs) == End.said(Nt.Program.run(n, Rup.Source.program(Prog.source(p)), i, rs, max, oks)) : Nt.End}
 
@@ -91,11 +92,11 @@ law a_run_says_what_flow_says:
 # after one number of steps n for all engines, or it ends for want of memory
 law flow_says_what_a_run_says:
   for +p: Fs.Prog
-  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for ok: K.Yes(Fs.Prog.is_ok(p))
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for +m: Nat
-  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for said: K.Yes(End.is_said(Fs.Flow.run(m, p, i, rs)))
   exs n: Nat
   for +max: Nat
   for few: Pages.fit(max)
@@ -109,21 +110,21 @@ law flow_says_what_a_run_says:
 # joins with others may ask for 262144 words (Sl.Join.room)
 law a_run_has_enough_memory:
   for +p: Fs.Prog
-  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for ok: K.Yes(Fs.Prog.is_ok(p))
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for +m: Nat
-  for said: {End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for said: K.Yes(End.is_said(Fs.Flow.run(m, p, i, rs)))
   for +max: Nat
   for few: Pages.fit(max)
-  for big: {Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for big: K.Yes(Nat.is_le(Need.words(Fs.Flow.words(m, p, i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144)), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())))
   for +n: Nat
   {Nt.Program.run(n, Rup.Source.program(Prog.source(p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
 
 # LAW: the run in the low language never does what no code of the compiler does
 law a_run_is_never_wrong:
   for +p: Fs.Prog
-  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for ok: K.Yes(Fs.Prog.is_ok(p))
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for safe: Fs.Safe(p, i, rs)
@@ -137,9 +138,9 @@ law a_run_is_never_wrong:
 # function of the runtime may be in
 law a_program_is_valid:
   for +p: Fs.Prog
-  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for ok: K.Yes(Fs.Prog.is_ok(p))
   exs ds: List<&2, Nat>
-  {Nt.Program.is_valid(Rup.Source.program(Prog.source(p)), ds) == True{} : Bool}
+  K.Yes(Nt.Program.is_valid(Rup.Source.program(Prog.source(p)), ds))
 
 # Programs that end at once
 # -------------------------
@@ -154,6 +155,10 @@ def Status.word(none: Bool) -> Nt.Wd:
     case False{}:
       Nt.Status.memory()
 
+def Fun.rt(none: Bool) -> Nt.Fun:
+  Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{Status.word(none)}}}
+
+
 # how it ends
 def Status.end(none: Bool) -> Nt.End:
   match none:
@@ -163,7 +168,7 @@ def Status.end(none: Bool) -> Nt.End:
       Nt.End.memory{}
 
 def Status.source(none: Bool) -> Rup.Source:
-  Rup.Source{Rt.Runtime.funs(), [Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{Status.word(none)}}}], Nil{}}
+  Rup.Source{Rt.Runtime.funs(), [Fun.rt(none)], Nil{}}
 
 # LAW: it ends in no other way, but for want of memory for the input
 law a_status_ends_only_so:
@@ -194,4 +199,4 @@ law a_status_ends:
 law a_status_is_valid:
   for +none: Bool
   exs ds: List<&2, Nat>
-  {Nt.Program.is_valid(Rup.Source.program(Status.source(none)), ds) == True{} : Bool}
+  K.Yes(Nt.Program.is_valid(Rup.Source.program(Status.source(none)), ds))

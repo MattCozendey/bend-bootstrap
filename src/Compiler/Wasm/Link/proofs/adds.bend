@@ -130,19 +130,6 @@ def Adds(-xs: Is(), -ps: Is(), -vs: Vs(), -us: Vs(), -c: Cx) -> Data:
 def none(-xs: Is(), -vs: Vs(), -c: Cx) -> Adds(xs, xs, vs, vs, c):
   ({==}, ({==}, ({==}, (0n, {==}))))
 
-def assoc(a: Nat, -b: Nat, -c: Nat) -> {Nat.add(a, Nat.add(b, c)) == Nat.add(Nat.add(a, b), c) : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, Nat.add(b, c)), Nat.add(Nat.add(p, b), c), assoc(p, b, c))
-
-def more.then(-xs: Is(), -ys: Is(), -zs: Is(), p: More(xs, ys), q: More(ys, zs)) -> More(xs, zs):
-  (+i, e) = p
-  (+j, f) = q
-  (Nat.add(i, j), Equal.trans(Nat, Sets(xs), Nat.add(i, Sets(ys)), Nat.add(Nat.add(i, j), Sets(zs)), e,
-    Equal.trans(Nat, Nat.add(i, Sets(ys)), Nat.add(i, Nat.add(j, Sets(zs))), Nat.add(Nat.add(i, j), Sets(zs)), Equal.cong(Nat, Nat, n => Nat.add(i, n), Sets(ys), Nat.add(j, Sets(zs)), f), assoc(i, j, Sets(zs)))))
-
 def then(-xs: Is(), -ys: Is(), -zs: Is(), -vs: Vs(), -us: Vs(), -ws: Vs(), -c: Cx, p: Adds(xs, ys, vs, us, c), q: Adds(ys, zs, us, ws, c)) -> Adds(xs, zs, vs, ws, c):
   (p1, p2) = p
   (p3, p4) = p2
@@ -151,10 +138,10 @@ def then(-xs: Is(), -ys: Is(), -zs: Is(), -vs: Vs(), -us: Vs(), -ws: Vs(), -c: C
   (q3, q4) = q2
   (q5, q6) = q4
   (Equal.trans(Maybe<&2, T.Out>, Typed(xs, c, vs), Typed(ys, c, us), Typed(zs, c, ws), p1, q1),
-    (Equal.trans(Bool, Seen(xs, c), Seen(ys, c), Seen(zs, c), p3, q3), (Equal.trans(Bool, Fits(xs, c), Fits(ys, c), Fits(zs, c), p5, q5), more.then(xs, ys, zs, p6, q6))))
+    (Equal.trans(Bool, Seen(xs, c), Seen(ys, c), Seen(zs, c), p3, q3), (Equal.trans(Bool, Fits(xs, c), Fits(ys, c), Fits(zs, c), p5, q5), {\{Tuple: +i => e => \{Tuple: +j => f => (Nat.add(i, j), (%Equal.sym(Nat, Nat.add(Nat.add(i, j), Sets(zs)), Nat.add(i, Nat.add(j, Sets(zs))), K.add.assoc(i, j, Sets(zs))) : {Sets(xs) == _ : Nat}; %f : {Sets(xs) == Nat.add(i, _) : Nat}; e)); \{}}; \{}} : @p7: More(xs, ys) -> @q7: More(ys, zs) -> More(xs, zs)}(p6, q6))))
 
 # a holds: it changes nothing
-def and(a: Bool, -b: Bool, -c: Bool, h: {a == True{} : Bool}, e: {b == c : Bool}) -> {Bool.and(a, b) == c : Bool}:
+def and(a: Bool, -b: Bool, -c: Bool, h: K.Yes(a), e: {b == c : Bool}) -> {Bool.and(a, b) == c : Bool}:
   match a:
     case True{}:
       e
@@ -163,27 +150,20 @@ def and(a: Bool, -b: Bool, -c: Bool, h: {a == True{} : Bool}, e: {b == c : Bool}
 
 # the local i is there
 def Has(-i: U32, -c: Cx) -> Data:
-  {Lim.has(Cx.l(c), i) == True{} : Bool}
+  K.Yes(Lim.has(Cx.l(c), i))
 
 # Whole codes
 # -----------
 
 # the code xs gives a word, or ends the function; and it sets m locals or more
 def Whole(-xs: Is(), -c: Cx, -m: Nat) -> Data:
-  K.P2({T.Ends.one(Typed(xs, c, Nil{}), True{}) == True{} : Bool}, K.P2({Seen(xs, c) == True{} : Bool}, K.P2({Fits(xs, c) == True{} : Bool}, {Nat.is_le(m, Sets(xs)) == True{} : Bool})))
-
-def le.more(j: Nat, +m: Nat, +n: Nat, h: {Nat.is_le(m, n) == True{} : Bool}) -> {Nat.is_le(m, Nat.add(j, n)) == True{} : Bool}:
-  match j:
-    case 0n:
-      h
-    case 1n++p:
-      K.le.succ(m, Nat.add(p, n), le.more(p, m, n, h))
+  K.P2(K.Yes(T.Ends.one(Typed(xs, c, Nil{}), True{})), K.P2(K.Yes(Seen(xs, c)), K.P2(K.Yes(Fits(xs, c)), K.Yes(Nat.is_le(m, Sets(xs))))))
 
 # the code xs is more than ps, which sets m locals or more
-def more.le(-xs: Is(), +ps: Is(), +m: Nat, p: More(xs, ps), h: {Nat.is_le(m, Sets(ps)) == True{} : Bool}) -> {Nat.is_le(m, Sets(xs)) == True{} : Bool}:
+def more.le(-xs: Is(), +ps: Is(), +m: Nat, p: More(xs, ps), h: K.Yes(Nat.is_le(m, Sets(ps)))) -> K.Yes(Nat.is_le(m, Sets(xs))):
   (+j, e) = p
-  %Equal.sym(Nat, Sets(xs), Nat.add(j, Sets(ps)), e) : {Nat.is_le(m, _) == True{} : Bool}
-  le.more(j, m, Sets(ps), h)
+  %Equal.sym(Nat, Sets(xs), Nat.add(j, Sets(ps)), e) : K.Yes(Nat.is_le(m, _))
+  K.le.more(j, m, Sets(ps), h)
 
 def whole.of(+xs: Is(), -c: Cx, p: Adds(xs, Nil{}, Nil{}, [True{}], c)) -> Whole(xs, c, 0n):
   (p1, p2) = p
@@ -198,7 +178,7 @@ def whole.add(-xs: Is(), +ps: Is(), -c: Cx, +m: Nat, p: Adds(xs, ps, Nil{}, Nil{
   (h1, h2) = h
   (h3, h4) = h2
   (h5, h6) = h4
-  (Equal.trans(Bool, T.Ends.one(Typed(xs, c, Nil{}), True{}), T.Ends.one(Typed(ps, c, Nil{}), True{}), True{}, Equal.cong(Maybe<&2, T.Out>, Bool, r => T.Ends.one(r, True{}), Typed(xs, c, Nil{}), Typed(ps, c, Nil{}), p1), h1),
+  (Equal.trans(Bool, T.Ends.one(Typed(xs, c, Nil{}), True{}), T.Ends.one(Typed(ps, c, Nil{}), True{}), True{}, (%p1 : {T.Ends.one(Typed(xs, c, Nil{}), True{}) == T.Ends.one(_, True{}) : Bool}; {==}), h1),
     (Equal.trans(Bool, Seen(xs, c), Seen(ps, c), True{}, p3, h3), (Equal.trans(Bool, Fits(xs, c), Fits(ps, c), True{}, p5, h5), more.le(xs, ps, m, p6, h6))))
 
 # the local i gets the word on the stack, then ps
@@ -210,10 +190,10 @@ def whole.bind(-xs: Is(), +i: U32, +ps: Is(), +c: Cx, +m: Nat, p: Adds(xs, Em.Pu
   (h3, h4) = h2
   (h5, h6) = h4
   +s = Em.Put.set(i, ps)
-  (Equal.trans(Bool, T.Ends.one(Typed(xs, c, Nil{}), True{}), T.Ends.one(Typed(s, c, [True{}]), True{}), True{}, Equal.cong(Maybe<&2, T.Out>, Bool, r => T.Ends.one(r, True{}), Typed(xs, c, Nil{}), Typed(s, c, [True{}]), p1), h1),
+  (Equal.trans(Bool, T.Ends.one(Typed(xs, c, Nil{}), True{}), T.Ends.one(Typed(s, c, [True{}]), True{}), True{}, (%p1 : {T.Ends.one(Typed(xs, c, Nil{}), True{}) == T.Ends.one(_, True{}) : Bool}; {==}), h1),
     (Equal.trans(Bool, Seen(xs, c), Seen(s, c), True{}, p3, and(Lim.has(Cx.l(c), i), Seen(ps, c), True{}, e, h3)), (Equal.trans(Bool, Fits(xs, c), Fits(s, c), True{}, p5, h5), more.le(xs, s, 1n+m, p6, h6))))
 
-def when.t(ok: Bool, -r: Maybe<&2, T.Out>, -s: Maybe<&2, T.Out>, h: {ok == True{} : Bool}, e: {r == s : Maybe<&2, T.Out>}) -> {T.when(ok, r) == s : Maybe<&2, T.Out>}:
+def when.t(ok: Bool, -r: Maybe<&2, T.Out>, -s: Maybe<&2, T.Out>, h: K.Yes(ok), e: {r == s : Maybe<&2, T.Out>}) -> {T.when(ok, r) == s : Maybe<&2, T.Out>}:
   match ok:
     case True{}:
       e
@@ -228,41 +208,23 @@ def if(+a: Is(), +b: Is(), -ps: Is(), -us: Vs(), +c: Cx, -m: Nat, -n: Nat, ha: W
   (b1, b2) = hb
   (b3, b4) = b2
   (b5, _) = b4
-  (when.t(T.Ends.one(Typed(a, Cx.in(c), Nil{}), True{}), T.when(T.Ends.one(Typed(b, Cx.in(c), Nil{}), True{}), Typed(ps, c, Con{True{}, us})), Typed(ps, c, Con{True{}, us}), a1,
-      when.t(T.Ends.one(Typed(b, Cx.in(c), Nil{}), True{}), Typed(ps, c, Con{True{}, us}), Typed(ps, c, Con{True{}, us}), b1, {==})),
+  +t2 = T.Ends.one(Typed(b, Cx.in(c), Nil{}), True{})
+  -t1 = Typed(ps, c, Con{True{}, us})
+  (when.t(T.Ends.one(Typed(a, Cx.in(c), Nil{}), True{}), T.when(t2, t1), t1, a1,
+      when.t(t2, t1, t1, b1, {==})),
     (and(Seen(a, c), Bool.and(Seen(b, c), Seen(ps, c)), Seen(ps, c), a3, and(Seen(b, c), Seen(ps, c), Seen(ps, c), b3, {==})),
       (and(Bool.and(Fits(a, c), Fits(b, c)), Fits(ps, c), Fits(ps, c), K.and.i(Fits(a, c), Fits(b, c), a5, b5), {==}), (Nat.add(Sets(a), Sets(b)), {==}))))
 
-def sum.le(a: Nat, +b: Nat, c: Nat, +d: Nat, h: {Nat.is_le(a, c) == True{} : Bool}, +g: {Nat.is_le(b, d) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, b), Nat.add(c, d)) == True{} : Bool}:
-  match a c:
-    case 0n +c0:
-      le.more(c0, b, d, g)
-    case 1n++p 0n:
-      K.ff({Nat.is_le(Nat.add(1n+p, b), Nat.add(0n, d)) == True{} : Bool}, h)
-    case 1n++p 1n++q:
-      sum.le(p, b, q, d, h, g)
-
-def sum.sets(+a: Is(), +b: Is(), -c: Cx, +m: Nat, +n: Nat, ha: Whole(a, Cx.in(c), m), hb: Whole(b, Cx.in(c), n)) -> {Nat.is_le(Nat.add(m, n), Sets(Em.Put.if(a, b, Nil{}))) == True{} : Bool}:
-  (_, a2) = ha
-  (_, a4) = a2
-  (_, a6) = a4
-  (_, b2) = hb
-  (_, b4) = b2
-  (_, b6) = b4
-  +x = Nat.add(Sets(a), Sets(b))
-  %Equal.sym(Nat, Nat.add(x, 0n), x, K.add.zero(x)) : {Nat.is_le(Nat.add(m, n), _) == True{} : Bool}
-  sum.le(m, n, Sets(a), Sets(b), a6, b6)
-
-def whole.join(-xs: Is(), +ps: Is(), -c: Cx, +m: Nat, p: Adds(xs, ps, Nil{}, [False{}], c), q: Adds(ps, Nil{}, [False{}], [True{}], c), h: {Nat.is_le(m, Sets(ps)) == True{} : Bool}) -> Whole(xs, c, m):
+def whole.join(-xs: Is(), +ps: Is(), -c: Cx, +m: Nat, p: Adds(xs, ps, Nil{}, [False{}], c), q: Adds(ps, Nil{}, [False{}], [True{}], c), h: K.Yes(Nat.is_le(m, Sets(ps)))) -> Whole(xs, c, m):
   (p1, p2) = p
   (p3, p4) = p2
   (p5, p6) = p4
   (q1, q2) = q
   (q3, q4) = q2
   (q5, _) = q4
-  (Equal.cong(Maybe<&2, T.Out>, Bool, r => T.Ends.one(r, True{}), Typed(xs, c, Nil{}), Some{T.Out.live{[True{}]}}, Equal.trans(Maybe<&2, T.Out>, Typed(xs, c, Nil{}), Typed(ps, c, [False{}]), Some{T.Out.live{[True{}]}}, p1, q1)),
+  (Equal.cong(Maybe<&2, T.Out>, Bool, r => T.Ends.one(r, True{}), Typed(xs, c, Nil{}), Some{T.Out.live{[True{}]}}, (%q1 : {Typed(xs, c, Nil{}) == _ : Maybe<&2, T.Out>}; p1)),
     (Equal.trans(Bool, Seen(xs, c), Seen(ps, c), True{}, p3, q3), (Equal.trans(Bool, Fits(xs, c), Fits(ps, c), True{}, p5, q5), more.le(xs, ps, m, p6, h))))
 
 # after the code xs, a or b, and nothing more
 def whole.if(-xs: Is(), +a: Is(), +b: Is(), +c: Cx, +m: Nat, +n: Nat, p: Adds(xs, Em.Put.if(a, b, Nil{}), Nil{}, [False{}], c), +ha: Whole(a, Cx.in(c), m), +hb: Whole(b, Cx.in(c), n)) -> Whole(xs, c, Nat.add(m, n)):
-  whole.join(xs, Em.Put.if(a, b, Nil{}), c, Nat.add(m, n), p, if(a, b, Nil{}, Nil{}, c, m, n, ha, hb), sum.sets(a, b, c, m, n, ha, hb))
+  whole.join(xs, Em.Put.if(a, b, Nil{}), c, Nat.add(m, n), p, if(a, b, Nil{}, Nil{}, c, m, n, ha, hb), {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => a6 => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => b6 => (+x = Nat.add(Sets(a), Sets(b)); %Equal.sym(Nat, Nat.add(x, 0n), x, K.add.zero(x)) : K.Yes(Nat.is_le(Nat.add(m, n), _)); K.both.le(m, n, Sets(a), Sets(b), a6, b6)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @ha2: Whole(a, Cx.in(c), m) -> @hb2: Whole(b, Cx.in(c), n) -> K.Yes(Nat.is_le(Nat.add(m, n), Sets(Em.Put.if(a, b, Nil{}))))}(ha, hb))

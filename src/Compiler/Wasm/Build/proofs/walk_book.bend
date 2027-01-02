@@ -14,13 +14,14 @@ import ../../Link/numbers.bend as Nu
 import ../../../Build/impl.bend as Bd
 import ../spec.bend as Sp
 import ../../../Build/program.bend as Bp
-import ../../../Build/proofs/kit.bend as K
 import ./walk_homes.bend as H
 import ./walk_step.bend as S
 import ./walk_go.bend as G
 import ./walk_ok.bend as O
 import ../impl.bend as Bui
 import ../../../../Shared/proofs/bools.bend as Boo
+import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/kit.bend as K1
 
 # Objects
 # -------
@@ -31,25 +32,12 @@ def Obj(b: Bd.Book, h: Nt.Home) -> Maybe<&2, Ob.Obj>:
     case Bd.Book{ds, kn}:
       Sp.Made.obj(Sp.Made.book{kn}, h, ds)
 
-def out.right(o: Bui.Out, +st: Bd.Book, -s: Nt.Side, -k: List<&2, Word(8n)>, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: Bd.Book -> Data, e: {obj(Nt.Home.def{s, k}) == Some{Bui.Out.obj(o)} : Maybe<&2, Ob.Obj>}, i: I(st)) ->
-  G.Right(Bd.Book, Bui.Got{Some{o}, st}, Nt.Home.def{s, k}, p, qs, obj, y => q => I(y)):
-  match o:
-    case Bui.Out{_, _, _}:
-      (e, i)
-
-def made.right(m: Maybe<&2, Bk.Def>, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +k: List<&2, Word(8n)>, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>, e: {Nm.Trie.get(Bk.Def, k, ds) == m : Maybe<&2, Bk.Def>}) ->
-  G.Right(Bd.Book, Bui.Got{Bui.Known.made(m, kn, s), Bd.Book{ds, kn}}, Nt.Home.def{s, k}, p, qs, g => Obj(Bd.Book{ds, kn}, g), y => q => {y == Bd.Book{ds, kn} : Bd.Book}):
-  match m:
-    case Some{+d}:
-      out.right(Bui.Known.out(kn, s, d), Bd.Book{ds, kn}, s, k, p, qs, g => Obj(Bd.Book{ds, kn}, g), y => {y == Bd.Book{ds, kn} : Bd.Book},
-        (%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), m, e) : {Sp.Def.obj(kn, s, _) == Some{Bui.Out.obj(Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}; {==}), {==})
-    case None{}:
-      ((%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), m, e) : {Sp.Def.obj(kn, s, _) == m : Maybe<&2, Ob.Obj>}; {==}), {==})
-
 def get.of(x: Bd.Book, h: Nt.Home, -p: Maybe<&2, Nt.Home>, -qs: List<&2, H.Item>) -> G.Right(Bd.Book, Bui.Book.get(x, h), h, p, qs, g => Obj(x, g), y => q => {y == x : Bd.Book}):
   match x h:
     case Bd.Book{+ds, +kn} Nt.Home.def{+s, +k}:
-      made.right(Nm.Trie.get(Bk.Def, k, ds), ds, kn, s, k, p, qs, {==})
+      +t2 = Nm.Trie.get(Bk.Def, k, ds)
+      -t1: Bd.Book = Bd.Book{ds, kn}
+      By.maybe.of(Bk.Def, t2, m => G.Right(Bd.Book, Bui.Got{Bui.Known.made(m, kn, s), t1}, Nt.Home.def{s, k}, p, qs, g2 => Obj(t1, g2), y2 => q2 => {y2 == t1 : Bd.Book}), e => ((%Equal.sym(Maybe<&2, Bk.Def>, t2, None{}, e) : {Sp.Def.obj(kn, s, _) == None{} : Maybe<&2, Ob.Obj>}; {==}), {==}), +d => e => {\{Bui.Out: _ => _ => _ => e2 => (e2, {==}); \{}} : @o2: Bui.Out -> @e2: {Obj(t1, Nt.Home.def{s, k}) == Some{Bui.Out.obj(o2)} : Maybe<&2, Ob.Obj>} -> G.Right(Bd.Book, Bui.Got{Some{o2}, t1}, Nt.Home.def{s, k}, p, qs, g2 => Obj(t1, g2), y4 => q4 => {y4 == t1 : Bd.Book})}(Bui.Known.out(kn, s, d), (%Equal.sym(Maybe<&2, Bk.Def>, t2, Some{d}, e) : {Sp.Def.obj(kn, s, _) == Some{Bui.Out.obj(Bui.Known.out(kn, s, d))} : Maybe<&2, Ob.Obj>}; {==})))
     case Bd.Book{_, _} Nt.Home.rt{}:
       ({==}, {==})
 
@@ -65,27 +53,20 @@ def get.right(+x: Bd.Book, +st: Bd.Book, h: Nt.Home, -p: Maybe<&2, Nt.Home>, -qs
       %Equal.sym(Bd.Book, st, x, i) : G.Right(Bd.Book, Bui.Book.get(_, h), h, p, qs, g => Obj(x, g), y => q => {y == x : Bd.Book})
       get.of(x, h, p, qs)
 
-def known.if(m: Maybe<&2, Bk.Def>, -kn: Bd.Known, -s: Nt.Side, -o: Ob.Obj, e: {Sp.Def.obj(kn, s, m) == Some{o} : Maybe<&2, Ob.Obj>}) -> Boo.True(Maybe.is_some(&2, Bk.Def, m)):
-  match m:
-    case None{}:
-      Empty.absurd(Boo.True(Maybe.is_some(&2, Bk.Def, m)), {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<&2, Ob.Obj> -> Type}(_); Unit{}) : Empty})
-    case Some{_}:
-      {==}
-
 # a home with an object is a side of a def
-def known.of(x: Bd.Book, h: Nt.Home, -o: Ob.Obj, e: {Obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>}) -> Boo.True(Bp.Home.is_known(h, Bd.Book.defs(x))):
+def known.of(x: Bd.Book, h: Nt.Home, -o: Ob.Obj, e: {Obj(x, h) == Some{o} : Maybe<&2, Ob.Obj>}) -> K1.Yes(Bp.Home.is_known(h, Bd.Book.defs(x))):
   match x:
     case Bd.Book{ds, kn}:
       match h:
         case Nt.Home.def{s, k}:
           +k = k
-          known.if(Nm.Trie.get(Bk.Def, k, ds), kn, s, o, e)
+          By.maybe(Bk.Def, Nm.Trie.get(Bk.Def, k, ds), m => @e2: {Sp.Def.obj(kn, s, m) == Some{o} : Maybe<&2, Ob.Obj>} -> K1.Yes(Maybe.is_some(&2, Bk.Def, m)), e2 => Empty.absurd(K1.Yes(Maybe.is_some(&2, Bk.Def, None{})), {(%e2 : {\{None: Unit; \{Some: f02 => Empty; \{}}} : Maybe<&2, Ob.Obj> -> Type}(_); Unit{}) : Empty}), _ => e2 => {==})(e)
         case Nt.Home.rt{}:
-          Empty.absurd(Boo.True(Bp.Home.is_known(h, Bd.Book.defs(x))), {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<&2, Ob.Obj> -> Type}(_); Unit{}) : Empty})
+          Empty.absurd(K1.Yes(Bp.Home.is_known(h, Bd.Book.defs(x))), {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<&2, Ob.Obj> -> Type}(_); Unit{}) : Empty})
 
 # FACT: what the walk of the book b from the homes ss gives (walk_ok.bend)
 def book.walk(+b: Bd.Book, +ss: List<&2, Nt.Home>) -> O.Walked(Bd.Book, Bui.Program.walk(~Bd.Book, ~Bui.Book.get, Bd.Book.defs(b), ss, b), ss, g => Obj(b, g), y => q => {y == b : Bd.Book}):
-  O.walk.ok(~Bd.Book, ~Bd.Book, ~Bui.Book.get, ~(x => st => q => {st == x : Bd.Book}), ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)), ~(+x => +st => +h => +p => +qs => i => get.right(x, st, h, p, qs, i)), ~(+x => +h => S.known.or(Obj(x, h), Bp.Home.is_known(h, Bd.Book.defs(x)), +o => e => known.of(x, h, o, e))), b, ss, b, {==})
+  O.walk.ok(~Bd.Book, ~Bd.Book, ~Bui.Book.get, ~(x => st => q => {st == x : Bd.Book}), ~(x => h => Obj(x, h)), ~(x => Bd.Book.defs(x)), ~(x => st => h => p => qs => i => get.right(x, st, h, p, qs, i)), ~(+x => +h => S.known.or(Obj(x, h), Bp.Home.is_known(h, Bd.Book.defs(x)), o => e => known.of(x, h, o, e))), b, ss, b, {==})
 
 # the same with the parts of the book
 def defs.walk(+t: Nm.Trie<Bk.Def>, +kn: Bd.Known, +ss: List<&2, Nt.Home>) -> O.Walked(Bd.Book, Bui.Program.walk(~Bd.Book, ~Bui.Book.get, t, ss, Bd.Book{t, kn}), ss, g => Obj(Bd.Book{t, kn}, g), y => q => {y == Bd.Book{t, kn} : Bd.Book}):
@@ -108,7 +89,7 @@ def Found(ms: List<&2, H.Item>, -qs: List<&2, H.Item>) -> Data:
     case Nil{}:
       Unit
     case Con{H.Item{s, k, v}, rest}:
-      K.P2({H.Items.find(qs, Nt.Home.def{s, k}) == Some{v} : Maybe<&2, Bui.Seen>}, Found(rest, qs))
+      K1.P2({H.Items.find(qs, Nt.Home.def{s, k}) == Some{v} : Maybe<&2, Bui.Seen>}, Found(rest, qs))
 
 def found.keep(ms: List<&2, H.Item>, +new: List<&2, H.Item>, +qs: List<&2, H.Item>, +f: S.Fresh(new, qs), h: Found(ms, qs)) -> Found(ms, S.more(new, qs)):
   match ms:
@@ -136,8 +117,9 @@ def edits.same(qs: List<&2, H.Item>, +all: List<&2, H.Item>, +r: List<&2, Nu.Par
     case Con{H.Item{+s, +k, Bui.Seen{+o, +j, +p}}, +rest}:
       (a, b) = f
       +h = {Nt.Home.def{s, k} : Nt.Home}
-      +e = {Equal.trans(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, h, H.Items.table(all)), H.Items.find(all, h), Some{Bui.Seen{o, j, p}}, H.table.find(all, h), a) : {Lk.Homes.get(Bui.Seen, h, H.Items.table(all)) == Some{Bui.Seen{o, j, p}} : Maybe<&2, Bui.Seen>}}
-      %Equal.sym(Maybe<&2, Bui.Seen>, Lk.Homes.get(Bui.Seen, h, H.Items.table(all)), Some{Bui.Seen{o, j, p}}, e) :
+      -t1 = Lk.Homes.get(Bui.Seen, h, H.Items.table(all))
+      +e = {Equal.trans(Maybe<&2, Bui.Seen>, t1, H.Items.find(all, h), Some{Bui.Seen{o, j, p}}, H.table.find(all, h), a) : {t1 == Some{Bui.Seen{o, j, p}} : Maybe<&2, Bui.Seen>}}
+      %Equal.sym(Maybe<&2, Bui.Seen>, t1, Some{Bui.Seen{o, j, p}}, e) :
         {Bui.Edits.new(H.Items.homes(rest), H.Items.table(all), Con{Lk.Edit{h, None{}, Bui.Seen.obj(_)}, Nu.Parts.edits(r)}) == Nu.Parts.edits(Items.parts(rest, Con{Nu.Part{h, o}, r})) : List<&2, Lk.Edit>}
       edits.same(rest, all, Con{Nu.Part{h, o}, r}, b)
 
@@ -166,20 +148,15 @@ def linked.eq(c: Lk.Linked, d: Lk.Linked, h: Linked.same(c, d)) -> {c == d : Lk.
 def Made(rt: Ob.Obj, es: List<&2, Lk.Edit>) -> Lk.Linked:
   Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, es))
 
-def walk.made(+ns: List<&2, Bd.Want>, +hs: Lk.Homes<Bui.Seen>, +k: Nat, +ts: List<&2, Nt.Home>, +st: Bd.Book, +rt: Ob.Obj) -> {Made(rt, Bui.Edits.new(ts, hs, Nil{})) == Bui.Walk.linked(Bui.Walk{ns, hs, k, ts, st}, rt) : Lk.Linked}:
-  linked.eq(Made(rt, Bui.Edits.new(ts, hs, Nil{})), Bui.Walk.linked(Bui.Walk{ns, hs, k, ts, st}, rt), ({==}, ({==}, ({==}, ({==}, {==})))))
-
-def parts.made(+rt: Ob.Obj, +ps: List<&2, Nu.Part>) -> {Made(rt, Nu.Parts.edits(ps)) == Nu.Parts.linked(rt, ps) : Lk.Linked}:
-  linked.eq(Made(rt, Nu.Parts.edits(ps)), Nu.Parts.linked(rt, ps), ({==}, ({==}, ({==}, ({==}, {==})))))
-
 # FACT: the walk links the program of its items
 def linked.same(w: Bui.Walk<Bd.Book>, +rt: Ob.Obj, +qs: List<&2, H.Item>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: Bd.Book -> List<&2, H.Item> -> Data, h: O.Ended(Bd.Book, w, ss, obj, I, qs)) -> {Bui.Walk.linked(w, rt) == Nu.Parts.linked(rt, Items.parts(qs, Nil{})) : Lk.Linked}:
   match w:
     case Bui.Walk{+ns, +hs, +k, +ts, +st}:
       (e1, (_, (e3, (_, (io, _))))) = h
-      %parts.made(rt, Items.parts(qs, Nil{})) : {Bui.Walk.linked(w, rt) == _ : Lk.Linked}
-      %walk.made(ns, hs, k, ts, st, rt) : {_ == Made(rt, Nu.Parts.edits(Items.parts(qs, Nil{}))) : Lk.Linked}
-      %Equal.sym(Lk.Homes<Bui.Seen>, hs, H.Items.table(qs), e1) : {Made(rt, Bui.Edits.new(ts, _, Nil{})) == Made(rt, Nu.Parts.edits(Items.parts(qs, Nil{}))) : Lk.Linked}
-      %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(qs), e3) : {Made(rt, Bui.Edits.new(_, H.Items.table(qs), Nil{})) == Made(rt, Nu.Parts.edits(Items.parts(qs, Nil{}))) : Lk.Linked}
+      +t1 = Made(rt, Nu.Parts.edits(Items.parts(qs, Nil{})))
+      %linked.eq(t1, Nu.Parts.linked(rt, Items.parts(qs, Nil{})), ({==}, ({==}, ({==}, ({==}, {==}))))) : {Bui.Walk.linked(w, rt) == _ : Lk.Linked}
+      %linked.eq(Made(rt, Bui.Edits.new(ts, hs, Nil{})), Bui.Walk.linked(Bui.Walk{ns, hs, k, ts, st}, rt), ({==}, ({==}, ({==}, ({==}, {==}))))) : {_ == t1 : Lk.Linked}
+      %Equal.sym(Lk.Homes<Bui.Seen>, hs, H.Items.table(qs), e1) : {Made(rt, Bui.Edits.new(ts, _, Nil{})) == t1 : Lk.Linked}
+      %Equal.sym(List<&2, Nt.Home>, ts, H.Items.homes(qs), e3) : {Made(rt, Bui.Edits.new(_, H.Items.table(qs), Nil{})) == t1 : Lk.Linked}
       %edits.all(qs, found.all(qs, ss, obj, io)) : {Made(rt, Bui.Edits.new(H.Items.homes(qs), H.Items.table(qs), Nil{})) == Made(rt, _) : Lk.Linked}
       {==}

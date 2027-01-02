@@ -493,7 +493,7 @@ def Way.is_eq(a: Way, b: Way) -> Bool:
     case Way.run{} Way.run{}:
       True{}
     case Way.fun{c} Way.fun{d}:
-      Nt.Bool.is_eq(c, d)
+      Sd.Bool.is_eq(c, d)
     case Way.exp{} Way.exp{}:
       True{}
     case Way.frame{} Way.frame{}:
@@ -907,7 +907,7 @@ def Step.app.if(same: Bool, ok: Bool, c: Code, vs: Val, fs: List<&2, Frame>) -> 
 def Step.app.enter(b: Maybe<&2, Block>, d: Bool, +vs: Val, fs: List<&2, Frame>) -> Step:
   match b:
     case Some{Block{_, Way.fun{d2}, n, c}}:
-      Step.app.if(Nt.Bool.is_eq(d, d2), Nat.is_eq(n, Val.length(vs)), c, vs, fs)
+      Step.app.if(Sd.Bool.is_eq(d, d2), Nat.is_eq(n, Val.length(vs)), c, vs, fs)
     case _:
       Step.wrong{}
 
@@ -966,7 +966,7 @@ def Step.open(v: Val, c: Code, e: Val, fs: List<&2, Frame>) -> Step:
 def Step.split(d: Bool, t: Maybe<&2, Two>, c: Code, e: Val, fs: List<&2, Frame>) -> Step:
   match t:
     case Some{Two{q, a, b}}:
-      Step.if(Nt.Bool.is_eq(d, Cd.Quan.is_dead(q)), State{c, Val.snoc(Val.snoc(e, a), b), fs})
+      Step.if(Sd.Bool.is_eq(d, Cd.Quan.is_dead(q)), State{c, Val.snoc(Val.snoc(e, a), b), fs})
     case None{}:
       Step.stuck{}
 

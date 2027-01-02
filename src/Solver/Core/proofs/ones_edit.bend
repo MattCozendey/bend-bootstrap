@@ -29,6 +29,10 @@ import ../shelf.bend as Sh
 import ./edit_users.bend as Eu
 import ./edit_left.bend as Lf
 import ./part_known.bend as Pk
+import ../../../Shared/proofs/split.bend as By
+import ./refs.bend as Rf
+import ../../../Shared/proofs/bools.bend as Bo1
+import ./terms.bend as Te
 import ./solver_names.bend as Ns
 
 # The 1s of small books over a change
@@ -529,58 +533,6 @@ def opaque_keep(ds: Defs(), +ls: Names(), +k: Name(), +hk: Is(Th.Names.has(ls, k
 def other_name(+k: Name(), +n: Name(), -g: Nm.Trie<Bool>, hk: No(Y.Marks.has(k, g)), hn: Is(Y.Marks.has(n, g))) -> {Sd.Name.is_eq(k, n) == False{} : Bool}:
   Np.name.ne(k, n, e => K.ft(Empty, Equal.trans(Bool, True{}, Y.Marks.has(k, g), False{}, (%Equal.sym(Name(), k, n, e) : {True{} == Y.Marks.has(_, g) : Bool}; Equal.sym(Bool, Y.Marks.has(n, g), True{}, hn)), hk)))
 
-def kept_gone(m: Maybe<&2, Nm.Trie<Bool>>, +i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +e: Fl.Fits(Sl.Instance.open(i), w),
-  em: {Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)) == m : Maybe<&2, Nm.Trie<Bool>>}, hf: Is(O.Kept.far(m, k)), x: Sp.Kept.At<D.Instance.fill(i, w), k>) -> Sp.Kept.At<After(i, w, c), k>:
-  match m x:
-    case None{} _:
-      K.ff(Sp.Kept.At<After(i, w, c), k>, hf)
-    case Some{+g} Sp.Kept.At{+bs, +j, +ks, f0, at, +hk, +small, +closed, +once, sl}:
-      +f = D.Instance.fill(i, w)
-      +a = After(i, w, c)
-      +n = Sl.Change.name(c)
-      +xu = Sh.Shelf.users(x0)
-      +ex : Sp.Shelf.For<xu, f> = Sp.For.users{x0, ex0, {==}}
-      +wk = Eu.walk(xu, n, g, em)
-      +hng = Eu.gone_n(xu, n, g, wk, Eu.Rf(xu), {==})
-      +hkg = H.not_is(Y.Marks.has(k, g), hf)
-      +O = Out(ks, g)
-      +hO = out_within(ks, g)
-      +hkO = out_has(ks, g, k, hk, hkg)
-      +ec = Fl.change_keep(i, w, c, O, out_not(ks, g, n, hng), e)
-      +sb = Pk.keep_sub(bs, ks, O, hO)
-      +sf = Pk.keep_sub(f, ks, O, hO)
-      +kb : {D.Defs.keep(bs, O) == D.Defs.keep(f, O) : Defs()} = Equal.trans(Defs(), D.Defs.keep(bs, O), D.Defs.keep(D.Defs.keep(bs, ks), O), D.Defs.keep(f, O), sb,
-        Equal.trans(Defs(), D.Defs.keep(D.Defs.keep(bs, ks), O), D.Defs.keep(D.Defs.keep(f, ks), O), D.Defs.keep(f, O), Equal.cong(Defs(), Defs(), z => D.Defs.keep(z, O), D.Defs.keep(bs, ks), D.Defs.keep(f, ks), small), Equal.sym(Defs(), D.Defs.keep(f, O), D.Defs.keep(D.Defs.keep(f, ks), O), sf)))
-      +ka : {D.Defs.keep(bs, O) == D.Defs.keep(a, O) : Defs()} = Equal.trans(Defs(), D.Defs.keep(bs, O), D.Defs.keep(f, O), D.Defs.keep(a, O), kb, Equal.sym(Defs(), D.Defs.keep(a, O), D.Defs.keep(f, O), ec))
-      +cf : Is(Sl.Defs.within(D.Defs.keep(f, ks), ks)) = (%small : Is(Sl.Defs.within(_, ks)); closed)
-      +cl : Is(Sl.Defs.within(D.Defs.keep(bs, O), O)) = (%Equal.sym(Defs(), D.Defs.keep(bs, O), D.Defs.keep(f, O), kb) : Is(Sl.Defs.within(_, O)); out_closed(f, ks, g, cf, Eu.stays_all(xu, f, ex, n, g, wk)))
-      +on : {Sl.Defs.count(a, k) == 1n : Nat} = Equal.trans(Nat, Sl.Defs.count(a, k), Sl.Defs.count(f, k), 1n, count_other(i, w, c, k, other_name(k, n, g, hkg, hng), e), once)
-      +s1 = Pk.seal_less(bs, j, D.Defs.keep(bs, ks), D.Defs.keep(f, ks), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k), O, sl)
-      +s2 : Se.Seal<bs, j, D.Defs.keep(bs, O), D.Defs.keep(f, O), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k)> =
-        (%Equal.sym(Defs(), D.Defs.keep(f, O), D.Defs.keep(D.Defs.keep(f, ks), O), sf) : Se.Seal<bs, j, D.Defs.keep(bs, O), _, Sl.Defs.is_opaque(D.Defs.keep(f, ks), k)>;
-         %Equal.sym(Defs(), D.Defs.keep(bs, O), D.Defs.keep(D.Defs.keep(bs, ks), O), sb) : Se.Seal<bs, j, _, D.Defs.keep(D.Defs.keep(f, ks), O), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k)>; s1)
-      +eo : {Sl.Defs.is_opaque(D.Defs.keep(f, ks), k) == Sl.Defs.is_opaque(D.Defs.keep(a, O), k) : Bool} =
-        Equal.trans(Bool, Sl.Defs.is_opaque(D.Defs.keep(f, ks), k), Sl.Defs.is_opaque(D.Defs.keep(D.Defs.keep(f, ks), O), k), Sl.Defs.is_opaque(D.Defs.keep(a, O), k),
-          Equal.sym(Bool, Sl.Defs.is_opaque(D.Defs.keep(D.Defs.keep(f, ks), O), k), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k), opaque_keep(D.Defs.keep(f, ks), O, k, hkO)),
-          (%sf : {Sl.Defs.is_opaque(_, k) == Sl.Defs.is_opaque(D.Defs.keep(a, O), k) : Bool}; %Equal.sym(Defs(), D.Defs.keep(a, O), D.Defs.keep(f, O), ec) : {Sl.Defs.is_opaque(D.Defs.keep(f, O), k) == Sl.Defs.is_opaque(_, k) : Bool}; {==}))
-      +s3 : Se.Seal<bs, j, D.Defs.keep(bs, O), D.Defs.keep(a, O), Sl.Defs.is_opaque(D.Defs.keep(a, O), k)> =
-        (%Equal.sym(Defs(), D.Defs.keep(a, O), D.Defs.keep(f, O), ec) : Se.Seal<bs, j, D.Defs.keep(bs, O), _, Sl.Defs.is_opaque(D.Defs.keep(a, O), k)>; %eo : Se.Seal<bs, j, D.Defs.keep(bs, O), D.Defs.keep(f, O), _>; s2)
-      Sp.Kept.At{bs, j, O, f0, at, hkO, ka, cl, on, s3}
-
-# A 1 of the core that stays, of a def that does not rest on the def that changes, stands after the change. x0: the shelf
-# of the book, whose users give the defs gone that rest on the changed one
-def kept_after(+i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +e: Fl.Fits(Sl.Instance.open(i), w),
-  hf: {O.Kept.far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), k) == True{} : Bool}, x: Sp.Kept.At<D.Instance.fill(i, w), k>) -> Sp.Kept.At<After(i, w, c), k>:
-  kept_gone(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), i, w, c, k, x0, ex0, e, {==}, hf, x)
-
-def kept_if(far: Bool, +i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +e: Fl.Fits(Sl.Instance.open(i), w),
-  ef: {O.Kept.far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), k) == far : Bool}, +typed: Bool, x: Sp.Kept.At<D.Instance.fill(i, w), k>) -> Sp.One.Ok(After(i, w, c), k, O.One.change(Some{O.One.kept{}}, Sl.Change.name(c), typed, far, Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)))):
-  match far:
-    case True{}:
-      kept_after(i, w, c, k, x0, ex0, e, ef, x)
-    case False{}:
-      Unit{}
-
 # A 1 of a small book over a change
 # ---------------------------------
 #
@@ -628,30 +580,32 @@ def Small.names(ds: Defs(), +s: Small(), +ks: Names()) -> Data:
   Is(Th.Names.within(Sl.Defs.names(Sp.Small.defs(ds, s)), ks))
 
 def less_put(m: Maybe<&2, Bool>, gm: Bool, +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +a: Defs(), +b: Defs(), +ks: Names(), +g: Nm.Trie<Bool>, +egm: {Y.Marks.has(n, g) == gm : Bool},
-  +hn: Is(Th.Names.within(Sl.Defs.names(Sp.Small.put(m, n, T, v, o, b)), ks)), ih: Is(Th.Names.within(Sl.Defs.names(b), ks)) -> {a == D.Defs.keep(b, Out(ks, g)) : Defs()}) ->
+  +hn: K.Yes(Th.Names.within(Sl.Defs.names(Sp.Small.put(m, n, T, v, o, b)), ks)), ih: K.Yes(Te.within.names(b, ks)) -> {a == D.Defs.keep(b, Out(ks, g)) : Defs()}) ->
   {Sp.Small.put(O.Marks.less.if(gm, m), n, T, v, o, a) == D.Defs.keep(Sp.Small.put(m, n, T, v, o, b), Out(ks, g)) : Defs()}:
   match m gm:
     case None{} _:
       %Equal.sym(Maybe<&2, Bool>, O.Marks.less.if(gm, m), m, less_none(gm)) : {Sp.Small.put(_, n, T, v, o, a) == D.Defs.keep(b, Out(ks, g)) : Defs()}
       ih(hn)
     case Some{True{}} True{}:
-      +hr = K.and.r(Th.Names.has(ks, n), Th.Names.within(Sl.Defs.names(b), ks), hn)
+      +hr = K.and.r(Th.Names.has(ks, n), Te.within.names(b, ks), hn)
       %Equal.sym(Bool, Th.Names.has(Out(ks, g), n), False{}, out_not(ks, g, n, egm)) : {a == D.Defs.keep.if(_, Bk.Def{n, T, v, o}, D.Defs.keep(b, Out(ks, g))) : Defs()}
       ih(hr)
     case Some{True{}} False{}:
-      +hr = K.and.r(Th.Names.has(ks, n), Th.Names.within(Sl.Defs.names(b), ks), hn)
-      +hk = K.and.l(Th.Names.has(ks, n), Th.Names.within(Sl.Defs.names(b), ks), hn)
+      +hr = K.and.r(Th.Names.has(ks, n), Te.within.names(b, ks), hn)
+      +hk = K.and.l(Th.Names.has(ks, n), Te.within.names(b, ks), hn)
       %Equal.sym(Bool, Th.Names.has(Out(ks, g), n), True{}, out_has(ks, g, n, hk, egm)) : {Con{Bk.Def{n, T, v, o}, a} == D.Defs.keep.if(_, Bk.Def{n, T, v, o}, D.Defs.keep(b, Out(ks, g))) : Defs()}
-      Equal.cong(Defs(), Defs(), z => Con{Bk.Def{n, T, v, o}, z}, a, D.Defs.keep(b, Out(ks, g)), ih(hr))
+      %ih(hr) : {Con{Bk.Def{n, T, v, o}, a} == Con{Bk.Def{n, T, v, o}, _} : Defs()}
+      {==}
     case Some{False{}} True{}:
-      +hr = K.and.r(Th.Names.has(ks, n), Th.Names.within(Sl.Defs.names(b), ks), hn)
+      +hr = K.and.r(Th.Names.has(ks, n), Te.within.names(b, ks), hn)
       %Equal.sym(Bool, Th.Names.has(Out(ks, g), n), False{}, out_not(ks, g, n, egm)) : {a == D.Defs.keep.if(_, Bk.Def{n, T, Bk.Term.Ref{n}, gm}, D.Defs.keep(b, Out(ks, g))) : Defs()}
       ih(hr)
     case Some{False{}} False{}:
-      +hr = K.and.r(Th.Names.has(ks, n), Th.Names.within(Sl.Defs.names(b), ks), hn)
-      +hk = K.and.l(Th.Names.has(ks, n), Th.Names.within(Sl.Defs.names(b), ks), hn)
-      %Equal.sym(Bool, Th.Names.has(Out(ks, g), n), True{}, out_has(ks, g, n, hk, egm)) : {Con{Bk.Def{n, T, Bk.Term.Ref{n}, True{}}, a} == D.Defs.keep.if(_, Bk.Def{n, T, Bk.Term.Ref{n}, True{}}, D.Defs.keep(b, Out(ks, g))) : Defs()}
-      Equal.cong(Defs(), Defs(), z => Con{Bk.Def{n, T, Bk.Term.Ref{n}, True{}}, z}, a, D.Defs.keep(b, Out(ks, g)), ih(hr))
+      -t1: Bk.Def = Bk.Def{n, T, Bk.Term.Ref{n}, True{}}
+      +hr = K.and.r(Th.Names.has(ks, n), Te.within.names(b, ks), hn)
+      +hk = K.and.l(Th.Names.has(ks, n), Te.within.names(b, ks), hn)
+      %Equal.sym(Bool, Th.Names.has(Out(ks, g), n), True{}, out_has(ks, g, n, hk, egm)) : {Con{t1, a} == D.Defs.keep.if(_, t1, D.Defs.keep(b, Out(ks, g))) : Defs()}
+      Equal.cong(Defs(), Defs(), z => Con{t1, z}, a, D.Defs.keep(b, Out(ks, g)), ih(hr))
 
 # the small book of s without g is the one of s without g
 def small_less(ds: Defs(), +s: Small(), +g: Nm.Trie<Bool>, +ks: Names(), hn: Small.names(ds, s, ks)) -> {Sp.Small.defs(ds, O.Marks.less(s, g)) == D.Defs.keep(Sp.Small.defs(ds, s), Out(ks, g)) : Defs()}:
@@ -710,15 +664,17 @@ def stay_heads(+g: Nm.Trie<Bool>, +k: Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool
   x: Lf.Stay<g, Bk.Def{k2, T2, v2, o2}, Lf.Clean(g, Bk.Def{k2, T2, v2, o2})>) -> Lf.Stay<g, Bk.Def{k, T, v, o}, Lf.Clean(g, Bk.Def{k, T, v, o})>:
   match hb x:
     case _ Lf.Stay.out{e}:
-      Lf.Stay.out{(%Equal.sym(Name(), k, k2, ek) : {Y.Marks.has(_, g) == True{} : Bool}; e)}
+      Lf.Stay.out{(%Equal.sym(Name(), k, k2, ek) : K.Yes(Y.Marks.has(_, g)); e)}
     case Hd.BodyOf.same{ev} Lf.Stay.in{q}:
-      +q2 : {E.Def.hits(k, T, v2, g) == False{} : Bool} = (%Equal.sym(Name(), k, k2, ek) : {E.Def.hits(_, T, v2, g) == False{} : Bool}; %Equal.sym(Bk.Term, T, T2, eT) : {E.Def.hits(k2, _, v2, g) == False{} : Bool}; q)
-      Lf.Stay.in{(%Equal.sym(Bk.Term, v, v2, ev) : {E.Def.hits(k, T, _, g) == False{} : Bool}; q2)}
+      +q2 : K.No(E.Def.hits(k, T, v2, g)) = (%Equal.sym(Name(), k, k2, ek) : K.No(E.Def.hits(_, T, v2, g)); %Equal.sym(Bk.Term, T, T2, eT) : K.No(E.Def.hits(k2, _, v2, g)); q)
+      Lf.Stay.in{(%Equal.sym(Bk.Term, v, v2, ev) : K.No(E.Def.hits(k, T, _, g)); q2)}
     case Hd.BodyOf.head{ev} Lf.Stay.in{q}:
-      +q2 : {E.Def.hits(k, T, v2, g) == False{} : Bool} = (%Equal.sym(Name(), k, k2, ek) : {E.Def.hits(_, T, v2, g) == False{} : Bool}; %Equal.sym(Bk.Term, T, T2, eT) : {E.Def.hits(k2, _, v2, g) == False{} : Bool}; q)
-      +a = H.or_no_l(Y.Marks.has(k, g), Bool.or(E.Term.hits(T, g), E.Term.hits(v2, g)), q2)
-      +t = H.or_no_l(E.Term.hits(T, g), E.Term.hits(v2, g), H.or_no_r(Y.Marks.has(k, g), Bool.or(E.Term.hits(T, g), E.Term.hits(v2, g)), q2))
-      Lf.Stay.in{(%Equal.sym(Bk.Term, v, Bk.Term.Ref{k}, ev) : {E.Def.hits(k, T, _, g) == False{} : Bool}; H.no_or(Y.Marks.has(k, g), Bool.or(E.Term.hits(T, g), Y.Marks.has(k, g)), a, H.no_or(E.Term.hits(T, g), Y.Marks.has(k, g), t, a)))}
+      +t2 = E.Term.hits(T, g)
+      +t1 = Y.Marks.has(k, g)
+      +q2 : K.No(E.Def.hits(k, T, v2, g)) = (%Equal.sym(Name(), k, k2, ek) : K.No(E.Def.hits(_, T, v2, g)); %Equal.sym(Bk.Term, T, T2, eT) : K.No(E.Def.hits(k2, _, v2, g)); q)
+      +a = K.or.l(t1, Bool.or(t2, E.Term.hits(v2, g)), q2)
+      +t = K.or.l(t2, E.Term.hits(v2, g), K.or.r(t1, Bool.or(t2, E.Term.hits(v2, g)), q2))
+      Lf.Stay.in{(%Equal.sym(Bk.Term, v, Bk.Term.Ref{k}, ev) : K.No(E.Def.hits(k, T, _, g)); Bo1.or.no(t1, Bool.or(t2, t1), a, Bo1.or.no(t2, t1, t, a)))}
 
 # a book with heads of another one names nothing that goes when the other one does not
 def heads_stays(a: Defs(), b: Defs(), +g: Nm.Trie<Bool>, h: Hd.Heads(a, b), st: Eu.Stays(b, g)) -> Eu.Stays(a, g):
@@ -772,6 +728,61 @@ def stood_far(m: Maybe<&2, Nm.Trie<Bool>>, +i: D.Instance, +w: World(), +c: Sl.C
          %Equal.sym(Defs(), Sp.Small.defs(f, L), D.Defs.keep(B, O), sl2) : Se.Seal<bs, j, D.Defs.keep(bs, O), _, Sl.Defs.is_opaque(B, k)>; %Equal.sym(Defs(), D.Defs.keep(bs, O), D.Defs.keep(A, O), sb) : Se.Seal<bs, j, _, D.Defs.keep(B, O), Sl.Defs.is_opaque(B, k)>; s1)
       Sp.Stood{bs, j, O, f0, at, hkO, hd, cl, on, s2}
 
+def kept_gone(m: Maybe<&2, Nm.Trie<Bool>>, +i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +e: Fl.Fits(Sl.Instance.open(i), w),
+  em: {Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)) == m : Maybe<&2, Nm.Trie<Bool>>}, hf: Is(O.Kept.far(m, k)), x: Sp.Kept.At<D.Instance.fill(i, w), k>) -> Sp.Kept.At<After(i, w, c), k>:
+  match m x:
+    case None{} _:
+      K.ff(Sp.Kept.At<After(i, w, c), k>, hf)
+    case Some{+g} Sp.Kept.At{+bs, +j, +ks, f0, at, +hk, +small, +closed, +once, sl}:
+      +f = D.Instance.fill(i, w)
+      +a = After(i, w, c)
+      +n = Sl.Change.name(c)
+      +xu = Sh.Shelf.users(x0)
+      +ex : Sp.Shelf.For<xu, f> = Sp.For.users{x0, ex0, {==}}
+      +wk = Eu.walk(xu, n, g, em)
+      +hng = Eu.gone_n(xu, n, g, wk, Eu.Rf(xu), {==})
+      +hkg = H.not_is(Y.Marks.has(k, g), hf)
+      +O = Out(ks, g)
+      +hO = out_within(ks, g)
+      +hkO = out_has(ks, g, k, hk, hkg)
+      +ec = Fl.change_keep(i, w, c, O, out_not(ks, g, n, hng), e)
+      +sb = Pk.keep_sub(bs, ks, O, hO)
+      +sf = Pk.keep_sub(f, ks, O, hO)
+      +kb : {D.Defs.keep(bs, O) == D.Defs.keep(f, O) : Defs()} = Equal.trans(Defs(), D.Defs.keep(bs, O), D.Defs.keep(D.Defs.keep(bs, ks), O), D.Defs.keep(f, O), sb,
+        Equal.trans(Defs(), D.Defs.keep(D.Defs.keep(bs, ks), O), D.Defs.keep(D.Defs.keep(f, ks), O), D.Defs.keep(f, O), Equal.cong(Defs(), Defs(), z => D.Defs.keep(z, O), D.Defs.keep(bs, ks), D.Defs.keep(f, ks), small), Equal.sym(Defs(), D.Defs.keep(f, O), D.Defs.keep(D.Defs.keep(f, ks), O), sf)))
+      +ka : {D.Defs.keep(bs, O) == D.Defs.keep(a, O) : Defs()} = Equal.trans(Defs(), D.Defs.keep(bs, O), D.Defs.keep(f, O), D.Defs.keep(a, O), kb, Equal.sym(Defs(), D.Defs.keep(a, O), D.Defs.keep(f, O), ec))
+      +cf : Is(Sl.Defs.within(D.Defs.keep(f, ks), ks)) = (%small : Is(Sl.Defs.within(_, ks)); closed)
+      +cl : Is(Sl.Defs.within(D.Defs.keep(bs, O), O)) = (%Equal.sym(Defs(), D.Defs.keep(bs, O), D.Defs.keep(f, O), kb) : Is(Sl.Defs.within(_, O)); out_closed(f, ks, g, cf, Eu.stays_all(xu, f, ex, n, g, wk)))
+      +on : {Sl.Defs.count(a, k) == 1n : Nat} = Equal.trans(Nat, Sl.Defs.count(a, k), Sl.Defs.count(f, k), 1n, count_other(i, w, c, k, other_name(k, n, g, hkg, hng), e), once)
+      +s1 = Pk.seal_less(bs, j, D.Defs.keep(bs, ks), D.Defs.keep(f, ks), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k), O, sl)
+      +s2 : Se.Seal<bs, j, D.Defs.keep(bs, O), D.Defs.keep(f, O), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k)> =
+        (%Equal.sym(Defs(), D.Defs.keep(f, O), D.Defs.keep(D.Defs.keep(f, ks), O), sf) : Se.Seal<bs, j, D.Defs.keep(bs, O), _, Sl.Defs.is_opaque(D.Defs.keep(f, ks), k)>;
+         %Equal.sym(Defs(), D.Defs.keep(bs, O), D.Defs.keep(D.Defs.keep(bs, ks), O), sb) : Se.Seal<bs, j, _, D.Defs.keep(D.Defs.keep(f, ks), O), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k)>; s1)
+      +eo : {Sl.Defs.is_opaque(D.Defs.keep(f, ks), k) == Sl.Defs.is_opaque(D.Defs.keep(a, O), k) : Bool} =
+        Equal.trans(Bool, Sl.Defs.is_opaque(D.Defs.keep(f, ks), k), Sl.Defs.is_opaque(D.Defs.keep(D.Defs.keep(f, ks), O), k), Sl.Defs.is_opaque(D.Defs.keep(a, O), k),
+          Equal.sym(Bool, Sl.Defs.is_opaque(D.Defs.keep(D.Defs.keep(f, ks), O), k), Sl.Defs.is_opaque(D.Defs.keep(f, ks), k), opaque_keep(D.Defs.keep(f, ks), O, k, hkO)),
+          (%sf : {Sl.Defs.is_opaque(_, k) == Sl.Defs.is_opaque(D.Defs.keep(a, O), k) : Bool}; %Equal.sym(Defs(), D.Defs.keep(a, O), D.Defs.keep(f, O), ec) : {Sl.Defs.is_opaque(D.Defs.keep(f, O), k) == Sl.Defs.is_opaque(_, k) : Bool}; {==}))
+      +s3 : Se.Seal<bs, j, D.Defs.keep(bs, O), D.Defs.keep(a, O), Sl.Defs.is_opaque(D.Defs.keep(a, O), k)> =
+        (%Equal.sym(Defs(), D.Defs.keep(a, O), D.Defs.keep(f, O), ec) : Se.Seal<bs, j, D.Defs.keep(bs, O), _, Sl.Defs.is_opaque(D.Defs.keep(a, O), k)>; %eo : Se.Seal<bs, j, D.Defs.keep(bs, O), D.Defs.keep(f, O), _>; s2)
+      Sp.Kept.At{bs, j, O, f0, at, hkO, ka, cl, on, s3}
+
+def kept_if(far: Bool, +i: D.Instance, +w: World(), +c: Sl.Change, +k: Name(), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, +e: Fl.Fits(Sl.Instance.open(i), w),
+  ef: {O.Kept.far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), k) == far : Bool}, +typed: Bool, x: Sp.Kept.At<D.Instance.fill(i, w), k>) -> Sp.One.Ok(After(i, w, c), k, O.One.change(Some{O.One.kept{}}, Sl.Change.name(c), typed, far, Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)))):
+  match far:
+    case True{}:
+      kept_gone(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), i, w, c, k, x0, ex0, e, {==}, ef, x)
+    case False{}:
+      Unit{}
+
+def small_false(same: Bool, far: Bool, -s: Small(), -shown: List<&2, Name()>, -gone: Maybe<&2, Nm.Trie<Bool>>, -ds: Defs(), -k: Name()) -> Sp.One.Ok(ds, k, O.One.small(same, far, s, shown, False{}, gone)):
+  match same far:
+    case True{} _:
+      Unit{}
+    case False{} True{}:
+      Unit{}
+    case False{} False{}:
+      Unit{}
+
 def small_case(same: Bool, far: Bool, +shown: List<&2, Name()>, +i: D.Instance, +w: World(), +c: Sl.Change, +s: Small(), +k: Name(), +typed: Bool, et: {Typed(i, w, c, Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Sl.Instance.book(i)))) == typed : Bool},
   e: Fl.Fits(Sl.Instance.open(i), w), +x0: Sh.Shelf, +ex0: Sp.Shelf.For<x0, D.Instance.fill(i, w)>, es: {O.Small.stays(Nm.Trie.get(Bool, Sl.Change.name(c), s), typed) == same : Bool},
   ef: {O.Kept.far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), k) == far : Bool}, +x: Sp.Stood<D.Instance.fill(i, w), k, s>) ->
@@ -783,15 +794,6 @@ def small_case(same: Bool, far: Bool, +shown: List<&2, Name()>, +i: D.Instance, 
       one_step(same, shown, i, w, c, s, k, typed, et, e, es, x)
     case False{} True{}:
       stood_far(Sh.Shelf.gone(Sh.Shelf.users(x0), Sl.Change.name(c)), i, w, c, k, s, x0, ex0, e, {==}, ef, x)
-    case False{} False{}:
-      Unit{}
-
-def small_false(same: Bool, far: Bool, -s: Small(), -shown: List<&2, Name()>, -gone: Maybe<&2, Nm.Trie<Bool>>, -ds: Defs(), -k: Name()) -> Sp.One.Ok(ds, k, O.One.small(same, far, s, shown, False{}, gone)):
-  match same far:
-    case True{} _:
-      Unit{}
-    case False{} True{}:
-      Unit{}
     case False{} False{}:
       Unit{}
 

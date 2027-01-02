@@ -27,21 +27,7 @@ import ./walk_flow.bend as Wf
 
 # the state s gives v to the frames fs
 def Returns(+x: Ss.Fix, +s: Fl.State, +v: Fl.Val, +fs: List<&2, Fl.Frame>) -> Data:
-  K.P2({Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.ret(Ss.Fix.bs(x), v, fs) : Fl.Step}, {Ss.Tail.call(s) == Some{Ss.Give.call(v, fs)} : Maybe<&2, Ss.Call>})
-
-def ret.fine(fs: List<&2, Fl.Frame>, +e: Fl.Val, +a: Fl.Atom, +v: Fl.Val, +at: {Fl.Atom.val(e, a) == Some{v} : Maybe<&2, Fl.Val>}, term: Ss.T(Fl.Val.is_term(v))) -> Ss.T(Fl.Ret.is_fine(e, a, fs)):
-  match fs:
-    case Nil{}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : Ss.T(Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))
-      term
-    case Con{_, _}:
-      {==}
-
-def returns(+x: Ss.Fix, +e: Fl.Val, +a: Fl.Atom, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +at: {Fl.Atom.val(e, a) == Some{v} : Maybe<&2, Fl.Val>}, term: Ss.T(Fl.Val.is_term(v))) -> Returns(x, Fl.State{Fl.Code.ret{a}, e, fs}, v, fs):
-  +bs = Ss.Fix.bs(x)
-  ((%Equal.sym(Bool, Fl.Ret.is_fine(e, a, fs), True{}, ret.fine(fs, e, a, v, at, term)) : {Fl.State.step.if(_, bs, Fl.State{Fl.Code.ret{a}, e, fs}) == Fl.Step.ret(bs, v, fs) : Fl.Step};
-    %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : {Fl.Step.with(_, w => Fl.Step.ret(bs, w, fs)) == Fl.Step.ret(bs, v, fs) : Fl.Step}; {==}),
-    (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : {Maybe.map(&2, Fl.Val, Ss.Call, w => Ss.Give.call(w, fs), _) == Some{Ss.Give.call(v, fs)} : Maybe<&2, Ss.Call>}; {==}))
+  K.P2({Ss.step.bs(x, s) == Fl.Step.ret(Ss.Fix.bs(x), v, fs) : Fl.Step}, {Ss.Tail.call(s) == Some{Ss.Give.call(v, fs)} : Maybe<&2, Ss.Call>})
 
 # The value goes to the frame
 # ---------------------------
@@ -58,6 +44,12 @@ def give(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +s: Fl.State, +v: Fl.Val, +
   match i:
     case Tuple{+a, e}:
       give.by(x, fine, p, s, v, ea, k, ls, h, live, w, g, holds, term, good, fs, gf, wk, gk, hk, r, a, e)
+
+def returns(+x: Ss.Fix, +e: Fl.Val, +a: Fl.Atom, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +at: {Fl.Atom.val(e, a) == Some{v} : Maybe<&2, Fl.Val>}, term: K.Yes(Fl.Val.is_term(v))) -> Returns(x, Fl.State{Fl.Code.ret{a}, e, fs}, v, fs):
+  +bs = Ss.Fix.bs(x)
+  ((%Equal.sym(Bool, Fl.Ret.is_fine(e, a, fs), True{}, {\{Nil: (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : K.Yes(Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{}))); term); \{Con: _ => _ => {==}; \{}}} : @fs2: List<&2, Fl.Frame> -> K.Yes(Fl.Ret.is_fine(e, a, fs2))}(fs)) : {Fl.State.step.if(_, bs, Fl.State{Fl.Code.ret{a}, e, fs}) == Fl.Step.ret(bs, v, fs) : Fl.Step};
+    %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : {Fl.Step.with(_, w => Fl.Step.ret(bs, w, fs)) == Fl.Step.ret(bs, v, fs) : Fl.Step}; {==}),
+    (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : {Maybe.map(&2, Fl.Val, Ss.Call, w => Ss.Give.call(w, fs), _) == Some{Ss.Give.call(v, fs)} : Maybe<&2, Ss.Call>}; {==}))
 
 # The pair of two values
 # ----------------------

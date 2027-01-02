@@ -3,6 +3,8 @@ import ../../../../Shared/shared.bend as Sd
 import ../../../../Spirv/shared/shared/syntax.bend as Sx
 import ../../../../Spirv/shared/shared/tree.bend as Tr
 import ../impl.bend as Sh
+import ../../Link/proofs/terms.bend as Te
+import ../../Machine/impl.bend as Im
 
 # The module of a shader as a tree
 # ================================
@@ -13,8 +15,6 @@ import ../impl.bend as Sh
 # Types
 # -----
 
-def Ty.void() -> Sx.Ty:
-  Sx.Ty{1, Sx.Shape.void{}}
 
 def Ty.bool() -> Sx.Ty:
   Sx.Ty{2, Sx.Shape.bool{}}
@@ -25,11 +25,8 @@ def Ty.word() -> Sx.Ty:
 def Ty.three() -> Sx.Ty:
   Sx.Ty{4, Sx.Shape.group{Sx.Group.vector{3}, [Sx.Member{Ty.word(), None{}}]}}
 
-def Ty.words() -> Sx.Ty:
-  Sx.Ty{5, Sx.Shape.group{Sx.Group.runtime{Some{4}}, [Sx.Member{Ty.word(), None{}}]}}
-
 def Ty.buffer() -> Sx.Ty:
-  Sx.Ty{6, Sx.Shape.group{Sx.Group.struct{}, [Sx.Member{Ty.words(), Some{0}}]}}
+  Sx.Ty{6, Sx.Shape.group{Sx.Group.struct{}, [Sx.Member{Sx.Ty{5, Sx.Shape.group{Sx.Group.runtime{Some{4}}, [Sx.Member{Ty.word(), None{}}]}}, Some{0}}]}}
 
 def Ty.to_word() -> Sx.Ty:
   Sx.Ty{9, Sx.Shape.pointer{Sx.Storage.buffer{}, Ty.word()}}
@@ -38,7 +35,7 @@ def Ty.to_var() -> Sx.Ty:
   Sx.Ty{10, Sx.Shape.pointer{Sx.Storage.function{}, Ty.word()}}
 
 def Ty.main() -> Sx.Ty:
-  Sx.Ty{11, Sx.Shape.function{Ty.void(), Nil{}}}
+  Sx.Ty{11, Sx.Shape.function{Sx.Ty{1, Sx.Shape.void{}}, Nil{}}}
 
 # Expressions
 # -----------
@@ -304,14 +301,6 @@ def Tail.start(+vars: U32, +ids: Sh.Ids, t: Tail) -> Tail:
     case Tail{code, m, e}:
       Tail{Vars.make(U32.to_nat(vars), Sh.Ids.var(ids, 0), Vars.clear(U32.to_nat(vars), Sh.Ids.var(ids, 0), Sh.Ids.const(ids, 0), code)), m, e}
 
-# the block that asks whether there is another turn
-def Loop.head(t: Sh.Exp, +ids: Sh.Ids, +h: U32) -> Sx.Block:
-  +n = U32.add(h, 4)
-  +e = t
-  +y = Exp.next(e, n)
-  Sx.Block{h, Nil{}, Exp.ins(e, ids, n, [Test.ins(Exp.id(e, ids, n), ids, y)]), Sx.Merge.loop{U32.add(h, 3), U32.add(h, 2)},
-    Sx.Term.cond{y, U32.add(h, 1), U32.add(h, 3)}}
-
 def Tail.leave() -> Tail:
   Tail{Nil{}, Sx.Merge.none{}, Sx.Term.leave{}}
 
@@ -324,7 +313,7 @@ def Shader.blocks(s: Sh.Shader, +ids: Sh.Ids, +l: U32) -> List<&2, Sx.Block>:
       +nb = U32.inc(Exp.next(t, U32.add(h, 4)))
       +nc = Code.next(b, nb)
       Con{Tail.block(l, Tail.start(vars, ids, Code.body(a, ids, na, Tail.goto(h)))), Code.blocks(a, ids, na, 0, 0, Tail.goto(h),
-        Con{Loop.head(t, ids, h), Con{Tail.block(U32.add(h, 1), Code.body(b, ids, nb, Tail.goto(U32.add(h, 2)))),
+        Con{(+n = U32.add(h, 4); +e = t; +y = Exp.next(e, n); Sx.Block{h, Nil{}, Exp.ins(e, ids, n, [Test.ins(Exp.id(e, ids, n), ids, y)]), Sx.Merge.loop{U32.add(h, 3), U32.add(h, 2)}, Sx.Term.cond{y, U32.add(h, 1), U32.add(h, 3)}}), Con{Tail.block(U32.add(h, 1), Code.body(b, ids, nb, Tail.goto(U32.add(h, 2)))),
           Code.blocks(b, ids, nb, 0, 0, Tail.goto(U32.add(h, 2)), Con{Tail.block(U32.add(h, 2), Tail.goto(h)),
             Con{Tail.block(U32.add(h, 3), Code.body(c, ids, nc, Tail.leave())), Code.blocks(c, ids, nc, 0, 0, Tail.leave(), Nil{})}})}})}
 
@@ -334,15 +323,23 @@ def Shader.ks(s: Sh.Shader) -> List<&2, U32>:
       Sh.Code.ks(c, Sh.Code.ks(b, Sh.Exp.ks(t, Sh.Code.ks(a, [0, 1]))))
 
 def Ids.of(+ks: List<&2, U32>) -> Sh.Ids:
-  Sh.Ids{ks, U32.add(Sh.Id.consts(), U32.from_nat(List.length(&2, U32, ks)))}
+  Sh.Ids{ks, U32.add(Sh.Id.consts(), Te.from_nat.of5(ks))}
 
 def Shader.vars(s: Sh.Shader) -> U32:
   match s:
     case Sh.Shader{n, _, _, _, _}:
       n
 
+def vars.shader() -> U32:
+  Shader.vars(Im.Machine.shader())
+
+
 def Shader.ids(s: Sh.Shader) -> Sh.Ids:
   Ids.of(Shader.ks(s))
+
+def ids.shader() -> Sh.Ids:
+  Shader.ids(Im.Machine.shader())
+
 
 # the function main of the shader
 def Shader.main(+s: Sh.Shader) -> Sx.Fun:

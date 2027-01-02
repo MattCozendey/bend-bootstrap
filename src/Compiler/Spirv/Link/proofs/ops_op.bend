@@ -9,6 +9,35 @@ import ./ops_base.bend as Ob
 import ./ops_prim.bend as Op
 import ./ops_arr.bend as Oa
 import ./ops_tag.bend as Ot
+import ../../../../Shared/proofs/split.bend as Spl
+import ../../../../Shared/proofs/limits.bend as Lim
+import ../../../../Shared/proofs/sums.bend as Sum
+import ../../../../Shared/proofs/half.bend as Hal
+import ../../../../Shared/proofs/num.bend as Num
+import ../../../../Shared/proofs/numop.bend as Num2
+import ../../../../Shared/proofs/eight.bend as Eig
+import ../../../../Shared/proofs/double.bend as Dou
+import ../../Machine/proofs/operand.bend as Ope
+import ../../Shader/proofs/meaning.bend as Mea
+import ../../Machine/impl.bend as Imp
+import ../../Machine/proofs/values.bend as Val
+import ../../../../Shared/proofs/arith.bend as Ari
+import ../../../../Shared/proofs/word.bend as Wor
+import ../../Machine/proofs/results.bend as Res
+import ../../../../Shared/shared.bend as Sha
+import ./turn.bend as Tur
+import ../../shared/word.bend as Wor2
+import ./ops_count.bend as Ops
+import ../../../../Shared/proofs/bits.bend as Bit
+import ../../../../Shared/proofs/u32.bend as U322
+import ../../../../Shared/proofs/logic.bend as Log
+import ../../../../Book/impl.bend as Imp2
+import ../../Machine/proofs/words.bend as Wor3
+import ./tests.bend as Tes
+import ../impl.bend as Imp3
+import ../../../../Shared/proofs/lin.bend as Lin
+import ../../Machine/proofs/run.bend as Run
+import ../../Shader/impl.bend as Imp4
 
 # Pure word-level soundness for Nt.Op.run (all 35 ops) and Cd.Special.field (all 4 cases)
 # =======================================================================================
@@ -29,101 +58,6 @@ def turn.by(m: Maybe<&2, Nt.Wd>, -c: Cd.Calc, -n: Re.Nums, -x: Cd.Ref, -y: Cd.Re
     case Some{+w}: f => k(w)({==})(f)
     case None{}: Unit{}
 
-def turn.get(-m: Maybe<&2, Nt.Wd>, -r: Nt.Wd, -c: Cd.Calc, -n: Re.Nums, -x: Cd.Ref, -y: Cd.Ref, -xl: U32, -xh: U32, -yl: U32, -yh: U32,
-  e: {m == Some{r} : Maybe<&2, Nt.Wd>}, h: Turn(c, n, x, y, xl, xh, yl, yh, m)) -> {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>} -> Ob.CalcOk(c, n, x, y, xl, xh, yl, yh, r):
-  %e : Turn(c, n, x, y, xl, xh, yl, yh, _)
-  h
-
-def turn.q1(t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32, irx: Re.Is(Re.Nums{ps, ls}, Nt.Wd.ptr{t, d, a, u}, xl, xh)) ->
-  Turn(Cd.Op.calc(Nt.Op.q1{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Cell.q1(t, d, a)):
-  match t:
-    case Nt.Cell.pair{+q}: f => Ot.o.q1(ps, ls, rx, ry, xl, xh, yl, yh, q, d, a, u, irx, f)
-    case Nt.Cell.ctor{_, _}: Unit{}
-    case Nt.Cell.con{}: Unit{}
-    case Nt.Cell.fun{}: Unit{}
-    case Nt.Cell.exp{}: Unit{}
-    case Nt.Cell.frame{}: Unit{}
-
-def turn.label(w: Nt.Wd, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32, irx: Re.Is(Re.Nums{ps, ls}, w, xl, xh)) ->
-  Turn(Cd.Op.calc(Nt.Op.label{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Maybe.map(&2, List<&2, Word(8n)>, Nt.Wd, k => Nt.Wd.lab{k}, Nt.Wd.name(w))):
-  match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{+k, +m}, +d, +a, +u}: _ => Ot.o.label.ptr(ps, ls, rx, ry, xl, xh, yl, yh, k, m, d, a, u, irx)
-    case Nt.Wd.ptr{Nt.Cell.pair{_}, _, _, _}: Unit{}
-    case Nt.Wd.ptr{Nt.Cell.con{}, _, _, _}: Unit{}
-    case Nt.Wd.ptr{Nt.Cell.fun{}, _, _, _}: Unit{}
-    case Nt.Wd.ptr{Nt.Cell.exp{}, _, _, _}: Unit{}
-    case Nt.Wd.ptr{Nt.Cell.frame{}, _, _, _}: Unit{}
-    case Nt.Wd.ctor{+k}: _ => Ot.o.label.ctor(ps, ls, rx, ry, xl, xh, yl, yh, k, irx)
-    case Nt.Wd.odd{_}: Unit{}
-    case Nt.Wd.lab{_}: Unit{}
-    case Nt.Wd.rfl{}: Unit{}
-    case Nt.Wd.opq{}: Unit{}
-    case Nt.Wd.nil{}: Unit{}
-    case Nt.Wd.nat{_}: Unit{}
-    case Nt.Wd.word{_, _}: Unit{}
-    case Nt.Wd.u32{_}: Unit{}
-    case Nt.Wd.fun{_}: Unit{}
-    case Nt.Wd.exp{_}: Unit{}
-    case Nt.Wd.none{}: Unit{}
-    case Nt.Wd.hdr{_, _}: Unit{}
-    case Nt.Wd.fwd{_}: Unit{}
-    case Nt.Wd.adr{_}: Unit{}
-    case Nt.Wd.num{_}: Unit{}
-    case Nt.Wd.arr{_, _, _, _}: Unit{}
-    case Nt.Wd.flat{_, _}: Unit{}
-    case Nt.Wd.slot{_, _}: Unit{}
-    case Nt.Wd.raw{_}: Unit{}
-
-def turn.move(w: Nt.Wd, +a: Nat, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32, irx: Re.Is(Re.Nums{ps, ls}, w, xl, xh), iry: Re.Is(Re.Nums{ps, ls}, Nt.Wd.adr{a}, yl, yh)) ->
-  Turn(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.move(w, a)):
-  match w:
-    case Nt.Wd.ptr{+t, +d, +b, +u}: f => Ot.o.move.ptr(ps, ls, rx, ry, xl, xh, yl, yh, t, d, b, u, a, irx, iry, f)
-    case Nt.Wd.ctor{_}: Unit{}
-    case Nt.Wd.odd{_}: Unit{}
-    case Nt.Wd.lab{_}: Unit{}
-    case Nt.Wd.rfl{}: Unit{}
-    case Nt.Wd.opq{}: Unit{}
-    case Nt.Wd.nil{}: Unit{}
-    case Nt.Wd.nat{_}: Unit{}
-    case Nt.Wd.word{_, _}: Unit{}
-    case Nt.Wd.u32{_}: Unit{}
-    case Nt.Wd.fun{_}: Unit{}
-    case Nt.Wd.exp{_}: Unit{}
-    case Nt.Wd.none{}: Unit{}
-    case Nt.Wd.hdr{_, _}: Unit{}
-    case Nt.Wd.fwd{_}: Unit{}
-    case Nt.Wd.adr{_}: Unit{}
-    case Nt.Wd.num{_}: Unit{}
-    case Nt.Wd.arr{+b, +s, +k, +u}: f => Ot.o.move.arr(ps, ls, rx, ry, xl, xh, yl, yh, b, s, k, u, a, irx, iry, f)
-    case Nt.Wd.flat{_, _}: Unit{}
-    case Nt.Wd.slot{_, _}: Unit{}
-    case Nt.Wd.raw{_}: Unit{}
-
-def turn.adr(w: Nt.Wd, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32, irx: Re.Is(Re.Nums{ps, ls}, w, xl, xh)) ->
-  Turn(Cd.Op.calc(Nt.Op.adr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Maybe.map(&2, Nat, Nt.Wd, a => Nt.Wd.adr{a}, Nt.Wd.at(w))):
-  match w:
-    case Nt.Wd.ptr{+t, +d, +a, +u}: f => Ot.o.adr.ptr(ps, ls, rx, ry, xl, xh, yl, yh, t, d, a, u, irx, f)
-    case Nt.Wd.ctor{_}: Unit{}
-    case Nt.Wd.odd{_}: Unit{}
-    case Nt.Wd.lab{_}: Unit{}
-    case Nt.Wd.rfl{}: Unit{}
-    case Nt.Wd.opq{}: Unit{}
-    case Nt.Wd.nil{}: Unit{}
-    case Nt.Wd.nat{_}: Unit{}
-    case Nt.Wd.word{_, _}: Unit{}
-    case Nt.Wd.u32{_}: Unit{}
-    case Nt.Wd.fun{_}: Unit{}
-    case Nt.Wd.exp{_}: Unit{}
-    case Nt.Wd.none{}: Unit{}
-    case Nt.Wd.hdr{_, _}: Unit{}
-    case Nt.Wd.fwd{+a}: f => Ot.o.adr.fwd(ps, ls, rx, ry, xl, xh, yl, yh, a, irx, f)
-    case Nt.Wd.adr{_}: Unit{}
-    case Nt.Wd.num{_}: Unit{}
-    case Nt.Wd.arr{+a, +s, +k, +u}: f => Ot.o.adr.arr(ps, ls, rx, ry, xl, xh, yl, yh, a, s, k, u, irx, f)
-    case Nt.Wd.flat{_, _}: Unit{}
-    case Nt.Wd.slot{_, _}: Unit{}
-    case Nt.Wd.raw{_}: Unit{}
-
 # Each operation
 # --------------
 
@@ -132,17 +66,17 @@ def op.value(o: Nt.Op, a: Nt.Arg.Of(Nt.Op.first(o)), b: Nt.Arg.Of(Nt.Op.second(o
   Turn(Cd.Op.calc(o, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Op.value(o, a, b)):
   match o a b:
     case Nt.Op.prim{+p} +a0 +b0: turn.by(Nt.Op.value(Nt.Op.prim{p}, a0, b0), Cd.Prim.calc(p, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, +r => +e => +_ => Op.calc.get(Nt.Number.some(Nt.Prim.value(p, a0, b0)), r, Cd.Prim.calc(p, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, e, Op.prim(p, a0, b0, ps, ls, rx, ry, xl, xh, yl, yh, x, y, irx, iry)))
-    case Nt.Op.q1{} Nt.Ptr{t, +d, +a0, +u} _: turn.q1(t, d, a0, u, ps, ls, rx, ry, xl, xh, yl, yh, irx)
+    case Nt.Op.q1{} Nt.Ptr{t, +d, +a0, +u} _: {\{Nt.Cell.pair: +q => irx2 => (f2 => Ot.o.q1(ps, ls, rx, ry, xl, xh, yl, yh, q, d, a0, u, irx2, f2)); \{Nt.Cell.ctor: _ => _ => irx2 => Unit{}; \{Nt.Cell.con: irx2 => Unit{}; \{Nt.Cell.fun: irx2 => Unit{}; \{Nt.Cell.exp: irx2 => Unit{}; \{Nt.Cell.frame: irx2 => Unit{}; \{}}}}}}} : @t2: Nt.Cell -> @irx2: Re.Is(Re.Nums{ps, ls}, Nt.Wd.ptr{t2, d, a0, u}, xl, xh) -> Turn(Cd.Op.calc(Nt.Op.q1{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Cell.q1(t2, d, a0))}(t, irx)
     case Nt.Op.succ{} +a0 _: f => Ot.o.succ(ps, ls, rx, ry, xl, xh, yl, yh, a0, irx, f)
     case Nt.Op.cons{} +w Nt.Bits{+c, +w0}: turn.by(Nt.Op.value(Nt.Op.cons{}, w, Nt.Bits{c, w0}), Cd.Op.calc(Nt.Op.cons{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, +r => +e => +f => Ot.o.cons(ps, ls, rx, ry, xl, xh, yl, yh, w, c, w0, r, hb, irx, iry, e, f))
     case Nt.Op.snoc{} +w Nt.Bits{+c, +w0}: turn.by(Nt.Op.value(Nt.Op.snoc{}, w, Nt.Bits{c, w0}), Cd.Op.calc(Nt.Op.snoc{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, +r => +e => +f => Ot.o.snoc(ps, ls, rx, ry, xl, xh, yl, yh, w, c, w0, r, hb, irx, iry, e, f))
     case Nt.Op.to_u32{} Nt.Bits{+c, +w0} +b0: turn.by(Nt.Op.value(Nt.Op.to_u32{}, Nt.Bits{c, w0}, b0), Cd.Op.calc(Nt.Op.to_u32{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, +r => +e => +f => Ot.o.to_u32(ps, ls, rx, ry, xl, xh, yl, yh, c, w0, r, irx, e))
-    case Nt.Op.label{} w _: turn.label(w, ps, ls, rx, ry, xl, xh, yl, yh, irx)
+    case Nt.Op.label{} w _: {\{Nt.Wd.ptr: \{Nt.Cell.ctor: +k2 => +m2 => +d2 => +a2 => +u2 => irx3 => (_ => Ot.o.label.ptr(ps, ls, rx, ry, xl, xh, yl, yh, k2, m2, d2, a2, u2, irx3)); \{Nt.Cell.pair: _ => _ => _ => _ => irx3 => Unit{}; \{Nt.Cell.con: _ => _ => _ => irx3 => Unit{}; \{Nt.Cell.fun: _ => _ => _ => irx3 => Unit{}; \{Nt.Cell.exp: _ => _ => _ => irx3 => Unit{}; \{Nt.Cell.frame: _ => _ => _ => irx3 => Unit{}; \{}}}}}}}; \{Nt.Wd.ctor: +k2 => irx3 => (_ => Ot.o.label.ctor(ps, ls, rx, ry, xl, xh, yl, yh, k2, irx3)); \{Nt.Wd.odd: _ => irx3 => Unit{}; \{Nt.Wd.lab: _ => irx3 => Unit{}; \{Nt.Wd.rfl: irx3 => Unit{}; \{Nt.Wd.opq: irx3 => Unit{}; \{Nt.Wd.nil: irx3 => Unit{}; \{Nt.Wd.nat: _ => irx3 => Unit{}; \{Nt.Wd.word: _ => _ => irx3 => Unit{}; \{Nt.Wd.u32: _ => irx3 => Unit{}; \{Nt.Wd.fun: _ => irx3 => Unit{}; \{Nt.Wd.exp: _ => irx3 => Unit{}; \{Nt.Wd.none: irx3 => Unit{}; \{Nt.Wd.hdr: _ => _ => irx3 => Unit{}; \{Nt.Wd.fwd: _ => irx3 => Unit{}; \{Nt.Wd.adr: _ => irx3 => Unit{}; \{Nt.Wd.num: _ => irx3 => Unit{}; \{Nt.Wd.arr: _ => _ => _ => _ => irx3 => Unit{}; \{Nt.Wd.flat: _ => _ => irx3 => Unit{}; \{Nt.Wd.slot: _ => _ => irx3 => Unit{}; \{Nt.Wd.raw: _ => irx3 => Unit{}; \{}}}}}}}}}}}}}}}}}}}}}} : @w2: Nt.Wd -> @irx3: Re.Is(Re.Nums{ps, ls}, w2, xl, xh) -> Turn(Cd.Op.calc(Nt.Op.label{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Maybe.map(&2, List<&2, Word(8n)>, Nt.Wd, k3 => Nt.Wd.lab{k3}, Nt.Wd.name(w2)))}(w, irx)
     case Nt.Op.build{} +k +m: turn.by(Nt.Op.value(Nt.Op.build{}, k, m), Cd.Op.calc(Nt.Op.build{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, +r => +e => +f => Ot.o.build(ps, ls, rx, ry, xl, xh, yl, yh, k, m, r, irx, iry, e))
     case Nt.Op.odd{} +k _: _ => Ot.o.odd(ps, ls, rx, ry, xl, xh, yl, yh, k, irx)
     case Nt.Op.data{} Nt.Ptr{+t, +d, +a0, +u} _: f => Ot.o.data(ps, ls, rx, ry, xl, xh, yl, yh, t, d, a0, u, irx, f)
-    case Nt.Op.move{} w +a0: turn.move(w, a0, ps, ls, rx, ry, xl, xh, yl, yh, irx, iry)
-    case Nt.Op.adr{} w _: turn.adr(w, ps, ls, rx, ry, xl, xh, yl, yh, irx)
+    case Nt.Op.move{} w +a0: {\{Nt.Wd.ptr: +t3 => +d3 => +b2 => +u3 => irx4 => (f3 => Ot.o.move.ptr(ps, ls, rx, ry, xl, xh, yl, yh, t3, d3, b2, u3, a0, irx4, iry, f3)); \{Nt.Wd.ctor: _ => irx4 => Unit{}; \{Nt.Wd.odd: _ => irx4 => Unit{}; \{Nt.Wd.lab: _ => irx4 => Unit{}; \{Nt.Wd.rfl: irx4 => Unit{}; \{Nt.Wd.opq: irx4 => Unit{}; \{Nt.Wd.nil: irx4 => Unit{}; \{Nt.Wd.nat: _ => irx4 => Unit{}; \{Nt.Wd.word: _ => _ => irx4 => Unit{}; \{Nt.Wd.u32: _ => irx4 => Unit{}; \{Nt.Wd.fun: _ => irx4 => Unit{}; \{Nt.Wd.exp: _ => irx4 => Unit{}; \{Nt.Wd.none: irx4 => Unit{}; \{Nt.Wd.hdr: _ => _ => irx4 => Unit{}; \{Nt.Wd.fwd: _ => irx4 => Unit{}; \{Nt.Wd.adr: _ => irx4 => Unit{}; \{Nt.Wd.num: _ => irx4 => Unit{}; \{Nt.Wd.arr: +b2 => +s2 => +k4 => +u3 => irx4 => (f3 => Ot.o.move.arr(ps, ls, rx, ry, xl, xh, yl, yh, b2, s2, k4, u3, a0, irx4, iry, f3)); \{Nt.Wd.flat: _ => _ => irx4 => Unit{}; \{Nt.Wd.slot: _ => _ => irx4 => Unit{}; \{Nt.Wd.raw: _ => irx4 => Unit{}; \{}}}}}}}}}}}}}}}}}}}}}} : @w3: Nt.Wd -> @irx4: Re.Is(Re.Nums{ps, ls}, w3, xl, xh) -> Turn(Cd.Op.calc(Nt.Op.move{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Nt.Wd.move(w3, a0))}(w, irx)
+    case Nt.Op.adr{} w _: {\{Nt.Wd.ptr: +t4 => +d4 => +a3 => +u4 => irx5 => (f4 => Ot.o.adr.ptr(ps, ls, rx, ry, xl, xh, yl, yh, t4, d4, a3, u4, irx5, f4)); \{Nt.Wd.ctor: _ => irx5 => Unit{}; \{Nt.Wd.odd: _ => irx5 => Unit{}; \{Nt.Wd.lab: _ => irx5 => Unit{}; \{Nt.Wd.rfl: irx5 => Unit{}; \{Nt.Wd.opq: irx5 => Unit{}; \{Nt.Wd.nil: irx5 => Unit{}; \{Nt.Wd.nat: _ => irx5 => Unit{}; \{Nt.Wd.word: _ => _ => irx5 => Unit{}; \{Nt.Wd.u32: _ => irx5 => Unit{}; \{Nt.Wd.fun: _ => irx5 => Unit{}; \{Nt.Wd.exp: _ => irx5 => Unit{}; \{Nt.Wd.none: irx5 => Unit{}; \{Nt.Wd.hdr: _ => _ => irx5 => Unit{}; \{Nt.Wd.fwd: +a3 => irx5 => (f4 => Ot.o.adr.fwd(ps, ls, rx, ry, xl, xh, yl, yh, a3, irx5, f4)); \{Nt.Wd.adr: _ => irx5 => Unit{}; \{Nt.Wd.num: _ => irx5 => Unit{}; \{Nt.Wd.arr: +a3 => +s3 => +k5 => +u4 => irx5 => (f4 => Ot.o.adr.arr(ps, ls, rx, ry, xl, xh, yl, yh, a3, s3, k5, u4, irx5, f4)); \{Nt.Wd.flat: _ => _ => irx5 => Unit{}; \{Nt.Wd.slot: _ => _ => irx5 => Unit{}; \{Nt.Wd.raw: _ => irx5 => Unit{}; \{}}}}}}}}}}}}}}}}}}}}}} : @w4: Nt.Wd -> @irx5: Re.Is(Re.Nums{ps, ls}, w4, xl, xh) -> Turn(Cd.Op.calc(Nt.Op.adr{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, Maybe.map(&2, Nat, Nt.Wd, a4 => Nt.Wd.adr{a4}, Nt.Wd.at(w4)))}(w, irx)
     case Nt.Op.fwd{} +a0 _: f => Ot.o.fwd(ps, ls, rx, ry, xl, xh, yl, yh, a0, irx, f)
     case Nt.Op.size{} +w Nt.Ptr{+t, +d, +a0, +u}: turn.by(Nt.Op.value(Nt.Op.size{}, w, Nt.Ptr{t, d, a0, u}), Cd.Op.calc(Nt.Op.size{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, +r => +e => +f => Ot.o.size(ps, ls, rx, ry, xl, xh, yl, yh, t, w, d, a0, u, r, irx, iry, e, f))
     case Nt.Op.plus{} +a0 +m: f => Oa.o.plus(ps, ls, rx, ry, xl, xh, yl, yh, a0, m, irx, iry, f)
@@ -169,12 +103,6 @@ def op.value(o: Nt.Op, a: Nt.Arg.Of(Nt.Op.first(o)), b: Nt.Arg.Of(Nt.Op.second(o
     case Nt.Op.own{} +w +v: turn.by(Nt.Op.value(Nt.Op.own{}, w, v), Cd.Op.calc(Nt.Op.own{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, +r => +e => +f => Ot.o.own(ps, ls, rx, ry, xl, xh, yl, yh, w, v, r, irx, iry, e))
     case Nt.Op.fresh{} +w +b0: turn.by(Nt.Op.value(Nt.Op.fresh{}, w, b0), Cd.Op.calc(Nt.Op.fresh{}, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, +r => +e => +f => Ot.o.fresh(ps, ls, rx, ry, xl, xh, yl, yh, w, r, irx, e))
 
-def op.calc(+o: Nt.Op, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd, +hb: Ob.BoolLabels(Re.Nums{ps, ls}), irx: Re.Is(Re.Nums{ps, ls}, x, xl, xh), iry: Re.Is(Re.Nums{ps, ls}, y, yl, yh),
-  ec: {Nt.Op.calc(o, x, y) == Some{r} : Maybe<&2, Nt.Wd>}, ef: {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}) ->
-  Ob.CalcOk(Cd.Op.calc(o, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r):
-  Nc.calc(o, x, y, r, u => v => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>} -> Ob.CalcOk(Cd.Op.calc(o, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), ec,
-    +a => +b => +ev => +ia => +ib => turn.get(Nt.Op.value(o, a, b), r, Cd.Op.calc(o, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, ev, op.value(o, a, b, ps, ls, rx, ry, xl, xh, yl, yh, x, y, hb, ia, ib)))(irx)(iry)(ef)
-
 def op(+o: Nt.Op, n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   +hb: Ob.BoolLabels(n),
@@ -184,10 +112,12 @@ def op(+o: Nt.Op, n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl:
   Ob.CalcOk(Cd.Op.calc(o, rx, ry), n, rx, ry, xl, xh, yl, yh, r):
   match n:
     case Re.Nums{+ps, +ls}:
-      +p = Ob.run.of(o, x, y, r, erun)
-      +ec = K.p2.fst({Nt.Op.calc(o, x, y) == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}, p)
-      +ef = K.p2.snd({Nt.Op.calc(o, x, y) == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}, p)
-      op.calc(o, ps, ls, rx, ry, xl, xh, yl, yh, x, y, r, hb, irx, iry, ec, ef)
+      +t1 = Nt.Op.calc(o, x, y)
+      -t2 = K.P2({t1 == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>})
+      +p = {{\{Tuple: w2 => \{Tuple: ec => +ef => (+ew = Ob.fit.eq(w2, r, ef); ((%ew : {t1 == Some{_} : Maybe<&2, Nt.Wd>}; ec), (%ew : {Nt.Wd.fit(_) == Some{r} : Maybe<&2, Nt.Wd>}; ef))); \{}}; \{}} : @s2: Sigma<&2, &2, Nt.Wd, w3 => K.P2({t1 == Some{w3} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w3) == Some{r} : Maybe<&2, Nt.Wd>})> -> t2}(Spl.maybe(Nt.Wd, t1, m => @e2: {Maybe.bind(&2, Nt.Wd, Nt.Wd, m, w => Nt.Wd.fit(w)) == Some{r} : Maybe<&2, Nt.Wd>} -> Sigma<&2, &2, Nt.Wd, w => K.P2({m == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>, e2 => K.none.some(Nt.Wd, Sigma<&2, &2, Nt.Wd, w => K.P2({None{} == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>, r, e2), w => e2 => (w, ({==}, e2)))(erun)) : t2}
+      +ec = K.p2.fst({t1 == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}, p)
+      +ef = K.p2.snd({t1 == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}, p)
+      Nc.calc(o, x, y, r, u => v => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>} -> Ob.CalcOk(Cd.Op.calc(o, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), ec, a => b => ev => ia => ib => (%ev : Turn(Cd.Op.calc(o, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, _); op.value(o, a, b, ps, ls, rx, ry, xl, xh, yl, yh, x, y, hb, ia, ib)))(irx)(iry)(ef)
 
 # Cd.Special.field soundness (all 4 cases: succ, wcon field 0, wcon field 1, u32)
 # -------------------------------------------------------------------------------

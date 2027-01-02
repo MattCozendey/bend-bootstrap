@@ -9,12 +9,11 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Drive/proofs/tab_kit.bend as B
-import ./specs.bend as Ps
 import ./run_kind.bend as K
 import ./run_less.bend as L
 import ./run_mask.bend as M
 import ./run_ops.bend as O
+import ../../../Shared/proofs/kit.bend as K1
 
 # the list of n values that are stuck
 def Fs(n: Nat) -> K.Sh:
@@ -24,7 +23,7 @@ def Fs(n: Nat) -> K.Sh:
     case 1n+p:
       K.Sh.con{K.Sh.bad{}, Fs(p)}
 
-def fs.list(n: Nat) -> K.True(K.Sh.is_list(Some{Fs(n)})):
+def fs.list(n: Nat) -> K1.Yes(K.Sh.is_list(Some{Fs(n)})):
   match n:
     case 0n:
       {==}
@@ -52,9 +51,9 @@ def wk.fs(m: List<&2, Bool>) -> L.Le(M.Wk(m), Fs(M.count(m))):
 def OpK(op: Nv.Op, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -Y: List<&2, K.Sh>) -> Data:
   match op:
     case Nv.Op.open{a}:
-      Sigma<&2, &2, K.Sh, x => Sigma<&2, &2, K.Sh, y => K.P2(O.As(a, kd, X, K.Sh.con{x, y}), {K.Shs.append(X, [x, y]) == Y : List<&2, K.Sh>})>>
+      Sigma<&2, &2, K.Sh, x => Sigma<&2, &2, K.Sh, y => K1.P2(O.As(a, kd, X, K.Sh.con{x, y}), {K.Shs.append(X, [x, y]) == Y : List<&2, K.Sh>})>>
     case Nv.Op.con{a, b}:
-      Sigma<&2, &2, K.Sh, x => Sigma<&2, &2, K.Sh, y => K.P2(K.P2(O.As(a, kd, X, x), K.True(K.Sh.is_term(Some{x}))), K.P3(O.As(b, kd, X, y), K.True(K.Sh.is_list(Some{y})), {K.Shs.append(X, [K.Sh.con{x, y}]) == Y : List<&2, K.Sh>}))>>
+      Sigma<&2, &2, K.Sh, x => Sigma<&2, &2, K.Sh, y => K1.P2(K1.P2(O.As(a, kd, X, x), K1.Yes(K.Sh.is_term(Some{x}))), K1.P3(O.As(b, kd, X, y), K1.Yes(K.Sh.is_list(Some{y})), {K.Shs.append(X, [K.Sh.con{x, y}]) == Y : List<&2, K.Sh>}))>>
     case Nv.Op.unpair{_}:
       Empty
 
@@ -63,7 +62,7 @@ def Ex(ops: List<&2, Nv.Op>, -kd: List<&2, Cd.Def>, -X0: List<&2, K.Sh>, -X: Lis
     case Nil{}:
       {X0 == X : List<&2, K.Sh>}
     case Con{op, rest}:
-      Sigma<&2, &2, List<&2, K.Sh>, X1 => K.P2(Ex(rest, kd, X0, X1), OpK(op, kd, X1, X))>
+      Sigma<&2, &2, List<&2, K.Sh>, X1 => K1.P2(Ex(rest, kd, X0, X1), OpK(op, kd, X1, X))>
 
 def open.kd(-a: Cd.Atom, -c: Cd.Code, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -Y: List<&2, K.Sh>, -g: Bool, -x: K.Sh, -y: K.Sh, ha: O.As(a, kd, X, K.Sh.con{x, y}), e: {K.Shs.append(X, [x, y]) == Y : List<&2, K.Sh>}, k: K.Kd(c, kd, Y, g)) ->
   K.Kd(Cd.Code.open{a, c}, kd, X, g):
@@ -87,7 +86,7 @@ def ex.kd(ops: List<&2, Nv.Op>, -kd: List<&2, Cd.Def>, -X0: List<&2, K.Sh>, -X: 
 # the instructions of o, from X0 on, give shapes that have X1 at their start, and the atom of
 # o is z
 def Tr(-kd: List<&2, Cd.Def>, -X0: List<&2, K.Sh>, -X1: List<&2, K.Sh>, -o: Nv.Ops, -z: K.Sh) -> Data:
-  Sigma<&2, &2, List<&2, K.Sh>, X => K.P4(Ex(O.oo(o), kd, X0, X), O.Ext(X1, X), O.As(O.oa(o), kd, X, z), {K.Shs.length(X) == O.on(o) : Nat})>
+  Sigma<&2, &2, List<&2, K.Sh>, X => K1.P4(Ex(O.oo(o), kd, X0, X), O.Ext(X1, X), O.As(O.oa(o), kd, X, z), {K.Shs.length(X) == O.on(o) : Nat})>
 
 def tr.ext(-kd: List<&2, Cd.Def>, -X0: List<&2, K.Sh>, +X1: List<&2, K.Sh>, +V: List<&2, K.Sh>, -o: Nv.Ops, -z: K.Sh, h: Tr(kd, X0, K.Shs.append(X1, V), o, z)) -> Tr(kd, X0, X1, o, z):
   (X, (e, (x, r))) = h
@@ -101,7 +100,7 @@ def Bads(xs: List<&2, Cd.Atom>, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>) -> Da
     case Nil{}:
       Unit
     case Con{x, rest}:
-      K.P2(O.As(x, kd, X, K.Sh.bad{}), Bads(rest, kd, X))
+      K1.P2(O.As(x, kd, X, K.Sh.bad{}), Bads(rest, kd, X))
 
 def bads.app(xs: List<&2, Cd.Atom>, -kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, -Y: List<&2, K.Sh>, h: Bads(xs, kd, X)) -> Bads(xs, kd, K.Shs.append(X, Y)):
   match xs:
@@ -136,24 +135,17 @@ def open.ex(-kd: List<&2, Cd.Def>, -X0: List<&2, K.Sh>, +X: List<&2, K.Sh>, -e: 
 # nothing of b is to go
 def gone.none(a: List<&2, Bool>, b: List<&2, Bool>, e: {Nv.Mask.gone(a, b) == 0n : Nat}) -> {M.count(Nv.Mask.or(a, b)) == M.count(a) : Nat}:
   match a b:
-    case Nil{} Nil{}:
+    case _ Nil{}:
       {==}
     case Nil{} Con{+y, +ys}:
-      L.nat.no({M.count(b) == 0n : Nat}, 0n, e)
-    case Con{_, _} Nil{}:
-      {==}
+      K1.succ.zero({M.count(b) == 0n : Nat}, 0n, e)
     case Con{False{}, +xs} Con{True{}, +ys}:
-      L.nat.no({1n+M.count(Nv.Mask.or(xs, ys)) == M.count(xs) : Nat}, Nv.Mask.gone(xs, ys), e)
+      K1.succ.zero({1n+M.count(Nv.Mask.or(xs, ys)) == M.count(xs) : Nat}, Nv.Mask.gone(xs, ys), e)
     case Con{False{}, xs} Con{False{}, ys}:
       gone.none(xs, ys, e)
     case Con{True{}, +xs} Con{_, +ys}:
-      Equal.cong(Nat, Nat, n => 1n+n, M.count(Nv.Mask.or(xs, ys)), M.count(xs), gone.none(xs, ys, e))
-
-def pred(+m: Nat, +n: Nat, e: {1n+m == 1n+n : Nat}) -> {m == n : Nat}:
-  Equal.cong(Nat, Nat, x => Ps.Nat.less(x), 1n+m, 1n+n, e)
-
-def zero.no(-G: Type, +n: Nat, e: {0n == 1n+n : Nat}) -> G:
-  L.nat.no(G, n, Equal.sym(Nat, 0n, 1n+n, e))
+      %gone.none(xs, ys, e) : {1n+M.count(Nv.Mask.or(xs, ys)) == 1n+_ : Nat}
+      {==}
 
 def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.Def>, +e: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +xs: List<&2, Cd.Atom>, +X0: List<&2, K.Sh>, +X: List<&2, K.Sh>, er: {Nv.Mask.gone(a, b) == r : Nat},
   +he: Ex(ops, kd, X0, X), +hn: {K.Shs.length(X) == n : Nat}, +hb: O.As(e, kd, X, Fs(M.count(Nv.Mask.or(a, b)))), +hw: Bads(xs, kd, X)) -> Tr(kd, X0, X, Nv.Ops.trim.go(a, b, r, e, n, ops, xs), Fs(O.acc(xs, M.count(a)))):
@@ -163,7 +155,7 @@ def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.De
     case Nil{} _ 1n+_:
       tr.rebuild(xs, kd, X0, X, Cd.Atom.nil{}, n, ops, 0n, he, hn, {==}, hw)
     case Con{True{}, +a2} Nil{} 1n+(+r2):
-      zero.no(Tr(kd, X0, X, Nv.Ops.trim.go(a, b, 1n+r2, e, n, ops, xs), Fs(O.acc(xs, 1n+M.count(a2)))), r2, er)
+      K1.zero.succ(Tr(kd, X0, X, Nv.Ops.trim.go(a, b, 1n+r2, e, n, ops, xs), Fs(O.acc(xs, 1n+M.count(a2)))), r2, er)
     case Con{True{}, +a2} Con{_, +b2} 1n+(+r2):
       +m = M.count(Nv.Mask.or(a2, b2))
       +V = Xo(m)
@@ -171,12 +163,12 @@ def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.De
         tr.trim.go(a2, b2, 1n+r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, X0, K.Shs.append(X, V), er, open.ex(kd, X0, X, e, ops, m, he, hb), O.len.app(X, V, n, hn),
           O.at.new(X, V, 1n, n, Fs(m), hn, {==}), (O.at.new(X, V, 0n, n, K.Sh.bad{}, hn, {==}), bads.app(xs, kd, X, V, hw))))
     case Con{False{}, +a2} Nil{} 1n+(+r2):
-      zero.no(Tr(kd, X0, X, Nv.Ops.trim.go(a, b, 1n+r2, e, n, ops, xs), Fs(O.acc(xs, M.count(a2)))), r2, er)
+      K1.zero.succ(Tr(kd, X0, X, Nv.Ops.trim.go(a, b, 1n+r2, e, n, ops, xs), Fs(O.acc(xs, M.count(a2)))), r2, er)
     case Con{False{}, +a2} Con{True{}, +b2} 1n+(+r2):
       +m = M.count(Nv.Mask.or(a2, b2))
       +V = Xo(m)
       tr.ext(kd, X0, X, V, Nv.Ops.trim.go(a2, b2, r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs), Fs(O.acc(xs, M.count(a2))),
-        tr.trim.go(a2, b2, r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs, X0, K.Shs.append(X, V), pred(Nv.Mask.gone(a2, b2), r2, er), open.ex(kd, X0, X, e, ops, m, he, hb), O.len.app(X, V, n, hn),
+        tr.trim.go(a2, b2, r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs, X0, K.Shs.append(X, V), (%er : {K1.pred(1n+Nv.Mask.gone(a2, b2)) == K1.pred(_) : Nat}; {==}), open.ex(kd, X0, X, e, ops, m, he, hb), O.len.app(X, V, n, hn),
           O.at.new(X, V, 1n, n, Fs(m), hn, {==}), bads.app(xs, kd, X, V, hw)))
     case Con{False{}, +a2} Con{False{}, +b2} 1n+(+r2):
       tr.trim.go(a2, b2, 1n+r2, kd, e, n, ops, xs, X0, X, er, he, hn, hb, hw)
@@ -187,13 +179,13 @@ def tr.trim(+a: List<&2, Bool>, +b: List<&2, Bool>, +kd: List<&2, Cd.Def>, +e: C
   tr.trim.go(a, b, Nv.Mask.gone(a, b), kd, e, n, ops, Nil{}, X0, X, {==}, he, hn, hb, Unit{})
 
 # an entry of the list of m values
-def tr.entry(p: Nat, m: Nat, +kd: List<&2, Cd.Def>, +e: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: List<&2, K.Sh>, +X: List<&2, K.Sh>, lt: K.True(Nat.is_lt(p, m)),
+def tr.entry(p: Nat, m: Nat, +kd: List<&2, Cd.Def>, +e: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: List<&2, K.Sh>, +X: List<&2, K.Sh>, lt: K1.Yes(Nat.is_lt(p, m)),
   he: Ex(ops, kd, X0, X), +hn: {K.Shs.length(X) == n : Nat}, hb: O.As(e, kd, X, Fs(m))) -> Tr(kd, X0, X, Nv.Ops.entry(p, e, n, ops), K.Sh.bad{}):
   match p m:
     case 0n 0n:
-      B.ff(Tr(kd, X0, X, Nv.Ops.entry(0n, e, n, ops), K.Sh.bad{}), lt)
+      K1.ff(Tr(kd, X0, X, Nv.Ops.entry(0n, e, n, ops), K.Sh.bad{}), lt)
     case 1n+(+q) 0n:
-      B.ff(Tr(kd, X0, X, Nv.Ops.entry(1n+q, e, n, ops), K.Sh.bad{}), lt)
+      K1.ff(Tr(kd, X0, X, Nv.Ops.entry(1n+q, e, n, ops), K.Sh.bad{}), lt)
     case 0n 1n+(+j):
       (K.Shs.append(X, Xo(j)), (open.ex(kd, X0, X, e, ops, j, he, hb), ((Xo(j), {==}), (O.at.new(X, Xo(j), 0n, n, K.Sh.bad{}, hn, {==}), O.len.app(X, Xo(j), n, hn)))))
     case 1n+(+q) 1n+(+j):
@@ -202,10 +194,10 @@ def tr.entry(p: Nat, m: Nat, +kd: List<&2, Cd.Def>, +e: Cd.Atom, +n: Nat, +ops: 
         tr.entry(q, j, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, X0, K.Shs.append(X, V), lt, open.ex(kd, X0, X, e, ops, j, he, hb), O.len.app(X, V, n, hn), O.at.new(X, V, 1n, n, Fs(j), hn, {==})))
 
 # the list of the variables s and i has the entry of i
-def rank.lt(s: List<&2, Bool>, i: Nat) -> K.True(Nat.is_lt(Nv.Mask.rank(s, i), M.count(Nv.Mask.or(s, Nv.Mask.one(i))))):
+def rank.lt(s: List<&2, Bool>, i: Nat) -> K1.Yes(Nat.is_lt(Nv.Mask.rank(s, i), M.count(Nv.Mask.or(s, Nv.Mask.one(i))))):
   match s i:
     case Nil{} +j:
-      %Equal.sym(Nat, M.count(Nv.Mask.one(j)), 1n, M.one.count(j)) : K.True(Nat.is_lt(0n, _))
+      %Equal.sym(Nat, M.count(Nv.Mask.one(j)), 1n, M.one.count(j)) : K1.Yes(Nat.is_lt(0n, _))
       {==}
     case Con{True{}, _} 0n:
       {==}

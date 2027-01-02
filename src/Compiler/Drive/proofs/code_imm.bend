@@ -4,7 +4,6 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
-import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -15,6 +14,7 @@ import ./code_run.bend as Ru
 import ./code_sym.bend as Sy
 # the laws of other packages that the proofs use are filled in these files
 import ./val_num.bend as Vn
+import ../../../Shared/proofs/kit.bend as K1
 
 # a def as a value is a function
 def glo.use(m: Maybe<&2, Cd.Def>, -G: Cd.Val -> Type, -v: Cd.Val, h: R.Is(Cd.Val.glo(m), v), f: @+k: List<&2, Word(8n)> -> @+d: Bool -> G(Cd.Val.pap{k, d, Cd.Val.nil{}})) -> G(v):
@@ -27,7 +27,7 @@ def glo.use(m: Maybe<&2, Cd.Def>, -G: Cd.Val -> Type, -v: Cd.Val, h: R.Is(Cd.Val
       Sy.no.use(G(v), v, h)
 
 # the constant u, which is no thunk: K gives its value
-def imm.ends(u: Fl.Val, +kd: List<&2, Cd.Def>, +a: Cd.Atom, +E: Cd.Val, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +d: R.Is(Cd.Atom.val(kd, E, a), v), b: R.Is(D.Imm.den(kd, u), v), w: R.True(Ks.Val.is_term(v)), z: {Dr.Val.is_thunk(u) == False{} : Bool}) ->
+def imm.ends(u: Fl.Val, +kd: List<&2, Cd.Def>, +a: Cd.Atom, +E: Cd.Val, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +d: R.Is(Cd.Atom.val(kd, E, a), v), b: R.Is(D.Imm.den(kd, u), v), w: K1.Yes(Ks.Val.is_term(v)), z: K1.No(Dr.Val.is_thunk(u))) ->
   Ru.Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs):
   match u:
     case Fl.Val.lab{+k}:
@@ -47,9 +47,9 @@ def imm.ends(u: Fl.Val, +kd: List<&2, Cd.Def>, +a: Cd.Atom, +E: Cd.Val, +fs: Lis
     case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, +k, 0n}, Fl.Val.nil{}}:
       glo.use(Cd.Def.find(kd, k), z => @+d: R.Is(Cd.Atom.val(kd, E, a), z) -> Ru.Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, z, fs), v, b, k => e => d => Ru.eval.leaf(kd, a, E, fs, Cd.Val.pap{k, e, Cd.Val.nil{}}, d, {==}))(d)
     case Fl.Val.exp{_, _}:
-      K.ft(Ru.Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), z)
+      K1.ft(Ru.Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), z)
     case Fl.Val.nil{}:
-      K.ff(Ru.Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), Sy.is.use(Cd.Val.nil{}, z => @w: R.True(Ks.Val.is_term(z)) -> {False{} == True{} : Bool}, v, b, w => w)(w))
+      K1.ff(Ru.Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), Sy.is.use(Cd.Val.nil{}, z => @w: K1.Yes(Ks.Val.is_term(z)) -> K1.Yes(False{}), v, b, w => w)(w))
     case Fl.Val.tup{_, _, _}:
       Sy.no.use(Ru.Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), v, b)
     case Fl.Val.odd{_}:

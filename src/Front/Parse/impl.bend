@@ -6,6 +6,7 @@ import ./state.bend as S
 import ./flat.bend as F
 import ./parse.bend as U
 import ./grammar.bend as G
+import ../../Shared/shared.bend as Sd
 
 # Declarations
 # ============
@@ -16,13 +17,6 @@ def Term.close(t: T.Term) -> T.Term:
 
 # Telescopes
 # ----------
-
-def U32s.has(ks: +List<U32>, +k: U32) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{j, r}:
-      Bool.or(U32.is_eq(j, k), U32s.has(r, k))
 
 # the binders up to the text c. tilde: one with ~ may come; fields: they are the fields ks and more, each
 # with a name of its own
@@ -38,7 +32,7 @@ def P.tele(n: Nat, +c: String, +tilde: Bool, +fields: Bool, +ks: +List<U32>) -> 
           +ct : Bool <- S.P.if(Bool, tilde, u => S.P.take("~"), u => S.P.pure(Bool, False{}))
           +q : T.Quan <- S.P.if(T.Quan, ct, u => S.P.pure(T.Quan, T.Q0{}), u => U.P.quan)
           +k : U32 <- S.P.name
-          S.P.need(Bool.not(Bool.and(fields, U32s.has(ks, k))), "a fresh field name")
+          S.P.need(Bool.not(Bool.and(fields, Sd.U32s.has(ks, k))), "a fresh field name")
           S.P.skip
           ty : Bool <- S.P.has(":")
           +bare : Bool = Bool.and(T.Quan.is_eq(q, T.Q1{}), Bool.not(ty))
@@ -187,7 +181,7 @@ def P.path(n: Nat, acc: X.Bytes) -> S.P(X.Bytes):
       +k = {acc : X.Bytes}
       do S.P<X.Bytes>:
         +c : X.Cur <- S.P.cur
-        S.P.if(X.Bytes, Bool.or(X.Cur.has(c, "\""), U32.is_eq(X.Cur.peek(c), X.Code.end)), u => S.P.pure(X.Bytes, X.Bytes.rev(k, Nil{})), u => do S.P<X.Bytes>:
+        S.P.if(X.Bytes, Bool.or(X.Cur.has(c, "\""), U32.is_eq(X.Cur.peek(c), X.Code.end)), u => S.P.pure(X.Bytes, Sd.Name.rev(k, Nil{})), u => do S.P<X.Bytes>:
           S.P.step(1n)
           P.path(p, X.Bytes.push(X.Cur.bs(c), k)))
 

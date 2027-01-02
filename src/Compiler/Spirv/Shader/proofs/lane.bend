@@ -10,15 +10,13 @@ import ../../../../Spirv/shared/proofs/alone.bend as Al
 import ../impl.bend as Sh
 import ./meaning.bend as Me
 import ./tree.bend as Tt
+import ../../../../Shared/proofs/kit.bend as K
 
 # The steps of a lane
 # ===================
 
-def Yes(b: Bool) -> Data:
-  {b == True{} : Bool}
-
 def Le(a: Nat, b: Nat) -> Data:
-  Yes(Nat.is_le(a, b))
+  K.Yes(Nat.is_le(a, b))
 
 # To the end
 # ----------

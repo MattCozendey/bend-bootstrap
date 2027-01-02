@@ -8,6 +8,8 @@ import ../live.bend as Lv
 import ./subst.bend as S
 import ./meta_subst.bend as MS
 import ./free.bend as Fr
+import ../../Shared/proofs/arith.bend as A1
+import ./terms.bend as Te
 
 # Terms that a run may go into
 # ============================
@@ -52,11 +54,11 @@ def Term.alive(t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>) -> Bool:
     case Bk.Term.Ann{+z0, _}:
       Term.alive(z0, ds, G)
     case Bk.Term.Let{+z0, +z1, +z2}:
-      Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G})))
+      Bool.and(Te.allows.uses(z0, z2), Bool.and(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G})))
     case Bk.Term.Min{+z0, +z1}:
       Bool.and(Term.alive(z0, ds, G), Term.alive(z1, ds, G))
     case Bk.Term.Lam{+z0, +z1}:
-      Bool.and(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Term.alive(z1, ds, Con{True{}, G}))
+      Bool.and(Te.allows.uses(z0, z1), Term.alive(z1, ds, Con{True{}, G}))
     case Bk.Term.App{+z0, +z1, +z2}:
       Bool.and(Term.alive(z1, ds, G), Quan.when(z0, Term.alive(z2, ds, G)))
     case Bk.Term.Tup{+z0, +z1, +z2}:
@@ -69,6 +71,10 @@ def Term.alive(t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>) -> Bool:
       Bool.and(Term.alive(z0, ds, G), Term.alive(z2, ds, G))
     case _:
       True{}
+
+def when.alive(q: Bk.Quan, a: Bk.Term, ds: List<&2, Bk.Def>) -> Bool:
+  Quan.when(q, Term.alive(a, ds, Nil{}))
+
 
 # Flags
 # -----
@@ -90,7 +96,7 @@ def Flags.all(G: List<&2, Bool>) -> Bool:
     case Con{b, rest}:
       Bool.and(b, Flags.all(rest))
 
-def all.at(G: List<&2, Bool>, i: Nat, h: {Flags.all(G) == True{} : Bool}) -> {Flags.at(G, i) == True{} : Bool}:
+def all.at(G: List<&2, Bool>, i: Nat, h: K.Yes(Flags.all(G))) -> K.Yes(Flags.at(G, i)):
   match G i:
     case Nil{} _:
       {==}
@@ -99,12 +105,12 @@ def all.at(G: List<&2, Bool>, i: Nat, h: {Flags.all(G) == True{} : Bool}) -> {Fl
     case Con{+b, +rest} 1n+j:
       all.at(rest, j, K.and.r(b, Flags.all(rest), h))
 
-def off.at(G: List<&2, Bool>, i: Nat, j: Nat, n: {Lv.Term.uses.var(Nat.is_eq(i, j)) == 0n : Nat}, h: {Flags.at(G, j) == True{} : Bool}) -> {Flags.at(Flags.off(G, i), j) == True{} : Bool}:
+def off.at(G: List<&2, Bool>, i: Nat, j: Nat, n: {Lv.Term.uses.var(Nat.is_eq(i, j)) == 0n : Nat}, h: K.Yes(Flags.at(G, j))) -> K.Yes(Flags.at(Flags.off(G, i), j)):
   match G i j:
     case Nil{} _ _:
       {==}
     case Con{_, _} 0n 0n:
-      K.zero.succ({False{} == True{} : Bool}, 0n, Equal.sym(Nat, 1n, 0n, n))
+      K.zero.succ(K.Yes(False{}), 0n, Equal.sym(Nat, 1n, 0n, n))
     case Con{_, _} 0n 1n+k:
       h
     case Con{_, _} 1n+l 0n:
@@ -115,7 +121,7 @@ def off.at(G: List<&2, Bool>, i: Nat, j: Nat, n: {Lv.Term.uses.var(Nat.is_eq(i, 
 # Parts
 # -----
 
-def when.map(q: Bk.Quan, -a: Bool, -b: Bool, h: {Quan.when(q, a) == True{} : Bool}, f: @y: {a == True{} : Bool} -> {b == True{} : Bool}) -> {Quan.when(q, b) == True{} : Bool}:
+def when.map(q: Bk.Quan, -a: Bool, -b: Bool, h: K.Yes(Quan.when(q, a)), f: @y: K.Yes(a) -> K.Yes(b)) -> K.Yes(Quan.when(q, b)):
   match q:
     case Bk.Quan.Q0{}:
       {==}
@@ -124,7 +130,7 @@ def when.map(q: Bk.Quan, -a: Bool, -b: Bool, h: {Quan.when(q, a) == True{} : Boo
     case Bk.Quan.Q2{}:
       f(h)
 
-def when.off(q: Bk.Quan, -a: Bool, -b: Bool, -n: Nat, m: {Lv.Nat.when(Ev.Quan.live(q), u => n) == 0n : Nat}, h: {Quan.when(q, a) == True{} : Bool}, f: @x: {n == 0n : Nat} -> @y: {a == True{} : Bool} -> {b == True{} : Bool}) -> {Quan.when(q, b) == True{} : Bool}:
+def when.off(q: Bk.Quan, -a: Bool, -b: Bool, -n: Nat, m: {Lv.Nat.when(Ev.Quan.live(q), u => n) == 0n : Nat}, h: K.Yes(Quan.when(q, a)), f: @x: {n == 0n : Nat} -> @y: K.Yes(a) -> K.Yes(b)) -> K.Yes(Quan.when(q, b)):
   match q:
     case Bk.Quan.Q0{}:
       {==}
@@ -132,26 +138,12 @@ def when.off(q: Bk.Quan, -a: Bool, -b: Bool, -n: Nat, m: {Lv.Nat.when(Ev.Quan.li
       f(m, h)
     case Bk.Quan.Q2{}:
       f(m, h)
-
-def add.zero.l(a: Nat, -b: Nat, h: {Nat.add(a, b) == 0n : Nat}) -> {a == 0n : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      K.zero.succ({1n+p == 0n : Nat}, Nat.add(p, b), Equal.sym(Nat, 1n+Nat.add(p, b), 0n, h))
-
-def add.zero.r(a: Nat, -b: Nat, h: {Nat.add(a, b) == 0n : Nat}) -> {b == 0n : Nat}:
-  match a:
-    case 0n:
-      h
-    case 1n+p:
-      K.zero.succ({b == 0n : Nat}, Nat.add(p, b), Equal.sym(Nat, 1n+Nat.add(p, b), 0n, h))
 
 # More flags on, or an unused variable off
 # ----------------------------------------
 
 # with all flags on, the flags do not matter
-def alive_all(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +H: List<&2, Bool>, +a: {Flags.all(H) == True{} : Bool}, +h: {Term.alive(t, ds, G) == True{} : Bool}) -> {Term.alive(t, ds, H) == True{} : Bool}:
+def alive_all(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +H: List<&2, Bool>, +a: K.Yes(Flags.all(H)), +h: K.Yes(Term.alive(t, ds, G))) -> K.Yes(Term.alive(t, ds, H)):
   match t:
     case Bk.Term.Var{+z0}:
       all.at(H, z0, a)
@@ -160,7 +152,11 @@ def alive_all(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +H: List<&
     case Bk.Term.Ann{+z0, _}:
       alive_all(z0, ds, G, H, a, h)
     case Bk.Term.Let{+z0, +z1, +z2}:
-      K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(Quan.when(z0, Term.alive(z1, ds, H)), Term.alive(z2, ds, Con{True{}, H})), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G})), h), K.and.i(Quan.when(z0, Term.alive(z1, ds, H)), Term.alive(z2, ds, Con{True{}, H}), when.map(z0, Term.alive(z1, ds, G), Term.alive(z1, ds, H), K.and.l(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G}), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G})), h)), y => alive_all(z1, ds, G, H, a, y)), alive_all(z2, ds, Con{True{}, G}, Con{True{}, H}, a, K.and.r(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G}), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G})), h)))))
+      +t4 = Te.allows.uses(z0, z2)
+      -t3 = Term.alive(z2, ds, Con{True{}, G})
+      +t2 = Quan.when(z0, Term.alive(z1, ds, G))
+      -t1 = Bool.and(t2, t3)
+      K.and.i(t4, Bool.and(Quan.when(z0, Term.alive(z1, ds, H)), Term.alive(z2, ds, Con{True{}, H})), K.and.l(t4, t1, h), K.and.i(Quan.when(z0, Term.alive(z1, ds, H)), Term.alive(z2, ds, Con{True{}, H}), when.map(z0, Term.alive(z1, ds, G), Term.alive(z1, ds, H), K.and.l(t2, t3, K.and.r(t4, t1, h)), y => alive_all(z1, ds, G, H, a, y)), alive_all(z2, ds, Con{True{}, G}, Con{True{}, H}, a, K.and.r(t2, t3, K.and.r(t4, t1, h)))))
     case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+z0, +z1}:
@@ -168,7 +164,7 @@ def alive_all(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +H: List<&
     case Bk.Term.All{_, _, _}:
       {==}
     case Bk.Term.Lam{+z0, +z1}:
-      K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Term.alive(z1, ds, Con{True{}, H}), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Term.alive(z1, ds, Con{True{}, G}), h), alive_all(z1, ds, Con{True{}, G}, Con{True{}, H}, a, K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Term.alive(z1, ds, Con{True{}, G}), h)))
+      K.and.i(Te.allows.uses(z0, z1), Term.alive(z1, ds, Con{True{}, H}), K.and.l(Te.allows.uses(z0, z1), Term.alive(z1, ds, Con{True{}, G}), h), alive_all(z1, ds, Con{True{}, G}, Con{True{}, H}, a, K.and.r(Te.allows.uses(z0, z1), Term.alive(z1, ds, Con{True{}, G}), h)))
     case Bk.Term.App{+z0, +z1, +z2}:
       K.and.i(Term.alive(z1, ds, H), Quan.when(z0, Term.alive(z2, ds, H)), alive_all(z1, ds, G, H, a, K.and.l(Term.alive(z1, ds, G), Quan.when(z0, Term.alive(z2, ds, G)), h)), when.map(z0, Term.alive(z2, ds, G), Term.alive(z2, ds, H), K.and.r(Term.alive(z1, ds, G), Quan.when(z0, Term.alive(z2, ds, G)), h), y => alive_all(z2, ds, G, H, a, y)))
     case Bk.Term.Sig{_, _, _}:
@@ -192,7 +188,7 @@ def alive_all(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +H: List<&
     case Bk.Term.Rwt{+z0, _, +z2}:
       K.and.i(Term.alive(z0, ds, H), Term.alive(z2, ds, H), alive_all(z0, ds, G, H, a, K.and.l(Term.alive(z0, ds, G), Term.alive(z2, ds, G), h)), alive_all(z2, ds, G, H, a, K.and.r(Term.alive(z0, ds, G), Term.alive(z2, ds, G), h)))
 
-def alive_off(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +i: Nat, +n: {Lv.Term.uses(t, i) == 0n : Nat}, +h: {Term.alive(t, ds, G) == True{} : Bool}) -> {Term.alive(t, ds, Flags.off(G, i)) == True{} : Bool}:
+def alive_off(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +i: Nat, +n: {Lv.Term.uses(t, i) == 0n : Nat}, +h: K.Yes(Term.alive(t, ds, G))) -> K.Yes(Term.alive(t, ds, Flags.off(G, i))):
   match t:
     case Bk.Term.Var{+z0}:
       off.at(G, i, z0, n, h)
@@ -201,21 +197,27 @@ def alive_off(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +i: Nat, +
     case Bk.Term.Ann{+z0, _}:
       alive_off(z0, ds, G, i, n, h)
     case Bk.Term.Let{+z0, +z1, +z2}:
-      K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(Quan.when(z0, Term.alive(z1, ds, Flags.off(G, i))), Term.alive(z2, ds, Con{True{}, Flags.off(G, i)})), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G})), h), K.and.i(Quan.when(z0, Term.alive(z1, ds, Flags.off(G, i))), Term.alive(z2, ds, Con{True{}, Flags.off(G, i)}), when.off(z0, Term.alive(z1, ds, G), Term.alive(z1, ds, Flags.off(G, i)), Lv.Term.uses(z1, i), add.zero.l(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, i)), Lv.Term.uses(z2, 1n+i), n), K.and.l(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G}), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G})), h)), x => y => alive_off(z1, ds, G, i, x, y)), alive_off(z2, ds, Con{True{}, G}, 1n+i, add.zero.r(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, i)), Lv.Term.uses(z2, 1n+i), n), K.and.r(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G}), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, Con{True{}, G})), h)))))
+      -t6 = Term.alive(z2, ds, Con{True{}, Flags.off(G, i)})
+      +t5 = Te.allows.uses(z0, z2)
+      -t4 = Term.alive(z2, ds, Con{True{}, G})
+      -t3 = Term.alive(z1, ds, Flags.off(G, i))
+      +t2 = Quan.when(z0, Term.alive(z1, ds, G))
+      -t1 = Bool.and(t2, t4)
+      K.and.i(t5, Bool.and(Quan.when(z0, t3), t6), K.and.l(t5, t1, h), K.and.i(Quan.when(z0, t3), t6, when.off(z0, Term.alive(z1, ds, G), t3, Lv.Term.uses(z1, i), A1.add.none.l(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, i)), Lv.Term.uses(z2, 1n+i), n), K.and.l(t2, t4, K.and.r(t5, t1, h)), x => y => alive_off(z1, ds, G, i, x, y)), alive_off(z2, ds, Con{True{}, G}, 1n+i, A1.add.none.r(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, i)), Lv.Term.uses(z2, 1n+i), n), K.and.r(t2, t4, K.and.r(t5, t1, h)))))
     case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+z0, +z1}:
-      K.and.i(Term.alive(z0, ds, Flags.off(G, i)), Term.alive(z1, ds, Flags.off(G, i)), alive_off(z0, ds, G, i, add.zero.l(Lv.Term.uses(z0, i), Lv.Term.uses(z1, i), n), K.and.l(Term.alive(z0, ds, G), Term.alive(z1, ds, G), h)), alive_off(z1, ds, G, i, add.zero.r(Lv.Term.uses(z0, i), Lv.Term.uses(z1, i), n), K.and.r(Term.alive(z0, ds, G), Term.alive(z1, ds, G), h)))
+      K.and.i(Term.alive(z0, ds, Flags.off(G, i)), Term.alive(z1, ds, Flags.off(G, i)), alive_off(z0, ds, G, i, A1.add.none.l(Lv.Term.uses(z0, i), Lv.Term.uses(z1, i), n), K.and.l(Term.alive(z0, ds, G), Term.alive(z1, ds, G), h)), alive_off(z1, ds, G, i, A1.add.none.r(Lv.Term.uses(z0, i), Lv.Term.uses(z1, i), n), K.and.r(Term.alive(z0, ds, G), Term.alive(z1, ds, G), h)))
     case Bk.Term.All{_, _, _}:
       {==}
     case Bk.Term.Lam{+z0, +z1}:
-      K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Term.alive(z1, ds, Con{True{}, Flags.off(G, i)}), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Term.alive(z1, ds, Con{True{}, G}), h), alive_off(z1, ds, Con{True{}, G}, 1n+i, n, K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), Term.alive(z1, ds, Con{True{}, G}), h)))
+      K.and.i(Te.allows.uses(z0, z1), Term.alive(z1, ds, Con{True{}, Flags.off(G, i)}), K.and.l(Te.allows.uses(z0, z1), Term.alive(z1, ds, Con{True{}, G}), h), alive_off(z1, ds, Con{True{}, G}, 1n+i, n, K.and.r(Te.allows.uses(z0, z1), Term.alive(z1, ds, Con{True{}, G}), h)))
     case Bk.Term.App{+z0, +z1, +z2}:
-      K.and.i(Term.alive(z1, ds, Flags.off(G, i)), Quan.when(z0, Term.alive(z2, ds, Flags.off(G, i))), alive_off(z1, ds, G, i, add.zero.l(Lv.Term.uses(z1, i), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z2, i)), n), K.and.l(Term.alive(z1, ds, G), Quan.when(z0, Term.alive(z2, ds, G)), h)), when.off(z0, Term.alive(z2, ds, G), Term.alive(z2, ds, Flags.off(G, i)), Lv.Term.uses(z2, i), add.zero.r(Lv.Term.uses(z1, i), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z2, i)), n), K.and.r(Term.alive(z1, ds, G), Quan.when(z0, Term.alive(z2, ds, G)), h), x => y => alive_off(z2, ds, G, i, x, y)))
+      K.and.i(Term.alive(z1, ds, Flags.off(G, i)), Quan.when(z0, Term.alive(z2, ds, Flags.off(G, i))), alive_off(z1, ds, G, i, A1.add.none.l(Lv.Term.uses(z1, i), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z2, i)), n), K.and.l(Term.alive(z1, ds, G), Quan.when(z0, Term.alive(z2, ds, G)), h)), when.off(z0, Term.alive(z2, ds, G), Term.alive(z2, ds, Flags.off(G, i)), Lv.Term.uses(z2, i), A1.add.none.r(Lv.Term.uses(z1, i), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z2, i)), n), K.and.r(Term.alive(z1, ds, G), Quan.when(z0, Term.alive(z2, ds, G)), h), x => y => alive_off(z2, ds, G, i, x, y)))
     case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.and.i(Quan.when(z0, Term.alive(z1, ds, Flags.off(G, i))), Term.alive(z2, ds, Flags.off(G, i)), when.off(z0, Term.alive(z1, ds, G), Term.alive(z1, ds, Flags.off(G, i)), Lv.Term.uses(z1, i), add.zero.l(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, i)), Lv.Term.uses(z2, i), n), K.and.l(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, G), h), x => y => alive_off(z1, ds, G, i, x, y)), alive_off(z2, ds, G, i, add.zero.r(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, i)), Lv.Term.uses(z2, i), n), K.and.r(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, G), h)))
+      K.and.i(Quan.when(z0, Term.alive(z1, ds, Flags.off(G, i))), Term.alive(z2, ds, Flags.off(G, i)), when.off(z0, Term.alive(z1, ds, G), Term.alive(z1, ds, Flags.off(G, i)), Lv.Term.uses(z1, i), A1.add.none.l(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, i)), Lv.Term.uses(z2, i), n), K.and.l(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, G), h), x => y => alive_off(z1, ds, G, i, x, y)), alive_off(z2, ds, G, i, A1.add.none.r(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, i)), Lv.Term.uses(z2, i), n), K.and.r(Quan.when(z0, Term.alive(z1, ds, G)), Term.alive(z2, ds, G), h)))
     case Bk.Term.Prj{+z0}:
       alive_off(z0, ds, G, i, n, h)
     case Bk.Term.Enu{_}:
@@ -223,7 +225,7 @@ def alive_off(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +i: Nat, +
     case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{_, +z1, +z2}:
-      K.and.i(Term.alive(z1, ds, Flags.off(G, i)), Term.alive(z2, ds, Flags.off(G, i)), alive_off(z1, ds, G, i, add.zero.l(Lv.Term.uses(z1, i), Lv.Term.uses(z2, i), n), K.and.l(Term.alive(z1, ds, G), Term.alive(z2, ds, G), h)), alive_off(z2, ds, G, i, add.zero.r(Lv.Term.uses(z1, i), Lv.Term.uses(z2, i), n), K.and.r(Term.alive(z1, ds, G), Term.alive(z2, ds, G), h)))
+      K.and.i(Term.alive(z1, ds, Flags.off(G, i)), Term.alive(z2, ds, Flags.off(G, i)), alive_off(z1, ds, G, i, A1.add.none.l(Lv.Term.uses(z1, i), Lv.Term.uses(z2, i), n), K.and.l(Term.alive(z1, ds, G), Term.alive(z2, ds, G), h)), alive_off(z2, ds, G, i, A1.add.none.r(Lv.Term.uses(z1, i), Lv.Term.uses(z2, i), n), K.and.r(Term.alive(z1, ds, G), Term.alive(z2, ds, G), h)))
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{_, _, _}:
@@ -231,4 +233,4 @@ def alive_off(+t: Bk.Term, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +i: Nat, +
     case Bk.Term.Rfl{}:
       {==}
     case Bk.Term.Rwt{+z0, _, +z2}:
-      K.and.i(Term.alive(z0, ds, Flags.off(G, i)), Term.alive(z2, ds, Flags.off(G, i)), alive_off(z0, ds, G, i, add.zero.l(Lv.Term.uses(z0, i), Lv.Term.uses(z2, i), n), K.and.l(Term.alive(z0, ds, G), Term.alive(z2, ds, G), h)), alive_off(z2, ds, G, i, add.zero.r(Lv.Term.uses(z0, i), Lv.Term.uses(z2, i), n), K.and.r(Term.alive(z0, ds, G), Term.alive(z2, ds, G), h)))
+      K.and.i(Term.alive(z0, ds, Flags.off(G, i)), Term.alive(z2, ds, Flags.off(G, i)), alive_off(z0, ds, G, i, A1.add.none.l(Lv.Term.uses(z0, i), Lv.Term.uses(z2, i), n), K.and.l(Term.alive(z0, ds, G), Term.alive(z2, ds, G), h)), alive_off(z2, ds, G, i, A1.add.none.r(Lv.Term.uses(z0, i), Lv.Term.uses(z2, i), n), K.and.r(Term.alive(z0, ds, G), Term.alive(z2, ds, G), h)))

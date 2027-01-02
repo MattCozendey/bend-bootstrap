@@ -6,7 +6,6 @@
 
 import Base
 import ../../Code/impl.bend as Cd
-import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -18,6 +17,8 @@ import ./code_kit.bend as Ki
 import ./code_sym.bend as Sy
 import ./code_data.bend as Da
 import ./code_rfl.bend as Rf
+import ../../../Shared/proofs/kit.bend as K1
+import ../../Naive/proofs/terms.bend as Te
 
 def is_fun(v: Cd.Val) -> Bool:
   match v:
@@ -29,15 +30,15 @@ def is_fun(v: Cd.Val) -> Bool:
       False{}
 
 def No(-v: Cd.Val) -> Data:
-  {is_fun(v) == False{} : Bool}
+  K1.No(is_fun(v))
 
 # K is stuck
 def no.stuck(u: Cd.Val, -kd: List<&2, Cd.Def>, -d: Bool, -v: Cd.Val, -gs: List<&2, Cd.Frame>, h: No(u)) -> {Cd.Step.app(kd, d, u, v, gs) == Cd.Step.stuck{} : Cd.Step}:
   match u:
     case Cd.Val.fun{_, _, _}:
-      K.ft({Cd.Step.app(kd, d, u, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
+      K1.ft({Cd.Step.app(kd, d, u, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
     case Cd.Val.pap{_, _, _}:
-      K.ft({Cd.Step.app(kd, d, u, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
+      K1.ft({Cd.Step.app(kd, d, u, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -56,12 +57,12 @@ def no.stuck(u: Cd.Val, -kd: List<&2, Cd.Def>, -d: Bool, -v: Cd.Val, -gs: List<&
 # Values of a kind
 # ----------------
 
-def data.no(v: Cd.Val, h: R.True(Cd.Val.is_data(v))) -> No(v):
+def data.no(v: Cd.Val, h: K1.Yes(Cd.Val.is_data(v))) -> No(v):
   match v:
     case Cd.Val.fun{_, _, _}:
-      K.ff(No(v), h)
+      K1.ff(No(v), h)
     case Cd.Val.pap{_, _, _}:
-      K.ff(No(v), h)
+      K1.ff(No(v), h)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -80,9 +81,9 @@ def data.no(v: Cd.Val, h: R.True(Cd.Val.is_data(v))) -> No(v):
 def view.no(v: Cd.Val, -c: R.Ctor, h: {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}) -> No(v):
   match v:
     case Cd.Val.fun{+e, +f, +us}:
-      Ki.none.some(R.Ctor, No(v), c, h)
+      K1.none.some(R.Ctor, No(v), c, h)
     case Cd.Val.pap{+k, +e, +us}:
-      Ki.none.some(R.Ctor, No(v), c, h)
+      K1.none.some(R.Ctor, No(v), c, h)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -98,54 +99,12 @@ def view.no(v: Cd.Val, -c: R.Ctor, h: {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor
     case Cd.Val.con{_, _}:
       {==}
 
-def ctor.no(v: Cd.Val, h: R.True(R.K.is_ctor(v))) -> No(v):
+def ctor.no(v: Cd.Val, h: K1.Yes(R.K.is_ctor(v))) -> No(v):
   match v:
     case Cd.Val.fun{_, _, _}:
-      K.ff(No(v), h)
+      K1.ff(No(v), h)
     case Cd.Val.pap{_, _, _}:
-      K.ff(No(v), h)
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
-def fields.no(-n: Nat, v: Cd.Val, -xs: Cd.Val, h: R.Is(Cd.Val.fields(1n+n, v), xs)) -> No(v):
-  match v:
-    case Cd.Val.fun{+e, +c, +us}:
-      Sy.no.use(No(v), xs, h)
-    case Cd.Val.pap{+k, +e, +us}:
-      Sy.no.use(No(v), xs, h)
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
-def row.no(xs: Cd.Val) -> No(D.K.row(xs)):
-  match xs:
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
+      K1.ff(No(v), h)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -189,11 +148,11 @@ def thunk.no(u: Nat, -v: Cd.Val, h: R.Is(D.Thunk.den(u), v)) -> No(v):
     case 6n:
       Sy.no.use(No(v), v, h)
     case 7n:
-      Sy.is.use(Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}, z => No(z), v, h, {==})
+      Sy.is.use(Te.exp.stuck(), z => No(z), v, h, {==})
     case 8n+_:
       Sy.no.use(No(v), v, h)
 
-def imm.no(w: Fl.Val, -kd: List<&2, Cd.Def>, -v: Cd.Val, h: R.Is(D.Imm.den(kd, w), v), e: {Imm.is_fun(w) == False{} : Bool}) -> No(v):
+def imm.no(w: Fl.Val, -kd: List<&2, Cd.Def>, -v: Cd.Val, h: R.Is(D.Imm.den(kd, w), v), e: K1.No(Imm.is_fun(w))) -> No(v):
   match w:
     case Fl.Val.lab{+j}:
       Sy.is.use(Cd.Val.lab{j}, z => No(z), v, h, {==})
@@ -214,7 +173,7 @@ def imm.no(w: Fl.Val, -kd: List<&2, Cd.Def>, -v: Cd.Val, h: R.Is(D.Imm.den(kd, w
     case Fl.Val.exp{Nt.Fn.rt{u}, Fl.Val.nil{}}:
       thunk.no(u, v, h)
     case Fl.Val.fun{_, _}:
-      K.ft(No(v), e)
+      K1.ft(No(v), e)
     case Fl.Val.tup{_, _, _}:
       Sy.no.use(No(v), v, h)
     case Fl.Val.odd{_}:
@@ -291,36 +250,35 @@ def Node.is_loose(nd: Dr.Node) -> Bool:
     case _:
       False{}
 
-def node.no(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {Node.is_loose(nd) == False{} : Bool}, h: R.Known(nd, R.Cx.env(x), env, r, v)) -> No(v):
+def node.no(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: K1.No(Node.is_loose(nd)), h: R.Known(nd, R.Cx.env(x), env, r, v)) -> No(v):
   match nd:
     case Dr.Node.any{}:
-      K.ft(No(v), c)
+      K1.ft(No(v), c)
     case Dr.Node.part{_, _, _}:
-      K.ft(No(v), c)
+      K1.ft(No(v), c)
     case Dr.Node.rest{_, _}:
-      K.ft(No(v), c)
+      K1.ft(No(v), c)
     case Dr.Node.fun{_, _, _}:
-      K.ft(No(v), c)
+      K1.ft(No(v), c)
     case Dr.Node.pap{_, _, _}:
-      K.ft(No(v), c)
+      K1.ft(No(v), c)
     case Dr.Node.tup{+q, +a, +b}:
       Vk.pair.use(q, D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, b), z => No(z), v, h, y => z => i => j => t => {==})
     case Dr.Node.row{Con{+a, +as}}:
-      Da.row.use(D.Syms.den(R.Cx.defs(x), r, Con{a, as}), z => No(z), v, h, ys => i => row.no(ys))
+      Da.row.use(D.Syms.den(R.Cx.defs(x), r, Con{a, as}), z => No(z), v, h, ys => i => {\{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.nil: {==}; \{Cd.Val.con: _ => _ => {==}; \{}}}}}}}}}} : @xs2: Cd.Val -> No(D.K.row(xs2))}(ys))
     case Dr.Node.row{Nil{}}:
       Sy.no.use(No(v), v, h)
     case Dr.Node.ctor{+k, +as}:
-      Vk.ctor.use(k, D.Syms.den(R.Cx.defs(x), r, as), z => No(z), v, h, ys => i => t => {==})
+      Vk.ctor.use(k, R.den.defs(x, r, as), z => No(z), v, h, ys => i => t => {==})
     case Dr.Node.norm{Fl.Atom.loc{+j}}:
-      Ki.sig.use(Fl.Val, y => R.P2({Fl.Atom.val(env, Fl.Atom.loc{j}) == Some{y} : Maybe<&2, Fl.Val>}, R.Norm(y, R.Cx.env(x), v)), No(v), h,
-        y => p => Ki.p2.use({Fl.Atom.val(env, Fl.Atom.loc{j}) == Some{y} : Maybe<&2, Fl.Val>}, R.Norm(y, R.Cx.env(x), v), No(v), p,
-          _ => q => Ki.sig.use(R.Ctor, c => {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}, No(v), Rf.norm.view(y, R.Cx.env(x), v, q), c => e => view.no(v, c, e))))
+      Ki.sig.use(Fl.Val, y => K1.P2({Fl.Atom.val(env, Fl.Atom.loc{j}) == Some{y} : Maybe<&2, Fl.Val>}, R.Norm(y, R.Cx.env(x), v)), No(v), h,
+        y => p => K1.both({Fl.Atom.val(env, Fl.Atom.loc{j}) == Some{y} : Maybe<&2, Fl.Val>}, R.Norm(y, R.Cx.env(x), v), No(v), p, _ => q => Ki.sig.use(R.Ctor, c => {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}, No(v), Rf.norm.view(y, R.Cx.env(x), v, q), c => e => view.no(v, c, e))))
     case Dr.Node.norm{Fl.Atom.imm{_}}:
       Empty.absurd(No(v), h)
     case Dr.Node.view{+k, +as}:
-      Ki.sig.use(Cd.Val, xs => R.P2(R.Is(D.Syms.den(R.Cx.defs(x), r, as), xs), R.View(v, k, List.length(&2, Dr.Sym, as), xs)), No(v), h,
-        xs => p => Ki.p2.use(R.Is(D.Syms.den(R.Cx.defs(x), r, as), xs), R.View(v, k, List.length(&2, Dr.Sym, as), xs), No(v), p,
-          _ => q => Ki.sig.use(R.Ctor, c => {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}, No(v), Rf.view.of(v, k, List.length(&2, Dr.Sym, as), xs, q), c => e => view.no(v, c, e))))
+      -t1 = List.length(&2, Dr.Sym, as)
+      Ki.sig.use(Cd.Val, xs => K1.P2(R.is.defs2(x, r, as, xs), R.View(v, k, t1, xs)), No(v), h,
+        xs => p => K1.both(R.is.defs2(x, r, as, xs), R.View(v, k, t1, xs), No(v), p, _ => q => Ki.sig.use(R.Ctor, c => {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}, No(v), Rf.view.of(v, k, t1, xs, q), c => e => view.no(v, c, e))))
     case Dr.Node.two{_, _, _}:
       (+q, p) = h
       (+y, p2) = p
@@ -329,12 +287,12 @@ def node.no(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {No
       %Equal.sym(Cd.Val, v, Cd.Val.tup{q, y, z}, e) : No(_)
       {==}
     case Dr.Node.exp{+f, +vs}:
-      Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, z => No(z), v, h, ys => p => {==})
+      Vk.map.use(R.den.defs(x, r, vs), z => Cd.Val.exp{f, z}, z => No(z), v, h, ys => p => {==})
     case Dr.Node.tail{_, _, Con{_, +as}}:
       (_, q) = h
       (+xs, q2) = q
       (_, f) = q2
-      fields.no(List.length(&2, Dr.Sym, as), v, xs, f)
+      {\{Cd.Val.fun: e2 => c2 => us => h2 => Sy.no.use(No(Cd.Val.fun{e2, c2, us}), xs, h2); \{Cd.Val.pap: k2 => e2 => us => h2 => Sy.no.use(No(Cd.Val.pap{k2, e2, us}), xs, h2); \{Cd.Val.tup: _ => _ => _ => h2 => {==}; \{Cd.Val.lab: _ => h2 => {==}; \{Cd.Val.rfl: h2 => {==}; \{Cd.Val.opq: h2 => {==}; \{Cd.Val.exp: _ => _ => h2 => {==}; \{Cd.Val.nil: h2 => {==}; \{Cd.Val.con: _ => _ => h2 => {==}; \{}}}}}}}}}} : @v2: Cd.Val -> @h2: R.Is(Cd.Val.fields(1n+List.length(&2, Dr.Sym, as), v2), xs) -> No(v2)}(v, f)
     case Dr.Node.tail{_, _, Nil{}}:
       Empty.absurd(No(v), h)
     case Dr.Node.open{_}:
@@ -369,12 +327,12 @@ def Sort.is_loose(so: Dr.Sort) -> Bool:
     case _:
       False{}
 
-def sort.no(so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env: Fl.Val, +v: Cd.Val, c: {Sort.is_loose(so) == False{} : Bool}, h: R.Sorted(so, at, x, i, env, v)) -> No(v):
+def sort.no(so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env: Fl.Val, +v: Cd.Val, c: K1.No(Sort.is_loose(so)), h: R.Sorted(so, at, x, i, env, v)) -> No(v):
   match so:
     case Dr.Sort.any{}:
-      K.ft(No(v), c)
+      K1.ft(No(v), c)
     case Dr.Sort.free{}:
-      K.ft(No(v), c)
+      K1.ft(No(v), c)
     case Dr.Sort.data{}:
       data.no(v, h)
     case Dr.Sort.num{_}:

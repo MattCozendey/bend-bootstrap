@@ -21,20 +21,16 @@ import ./code_run.bend as Ru
 import ./code_st.bend as St
 import ./test_ent.bend as En
 import ./test_hit.bend as Hi
+import ../../../Shared/proofs/kit.bend as Kt
+import ./run_kit.bend as Srun_ki
+import ./name_pair.bend as Sname_p
+import ./terms.bend as Te
 
 # the value after those of env
 def last.val(+env: Fl.Val, +y: Fl.Val, -n: Nat, e: {n == Fl.Val.length(env) : Nat}) -> {Fl.Val.at(Fl.Val.snoc(env, y), n) == Some{y} : Maybe<&2, Fl.Val>}:
   %Equal.sym(Nat, n, Fl.Val.length(env), e) : {Fl.Val.at(Fl.Val.snoc(env, y), _) == Some{y} : Maybe<&2, Fl.Val>}
   %K.snoc.append(env, y) : {Fl.Val.at(_, Fl.Val.length(env)) == Some{y} : Maybe<&2, Fl.Val>}
   Hi.vals.at(env, y, Fl.Val.nil{})
-
-# the table where the name i has the normal form y, which the code binds next
-def norm.tab(t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, v), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool},
-  +y: Fl.Val, +ny: R.Norm(y, R.Cx.env(x), v)) -> R.TabOk(Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))), x, Fl.Val.snoc(env, y), r):
-  match t:
-    case Dr.Tab{+es, +m, +j}:
-      T.tab.set(Dr.Tab{es, m, 1n+j}, x, Fl.Val.snoc(env, y), r, T.tab.bind(t, x, env, r, h, y), i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{j}}), v, g,
-        En.with.ok(e0, Dr.Node.norm{Fl.Atom.loc{j}}, x, i, env, Fl.Val.snoc(env, y), K.snoc.more(env, y), r, r, L.less.refl(r), v, ke, cl, {==}, (y, (last.val(env, y, j, Na.vals.of(t, x, env, r, h)), ny))))
 
 def norm.ran(m: Maybe<&2, Fl.Val>, -env: Fl.Val, -x: R.Cx, -s: Dr.St, -v: Cd.Val, h: S.Norm.is(m, R.Cx.env(x), v), f: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>} -> R.Stuck(x), g: @+y: Fl.Val -> R.Norm(y, R.Cx.env(x), v) -> R.Right(s, x, Fl.Val.snoc(env, y))) ->
   R.Ran.is(R.Ran.step(Fl.Step.bind(m, Fl.Code.stuck{}, env, Nil{})), x, s):
@@ -46,10 +42,11 @@ def norm.ran(m: Maybe<&2, Fl.Val>, -env: Fl.Val, -x: R.Cx, -s: Dr.St, -v: Cd.Val
 
 # the name i, whose entry is e0, stands for v. f: K is stuck when v is no constructor
 def norm.ok(+e0: Dr.Ent, +i: Nat, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n), +tb: R.TabOk(t, x, env, r), +v: Cd.Val,
-  +g: R.Is(D.Rho.at(r, i), v), +ke: R.EntOk(e0, x, i, env, r, v), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, f: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>} -> R.Stuck(x)) -> R.Act.is(Dr.St.norm(e0, Dr.St{u, fs, t, o}, i), x, env):
-  Ac.use.ok(e0, Dr.St{u, fs, t, o}, i, a => Dr.Act.bind{Dr.Bind.norm{a}, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))))}, x, env, r, n, h, (v, g),
-    a => q => Lo.place.use(e0, a, x, i, env, r, v, R.Act.is(Dr.Act.bind{Dr.Bind.norm{a}, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))))}, x, env), ke, q,
-      w => p => d => tt => ((%Lo.ran.norm(a, env, w, p, tt) : R.Ran.is(_, x, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))));
-          norm.ran(Fl.Val.norm(w), env, x, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))), v, S.val.norm(R.Cx.env(x), w, v, d), f,
-            y => ny => (r, (n, T.st.names(Dr.St{u, fs, t, o}, x, env, r, n, h, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))), Fl.Val.snoc(env, y), r, St.grown.refl(r), norm.tab(t, x, env, r, tb, i, v, g, e0, ke, cl, y, ny)))))),
-        Ru.ever.none(x))))
+  +g: R.Is(D.Rho.at(r, i), v), +ke: R.EntOk(e0, x, i, env, r, v), +cl: R.no.is_closure(e0), f: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>} -> R.Stuck(x)) -> R.Act.is(Dr.St.norm(e0, Dr.St{u, fs, t, o}, i), x, env):
+  -t1 = Dr.St.names(Dr.St{u, fs, t, o}, Te.bind.set(t, i, e0))
+  Ac.use.ok(e0, Dr.St{u, fs, t, o}, i, a => Dr.Act.bind{Dr.Bind.norm{a}, t1}, x, env, r, n, h, (v, g),
+    a => q => Lo.place.use(e0, a, x, i, env, r, v, R.Act.is(Dr.Act.bind{Dr.Bind.norm{a}, t1}, x, env), ke, q,
+      w => p => d => tt => ((%Lo.ran.norm(a, env, w, p, tt) : R.Ran.is(_, x, t1);
+          norm.ran(Fl.Val.norm(w), env, x, t1, v, S.val.norm(R.Cx.env(x), w, v, d), f,
+            +y => ny => (+t3 = Fl.Val.snoc(env, y); (r, (n, T.st.names(Dr.St{u, fs, t, o}, x, env, r, n, h, Te.bind.set(t, i, e0), t3, r, Sname_p.grown.refl(r), {\{Dr.Tab: +es => +m => +j => +h2 => T.tab.set(Dr.Tab{es, m, 1n+j}, x, t3, r, T.tab.bind(Dr.Tab{es, m, j}, x, env, r, h2, y), i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{j}}), v, g, En.with.ok(e0, Dr.Node.norm{Fl.Atom.loc{j}}, x, i, env, t3, K.snoc.more(env, y), r, r, L.less.refl(r), v, ke, cl, {==}, (y, (last.val(env, y, j, Na.vals.of(Dr.Tab{es, m, j}, x, env, r, h2)), ny)))); \{}} : @t2: Dr.Tab -> @+h2: R.TabOk(t2, x, env, r) -> R.TabOk(Te.bind.set(t2, i, e0), x, t3, r)}(t, tb))))))),
+        Srun_ki.ever.zero(x))))

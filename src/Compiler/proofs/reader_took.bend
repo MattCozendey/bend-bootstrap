@@ -7,8 +7,9 @@
 
 import Base
 import ../../Book/impl.bend as Bk
-import ../Naive/proofs/kit.bend as K
 import ../../Shared/proofs/lin.bend as L
+import ../../Shared/proofs/split.bend as By
+import ../../Shared/proofs/kit.bend as K1
 
 # Bytes
 # -----
@@ -160,166 +161,47 @@ def top(-P: List<&2, Bk.Item> -> Type, st: List<&2, Bk.Item>, nil: P(Nil{}),
     case Con{Bk.Item.defs{+x}, +rest}:
       on.defs(x)(rest)
 
-def succ.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.succ(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.succ(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def byte.adds(st: List<&2, Bk.Item>, +b: Word(8n)) -> Adds(Bk.Book.read.byte(st, b), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.byte(s, b), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def names.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.names(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.names(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.names(Con{Bk.Item.name{x1}, s}), Stack.bytes(Con{Bk.Item.name{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def defs.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.defs(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.defs(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.defs(Con{Bk.Item.def{x1}, s}), Stack.bytes(Con{Bk.Item.def{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}), _ => _ => Unit{})
-
-def def.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.def(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.def(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.def(Con{Bk.Item.bool{x1}, s}), Stack.bytes(Con{Bk.Item.bool{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-      x2 => s2 => top(s => Adds(Bk.Book.read.def(Con{Bk.Item.bool{x1}, Con{Bk.Item.term{x2}, s}}), Stack.bytes(Con{Bk.Item.bool{x1}, Con{Bk.Item.term{x2}, s}})), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-        x3 => s3 => top(s => Adds(Bk.Book.read.def(Con{Bk.Item.bool{x1}, Con{Bk.Item.term{x2}, Con{Bk.Item.term{x3}, s}}}), Stack.bytes(Con{Bk.Item.bool{x1}, Con{Bk.Item.term{x2}, Con{Bk.Item.term{x3}, s}}})), s3, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x4 => s4 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def var.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.var(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.var(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def ref.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.ref(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.ref(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def ann.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.ann(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.ann(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.ann(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def let.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.let(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.let(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.let(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-      x2 => s2 => top(s => Adds(Bk.Book.read.let(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Stack.bytes(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}})), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def typ.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.typ(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.typ(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def min.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.min(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.min(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.min(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def all.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.all(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.all(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.all(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-      x2 => s2 => top(s => Adds(Bk.Book.read.all(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Stack.bytes(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}})), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def lam.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.lam(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.lam(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.lam(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def app.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.app(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.app(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.app(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-      x2 => s2 => top(s => Adds(Bk.Book.read.app(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Stack.bytes(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}})), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def sig.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.sig(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.sig(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.sig(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-      x2 => s2 => top(s => Adds(Bk.Book.read.sig(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Stack.bytes(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}})), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def tup.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.tup(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.tup(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.tup(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-      x2 => s2 => top(s => Adds(Bk.Book.read.tup(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Stack.bytes(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}})), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def prj.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.prj(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.prj(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def enu.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.enu(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.enu(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def lab.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.lab(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.lab(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def mat.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.mat(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.mat(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.mat(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-      x2 => s2 => top(s => Adds(Bk.Book.read.mat(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Stack.bytes(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}})), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def eql.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.eql(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.eql(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.eql(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-      x2 => s2 => top(s => Adds(Bk.Book.read.eql(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Stack.bytes(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}})), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def rwt.adds(st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.rwt(st), Stack.bytes(st)):
-  top(s => Adds(Bk.Book.read.rwt(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-    x1 => s1 => top(s => Adds(Bk.Book.read.rwt(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{},
-      x2 => s2 => top(s => Adds(Bk.Book.read.rwt(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Stack.bytes(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}})), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-# the tag n, in the groups of Book.read
-def token32.adds(n: Nat, +st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.token32(n, st), Stack.bytes(st)):
-  match n:
-    case 0n:
-      rwt.adds(st)
-    case 1n+_:
-      Unit{}
-
 def token24.adds(n: Nat, +st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.token24(n, st), Stack.bytes(st)):
   match n:
     case 0n:
-      tup.adds(st)
+      top(s => Adds(Bk.Book.read.tup(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Adds(Bk.Book.read.tup(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => top(s => Adds(Bk.Book.read.tup(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Stack.bytes(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}})), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 1n:
-      prj.adds(st)
+      top(s4 => Adds(Bk.Book.read.prj(s4), Stack.bytes(s4)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x12 => s12 => {==}, _ => _ => Unit{}, _ => _ => Unit{})
     case 2n:
-      enu.adds(st)
+      top(s5 => Adds(Bk.Book.read.enu(s5), Stack.bytes(s5)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x13 => s13 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
     case 3n:
-      lab.adds(st)
+      top(s6 => Adds(Bk.Book.read.lab(s6), Stack.bytes(s6)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x14 => s14 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
     case 4n:
-      mat.adds(st)
+      top(s7 => Adds(Bk.Book.read.mat(s7), Stack.bytes(s7)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x15 => s15 => top(s7 => Adds(Bk.Book.read.mat(Con{Bk.Item.term{x15}, s7}), Stack.bytes(Con{Bk.Item.term{x15}, s7})), s15, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x22 => s22 => top(s7 => Adds(Bk.Book.read.mat(Con{Bk.Item.term{x15}, Con{Bk.Item.term{x22}, s7}}), Stack.bytes(Con{Bk.Item.term{x15}, Con{Bk.Item.term{x22}, s7}})), s22, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x32 => s32 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 5n:
       {==}
     case 6n:
-      eql.adds(st)
+      top(s8 => Adds(Bk.Book.read.eql(s8), Stack.bytes(s8)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x16 => s16 => top(s8 => Adds(Bk.Book.read.eql(Con{Bk.Item.term{x16}, s8}), Stack.bytes(Con{Bk.Item.term{x16}, s8})), s16, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x23 => s23 => top(s8 => Adds(Bk.Book.read.eql(Con{Bk.Item.term{x16}, Con{Bk.Item.term{x23}, s8}}), Stack.bytes(Con{Bk.Item.term{x16}, Con{Bk.Item.term{x23}, s8}})), s23, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x33 => s33 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 7n:
       {==}
     case 8n+p:
-      token32.adds(p, st)
+      By.nat(p, n2 => Adds(Bk.Book.read.token32(n2, st), Stack.bytes(st)), top(s9 => Adds(Bk.Book.read.rwt(s9), Stack.bytes(s9)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x17 => s17 => top(s9 => Adds(Bk.Book.read.rwt(Con{Bk.Item.term{x17}, s9}), Stack.bytes(Con{Bk.Item.term{x17}, s9})), s17, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x24 => s24 => top(s9 => Adds(Bk.Book.read.rwt(Con{Bk.Item.term{x17}, Con{Bk.Item.term{x24}, s9}}), Stack.bytes(Con{Bk.Item.term{x17}, Con{Bk.Item.term{x24}, s9}})), s24, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x34 => s34 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => Unit{})
 
 def token16.adds(n: Nat, +st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.token16(n, st), Stack.bytes(st)):
   match n:
     case 0n:
-      ann.adds(st)
+      top(s => Adds(Bk.Book.read.ann(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Adds(Bk.Book.read.ann(Con{Bk.Item.term{x1}, s}), Stack.bytes(Con{Bk.Item.term{x1}, s})), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 1n:
-      let.adds(st)
+      top(s4 => Adds(Bk.Book.read.let(s4), Stack.bytes(s4)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x12 => s12 => top(s4 => Adds(Bk.Book.read.let(Con{Bk.Item.term{x12}, s4}), Stack.bytes(Con{Bk.Item.term{x12}, s4})), s12, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x22 => s22 => top(s4 => Adds(Bk.Book.read.let(Con{Bk.Item.term{x12}, Con{Bk.Item.term{x22}, s4}}), Stack.bytes(Con{Bk.Item.term{x12}, Con{Bk.Item.term{x22}, s4}})), s22, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 2n:
-      typ.adds(st)
+      top(s5 => Adds(Bk.Book.read.typ(s5), Stack.bytes(s5)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x13 => s13 => {==}, _ => _ => Unit{}, _ => _ => Unit{})
     case 3n:
-      min.adds(st)
+      top(s6 => Adds(Bk.Book.read.min(s6), Stack.bytes(s6)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x14 => s14 => top(s6 => Adds(Bk.Book.read.min(Con{Bk.Item.term{x14}, s6}), Stack.bytes(Con{Bk.Item.term{x14}, s6})), s14, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x23 => s23 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 4n:
-      all.adds(st)
+      top(s7 => Adds(Bk.Book.read.all(s7), Stack.bytes(s7)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x15 => s15 => top(s7 => Adds(Bk.Book.read.all(Con{Bk.Item.term{x15}, s7}), Stack.bytes(Con{Bk.Item.term{x15}, s7})), s15, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x24 => s24 => top(s7 => Adds(Bk.Book.read.all(Con{Bk.Item.term{x15}, Con{Bk.Item.term{x24}, s7}}), Stack.bytes(Con{Bk.Item.term{x15}, Con{Bk.Item.term{x24}, s7}})), s24, Unit{}, x32 => s32 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 5n:
-      lam.adds(st)
+      top(s8 => Adds(Bk.Book.read.lam(s8), Stack.bytes(s8)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x16 => s16 => top(s8 => Adds(Bk.Book.read.lam(Con{Bk.Item.term{x16}, s8}), Stack.bytes(Con{Bk.Item.term{x16}, s8})), s16, Unit{}, x25 => s25 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 6n:
-      app.adds(st)
+      top(s9 => Adds(Bk.Book.read.app(s9), Stack.bytes(s9)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x17 => s17 => top(s9 => Adds(Bk.Book.read.app(Con{Bk.Item.term{x17}, s9}), Stack.bytes(Con{Bk.Item.term{x17}, s9})), s17, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x26 => s26 => top(s9 => Adds(Bk.Book.read.app(Con{Bk.Item.term{x17}, Con{Bk.Item.term{x26}, s9}}), Stack.bytes(Con{Bk.Item.term{x17}, Con{Bk.Item.term{x26}, s9}})), s26, Unit{}, x33 => s33 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 7n:
-      sig.adds(st)
+      top(s10 => Adds(Bk.Book.read.sig(s10), Stack.bytes(s10)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x18 => s18 => top(s10 => Adds(Bk.Book.read.sig(Con{Bk.Item.term{x18}, s10}), Stack.bytes(Con{Bk.Item.term{x18}, s10})), s18, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x27 => s27 => top(s10 => Adds(Bk.Book.read.sig(Con{Bk.Item.term{x18}, Con{Bk.Item.term{x27}, s10}}), Stack.bytes(Con{Bk.Item.term{x18}, Con{Bk.Item.term{x27}, s10}})), s27, Unit{}, x34 => s34 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 8n+p:
       token24.adds(p, st)
-
-def token8.adds(n: Nat, +st: List<&2, Bk.Item>) -> Adds(Bk.Book.read.token8(n, st), Stack.bytes(st)):
-  match n:
-    case 0n:
-      names.adds(st)
-    case 1n:
-      {==}
-    case 2n:
-      {==}
-    case 3n:
-      {==}
-    case 4n:
-      defs.adds(st)
-    case 5n:
-      def.adds(st)
-    case 6n:
-      var.adds(st)
-    case 7n:
-      ref.adds(st)
-    case 8n+p:
-      token16.adds(p, st)
 
 def token.adds(n: Nat, +st: List<&2, Bk.Item>, +b: Word(8n)) -> Adds(Bk.Book.read.token(n, st, b), Stack.bytes(st)):
   match n:
@@ -332,15 +214,33 @@ def token.adds(n: Nat, +st: List<&2, Bk.Item>, +b: Word(8n)) -> Adds(Bk.Book.rea
     case 3n:
       {==}
     case 4n:
-      succ.adds(st)
+      top(s => Adds(Bk.Book.read.succ(s), Stack.bytes(s)), st, Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
     case 5n:
       {==}
     case 6n:
-      byte.adds(st, b)
+      top(s2 => Adds(Bk.Book.read.byte(s2, b), Stack.bytes(s2)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x12 => s12 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
     case 7n:
       {==}
     case 8n+p:
-      token8.adds(p, st)
+      match p:
+        case 0n:
+          top(s8 => Adds(Bk.Book.read.names(s8), Stack.bytes(s8)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x16 => s16 => top(s8 => Adds(Bk.Book.read.names(Con{Bk.Item.name{x16}, s8}), Stack.bytes(Con{Bk.Item.name{x16}, s8})), s16, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s24 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
+        case 1n:
+          {==}
+        case 2n:
+          {==}
+        case 3n:
+          {==}
+        case 4n:
+          top(s3 => Adds(Bk.Book.read.defs(s3), Stack.bytes(s3)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x122 => s122 => top(s3 => Adds(Bk.Book.read.defs(Con{Bk.Item.def{x122}, s3}), Stack.bytes(Con{Bk.Item.def{x122}, s3})), s122, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x22 => s22 => {==}), _ => _ => Unit{})
+        case 5n:
+          top(s5 => Adds(Bk.Book.read.def(s5), Stack.bytes(s5)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x13 => s13 => (-t1: Bk.Item = Bk.Item.bool{x13}; top(s5 => Adds(Bk.Book.read.def(Con{t1, s5}), Stack.bytes(Con{t1, s5})), s13, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x23 => s23 => top(s5 => Adds(Bk.Book.read.def(Con{t1, Con{Bk.Item.term{x23}, s5}}), Stack.bytes(Con{t1, Con{Bk.Item.term{x23}, s5}})), s23, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s32 => top(s5 => Adds(Bk.Book.read.def(Con{t1, Con{Bk.Item.term{x23}, Con{Bk.Item.term{x3}, s5}}}), Stack.bytes(Con{t1, Con{Bk.Item.term{x23}, Con{Bk.Item.term{x3}, s5}}})), s32, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x4 => s4 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})), _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
+        case 6n:
+          top(s6 => Adds(Bk.Book.read.var(s6), Stack.bytes(s6)), st, Unit{}, _ => _ => Unit{}, x14 => s14 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
+        case 7n:
+          top(s7 => Adds(Bk.Book.read.ref(s7), Stack.bytes(s7)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x15 => s15 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
+        case 8n+p2:
+          token16.adds(p2, st)
 
 # The reading
 # -----------
@@ -352,15 +252,8 @@ def Read.bytes(st: Maybe<List<&2, Bk.Item>>) -> Nat:
     case None{}:
       0n
 
-def is_read(r: Maybe<List<&2, Bk.Def>>) -> Bool:
-  match r:
-    case Some{_}:
-      True{}
-    case None{}:
-      False{}
-
 def none.no(-G: Type, -ds: List<&2, Bk.Def>, e: {None{} == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> G:
-  K.ff(G, Equal.cong(Maybe<List<&2, Bk.Def>>, Bool, r => is_read(r), None{}, Some{ds}, e))
+  K1.ff(G, Equal.cong(Maybe<List<&2, Bk.Def>>, Bool, r => {\{Some: _ => True{}; \{None: False{}; \{}}} : @r2: Maybe<List<&2, Bk.Def>> -> Bool}(r), None{}, Some{ds}, e))
 
 # after a token that is wrong, nothing is read
 def go.none(xs: List<&2, Word(8n)>, -G: Type, -ds: List<&2, Bk.Def>, e: {Bk.Book.read.go(xs, None{}) == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> G:
@@ -372,54 +265,24 @@ def go.none(xs: List<&2, Word(8n)>, -G: Type, -ds: List<&2, Bk.Def>, e: {Bk.Book
     case Con{_, Con{_, rest}}:
       go.none(rest, G, ds, e)
 
-def the.defs(r: Maybe<List<&2, Bk.Def>>) -> List<&2, Bk.Def>:
-  match r:
-    case Some{ds}:
-      ds
-    case None{}:
-      Nil{}
-
-def one.took(+ds0: List<&2, Bk.Def>, rest: List<&2, Bk.Item>, +ds: List<&2, Bk.Def>, e: {Bk.Book.read.done(Some{Con{Bk.Item.defs{ds0}, rest}}) == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> {Defs.bytes(ds0, Stack.bytes(rest)) == Defs.bytes(ds, 0n) : Nat}:
-  match rest:
-    case Nil{}:
-      Equal.cong(Maybe<List<&2, Bk.Def>>, Nat, r => Defs.bytes(the.defs(r), 0n), Some{ds0}, Some{ds}, e)
-    case Con{+i, +s}:
-      none.no({Defs.bytes(ds0, Stack.bytes(rest)) == Defs.bytes(ds, 0n) : Nat}, ds, e)
-
-# at the end the stack has the book, and nothing else
-def done.took(st: List<&2, Bk.Item>, +ds: List<&2, Bk.Def>, e: {Bk.Book.read.done(Some{st}) == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> {Stack.bytes(st) == Defs.bytes(ds, 0n) : Nat}:
-  top(s => @e: {Bk.Book.read.done(Some{s}) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> {Stack.bytes(s) == Defs.bytes(ds, 0n) : Nat}, st,
-    e => none.no({0n == Defs.bytes(ds, 0n) : Nat}, ds, e),
-    x => s => e => none.no({Stack.bytes(Con{Bk.Item.quan{x}, s}) == Defs.bytes(ds, 0n) : Nat}, ds, e),
-    x => s => e => none.no({Stack.bytes(Con{Bk.Item.nat{x}, s}) == Defs.bytes(ds, 0n) : Nat}, ds, e),
-    x => s => e => none.no({Stack.bytes(Con{Bk.Item.name{x}, s}) == Defs.bytes(ds, 0n) : Nat}, ds, e),
-    x => s => e => none.no({Stack.bytes(Con{Bk.Item.names{x}, s}) == Defs.bytes(ds, 0n) : Nat}, ds, e),
-    x => s => e => none.no({Stack.bytes(Con{Bk.Item.bool{x}, s}) == Defs.bytes(ds, 0n) : Nat}, ds, e),
-    x => s => e => none.no({Stack.bytes(Con{Bk.Item.term{x}, s}) == Defs.bytes(ds, 0n) : Nat}, ds, e),
-    x => s => e => none.no({Stack.bytes(Con{Bk.Item.def{x}, s}) == Defs.bytes(ds, 0n) : Nat}, ds, e),
-    x => s => e => one.took(x, s, ds, e))(e)
-
 # r: what the token after the w bytes gives. l: how many bytes come after it
 def next.took(r: Maybe<List<&2, Bk.Item>>, +l: Nat, +w: Nat, -d: Nat, a: Adds(r, w), h: {Nat.add(l, Read.bytes(r)) == d : Nat}, no: @e: {r == None{} : Maybe<List<&2, Bk.Item>>} -> {2n+Nat.add(l, w) == d : Nat}) -> {2n+Nat.add(l, w) == d : Nat}:
   match r:
     case None{}:
       no({==})
     case Some{+s}:
-      Equal.trans(Nat, 2n+Nat.add(l, w), Nat.add(l, 2n+w), d, L.eq([l, w], [], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, {==}),
+      Equal.trans(Nat, 2n+Nat.add(l, w), Nat.add(l, 2n+w), d, L.eq([l, w], [], L.p.C2(), L.p.V9(), {==}),
         (%Equal.sym(Nat, 2n+w, Stack.bytes(s), a) : {Nat.add(l, _) == d : Nat}; h))
-
-def done.any(st: Maybe<List<&2, Bk.Item>>, +ds: List<&2, Bk.Def>, e: {Bk.Book.read.done(st) == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> {Read.bytes(st) == Defs.bytes(ds, 0n) : Nat}:
-  match st:
-    case Some{s}:
-      done.took(s, ds, e)
-    case None{}:
-      none.no({0n == Defs.bytes(ds, 0n) : Nat}, ds, e)
 
 # the bytes that come, and those that the stack took, are those of the book
 def go.took(xs: List<&2, Word(8n)>, st: Maybe<List<&2, Bk.Item>>, +ds: List<&2, Bk.Def>, +e: {Bk.Book.read.go(xs, st) == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> {Nat.add(List.length(&2, Word(8n), xs), Read.bytes(st)) == Defs.bytes(ds, 0n) : Nat}:
   match xs:
     case Nil{}:
-      done.any(st, ds, e)
+      match st:
+        case Some{s4}:
+          top(s3 => @e3: {Bk.Book.read.done(Some{s3}) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> {Stack.bytes(s3) == Defs.bytes(ds, 0n) : Nat}, s4, e3 => none.no({0n == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.quan{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.nat{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.name{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.names{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.bool{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.term{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.def{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), +x => s3 => e3 => {\{Nil: e2 => Equal.cong(Maybe<List<&2, Bk.Def>>, Nat, r => Defs.bytes({\{Some: ds2 => ds2; \{None: Nil{}; \{}}} : @r2: Maybe<List<&2, Bk.Def>> -> List<&2, Bk.Def>}(r), 0n), Some{x}, Some{ds}, e2); \{Con: i => s2 => e2 => none.no({Defs.bytes(x, Stack.bytes(Con{i, s2})) == Defs.bytes(ds, 0n) : Nat}, ds, e2); \{}}} : @rest2: List<&2, Bk.Item> -> @e2: {Bk.Book.read.done(Some{Con{Bk.Item.defs{x}, rest2}}) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> {Defs.bytes(x, Stack.bytes(rest2)) == Defs.bytes(ds, 0n) : Nat}}(s3, e3))(e)
+        case None{}:
+          none.no({0n == Defs.bytes(ds, 0n) : Nat}, ds, e)
     case Con{_, Nil{}}:
       none.no({1n+Read.bytes(st) == Defs.bytes(ds, 0n) : Nat}, ds, e)
     case Con{+tag, Con{+b, +rest}}:
@@ -433,5 +296,5 @@ def go.took(xs: List<&2, Word(8n)>, st: Maybe<List<&2, Bk.Item>>, +ds: List<&2, 
 
 # the bytes of a book are the ones that the reader took for its defs
 def read.took(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, e: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> {List.length(&2, Word(8n), p) == Defs.bytes(ds, 0n) : Nat}:
-  %K.add_zero(List.length(&2, Word(8n), p)) : {_ == Defs.bytes(ds, 0n) : Nat}
+  %K1.add.zero(List.length(&2, Word(8n), p)) : {_ == Defs.bytes(ds, 0n) : Nat}
   go.took(p, Some{Nil{}}, ds, e)

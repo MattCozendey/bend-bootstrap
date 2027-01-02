@@ -15,6 +15,7 @@ import ./impl.bend as F
 import ./proofs/ask.bend as As
 import ./proofs/links.bend as Li
 import ./proofs/used_walk.bend as Wk
+import ./proofs/groups.bend as Gro
 
 # n: the room of the walk
 type Used<-t: Nm.Trie<Bk.Def>, -n: Nat> is Type:
@@ -37,7 +38,7 @@ def Book.asked(m: Maybe<&2, F.Question>) -> List<&2, Bk.Def>:
     case None{}:
       Nil{}
 
-def question.good(m: Maybe<&2, F.Question>, +k: U32, h: {F.Question.is_found(k, m) == True{} : Bool}) -> As.Good(Book.asked(m)):
+def question.good(m: Maybe<&2, F.Question>, +k: U32, h: K.Yes(F.Question.is_found(k, m))) -> As.Good(Book.asked(m)):
   match m:
     case Some{F.Question{+ds, +ls}}:
       As.found.good(ds, k, ls, h)
@@ -45,7 +46,7 @@ def question.good(m: Maybe<&2, F.Question>, +k: U32, h: {F.Question.is_found(k, 
       K.ff(As.Good(Nil{}), h)
 
 def walk.good(w: F.Walk, +k: U32, +n: Nat, +t: Nm.Trie<Bk.Def>, +j: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool,
-  em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, ew: {F.Used.walk(n, t) == w : F.Walk}, +ls: F.Links, h: {F.Question.is_found(k, F.Walk.question(T, w, ls)) == True{} : Bool}) -> Used<t, n>:
+  em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, ew: {F.Used.walk(n, t) == w : F.Walk}, +ls: F.Links, h: K.Yes(F.Question.is_found(k, F.Walk.question(T, w, ls)))) -> Used<t, n>:
   match w:
     case F.Walk{+seen, +out, +more, True{}}:
       Used{j, T, v, o, seen, out, more, em, ew, question.good(F.Walk.question(T, w, ls), k, h)}
@@ -53,23 +54,24 @@ def walk.good(w: F.Walk, +k: U32, +n: Nat, +t: Nm.Trie<Bk.Def>, +j: List<&2, Wor
       K.ff(Used<t, n>, h)
 
 def main.good(m: Maybe<&2, Bk.Def>, +k: U32, +n: Nat, +t: Nm.Trie<Bk.Def>, em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t) == m : Maybe<&2, Bk.Def>}, en: {F.Walk.room() == n : Nat}, +on: F.Links,
-  h: {F.Question.is_found(k, F.Main.question(F.Link.may(m), F.Trie.links(t), on)) == True{} : Bool}) -> Used<t, n>:
+  h: K.Yes(F.Question.is_found(k, F.Main.question(F.Link.may(m), F.Trie.links(t), on)))) -> Used<t, n>:
   match m:
     case None{}:
       K.ff(Used<t, n>, h)
     case Some{Bk.Def{+j, +T, +v, +o}}:
       +ls = F.Trie.links(t)
       walk.good(F.Used.walk(n, t), k, n, t, j, T, v, o, em, {==}, on,
-        (%Li.walk(n, t) : {F.Question.is_found(k, F.Walk.question(T, _, on)) == True{} : Bool};
-          (%en : {F.Question.is_found(k, F.Walk.question(T, F.Links.walk(_, ls), on)) == True{} : Bool}; h : {F.Question.is_found(k, F.Walk.question(T, F.Links.walk(n, ls), on)) == True{} : Bool})))
+        (%Li.walk(n, t) : K.Yes(F.Question.is_found(k, F.Walk.question(T, _, on)));
+          (%en : K.Yes(F.Question.is_found(k, F.Walk.question(T, F.Links.walk(_, ls), on))); h : K.Yes(F.Question.is_found(k, F.Walk.question(T, F.Links.walk(n, ls), on))))))
 
-def if.good(k: Nat, +t: Nm.Trie<Bk.Def>, +n: Nat, en: {F.Walk.room() == n : Nat}, h: {F.Found.if(k, u => t) == True{} : Bool}) -> Used<t, n>:
+def if.good(k: Nat, +t: Nm.Trie<Bk.Def>, +n: Nat, en: {F.Walk.room() == n : Nat}, h: K.Yes(F.Found.if(k, u => t))) -> Used<t, n>:
   match k:
     case 0n:
       K.ff(Used<t, n>, h)
     case 1n++p:
-      main.good(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t), U32.from_nat(1n+p), n, t, {==}, en, F.Links.on(F.Link.starts(F.Link.may(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t))), F.Trie.links(t)),
-        (%Li.get.links(t, Pg.Program.name.main()) : {F.Question.is_found(U32.from_nat(1n+p), F.Main.question(_, F.Trie.links(t), F.Links.on(F.Link.starts(_), F.Trie.links(t)))) == True{} : Bool}; h))
+      +t1 = Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t)
+      main.good(t1, U32.from_nat(1n+p), n, t, {==}, en, F.Links.on(F.Link.starts(F.Link.may(t1)), F.Trie.links(t)),
+        (%Li.get.links(t, Pg.Program.name.main()) : K.Yes(F.Question.is_found(U32.from_nat(1n+p), F.Main.question(_, F.Trie.links(t), F.Links.on(F.Link.starts(_), F.Trie.links(t))))); h))
 
 # es is typed and live, and a program runs in it as in ds: the same term after any number m of steps
 def Checked(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>) -> Type:
@@ -78,9 +80,4 @@ def Checked(+ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>) -> Type:
 def used.checked(+ds: List<&2, Bk.Def>, +n: Nat, u: Used<F.Defs.of(ds), n>) -> Sigma<List<&2, Bk.Def>, es => Checked(ds, es)>:
   match u:
     case Used{_, +T, _, _, seen, +out, more, _, +walk, good}:
-      Tuple{F.Used.book(T, out), Tuple{good, +m => +i => Wk.runs(n, ds, seen, out, more, walk, T, m, i)}}
-
-# FACT: when our solver finds the book ds, with any work k, it checked a book in which each
-# program does what it does in ds
-def book.checked(+ds: List<&2, Bk.Def>, +k: Nat, h: {F.Book.is_found(k, ds) == True{} : Bool}) -> Sigma<List<&2, Bk.Def>, es => Checked(ds, es)>:
-  used.checked(ds, F.Walk.room(), if.good(k, F.Defs.of(ds), F.Walk.room(), {==}, h))
+      Tuple{F.Used.book(T, out), Tuple{good, m => i => Wk.runs(n, ds, seen, out, more, walk, T, m, i)}}

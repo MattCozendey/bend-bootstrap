@@ -15,6 +15,8 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./code_sym.bend as Sy
 import ./call_few.bend as F
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K
 
 # Lists of arguments
 # ------------------
@@ -49,69 +51,19 @@ def proper(v: Cd.Val) -> Bool:
 
 # the list ys, then the argument v
 def Snoc(-ys: Cd.Val, +d: Bool, -v: Cd.Val, -xs: Cd.Val) -> Data:
-  {xs == Cd.Val.append(ys, N.ar(d, v, Cd.Val.nil{})) : Cd.Val}
-
-# ds has more than the 1 + m arguments xs: d0, those of pr, then e
-def More(-ds: List<&2, Bool>, -m: Nat, -xs: Cd.Val, -d0: Bool, -pr: List<&2, Bool>, -e: Bool, -es: List<&2, Bool>) -> Data:
-  R.P3({ds == Con{d0, F.app(pr, Con{e, es})} : List<&2, Bool>}, {F.len(pr) == m : Nat}, F.Fits(Con{d0, pr}, xs))
+  {xs == N.append.ar(ys, d, v) : Cd.Val}
 
 def Took(f: Dr.Take, -ds: List<&2, Bool>, +kd: List<&2, Cd.Def>, +r: D.Rho(), -xs: Cd.Val) -> Data:
   match f:
     case Dr.Take.all{ss}:
-      Sigma<&2, &2, Cd.Val, vs => R.P3(R.Is(D.Syms.den(kd, r, ss), vs), {xs == zip(ds, vs) : Cd.Val}, Same(ds, vs))>
+      Sigma<&2, &2, Cd.Val, vs => K.P3(R.Is(D.Syms.den(kd, r, ss), vs), {xs == zip(ds, vs) : Cd.Val}, Same(ds, vs))>
     case Dr.Take.some{m, p, d, x}:
-      Sigma<&2, &2, Cd.Val, ys => Sigma<&2, &2, Cd.Val, v => R.P5(R.Is(D.Sym.den(kd, r, p), ys), R.Is(D.Sym.den(kd, r, x), v), Snoc(ys, d, v, xs), R.True(proper(ys)),
-        Sigma<&2, &2, Bool, d0 => Sigma<&2, &2, List<&2, Bool>, pr => Sigma<&2, &2, Bool, e => Sigma<&2, &2, List<&2, Bool>, es => More(ds, m, xs, d0, pr, e, es)>>>>)>>
+      Sigma<&2, &2, Cd.Val, ys => Sigma<&2, &2, Cd.Val, v => R.P5(R.Is(D.Sym.den(kd, r, p), ys), R.Is(D.Sym.den(kd, r, x), v), Snoc(ys, d, v, xs), K.Yes(proper(ys)),
+        Sigma<&2, &2, Bool, d0 => Sigma<&2, &2, List<&2, Bool>, pr => Sigma<&2, &2, Bool, e => Sigma<&2, &2, List<&2, Bool>, es => K.P3({ds == Con{d0, F.app(pr, Con{e, es})} : List<&2, Bool>}, {F.len(pr) == m : Nat}, F.Fits(Con{d0, pr}, xs))>>>>)>>
     case Dr.Take.end{}:
-      R.P2({xs == Cd.Val.nil{} : Cd.Val}, Sigma<&2, &2, Bool, e => Sigma<&2, &2, List<&2, Bool>, es => {ds == Con{e, es} : List<&2, Bool>}>>)
+      K.P2({xs == Cd.Val.nil{} : Cd.Val}, Sigma<&2, &2, Bool, e => Sigma<&2, &2, List<&2, Bool>, es => {ds == Con{e, es} : List<&2, Bool>}>>)
     case Dr.Take.no{}:
       Unit
-
-# One argument more
-# -----------------
-
-def con.ok(f: Dr.Take, +d: Bool, +x: Dr.Sym, +ds: List<&2, Bool>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +v: Cd.Val, +zs: Cd.Val, +dx: R.Is(D.Sym.den(kd, r, x), v), h: Took(f, ds, kd, r, zs)) ->
-  Took(Dr.Take.con(d, x, f), Con{d, ds}, kd, r, N.ar(d, v, zs)):
-  match f:
-    case Dr.Take.all{+ss}:
-      (+vs, p) = h
-      (a, q) = p
-      (e, s) = q
-      (Cd.Val.con{v, vs}, (Sy.con.mk(D.Sym.den(kd, r, x), D.Syms.den(kd, r, ss), v, vs, dx, a), (Equal.cong(Cd.Val, Cd.Val, z => N.ar(d, v, z), zs, zip(ds, vs), e), s)))
-    case Dr.Take.some{+m, +p2, +e0, _}:
-      (+ys, p) = h
-      (+w, q) = p
-      (a, q2) = q
-      (b, q3) = q2
-      (c, q34) = q3
-      (o, q4) = q34
-      (+d0, q5) = q4
-      (+pr, q6) = q5
-      (+e, q7) = q6
-      (+es, q8) = q7
-      (g, q9) = q8
-      (l, k) = q9
-      (N.ar(d, v, ys), (w, (Sy.con.mk(Some{N.fl(d)}, D.Sym.den(kd, r, Dr.Sym.con{x, p2}), N.fl(d), Cd.Val.con{v, ys}, {==}, Sy.con.mk(D.Sym.den(kd, r, x), D.Sym.den(kd, r, p2), v, ys, dx, a)), (b,
-        (Equal.cong(Cd.Val, Cd.Val, z => N.ar(d, v, z), zs, Cd.Val.append(ys, N.ar(e0, w, Cd.Val.nil{})), c),
-          (o, (d, (Con{d0, pr}, (e, (es, (Equal.cong(List<&2, Bool>, List<&2, Bool>, z => Con{d, z}, ds, Con{d0, F.app(pr, Con{e, es})}, g), (Equal.cong(Nat, Nat, z => 1n+z, F.len(pr), m, l), (v, (zs, ({==}, k)))))))))))))))
-    case Dr.Take.end{}:
-      (+e, p) = h
-      (+b, q) = p
-      (+es, g) = q
-      (Cd.Val.nil{}, (v, ({==}, (dx, (Equal.cong(Cd.Val, Cd.Val, z => N.ar(d, v, z), zs, Cd.Val.nil{}, e),
-        ({==}, (d, (Nil{}, (b, (es, (Equal.cong(List<&2, Bool>, List<&2, Bool>, z => Con{d, z}, ds, Con{b, es}, g), ({==}, (v, (zs, ({==}, e)))))))))))))))
-    case Dr.Take.no{}:
-      Unit{}
-
-def if.ok(ok: Bool, +q: List<&2, Word(8n)>, +d: Bool, +x: Dr.Sym, +p2: Dr.Sym, +ds: List<&2, Bool>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +v: Cd.Val, +zs: Cd.Val, +dx: R.Is(D.Sym.den(kd, r, x), v),
-  e: {Sd.Name.is_eq(q, Cd.Name.quan(d)) == ok : Bool}, h: Took(Dr.Args.take(ds, p2), ds, kd, r, zs)) ->
-  Took(Dr.Take.if(ok, d, x, u => Dr.Args.take(ds, p2)), Con{d, ds}, kd, r, Cd.Val.con{Cd.Val.lab{q}, Cd.Val.con{v, zs}}):
-  match ok:
-    case True{}:
-      %Equal.sym(List<&2, Word(8n)>, q, Cd.Name.quan(d), Np.name.eq(q, Cd.Name.quan(d), e)) : Took(Dr.Take.con(d, x, Dr.Args.take(ds, p2)), Con{d, ds}, kd, r, Cd.Val.con{Cd.Val.lab{_}, Cd.Val.con{v, zs}})
-      con.ok(Dr.Args.take(ds, p2), d, x, ds, kd, r, v, zs, dx, h)
-    case False{}:
-      Unit{}
 
 # All arguments
 # -------------
@@ -124,61 +76,37 @@ def take.ok(ds: List<&2, Bool>, p: Dr.Sym, +kd: List<&2, Cd.Def>, +r: D.Rho(), +
     case Con{+d, +rest} Dr.Sym.imm{Fl.Val.nil{}}:
       Sy.is.use(Cd.Val.nil{}, z => Took(Dr.Take.end{}, ds, kd, r, z), xs, h, ({==}, (d, (rest, {==}))))
     case Con{+d, +rest} Dr.Sym.con{Dr.Sym.imm{Fl.Val.lab{+q}}, Dr.Sym.con{+x, +p2}}:
-      Sy.con.use(Some{Cd.Val.lab{q}}, D.Sym.den(kd, r, Dr.Sym.con{x, p2}), z => Took(Dr.Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Dr.Args.take(rest, p2)), ds, kd, r, z), xs, h,
-        y => zs => a => b => Sy.is.use(Cd.Val.lab{q}, w => Took(Dr.Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Dr.Args.take(rest, p2)), ds, kd, r, Cd.Val.con{w, zs}), y, a,
-          Sy.con.use(D.Sym.den(kd, r, x), D.Sym.den(kd, r, p2), w => Took(Dr.Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Dr.Args.take(rest, p2)), ds, kd, r, Cd.Val.con{Cd.Val.lab{q}, w}), zs, b,
-            v => us => c => g => if.ok(Sd.Name.is_eq(q, Cd.Name.quan(d)), q, d, x, p2, rest, kd, r, v, us, c, {==}, take.ok(rest, p2, kd, r, us, g)))))
-    case Nil{} Dr.Sym.nam{_}:
+      +t2 = Dr.Args.take(rest, p2)
+      -t1 = Dr.Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => t2)
+      Sy.con.use(Some{Cd.Val.lab{q}}, D.Sym.den(kd, r, Dr.Sym.con{x, p2}), z => Took(t1, ds, kd, r, z), xs, h,
+        y => zs => a => b => Sy.is.use(Cd.Val.lab{q}, w => Took(t1, ds, kd, r, Cd.Val.con{w, zs}), y, a,
+          Sy.con.use(D.Sym.den(kd, r, x), D.Sym.den(kd, r, p2), w => Took(t1, ds, kd, r, Cd.Val.con{Cd.Val.lab{q}, w}), zs, b,
+            +v => +us => +c => g => By.bool.of(Sd.Name.is_eq(q, Cd.Name.quan(d)), ok => Took(Dr.Take.if(ok, d, x, u2 => t2), Con{d, rest}, kd, r, Cd.Val.con{Cd.Val.lab{q}, Cd.Val.con{v, us}}), e => (%Equal.sym(List<&2, Word(8n)>, q, Cd.Name.quan(d), Np.name.eq(q, Cd.Name.quan(d), e)) : Took(Dr.Take.con(d, x, t2), Con{d, rest}, kd, r, Cd.Val.con{Cd.Val.lab{_}, Cd.Val.con{v, us}}); {\{Dr.Take.all: ss => \{Tuple: +vs => \{Tuple: a2 => \{Tuple: e2 => s => (Cd.Val.con{v, vs}, (Sy.con.mk(D.Sym.den(kd, r, x), D.Syms.den(kd, r, ss), v, vs, c, a2), (Equal.cong(Cd.Val, Cd.Val, z2 => N.ar(d, v, z2), us, zip(rest, vs), e2), s))); \{}}; \{}}; \{}}; \{Dr.Take.some: m => +p22 => e0 => _ => \{Tuple: +ys => \{Tuple: +w2 => \{Tuple: a2 => \{Tuple: b2 => \{Tuple: c2 => \{Tuple: o => \{Tuple: +d0 => \{Tuple: +pr => \{Tuple: +e2 => \{Tuple: +es => \{Tuple: g2 => \{Tuple: l => k => (N.ar(d, v, ys), (w2, (Sy.con.mk(Some{N.fl(d)}, D.Sym.den(kd, r, Dr.Sym.con{x, p22}), N.fl(d), Cd.Val.con{v, ys}, {==}, Sy.con.mk(D.Sym.den(kd, r, x), D.Sym.den(kd, r, p22), v, ys, c, a2)), (b2, (Equal.cong(Cd.Val, Cd.Val, z2 => N.ar(d, v, z2), us, N.append.ar(ys, e0, w2), c2), (o, (d, (Con{d0, pr}, (e2, (es, (Equal.cong(List<&2, Bool>, List<&2, Bool>, z2 => Con{d, z2}, rest, Con{d0, F.app(pr, Con{e2, es})}, g2), (Equal.cong(Nat, Nat, z2 => 1n+z2, F.len(pr), m, l), (v, (us, ({==}, k))))))))))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{Dr.Take.end: \{Tuple: +e2 => \{Tuple: +b2 => \{Tuple: +es => g2 => (Cd.Val.nil{}, (v, ({==}, (c, (Equal.cong(Cd.Val, Cd.Val, z2 => N.ar(d, v, z2), us, Cd.Val.nil{}, e2), ({==}, (d, (Nil{}, (b2, (es, (Equal.cong(List<&2, Bool>, List<&2, Bool>, z2 => Con{d, z2}, rest, Con{b2, es}, g2), ({==}, (v, (us, ({==}, e2))))))))))))))); \{}}; \{}}; \{}}; \{Dr.Take.no: h2 => Unit{}; \{}}}}} : @f2: Dr.Take -> @h2: Took(f2, rest, kd, r, us) -> Took(Dr.Take.con(d, x, f2), Con{d, rest}, kd, r, N.ar(d, v, us))}(t2, take.ok(rest, p2, kd, r, us, g))), e => Unit{}))))
+    case _ Dr.Sym.nam{_}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.lab{_}}:
+    case _ Dr.Sym.imm{Fl.Val.lab{_}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.rfl{}}:
+    case _ Dr.Sym.imm{Fl.Val.rfl{}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.opq{}}:
+    case _ Dr.Sym.imm{Fl.Val.opq{}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.tup{_, _, _}}:
+    case _ Dr.Sym.imm{Fl.Val.tup{_, _, _}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.ctor{_, _}}:
+    case _ Dr.Sym.imm{Fl.Val.ctor{_, _}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.nat{_}}:
+    case _ Dr.Sym.imm{Fl.Val.nat{_}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.u32{_}}:
+    case _ Dr.Sym.imm{Fl.Val.u32{_}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.word{_, _}}:
+    case _ Dr.Sym.imm{Fl.Val.word{_, _}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.odd{_}}:
+    case _ Dr.Sym.imm{Fl.Val.odd{_}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.fun{_, _}}:
+    case _ Dr.Sym.imm{Fl.Val.fun{_, _}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.exp{_, _}}:
+    case _ Dr.Sym.imm{Fl.Val.exp{_, _}}:
       Unit{}
-    case Nil{} Dr.Sym.imm{Fl.Val.con{_, _}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.nam{_}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.lab{_}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.rfl{}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.opq{}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.tup{_, _, _}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.ctor{_, _}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.nat{_}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.u32{_}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.word{_, _}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.odd{_}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.fun{_, _}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.exp{_, _}}:
-      Unit{}
-    case Con{_, _} Dr.Sym.imm{Fl.Val.con{_, _}}:
+    case _ Dr.Sym.imm{Fl.Val.con{_, _}}:
       Unit{}
     case Nil{} Dr.Sym.con{_, _}:
       Unit{}

@@ -5,9 +5,9 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../impl.bend as Nv
-import ./kit.bend as K
 import ./walk.bend as W
 import ./arity.bend as Ar
+import ../../../Shared/proofs/kit.bend as Ki
 
 def waits.ev(w: W.WR) -> {El.Eval.waits(W.ev(w)) == Ar.is_wait(w) : Bool}:
   match w:
@@ -23,8 +23,10 @@ def fun.eq(v: Bk.Term) -> {Nv.Term.is_fun(v) == Ar.is_wait(W.WP(v, Nil{}, Nil{})
   match v:
     case Bk.Term.App{+q, +f, Bk.Term.Var{+i}}:
       +t = {v : Bk.Term}
-      Equal.trans(Bool, El.Eval.waits(El.Eval.walk(t, Nil{}, Nil{})), El.Eval.waits(W.ev(W.WP(t, Nil{}, Nil{}))), Ar.is_wait(W.WP(t, Nil{}, Nil{})),
-        Equal.cong(Maybe<Maybe<Bk.Term>>, Bool, m => El.Eval.waits(m), El.Eval.walk(t, Nil{}, Nil{}), W.ev(W.WP(t, Nil{}, Nil{})), W.wp.eval(t, Nil{}, Nil{})), waits.ev(W.WP(t, Nil{}, Nil{})))
+      -t1 = El.Eval.waits(El.Eval.walk(t, Nil{}, Nil{}))
+      %waits.ev(W.WP(t, Nil{}, Nil{})) : {t1 == _ : Bool}
+      %W.wp.eval(t, Nil{}, Nil{}) : {t1 == El.Eval.waits(_) : Bool}
+      {==}
     case Bk.Term.App{_, _, Bk.Term.Ref{_}}:
       {==}
     case Bk.Term.App{_, _, Bk.Term.Ann{_, _}}:
@@ -99,19 +101,19 @@ def fun.eq(v: Bk.Term) -> {Nv.Term.is_fun(v) == Ar.is_wait(W.WP(v, Nil{}, Nil{})
       {==}
 
 # the walk of a function waits
-def fun.waits(+v: Bk.Term, h: {Nv.Term.is_fun(v) == True{} : Bool}) -> {Ar.is_wait(W.WP(v, Nil{}, Nil{})) == True{} : Bool}:
-  %fun.eq(v) : {_ == True{} : Bool}
+def fun.waits(+v: Bk.Term, h: Ki.Yes(Nv.Term.is_fun(v))) -> Ki.Yes(Ar.is_wait(W.WP(v, Nil{}, Nil{}))):
+  %fun.eq(v) : Ki.Yes(_)
   h
 
-def run.waits(+v: Bk.Term, h: {Nv.Term.is_fun(v) == False{} : Bool}) -> {Ar.is_wait(W.WP(v, Nil{}, Nil{})) == False{} : Bool}:
-  %fun.eq(v) : {_ == False{} : Bool}
+def run.waits(+v: Bk.Term, h: Ki.No(Nv.Term.is_fun(v))) -> Ki.No(Ar.is_wait(W.WP(v, Nil{}, Nil{}))):
+  %fun.eq(v) : Ki.No(_)
   h
 
-def wr.wait(w: W.WR, h: {Ar.is_wait(w) == True{} : Bool}) -> Sigma<&2, &2, Bk.Term, u => Sigma<&2, &2, List<&2, Bk.Term>, e => {w == W.WR.waits{u, e} : W.WR}>>:
+def wr.wait(w: W.WR, h: Ki.Yes(Ar.is_wait(w))) -> Sigma<&2, &2, Bk.Term, u => Sigma<&2, &2, List<&2, Bk.Term>, e => {w == W.WR.waits{u, e} : W.WR}>>:
   match w:
     case W.WR.waits{+u, +e}:
       (u, e, {==})
     case W.WR.leaf{+u, +e, +xs}:
-      K.ff(Sigma<&2, &2, Bk.Term, u2 => Sigma<&2, &2, List<&2, Bk.Term>, e2 => {w == W.WR.waits{u2, e2} : W.WR}>>, h)
+      Ki.ff(Sigma<&2, &2, Bk.Term, u2 => Sigma<&2, &2, List<&2, Bk.Term>, e2 => {w == W.WR.waits{u2, e2} : W.WR}>>, h)
     case W.WR.none{}:
-      K.ff(Sigma<&2, &2, Bk.Term, u2 => Sigma<&2, &2, List<&2, Bk.Term>, e2 => {w == W.WR.waits{u2, e2} : W.WR}>>, h)
+      Ki.ff(Sigma<&2, &2, Bk.Term, u2 => Sigma<&2, &2, List<&2, Bk.Term>, e2 => {w == W.WR.waits{u2, e2} : W.WR}>>, h)

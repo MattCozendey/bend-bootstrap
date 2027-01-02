@@ -9,6 +9,7 @@ import ./subst.bend as Su
 import ./eval_job.bend as J
 import ./eval_need.bend as Ne
 import ./eval_rest.bend as Re
+import ./conv_ask.bend as Sconv_a
 
 # Labels and pairs that a rule makes
 # ==================================
@@ -26,10 +27,7 @@ def pair_same(
   match g:
     case St.Ran{w2, m2, t, +Z, e, ok, +la, pt, ol, kd, qz}:
       St.Ran{w2, m2, t, Z, e, ok, la, pt, ol, Ne.made_tight(Z, K.Kt.pair(A, B), kd, tt),
-        J.may_both(m2, {A == X : Bk.Term}, {Z == K.Kt.pair(A, Y) : Bk.Term}, {Z == K.Kt.pair(X, Y) : Bk.Term}, Sl.may_later(w, m, w2, m2, {A == X : Bk.Term}, la, qa),
-          J.may_both(m2, {B == Y : Bk.Term}, {Z == K.Kt.pair(A, B) : Bk.Term}, {Z == K.Kt.pair(A, Y) : Bk.Term}, Sl.may_later(w, m, w2, m2, {B == Y : Bk.Term}, la, qb), qz,
-            b => z => (%b : {Z == K.Kt.pair(A, _) : Bk.Term}; z)),
-          a => z => (%a : {Z == K.Kt.pair(_, Y) : Bk.Term}; z))}
+        Sconv_a.may_zip(m2, {A == X : Bk.Term}, {Z == K.Kt.pair(A, Y) : Bk.Term}, {Z == K.Kt.pair(X, Y) : Bk.Term}, Sl.may_later(w, m, w2, m2, {A == X : Bk.Term}, la, qa), Sconv_a.may_zip(m2, {B == Y : Bk.Term}, {Z == K.Kt.pair(A, B) : Bk.Term}, {Z == K.Kt.pair(A, Y) : Bk.Term}, Sl.may_later(w, m, w2, m2, {B == Y : Bk.Term}, la, qb), qz, b => z => (%b : {Z == K.Kt.pair(A, _) : Bk.Term}; z)), a => z => (%a : {Z == K.Kt.pair(_, Y) : Bk.Term}; z))}
 
 def pair(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +X: Bk.Term, +Y: Bk.Term,

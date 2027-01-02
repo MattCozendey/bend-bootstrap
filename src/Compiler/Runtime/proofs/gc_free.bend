@@ -13,6 +13,7 @@ import ./gc_write.bend as Wr
 import ./gc_cells.bend as Ce
 import ./gc_new.bend as Nw
 import ./gc_fits.bend as Ft
+import ./terms.bend as Te
 
 # The memory of an engine
 # -----------------------
@@ -20,19 +21,19 @@ import ./gc_fits.bend as Ft
 # The words of the largest memory of g are written out each time: an abbreviation
 # would have Bend unfold it, and count them
 
-def cap(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, +g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Ft.Cap(Sp.Pages.most(), Nat.mul(Hp.Eng.max(g), Nt.Page.words())):
+def cap(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, +g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Ft.Cap(Sp.Pages.most(), Hp.mul.words2(g)):
   ((_, (_, (_, (_, m)))), _) = live
   Ft.cap.of(Sp.Pages.most(), Hp.Eng.max(g), Ft.upto.le(Hp.Eng.max(g), Sp.Pages.most(), m))
 
-def end.cap(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, +r: Sp.Regs, +g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Sp.Le(Sp.Regs.end(r), Nat.mul(Hp.Eng.max(g), Nt.Page.words())):
+def end.cap(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, +r: Sp.Regs, +g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Sp.Le(Sp.Regs.end(r), Hp.mul.words2(g)):
   ((_, (_, (e, (p, _)))), _) = live
-  %Equal.sym(Nat, Sp.Regs.end(r), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), e) : Sp.Le(_, Nat.mul(Hp.Eng.max(g), Nt.Page.words()))
+  %Equal.sym(Nat, Sp.Regs.end(r), Hp.mul.words(g), e) : Sp.Le(_, Hp.mul.words2(g))
   L.le.mul(Hp.Eng.pages(g), Hp.Eng.max(g), Nt.Page.words(), p)
 
 # a sum has 32 bits when it is at most two addresses and the most room
 def near.live(-y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, +g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old), +n: Nat,
-  h: Sp.Le(n, Nat.add(U32.to_nat(Sp.Ask.most()), Nat.add(Nat.mul(Hp.Eng.max(g), Nt.Page.words()), Nat.mul(Hp.Eng.max(g), Nt.Page.words()))))) -> {Nt.Nat.fits(n) == True{} : Bool}:
-  Ft.near(n, Nat.mul(Hp.Eng.max(g), Nt.Page.words()), cap(y, q, max, r, g, new, old, live), h)
+  h: Sp.Le(n, Nat.add(U32.to_nat(Sp.Ask.most()), Nat.add(Hp.mul.words2(g), Hp.mul.words2(g))))) -> K.Yes(Nt.Nat.fits(n)):
+  Ft.near(n, Hp.mul.words2(g), cap(y, q, max, r, g, new, old, live), h)
 
 # The address
 # -----------
@@ -44,7 +45,7 @@ def pick.run(b: Bool, +x: Nat, +z: Nat) -> {Nt.Exp.if.run(Some{b}, Some{Nt.Wd.ad
     case False{}:
       {==}
 
-def free.run(+y: Rt.Layout, +m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +ls: List<&2, Nt.Wd>, h: {Nt.Nat.fits(Nat.add(Rt.Layout.spare(y), Sp.Regs.hp(r))) == True{} : Bool}) ->
+def free.run(+y: Rt.Layout, +m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +ls: List<&2, Nt.Wd>, h: K.Yes(Nt.Nat.fits(Nat.add(Rt.Layout.spare(y), Sp.Regs.hp(r))))) ->
   {Nt.State.exp(Hp.State.of(m, r, g), Rt.Exp.free(y), ls) == Some{Nt.Wd.adr{Hp.Regs.free(y, r)}} : Maybe<&2, Nt.Wd>}:
   match r:
     case Sp.Regs{+hp, +lim, _, _, +top, _, _, _}:
@@ -57,7 +58,7 @@ def free.run(+y: Rt.Layout, +m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +ls: Li
 # would have Bend count up to it
 def free.sum(+spare: Nat, +hp: Nat, +lim: Nat, +end: Nat, +cap: Nat, +ask: Nat, +a: Sp.Le(hp, Nat.add(spare, lim)), +b: Sp.Le(Nat.add(spare, lim), end), +c: Sp.Le(end, cap)) ->
   Sp.Le(Nat.add(spare, hp), Nat.add(ask, Nat.add(cap, cap))):
-  L.le([spare, hp, lim, end, cap, ask], [L.F{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}, L.F{L.V{3n}, L.V{4n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{5n}, L.P{L.V{4n}, L.V{4n}}}, (a, (b, (b, (c, (c, {==}))))))
+  L.le([spare, hp, lim, end, cap, ask], [L.F{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.f.P16(), L.f.P16(), L.F{L.V{3n}, L.V{4n}}, L.F{L.V{3n}, L.V{4n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{5n}, L.P{L.V{4n}, L.V{4n}}}, (a, (b, (b, (c, (c, {==}))))))
 
 def Hp.free(y, fine, q, max, m, r, g, new, old, live, ls):
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live)
@@ -150,24 +151,16 @@ def Again.sum(+n: Nat, +s: Nat) -> L.E:
   +x = {L.P{L.V{n}, L.V{s}} : L.E}
   L.P{L.P{x, L.P{x, L.C{0n}}}, L.C{126n}}
 
-def late.few(+l: Nat, +a: Nat, +old: Nat, +nur: Nat, +spare: Nat, +grow: Nat, +end: Nat, +cap: Nat, +ready: Sp.Le(Nat.add(Nat.add(a, a), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 126n)), Nat.add(old, end)), +he: Sp.Le(end, cap), +turn: Sp.Le(grow, Nat.mul(2n, nur)),
-  +few: Sp.Le(Nat.add(l, old), a)) -> Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap):
-  L.le([l, a, old, nur, spare, grow, end, cap], [L.F{L.P{L.P{L.V{1n}, L.V{1n}}, Again.sum(3n, 4n)}, L.P{L.V{2n}, L.V{6n}}}, L.F{L.V{6n}, L.V{7n}}, L.F{L.V{5n}, L.P{L.V{3n}, L.P{L.V{3n}, L.C{0n}}}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{1n}}], L.P{L.V{5n}, L.P{L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.V{4n}, L.C{0n}}}, L.V{1n}}}}, L.V{7n}, (ready, (he, (turn, (few, {==})))))
-
-def late.many(+l: Nat, +k: Nat, +a: Nat, +old: Nat, +spare: Nat, +slack: Nat, +nur: Nat, +grow: Nat, +cap: Nat, +need: Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, k), Nat.add(old, Nat.add(Nat.mul(2n, Nat.add(slack, Nat.add(nur, spare))), Nat.add(240n, grow))))), cap),
-  +many: Sp.Le(a, Nat.add(l, old))) -> Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap):
-  +z = {L.C{0n} : L.E}
-  +x = {L.P{L.V{5n}, L.P{L.V{6n}, L.V{4n}}} : L.E}
-  L.le([l, k, a, old, spare, slack, nur, grow, cap], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, z}}, L.P{L.V{3n}, L.P{L.P{x, L.P{x, z}}, L.P{L.C{240n}, L.V{7n}}}}}}, L.V{8n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.V{3n}}}], L.P{L.V{7n}, L.P{L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.V{4n}, z}}, L.V{2n}}}}, L.V{8n}, (need, (many, {==})))
-
 def late.le(+l: Nat, +k: Nat, +a: Nat, +old: Nat, +spare: Nat, +slack: Nat, +nur: Nat, +grow: Nat, +end: Nat, +cap: Nat, +ready: Sp.Le(Nat.add(Nat.add(a, a), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 126n)), Nat.add(old, end)), +he: Sp.Le(end, cap), +turn: Sp.Le(grow, Nat.mul(2n, nur)),
   +need: Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, k), Nat.add(old, Nat.add(Nat.mul(2n, Nat.add(slack, Nat.add(nur, spare))), Nat.add(240n, grow))))), cap), o: Sp.Alt(Sp.Le(Nat.add(l, old), a), Sp.Le(1n+a, Nat.add(l, old)))) ->
   Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap):
   match o:
     case Inl{few}:
-      late.few(l, a, old, nur, spare, grow, end, cap, ready, he, turn, few)
+      L.le([l, a, old, nur, spare, grow, end, cap], [L.F{L.P{L.P{L.V{1n}, L.V{1n}}, Again.sum(3n, 4n)}, L.P{L.V{2n}, L.V{6n}}}, L.F{L.V{6n}, L.V{7n}}, L.F{L.V{5n}, L.P{L.V{3n}, L.P{L.V{3n}, L.C{0n}}}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{1n}}], L.P{L.V{5n}, L.P{L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.V{4n}, L.C{0n}}}, L.V{1n}}}}, L.V{7n}, (ready, (he, (turn, (few, {==})))))
     case Inr{many}:
-      late.many(l, k, a, old, spare, slack, nur, grow, cap, need, K.le.trans(a, 1n+a, Nat.add(l, old), K.le.succ(a, a, K.le.refl(a)), many))
+      +z = {L.C{0n} : L.E}
+      +x = {L.P{L.V{5n}, L.P{L.V{6n}, L.V{4n}}} : L.E}
+      L.le([l, k, a, old, spare, slack, nur, grow, cap], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, z}}, L.P{L.V{3n}, L.P{L.P{x, L.P{x, z}}, L.P{L.C{240n}, L.V{7n}}}}}}, L.V{8n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.V{3n}}}], L.P{L.V{7n}, L.P{L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.V{4n}, z}}, L.V{2n}}}}, L.V{8n}, (need, (K.le.trans(a, 1n+a, Nat.add(l, old), K.le.succ(a, a, K.le.refl(a)), many), {==})))
 
 # the two addresses of an output: the end of the old space, or past a room
 def late.top(+l: Nat, +a: Nat, +spare: Nat, +grow: Nat, +cap: Nat, +h: Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap)) -> Sp.Le(Nat.add(grow, Nat.add(l, a)), cap):
@@ -176,7 +169,7 @@ def late.top(+l: Nat, +a: Nat, +spare: Nat, +grow: Nat, +cap: Nat, +h: Sp.Le(Nat
 def late.hp(+l: Nat, +a: Nat, +hp: Nat, +spare: Nat, +grow: Nat, +cap: Nat, +h: Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap), +d: Sp.Le(hp, Nat.add(spare, a))) -> Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(spare, hp))), cap):
   L.le([l, a, hp, spare, grow, cap], [L.F{L.P{L.V{4n}, L.P{L.V{0n}, L.P{L.P{L.V{3n}, L.P{L.V{3n}, L.C{0n}}}, L.V{1n}}}}, L.V{5n}}, L.F{L.V{2n}, L.P{L.V{3n}, L.V{1n}}}], L.P{L.V{4n}, L.P{L.V{0n}, L.P{L.V{3n}, L.V{2n}}}}, L.V{5n}, (h, (d, {==})))
 
-def fine.turn(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.mul(2n, Rt.Layout.nursery(y))):
+def fine.turn(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(Te.mul.words(y), Nat.mul(2n, Rt.Layout.nursery(y))):
   (_, (_, (_, (_, (_, (_, (_, (_, (h, _))))))))) = fine
   h
 

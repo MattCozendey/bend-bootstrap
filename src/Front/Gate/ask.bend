@@ -167,19 +167,12 @@ def Left.rest(same: Bool, js: Names()) -> Names():
     case _ js:
       js
 
-def Left.put(is_left: Bool, k: List<&2, Word(8n)>, js: Names()) -> Names():
-  match is_left:
-    case True{}:
-      Con{k, js}
-    case False{}:
-      js
-
 # the names of js that have no mark 1. bs: the marks of the defs ds. Both js and ds are in the order of the book
 def Names.left(ds: List<&2, Bk.Def>, js: Names(), bs: List<&2, Word(8n)>) -> Names():
   match ds js bs:
     case Con{Bk.Def{j, _, _, _}, rest} Con{+k, _} Con{b, s}:
       +same = Nm.Name.same(j, k)
-      Left.put(Bool.and(same, Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 49))), k, Names.left(rest, Left.rest(same, js), s))
+      Sd.Names.put_if(Bool.and(same, Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 49))), k, Names.left(rest, Left.rest(same, js), s))
     case _ js _:
       js
 

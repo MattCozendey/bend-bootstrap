@@ -1,9 +1,6 @@
 import Base
-import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Theory/impl.bend as Th
-import ../../../Compiler/Names/impl.bend as Nm
-import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as Nu
 import ../../spec.bend as D
@@ -13,15 +10,18 @@ import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../rest.bend as Y
 import ./solver_closed.bend as Cl
-import ./solver_check.bend as Ck
 import ./solver_every.bend as E
 import ./solver_hints.bend as H
 import ./solver_letters.bend as Le
-import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./solver_rest.bend as R
 import ./solver_told.bend as To
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/shared.bend as Sd
+import ../../../Shared/proofs/bools.bend as Bo
+import ./terms.bend as Te
+import ./solver_names.bend as N
 
 # The part of a question in the part of a run
 # ===========================================
@@ -65,8 +65,8 @@ def turn_names(xs: Defs(), +ys: Defs(), +ns: Names(), +hx: O.In(Sl.Defs.names(xs
     case Nil{}:
       hy
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      turn_names(rest, Con{Bk.Def{k, T, v, o}, ys}, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Defs.names(rest), ns), hx),
-        K.and.i(Th.Names.has(ns, k), Th.Names.within(Sl.Defs.names(ys), ns), K.and.l(Th.Names.has(ns, k), Th.Names.within(Sl.Defs.names(rest), ns), hx), hy))
+      turn_names(rest, Con{Bk.Def{k, T, v, o}, ys}, ns, K.and.r(Th.Names.has(ns, k), Te.within.names(rest, ns), hx),
+        K.and.i(Th.Names.has(ns, k), Te.within.names(ys, ns), K.and.l(Th.Names.has(ns, k), Te.within.names(rest, ns), hx), hy))
 
 # each name of a part has a def
 def names_known(+ds: Defs(), +ks: Names()) -> O.In(R.Of(ds, ks), Sl.Defs.names(ds)):
@@ -125,14 +125,9 @@ def cover_sub(xs: Names(), +r: Names(), +ns: Names(), +h: O.In(xs, r)) -> {R.Cov
       {==}
     case Con{+k, +rest}:
       K.and.i(R.Cover.one(k, r, ns), R.Cover(rest, r, ns), N.or.l(Th.Names.has(r, k), Bool.not(Th.Names.has(ns, k)), K.and.l(Th.Names.has(r, k), Th.Names.within(rest, r), h)), cover_sub(rest, r, ns, K.and.r(Th.Names.has(r, k), Th.Names.within(rest, r), h)))
-
 # The letters of a run
 # --------------------
 
-# a letter for each def, when their number fits
-def letters_all(+n: Sl.Sizes, +d: Bk.Def, +rest: Defs(), +h: {Nu.fits(32n, List.length(&2, Bk.Def, Con{d, rest})) == True{} : Bool}) -> {List.length(&2, Word(8n), V.Core.letters(n, Con{d, rest})) == List.length(&2, Bk.Def, Con{d, rest}) : Nat}:
-  Equal.trans(Nat, List.length(&2, Word(8n), V.Core.letters(n, Con{d, rest})), U32.to_nat(V.Defs.count(Con{d, rest})), List.length(&2, Bk.Def, Con{d, rest}), To.letters_len(n, Con{d, rest}),
-    To.some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), List.length(&2, Bk.Def, rest), {==}, U321.to.from(List.length(&2, Bk.Def, Con{d, rest}), h)))
 
 # A part with no bad name has all names of its defs
 # --------------------------------------------------
@@ -148,13 +143,6 @@ def Heard.why(x: V.Heard) -> List<&2, V.Why>:
     case V.Heard{why, _}:
       why
 
-def put_every(bad: Bool, -P: V.Why -> Data, +k: Name(), +j: Nat, +b: Word(8n), +why: List<&2, V.Why>, h: Sp.Every(V.Why, V.Why.put(bad, k, j, b, why), P)) -> Sp.Every(V.Why, why, P):
-  match bad:
-    case True{}:
-      E.And.r(P(V.Why{j, k, b}), Sp.Every(V.Why, why, P), h)
-    case False{}:
-      h
-
 # what holds of all that is told holds of what was told before
 def heard_every(ds: Defs(), bs: Bytes(), -P: V.Why -> Data, +from: Nat, +why: List<&2, V.Why>, +clean: Bool, h: Sp.Every(V.Why, Heard.why(V.Heard.of(ds, bs, from, why, clean)), P)) -> Sp.Every(V.Why, why, P):
   match ds bs:
@@ -163,31 +151,24 @@ def heard_every(ds: Defs(), bs: Bytes(), -P: V.Why -> Data, +from: Nat, +why: Li
     case Con{_, _} Nil{}:
       h
     case Con{+d, +rest} Con{+b, +more}:
-      +bad = Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b)))
-      put_every(bad, P, La.Def.name(d), from, b, why,
-        heard_every(rest, more, P, 1n+from, V.Why.put(bad, La.Def.name(d), from, b, why), Bool.and(clean, V.Index.fits(from)), h))
-
-def put_here(+b: Word(8n), -P: V.Why -> Data, +k: Name(), +from: Nat, +why: List<&2, V.Why>, +no: {V.Byte.is_one(b) == False{} : Bool}, +hf: {V.Index.fits(from) == True{} : Bool},
-  h: Sp.Every(V.Why, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), k, from, b, why), P)) -> P(V.Why{from, k, b}):
-  E.And.l(P(V.Why{from, k, b}), Sp.Every(V.Why, why, P),
-    (%no : Sp.Every(V.Why, V.Why.put(Bool.and(True{}, Bool.not(_)), k, from, b, why), P);
-     %hf : Sp.Every(V.Why, V.Why.put(Bool.and(_, Bool.not(V.Byte.is_one(b))), k, from, b, why), P); h))
+      +bad = Te.and.is_one(from, b)
+      By.bool(bad, bad2 => @h2: Sp.Every(V.Why, V.Why.put(bad2, La.Def.name(d), from, b, why), P) -> Sp.Every(V.Why, why, P), h2 => E.And.r(P(V.Why{from, La.Def.name(d), b}), Sp.Every(V.Why, why, P), h2), h2 => h2)(heard_every(rest, more, P, 1n+from, V.Why.put(bad, La.Def.name(d), from, b, why), Bool.and(clean, V.Index.fits(from)), h))
 
 # so what holds of all that is told holds of each def with another letter than 1
 def heard_at(ds: Defs(), bs: Bytes(), j: Nat, -P: V.Why -> Data, +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +d: Bk.Def, +b: Word(8n), +hd: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>},
-  +hb: {La.Bytes.at(bs, j) == Some{b} : Maybe<&2, Word(8n)>}, +no: {V.Byte.is_one(b) == False{} : Bool}, +hf: {Nu.fits(32n, Nat.add(from, j)) == True{} : Bool}, h: Sp.Every(V.Why, Heard.why(V.Heard.of(ds, bs, from, why, clean)), P)) -> P(V.Why{Nat.add(from, j), La.Def.name(d), b}):
+  +hb: {La.Bytes.at(bs, j) == Some{b} : Maybe<&2, Word(8n)>}, +no: K.No(V.Byte.is_one(b)), +hf: K.Yes(Nu.fits(32n, Nat.add(from, j))), h: Sp.Every(V.Why, Heard.why(V.Heard.of(ds, bs, from, why, clean)), P)) -> P(V.Why{Nat.add(from, j), La.Def.name(d), b}):
   match ds bs j:
     case Nil{} _ _:
       K.none.some(Bk.Def, P(V.Why{Nat.add(from, j), La.Def.name(d), b}), d, hd)
     case Con{_, _} Nil{} _:
       K.none.some(Word(8n), P(V.Why{Nat.add(from, j), La.Def.name(d), b}), b, hb)
     case Con{+d2, +rest} Con{+b2, +more} 0n:
+      +t1 = La.Def.name(d2)
       %Equal.sym(Nat, Nat.add(from, 0n), from, K.add.zero(from)) : P(V.Why{_, La.Def.name(d), b})
       %K.some.inj(Bk.Def, d2, d, hd) : P(V.Why{from, La.Def.name(_), b})
-      %K.some.inj(Word(8n), b2, b, hb) : P(V.Why{from, La.Def.name(d2), _})
-      put_here(b2, P, La.Def.name(d2), from, why, (%Equal.sym(Word(8n), b2, b, K.some.inj(Word(8n), b2, b, hb)) : {V.Byte.is_one(_) == False{} : Bool}; no), Le.index_fits(from, (%K.add.zero(from) : {Nu.fits(32n, _) == True{} : Bool}; hf)),
-        heard_every(rest, more, P, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b2))), La.Def.name(d2), from, b2, why), Bool.and(clean, V.Index.fits(from)), h))
+      %K.some.inj(Word(8n), b2, b, hb) : P(V.Why{from, t1, _})
+      E.And.l(P(V.Why{from, t1, b2}), Sp.Every(V.Why, why, P), (%{(%Equal.sym(Word(8n), b2, b, K.some.inj(Word(8n), b2, b, hb)) : K.No(V.Byte.is_one(_)); no) : K.No(V.Byte.is_one(b2))} : Sp.Every(V.Why, V.Why.put(Bool.and(True{}, Bool.not(_)), t1, from, b2, why), P); %Le.index_fits(from, (%K.add.zero(from) : K.Yes(Nu.fits(32n, _)); hf)) : Sp.Every(V.Why, V.Why.put(Bool.and(_, Bool.not(V.Byte.is_one(b2))), t1, from, b2, why), P); heard_every(rest, more, P, 1n+from, V.Why.put(Te.and.is_one(from, b2), t1, from, b2, why), Bool.and(clean, V.Index.fits(from)), h)))
     case Con{+d2, +rest} Con{+b2, +more} 1n++p:
       %Equal.sym(Nat, Nat.add(from, 1n+p), 1n+Nat.add(from, p), K.add.succ(from, p)) : P(V.Why{_, La.Def.name(d), b})
-      heard_at(rest, more, p, P, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b2))), La.Def.name(d2), from, b2, why), Bool.and(clean, V.Index.fits(from)), d, b, hd, hb, no,
-        (%K.add.succ(from, p) : {Nu.fits(32n, _) == True{} : Bool}; hf), h)
+      heard_at(rest, more, p, P, 1n+from, V.Why.put(Te.and.is_one(from, b2), La.Def.name(d2), from, b2, why), Bool.and(clean, V.Index.fits(from)), d, b, hd, hb, no,
+        (%K.add.succ(from, p) : K.Yes(Nu.fits(32n, _)); hf), h)

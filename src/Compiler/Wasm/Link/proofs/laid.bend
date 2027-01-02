@@ -19,6 +19,8 @@ import ./homes.bend as Hm
 import ./homes_find.bend as Fd
 import ./fn_laws.bend as FnLaws
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
 
 def Ns() -> Data:
   List<&2, Nb.Slot>
@@ -62,7 +64,8 @@ def of.len(ss: Ns(), +hs: Hs()) -> {List.length(&2, Sl.Slot, Slots.of(ss, hs)) =
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, Sl.Slot, Slots.of(rest, hs)), List.length(&2, Nb.Slot, rest), of.len(rest, hs))
+      %of.len(rest, hs) : {1n+List.length(&2, Sl.Slot, Slots.of(rest, hs)) == 1n+_ : Nat}
+      {==}
 
 # Numbers
 # -------
@@ -89,26 +92,16 @@ def law.at(n: Nu.Nums, +hs: Hs(), +nb: Ns(), +h: Nt.Home, +ts: Hm.Ss(), +u: Nat,
       (new, fits) = g3
       %Equal.sym(Ns(), nb, Nb.Linked.slots(l), en) : {List.get(&2, Nb.Slot, _, U32.to_nat(Nb.Num.fn(l, h, u))) == Some{Nb.Slot.fn{h, u, b}} : Maybe<&2, Nb.Slot>}
       %Equal.sym(Lk.Linked, l, Nb.Parts.linked(rt, ps), el) : {List.get(&2, Nb.Slot, Nb.Linked.slots(_), U32.to_nat(Nb.Num.fn(_, h, u))) == Some{Nb.Slot.fn{h, u, b}} : Maybe<&2, Nb.Slot>}
-      Nb.a_function_is_at_its_number(rt, ps, new, (%el : {Lk.Linked.fits(_) == True{} : Bool}; fits : {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}), h, Hm.Obj(ts), u, b,
+      Nb.a_function_is_at_its_number(rt, ps, new, (%el : K.Yes(Lk.Linked.fits(_)); fits : K.Yes(Te.fits.linked(rt, ps))), h, Hm.Obj(ts), u, b,
         (%Equal.sym(List<&2, Nb.Part>, Nu.Homes(rt, ps), Fd.Objs(hs), eh) : {Nb.Parts.find(_, h) == Some{Hm.Obj(ts)} : Maybe<&2, Ob.Obj>}; Fd.found(hs, h, ts, f) : {Nb.Parts.find(Nu.Homes(rt, ps), h) == Some{Hm.Obj(ts)} : Maybe<&2, Ob.Obj>}), e)
-
-def pick.some(+ts: Hm.Ss(), +u: Nat, +s: Sl.Slot, e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}) -> {Some{Pick(Some{ts}, u)} == Some{s} : Maybe<&2, Sl.Slot>}:
-  %Equal.sym(Maybe<&2, Sl.Slot>, List.get(&2, Sl.Slot, ts, u), Some{s}, e) : {Some{Maybe.default(&2, Sl.Slot, _, Sl.Slot.empty{})} == Some{s} : Maybe<&2, Sl.Slot>}
-  {==}
 
 # the function u of an object that has the functions ts
 def body(+n: Nu.Nums, +ts: Hm.Ss(), +u: Nat, +s: Sl.Slot, e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}) -> Hm.Has(Lk.Obj.bodies(Hm.Obj(ts)), u):
   Hm.has(Lk.Obj.bodies(Hm.Obj(ts)), ts, u, s, n, Oj.Obj.tabs(Hm.Obj(ts)), Hm.whole(ts, n), e)
 
-def laid.of(+n: Nu.Nums, +hs: Hs(), +nb: Ns(), +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, +s: Sl.Slot, +g: Given(hs, n, nb), +f: {Fd.Find(hs, h) == Some{ts} : Maybe<&2, Hm.Ss()>}, +e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}, q: Hm.Has(Lk.Obj.bodies(Hm.Obj(ts)), u)) ->
-  {Sl.At(Slots.of(nb, hs), Num(n, h, u)) == Some{s} : Maybe<&2, Sl.Slot>}:
-  (+b, eb) = q
-  Equal.trans(Maybe<&2, Sl.Slot>, Sl.At(Slots.of(nb, hs), Num(n, h, u)), Some{Pick(Fd.Find(hs, h), u)}, Some{s}, of.get(nb, Num(n, h, u), Nb.Slot.fn{h, u, b}, hs, law.at(n, hs, nb, h, ts, u, b, g, f, eb)),
-    (%Equal.sym(Maybe<&2, Hm.Ss()>, Fd.Find(hs, h), Some{ts}, f) : {Some{Pick(_, u)} == Some{s} : Maybe<&2, Sl.Slot>}; pick.some(ts, u, s, e)))
-
 # s is the function u of the home h, whose functions are ts
 def laid(+n: Nu.Nums, +hs: Hs(), +nb: Ns(), +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, +s: Sl.Slot, +g: Given(hs, n, nb), +f: {Fd.Find(hs, h) == Some{ts} : Maybe<&2, Hm.Ss()>}, +e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}) -> {Sl.At(Slots.of(nb, hs), Num(n, h, u)) == Some{s} : Maybe<&2, Sl.Slot>}:
-  laid.of(n, hs, nb, h, ts, u, s, g, f, e, body(n, ts, u, s, e))
+  {\{Tuple: +b => eb => Equal.trans(Maybe<&2, Sl.Slot>, Sl.At(Slots.of(nb, hs), Num(n, h, u)), Some{Pick(Fd.Find(hs, h), u)}, Some{s}, of.get(nb, Num(n, h, u), Nb.Slot.fn{h, u, b}, hs, law.at(n, hs, nb, h, ts, u, b, g, f, eb)), (%Equal.sym(Maybe<&2, Hm.Ss()>, Fd.Find(hs, h), Some{ts}, f) : {Some{Pick(_, u)} == Some{s} : Maybe<&2, Sl.Slot>}; (%Equal.sym(Maybe<&2, Sl.Slot>, List.get(&2, Sl.Slot, ts, u), Some{s}, e) : {Some{Maybe.default(&2, Sl.Slot, _, Sl.Slot.empty{})} == Some{s} : Maybe<&2, Sl.Slot>}; {==}))); \{}} : @q2: Hm.Has(Lk.Obj.bodies(Hm.Obj(ts)), u) -> {Sl.At(Slots.of(nb, hs), Num(n, h, u)) == Some{s} : Maybe<&2, Sl.Slot>}}(body(n, ts, u, s, e))
 
 # The numbers of the runtime
 # --------------------------
@@ -116,7 +109,7 @@ def laid(+n: Nu.Nums, +hs: Hs(), +nb: Ns(), +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, 
 def Below(-ts: Hm.Ss(), -v: Nat) -> Data:
   Sigma<&2, &2, Sl.Slot, t => {List.get(&2, Sl.Slot, ts, v) == Some{t} : Maybe<&2, Sl.Slot>}>
 
-def below(ts: Hm.Ss(), u: Nat, v: Nat, +s: Sl.Slot, e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}, h: {Nat.is_le(v, u) == True{} : Bool}) -> Below(ts, v):
+def below(ts: Hm.Ss(), u: Nat, v: Nat, +s: Sl.Slot, e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}, h: K.Yes(Nat.is_le(v, u))) -> Below(ts, v):
   match ts u v:
     case Nil{} _ +w:
       K.none.some(Sl.Slot, Below(ts, w), s, e)
@@ -127,38 +120,14 @@ def below(ts: Hm.Ss(), u: Nat, v: Nat, +s: Sl.Slot, e: {List.get(&2, Sl.Slot, ts
     case Con{_, _} 0n 1n++q:
       K.ff(Below(ts, 1n+q), h)
 
-def Slot.num(s: Nb.Slot) -> Nat:
-  match s:
-    case Nb.Slot.fn{_, u, _}:
-      u
-    case Nb.Slot.empty{}:
-      0n
-
-def Slot.or(m: Maybe<&2, Nb.Slot>) -> Nat:
-  match m:
-    case Some{s}:
-      Slot.num(s)
-    case None{}:
-      0n
-
 def num.rt(n: Nu.Nums, -u: Nat) -> {Num(n, Nt.Home.rt{}, u) == U32.to_nat(U32.from_nat(u)) : Nat}:
   match n:
     case Nu.Nums{_, _, _}:
       {==}
 
-def small.of(+n: Nu.Nums, +hs: Hs(), +nb: Ns(), +ts: Hm.Ss(), +u: Nat, +g: Given(hs, n, nb), +f: {Fd.Find(hs, Nt.Home.rt{}) == Some{ts} : Maybe<&2, Hm.Ss()>}, +v: Nat, +ev: {U32.to_nat(U32.from_nat(u)) == v : Nat}, qb: Hm.Has(Lk.Obj.bodies(Hm.Obj(ts)), u), qc: Hm.Has(Lk.Obj.bodies(Hm.Obj(ts)), v)) -> {v == u : Nat}:
-  (+b, eb) = qb
-  (+c, ec) = qc
-  +vu = {Equal.trans(Nat, Num(n, Nt.Home.rt{}, u), U32.to_nat(U32.from_nat(u)), v, num.rt(n, u), ev) : {Num(n, Nt.Home.rt{}, u) == v : Nat}}
-  +vv = {Equal.trans(Nat, Num(n, Nt.Home.rt{}, v), U32.to_nat(U32.from_nat(v)), v, num.rt(n, v), (%ev : {U32.to_nat(U32.from_nat(_)) == _ : Nat}; Equal.cong(U32, Nat, x => U32.to_nat(x), U32.from_nat(U32.to_nat(U32.from_nat(u))), U32.from_nat(u), U321.back(U32.from_nat(u))))) : {Num(n, Nt.Home.rt{}, v) == v : Nat}}
-  +p = {(%vu : {List.get(&2, Nb.Slot, nb, _) == Some{Nb.Slot.fn{Nt.Home.rt{}, u, b}} : Maybe<&2, Nb.Slot>}; law.at(n, hs, nb, Nt.Home.rt{}, ts, u, b, g, f, eb)) : {List.get(&2, Nb.Slot, nb, v) == Some{Nb.Slot.fn{Nt.Home.rt{}, u, b}} : Maybe<&2, Nb.Slot>}}
-  +q = {(%vv : {List.get(&2, Nb.Slot, nb, _) == Some{Nb.Slot.fn{Nt.Home.rt{}, v, c}} : Maybe<&2, Nb.Slot>}; law.at(n, hs, nb, Nt.Home.rt{}, ts, v, c, g, f, ec)) : {List.get(&2, Nb.Slot, nb, v) == Some{Nb.Slot.fn{Nt.Home.rt{}, v, c}} : Maybe<&2, Nb.Slot>}}
-  Equal.cong(Maybe<&2, Nb.Slot>, Nat, m => Slot.or(m), Some{Nb.Slot.fn{Nt.Home.rt{}, v, c}}, Some{Nb.Slot.fn{Nt.Home.rt{}, u, b}},
-    Equal.trans(Maybe<&2, Nb.Slot>, Some{Nb.Slot.fn{Nt.Home.rt{}, v, c}}, List.get(&2, Nb.Slot, nb, v), Some{Nb.Slot.fn{Nt.Home.rt{}, u, b}}, Equal.sym(Maybe<&2, Nb.Slot>, List.get(&2, Nb.Slot, nb, v), Some{Nb.Slot.fn{Nt.Home.rt{}, v, c}}, q), p))
-
 def small.if(+n: Nu.Nums, +hs: Hs(), +nb: Ns(), +ts: Hm.Ss(), +u: Nat, +g: Given(hs, n, nb), +f: {Fd.Find(hs, Nt.Home.rt{}) == Some{ts} : Maybe<&2, Hm.Ss()>}, +s: Sl.Slot, +e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}, +v: Nat, +ev: {U32.to_nat(U32.from_nat(u)) == v : Nat}, q: Below(ts, v)) -> {v == u : Nat}:
   (+t, et) = q
-  small.of(n, hs, nb, ts, u, g, f, v, ev, body(n, ts, u, s, e), body(n, ts, v, t, et))
+  {\{Tuple: +b => eb => (-t1: Nb.Slot = Nb.Slot.fn{Nt.Home.rt{}, u, b}; \{Tuple: +c => ec => (-t2: Nb.Slot = Nb.Slot.fn{Nt.Home.rt{}, v, c}; (+vu = {Equal.trans(Nat, Num(n, Nt.Home.rt{}, u), U32.to_nat(U32.from_nat(u)), v, num.rt(n, u), ev) : {Num(n, Nt.Home.rt{}, u) == v : Nat}}; +vv = {Equal.trans(Nat, Num(n, Nt.Home.rt{}, v), U32.to_nat(U32.from_nat(v)), v, num.rt(n, v), (%ev : {U32.to_nat(U32.from_nat(_)) == _ : Nat}; (%U321.back(U32.from_nat(u)) : {U32.to_nat(U32.from_nat(U32.to_nat(U32.from_nat(u)))) == U32.to_nat(_) : Nat}; {==}))) : {Num(n, Nt.Home.rt{}, v) == v : Nat}}; +p = {(%vu : {List.get(&2, Nb.Slot, nb, _) == Some{t1} : Maybe<&2, Nb.Slot>}; law.at(n, hs, nb, Nt.Home.rt{}, ts, u, b, g, f, eb)) : {List.get(&2, Nb.Slot, nb, v) == Some{t1} : Maybe<&2, Nb.Slot>}}; +q2 = {(%vv : {List.get(&2, Nb.Slot, nb, _) == Some{t2} : Maybe<&2, Nb.Slot>}; law.at(n, hs, nb, Nt.Home.rt{}, ts, v, c, g, f, ec)) : {List.get(&2, Nb.Slot, nb, v) == Some{t2} : Maybe<&2, Nb.Slot>}}; Equal.cong(Maybe<&2, Nb.Slot>, Nat, m => By.maybe(Nb.Slot, m, m2 => Nat, 0n, s3 => {\{Nb.Slot.fn: _ => u2 => _ => u2; \{Nb.Slot.empty: 0n; \{}}} : @s2: Nb.Slot -> Nat}(s3)), Some{t2}, Some{t1}, (%q2 : {_ == Some{t1} : Maybe<&2, Nb.Slot>}; p)))); \{}}); \{}} : @qb2: Hm.Has(Lk.Obj.bodies(Hm.Obj(ts)), u) -> @qc2: Hm.Has(Lk.Obj.bodies(Hm.Obj(ts)), v) -> {v == u : Nat}}(body(n, ts, u, s, e), body(n, ts, v, t, et))
 
 # a function of the runtime has its own number: the function with the number that 32 bits
 # make of u has the same place

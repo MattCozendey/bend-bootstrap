@@ -21,9 +21,6 @@ import ./book.bend as B
 # -------------------------------
 
 # the value f on the term x; d: x is dead
-def fun.wp(+ds: List<&2, Bk.Def>, +d: Bool, +f: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd.Frame>, wf: K.Wf(f, Nv.Book.code(ds), K.Shape.one{K.Sort.term{}}), wx: K.Wf(x, Nv.Book.code(ds), K.Shape.one{K.Sort.term{}}), h: K.Fr(fs, Nv.Book.code(ds), K.Sort.term{})) ->
-  K.Wp(Cd.Step.app(Nv.Book.code(ds), d, f, x, fs), Nv.Book.code(ds)):
-  S.app.wp(Nv.Book.code(ds), d, f, x, fs, B.book.k(ds), wf, wx, h)
 
 # Starts on any frames
 # --------------------

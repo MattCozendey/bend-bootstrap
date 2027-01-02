@@ -70,32 +70,19 @@ def ends.back(+j: Nat, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +t: Fl.Step, +u: F
 
 # a is the array of the elements t, and its flat array is part of es
 def Opened(+a: Fl.Val, +ds: List<&2, A.Blk>, +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr) -> Data:
-  K.P2(A.Dir.sees(ds, p, sh, es), K.P2(Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), K.P2(Gc.Le(k, Nt.Flat.depth()), K.P2(Gc.And(A.Sh.fine(sh), A.Els.fine(A.Sh.r(sh), es)),
-    K.P2({a == W.Tr.val(t) : Fl.Val}, K.P2(Ss.T(W.Tr.is(k, t)), {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}))))))
+  K.P2(A.Dir.sees(ds, p, sh, es), K.P2(A.le.size(k, s, es), K.P2(Gc.Le(k, Nt.Flat.depth()), K.P2(A.And.fine(sh, es),
+    K.P2({a == W.Tr.val(t) : Fl.Val}, K.P2(K.Yes(W.Tr.is(k, t)), {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}))))))
 
-def open.eq(+a: Fl.Val, +t: W.Tr, +k: Nat, +s: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +ea: {a == W.Tr.val(t) : Fl.Val}, ist: Ss.T(W.Tr.is(k, t)), tree: {Re.Tree.of(a) == A.Els.tree(sh, k, s, es) : Gc.Tree}) -> K.P2({a == W.Tr.val(t) : Fl.Val}, K.P2(Ss.T(W.Tr.is(k, t)), {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree})):
-  (ea, (ist, (%ea : {Re.Tree.of(_) == A.Els.tree(sh, k, s, es) : Gc.Tree}; tree)))
-
-def open.tr(+a: Fl.Val, +ds: List<&2, A.Blk>, +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +el: Gc.And(A.Sh.fine(sh), A.Els.fine(A.Sh.r(sh), es)), +tree: {Re.Tree.of(a) == A.Els.tree(sh, k, s, es) : Gc.Tree}, i: Wt.Is(k, a)) -> Hp.Ex(W.Tr, t => Opened(a, ds, p, s, k, sh, es, t)):
-  match i:
-    case Tuple{+t, Tuple{ea, ist}}:
-      (t, (sees, (len, (deep, (el, open.eq(a, t, k, s, sh, es, ea, ist, tree))))))
-
-def open.of(+a: Fl.Val, +term: Ss.T(Fl.Val.is_term(a)), +good: Ss.T(Re.Val.is_good(a, Re.Place.value{})), +ds: List<&2, A.Blk>, +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +el: Gc.And(A.Sh.fine(sh), A.Els.fine(A.Sh.r(sh), es)), +tree: {Re.Tree.of(a) == A.Els.tree(sh, k, s, es) : Gc.Tree}) -> Hp.Ex(W.Tr, t => Opened(a, ds, p, s, k, sh, es, t)):
-  open.tr(a, ds, p, s, k, sh, es, sees, len, deep, el, tree, Wt.is.array(k, sh, s, es, a, term, good, tree))
-
-def open(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +a: Fl.Val, +term: Ss.T(Fl.Val.is_term(a)), +good: Ss.T(Re.Val.is_good(a, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, arr: A.Arr(ds, p, s, k, Re.Tree.of(a))) -> Hp.Ex(A.Sh, sh => Hp.Ex(List<&2, A.Row()>, es => Hp.Ex(W.Tr, t => Opened(a, ds, p, s, k, sh, es, t)))):
+def open(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +a: Fl.Val, +term: K.Yes(Fl.Val.is_term(a)), +good: K.Yes(Re.is_good.value(a)), +p: Nat, +s: Nat, +k: Nat, arr: A.Arr(ds, p, s, k, Re.Tree.of(a))) -> Hp.Ex(A.Sh, sh => Hp.Ex(List<&2, A.Row()>, es => Hp.Ex(W.Tr, t => Opened(a, ds, p, s, k, sh, es, t)))):
   match arr:
-    case Tuple{+sh, Tuple{+es, Tuple{+sees, Tuple{+len, Tuple{_, tree}}}}}:
+    case Tuple{+sh, Tuple{+es, Tuple{+sees, Tuple{+len, Tuple{_, tree_c}}}}}:
+      +tree = {tree_c : {Re.Val.tree(a, False{}) == A.Els.tree(sh, k, s, es) : Gc.Tree}}
       +flat = Rn.flat.now(x, h, ds, f)
       +fl = Nt.State.flat(Ss.Here.state(h))
-      (sh, (es, open.of(a, term, good, ds, p, s, k, sh, es, sees, len, An.deep.sees(fl, ds, Ss.Fix.max(x), p, sh, es, k, s, flat, len, sees), Ace.dir.fine(ds, Nt.Flat.ws(fl), p, sh, es, Ace.flat.in(fl, ds, Ss.Fix.max(x), flat), sees), tree)))
-
+      (sh, (es, {\{Tuple: t2 => \{Tuple: +ea => ist => (t2, (sees, (len, (An.deep.sees(fl, ds, Ss.Fix.max(x), p, sh, es, k, s, flat, len, sees), (Ace.dir.fine(ds, Nt.Flat.ws(fl), p, sh, es, Ace.flat.in(fl, ds, Ss.Fix.max(x), flat), sees), (ea, (ist, (%ea : {Re.Tree.of(_) == A.Els.tree(sh, k, s, es) : Gc.Tree}; tree)))))))); \{}}; \{}} : @i2: Wt.Is(k, a) -> Hp.Ex(W.Tr, t3 => Opened(a, ds, p, s, k, sh, es, t3))}(Wt.is.array(k, sh, s, es, a, term, good, tree))))
 # The element of an array
 # -----------------------
 
-def in.len(+j: Nat, +n: Nat, +s: Nat, +l: Nat, lt: Wf.Lt(j, n), len: Gc.Le(Nat.add(n, s), l)) -> Gc.Le(1n+Nat.add(j, s), l):
-  L.le([j, n, s, l], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, (lt, (len, {==})))
 
 # Get
 # ---
@@ -108,13 +95,13 @@ def num.run(u: U32, +j: Nat, fj: W.Fits(j), e: {U32.to_nat(u) == j : Nat}) -> {N
   match u:
     case U32{+w}:
       %Equal.sym(Nat, U32.to_nat(u), j, e) : {Nt.Wd.fit(Nt.Wd.num{_}) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}
-      %Equal.sym(Bool, Nt.Nat.fits(j), True{}, (%Equal.sym(Bool, Nt.Nat.fits(j), N.fits(32n, j), Li.fits.eq(j)) : {_ == True{} : Bool}; fj)) : {Nt.Op.fit(_, Nt.Wd.num{j}) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Bool, Nt.Nat.fits(j), True{}, (%Equal.sym(Bool, Nt.Nat.fits(j), N.fits(32n, j), Li.fits.eq(j)) : K.Yes(_); fj)) : {Nt.Op.fit(_, Nt.Wd.num{j}) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}
       {==}
 
 # The end of both ways
 # --------------------
 
-def more.end(+x: Ss.Fix, +t: Fl.Step, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, a: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, g: Ss.Ends.more(Nd.Enough(x), p, Ss.Helper.run(x, p, u, ws, h))) ->
+def more.end(+x: Ss.Fix, +t: Fl.Step, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, a: {Ss.exps.state(h, es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, g: Ss.Ends.more(Nd.Enough(x), p, Ss.Helper.run(x, p, u, ws, h))) ->
   Ss.Ends(x, Sn.Code.steps(x), 1n, 1n+p, t, Nt.Ins.run(1n+p, Nt.Ins.call{u, es, d}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   (r, l) = g
   Sn.ends.more(x, Sn.Code.steps(x), 1n, 1n+p, t, Nt.Ins.run(1n+p, Nt.Ins.call{u, es, d}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), Sr.run.call(p, u, es, d, ls, Ss.Here.state(h), Ss.Fix.fs(x), ws, Nt.Res.more{}, a, r), l)
@@ -127,32 +114,23 @@ def more.end(+x: Ss.Fix, +t: Fl.Step, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +
 
 # the word w holds the value v
 def Has(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd) -> Data:
-  K.P2(Ss.T(Re.Val.is_good(v, Re.Place.value{})), Ss.Here.holds(h, Re.Tree.of(v), w))
+  K.P2(K.Yes(Re.is_good.value(v)), Ss.holds.of(h, v, w))
 
-def has.good(-h: Ss.Here, -v: Fl.Val, -w: Nt.Wd, a: Has(h, v, w)) -> Ss.T(Re.Val.is_good(v, Re.Place.value{})):
+def has.good(-h: Ss.Here, -v: Fl.Val, -w: Nt.Wd, a: Has(h, v, w)) -> K.Yes(Re.is_good.value(v)):
   (g, _) = a
   g
 
-def has.holds(-h: Ss.Here, -v: Fl.Val, -w: Nt.Wd, a: Has(h, v, w)) -> Ss.Here.holds(h, Re.Tree.of(v), w):
+def has.holds(-h: Ss.Here, -v: Fl.Val, -w: Nt.Wd, a: Has(h, v, w)) -> Ss.holds.of(h, v, w):
   (_, b) = a
   b
 
 def has.word(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, a: Has(h, v, w)) -> Hp.Ex(Sv.Ad, b => {w == Sv.Val.word(v, b) : Nt.Wd}):
   Sv.tree.word(Re.Tree.of(v), h, w, Sp.tree.value(v), has.holds(h, v, w, a))
 
-def vs.at(+v: Fl.Val, +w: Nt.Wd, i: Hp.Ex(Sv.Ad, b => {w == Sv.Val.word(v, b) : Nt.Wd})) -> Wx.Vs(w):
-  match i:
-    case Tuple{+b, e}:
-      %Equal.sym(Nt.Wd, w, Sv.Val.word(v, b), e) : Wx.Vs(_)
-      Wx.word.vs(v, b)
-
-def vs.of(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +a: Has(h, v, w)) -> Wx.Vs(w):
-  vs.at(v, w, has.word(h, v, w, a))
-
 # The start of get
 # ----------------
 
-def kept.data(+v: Fl.Val, +w: Nt.Wd, k: Wx.Kept(v, w)) -> Ss.T(Fl.Val.is_data(v)):
+def kept.data(+v: Fl.Val, +w: Nt.Wd, k: Wx.Kept(v, w)) -> K.Yes(Fl.Val.is_data(v)):
   (d, _) = k
   d
 

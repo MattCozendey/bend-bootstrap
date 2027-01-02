@@ -58,14 +58,16 @@ type Seal<-bs: Defs(), -j: Nat, -S: Defs(), -T: Defs(), -o: Bool> is Data:
 def keep_con(o: Bool, b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +rest: Defs(), +ks: Names(), eb: {Th.Names.has(ks, k) == b : Bool}, -x: Defs(), ih: {Sealed(x) == D.Defs.keep(rest, ks) : Defs()}) -> {Sealed(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, x)) == D.Defs.keep(Con{Sealed.def(o, k, T, v), rest}, ks) : Defs()}:
   match o b:
     case True{} True{}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), o, eb) : {Con{Bk.Def{k, T, Bk.Term.Ref{k}, o}, Sealed(x)} == D.Defs.keep.if(_, Bk.Def{k, T, Bk.Term.Ref{k}, o}, D.Defs.keep(rest, ks)) : Defs()}
-      Equal.cong(Defs(), Defs(), r => Con{Bk.Def{k, T, Bk.Term.Ref{k}, o}, r}, Sealed(x), D.Defs.keep(rest, ks), ih)
+      -t1: Bk.Def = Bk.Def{k, T, Bk.Term.Ref{k}, o}
+      %Equal.sym(Bool, Th.Names.has(ks, k), o, eb) : {Con{t1, Sealed(x)} == D.Defs.keep.if(_, t1, D.Defs.keep(rest, ks)) : Defs()}
+      Equal.cong(Defs(), Defs(), r => Con{t1, r}, Sealed(x), D.Defs.keep(rest, ks), ih)
     case True{} False{}:
       %Equal.sym(Bool, Th.Names.has(ks, k), b, eb) : {Sealed(x) == D.Defs.keep.if(_, Bk.Def{k, T, Bk.Term.Ref{k}, o}, D.Defs.keep(rest, ks)) : Defs()}
       ih
     case False{} True{}:
       %Equal.sym(Bool, Th.Names.has(ks, k), b, eb) : {Con{Bk.Def{k, T, v, o}, Sealed(x)} == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(rest, ks)) : Defs()}
-      Equal.cong(Defs(), Defs(), r => Con{Bk.Def{k, T, v, o}, r}, Sealed(x), D.Defs.keep(rest, ks), ih)
+      %ih : {Con{Bk.Def{k, T, v, o}, Sealed(x)} == Con{Bk.Def{k, T, v, o}, _} : Defs()}
+      {==}
     case False{} False{}:
       %Equal.sym(Bool, Th.Names.has(ks, k), o, eb) : {Sealed(x) == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(rest, ks)) : Defs()}
       ih

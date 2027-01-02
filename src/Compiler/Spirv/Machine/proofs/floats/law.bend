@@ -1,7 +1,6 @@
 import Base
 import ../../../../../Shared/f32.bend as F32
 import ../../../../../Spirv/shared/memory.bend as Mm
-import ../../../Shader/proofs/meaning.bend as Me
 import ../../impl.bend as Ma
 import ../tail.bend as T
 import ../step.bend as S
@@ -11,7 +10,7 @@ import ../step.bend as S
 
 # the bits that the operation f gives
 def Bits(f: F32.Flo, x: U32, y: U32) -> U32:
-  U32{F32.Flo.run(f, Me.Word.of(x), Me.Word.of(y))}
+  U32{F32.Flo.run(f, F32.Float32.bits(x), F32.Float32.bits(y))}
 
 # LAW: the turn of the operation f gives the bits that ../../../../../Shared/f32.bend says, with the
 # high half of x, and changes nothing else

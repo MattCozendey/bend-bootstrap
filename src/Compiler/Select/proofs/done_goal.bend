@@ -16,6 +16,7 @@ import ./sim_spec.bend as Ss
 import ./done_spec.bend as Ds
 import ./done_later.bend as Dl
 import ./done_grow.bend as Dg
+import ../../../Shared/proofs/kit.bend as K
 
 # the heap h has the bytes bs from the address a on, the address of Rt.Exp.free, and the tree z
 # in Reg.next, when there is one
@@ -26,7 +27,7 @@ def Ready(+x: Ss.Fix, +h: Ss.Here, +a: Nat, +z: Maybe<&2, Gc.Tree>, +bs: List<&2
 def Out(+x: Ss.Fix, +z: Maybe<&2, Gc.Tree>, +st1: Nt.Wd, +bs: List<&2, Word(8n)>, out: Maybe<&2, List<&2, Word(8n)>>, +r0: Nt.Res) -> Data:
   match out:
     case Some{+cs}:
-      Hp.Ex(Ss.Here, k => Gc.And({r0 == Nt.Res.ret{st1, Ss.Here.state(k)} : Nt.Res}, Gc.And({Nt.State.read(Ss.Here.state(k)) == Some{List.append(&2, Word(8n), bs, cs)} : Maybe<&2, List<&2, Word(8n)>>},
+      Hp.Ex(Ss.Here, k => Gc.And({r0 == Ss.ret.state(st1, k) : Nt.Res}, Gc.And({Nt.State.read(Ss.Here.state(k)) == Some{List.append(&2, Word(8n), bs, cs)} : Maybe<&2, List<&2, Word(8n)>>},
         Gc.And(Ss.Here.live(x, k), Dl.Here.next(k, z)))))
     case None{}:
       Hp.Ex(Nt.State, s => {r0 == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res})
@@ -45,7 +46,7 @@ law output:
   for +h: Ss.Here
   for +ready: Ready(x, h, a, z, Nil{})
   for +v: Fl.Val
-  for +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}))
+  for +good: K.Yes(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}))
   for +w: Nt.Wd
   for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
   for +need: Dg.Need(Ss.Fix.q(x), Gc.Tree.words(Re.Tree.of(v)))

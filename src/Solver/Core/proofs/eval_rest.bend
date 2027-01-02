@@ -19,6 +19,13 @@ import ./eval_store.bend as Es
 import ./eval_job.bend as J
 import ./eval_at.bend as A
 import ./eval_need.bend as Ne
+import ../../../Shared/proofs/split.bend as By
+import ./subst_join.bend as Ssubst_
+import ./store_labels.bend as Sstore_
+import ../../../Theory/proofs/meta_fits.bend as Met
+import ../../../Theory/proofs/pars.bend as Par
+import ../../../Theory/proofs/par.bend as Par2
+import ../../../Theory/proofs/terms.bend as Te
 
 # Rewrites and quantities
 # =======================
@@ -37,37 +44,17 @@ def made_gives(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -Z: Bk.Term, t
 # Rewrites
 # --------
 
-def tight_three(+X: Nat, +B: Nat, +D: Nat, +A: Nat, hx: {X == 0n : Nat}, +h: {Mg.Most(Mg.Most(A, B), D) == 0n : Nat}) -> {Mg.Most(Mg.Most(X, B), D) == 0n : Nat}:
-  %Equal.sym(Nat, X, 0n, hx) : {Mg.Most(Mg.Most(_, B), D) == 0n : Nat}
-  %Equal.sym(Nat, D, 0n, A.tight_r(Mg.Most(A, B), D, h)) : {Mg.Most(Mg.Most(0n, B), _) == 0n : Nat}
-  %Equal.sym(Nat, B, 0n, A.tight_r(A, B, A.tight_l(Mg.Most(A, B), D, h))) : {Mg.Most(Mg.Most(0n, _), 0n) == 0n : Nat}
+def tight_three(+X: Nat, +B: Nat, +D: Nat, +A: Nat, hx: {X == 0n : Nat}, +h: {Nat.max(Nat.max(A, B), D) == 0n : Nat}) -> {Nat.max(Nat.max(X, B), D) == 0n : Nat}:
+  %Equal.sym(Nat, X, 0n, hx) : {Nat.max(Nat.max(_, B), D) == 0n : Nat}
+  %Equal.sym(Nat, D, 0n, A.tight_r(Nat.max(A, B), D, h)) : {Nat.max(Nat.max(0n, B), _) == 0n : Nat}
+  %Equal.sym(Nat, B, 0n, A.tight_r(A, B, A.tight_l(Nat.max(A, B), D, h))) : {Nat.max(Nat.max(0n, _), 0n) == 0n : Nat}
   {==}
 
 def rwt_run(-c: St.Ctx, -m: St.M, -T0: Bk.Term, +A: Bk.Term, +B: Bk.Term, +D: Bk.Term, +X: Bk.Term, +XS: List<&2, Sp.Call>, q: St.May<m, J.Runs(c, T0, Sp.Calls(XS, Bk.Term.Rwt{A, B, D}))>, r: St.May<m, J.Runs(c, A, X)>) -> St.May<m, J.Runs(c, T0, Sp.Calls(XS, Bk.Term.Rwt{X, B, D}))>:
-  J.may_run(c, m, T0, Sp.Calls(XS, Bk.Term.Rwt{A, B, D}), Sp.Calls(XS, Bk.Term.Rwt{X, B, D}), q,
-    J.may_map(m, J.Runs(c, A, X), J.Runs(c, Sp.Calls(XS, Bk.Term.Rwt{A, B, D}), Sp.Calls(XS, Bk.Term.Rwt{X, B, D})), r,
-      u => J.run_calls(St.Ctx.ds(c), XS, Bk.Term.Rwt{A, B, D}, Bk.Term.Rwt{X, B, D}, Rn.rwt_e(St.Ctx.ds(c), A, X, B, D, u))))
-
-def rwt_step(
-  -c: St.Ctx, -w: Mg.Rows, b: Bool, b2: Bool, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +a: U32, +p: U32, +f: U32, +A: Bk.Term, +B: Bk.Term, +D: Bk.Term, +XS: List<&2, Sp.Call>,
-  he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Rwt{A, B, D}, XS>, pb: St.Is(c, w, p, B), pd: St.Is(c, w, f, D),
-  +x: U32, +X: Bk.Term, +px: St.Is(c, w, x, X), tx: Sl.Tight(X), +qx: St.May<m, J.Runs(c, A, X)>, eb: {U32.is_eq(x, S.RFL()) == b : Bool}
-) -> J.Stepped<c, w, m, T0, E.Rwt.step(Bool.pick(Nat, b, 0n, Bool.pick(Nat, b2, 1n, 2n)), St.st(m), t0, h, xs, x, p, f)>:
-  match b b2 he:
-    case True{} _ J.Here{p0, _, +th, pxs, q}:
-      +eX: {X == Bk.Term.Rfl{} : Bk.Term} = Sl.is_one(c, w, m, ok, x, X, Bk.Term.Rfl{}, px, (%Equal.sym(U32, x, S.RFL(), Q.eq.of(x, S.RFL(), eb)) : St.Is(c, w, _, Bk.Term.Rfl{}); Sl.is_rfl(c, w)))
-      J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.at{t0, f, xs, D, XS, {==},
-        J.Here{p0, pd, A.tight_r(Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 2n)), Mg.Term.loose(D), th), pxs,
-          J.may_run(c, m, T0, Sp.Calls(XS, Bk.Term.Rwt{Bk.Term.Rfl{}, B, D}), Sp.Calls(XS, D),
-            (%eX : St.May<m, J.Runs(c, T0, Sp.Calls(XS, Bk.Term.Rwt{_, B, D}))>; rwt_run(c, m, T0, A, B, D, X, XS, q, qx)),
-            St.May.yes{J.run_calls(St.Ctx.ds(c), XS, Bk.Term.Rwt{Bk.Term.Rfl{}, B, D}, D, Rn.cast(St.Ctx.ds(c), B, D))})}}}
-    case False{} True{} he:
-      A.end_here(c, w, m, ok, hc, T0, t0, h, xs, Bk.Term.Rwt{A, B, D}, XS, he)
-    case False{} False{} J.Here{p0, _, +th, pxs, q}:
-      +tz: Sl.Tight(Bk.Term.Rwt{X, B, D}) = tight_three(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(B), 2n), Mg.Term.loose(D), Mg.Term.loose(A), tx, th)
-      made_end(c, w, m, hc, T0, t0, xs, XS, p0, pxs, Bk.Term.Rwt{X, B, D}, rwt_run(c, m, T0, A, B, D, X, XS, q, qx), S.Mk.three(St.st(m), 7, x, p, f, 2),
-        made_gives(c, w, m, S.Mk.three(St.st(m), 7, x, p, f, 2), Bk.Term.Rwt{X, B, D}, tz,
-          Sl.mk_three(c, w, m, ok, 7n, x, p, f, X, B, D, {==}, px, pb, pd, J.older(c, x, hc), J.older(c, p, hc), J.older(c, f, hc))))
+  +t2: Bk.Term = Bk.Term.Rwt{X, B, D}
+  +t1: Bk.Term = Bk.Term.Rwt{A, B, D}
+  J.may_run(c, m, T0, Sp.Calls(XS, t1), Sp.Calls(XS, t2), q,
+    Ssubst_.may_one(m, J.Runs(c, A, X), J.Runs(c, Sp.Calls(XS, t1), Sp.Calls(XS, t2)), u => J.run_calls(St.Ctx.ds(c), XS, t1, t2, Met.Run.of(St.Ctx.ds(c), t1, t2, Par.rwt_e(St.Ctx.ds(c), B, D, A, X, Met.Run.pars(St.Ctx.ds(c), A, X, u), A, {==}))), r))
 
 def after_rwt(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +h: U32, +xs: E.Args, +a: U32, +p: U32, +f: U32, +A: Bk.Term, +B: Bk.Term, +D: Bk.Term, +XS: List<&2, Sp.Call>,
@@ -75,18 +62,19 @@ def after_rwt(
 ) -> J.Stepped<c, w, m, T0, E.After.rwt(r, t0, h, xs, a, p, f)>:
   match g:
     case St.Ran{w2, +m2, +x, +X, e, +ok, +la, +px, _, +tx, +qx}:
+      +t1: Bk.Term = Bk.Term.Rwt{Bk.Term.Rfl{}, B, D}
       %Equal.sym(S.St & U32, r, (St.st(m2), x), e) : J.Stepped<c, w, m, T0, E.After.rwt(_, t0, h, xs, a, p, f)>
       J.stepped_later(c, w, m, w2, m2, T0, E.After.rwt((St.st(m2), x), t0, h, xs, a, p, f), la,
-        rwt_step(c, w2, U32.is_eq(x, S.RFL()), U32.is_eq(x, a), m2, ok, hc, T0, t0, h, xs, a, p, f, A, B, D, XS, J.here_later(c, w, m, w2, m2, T0, t0, h, xs, Bk.Term.Rwt{A, B, D}, XS, la, he),
-          Sl.is_later(c, w, m, w2, m2, la, p, B, pb), Sl.is_later(c, w, m, w2, m2, la, f, D, pd), x, X, px, tx, qx, {==}))
+        {\{True: _ => \{J.Here: p0 => _ => th => pxs => q => eb2 => (+eX: {X == Bk.Term.Rfl{} : Bk.Term} = Sl.is_one(c, w2, m2, ok, x, X, Bk.Term.Rfl{}, px, (%Equal.sym(U32, x, S.RFL(), Q.eq.of(x, S.RFL(), eb2)) : St.Is(c, w2, _, Bk.Term.Rfl{}); Sl.is_rfl(c, w2))); J.Stepped{w2, m2, ok, Sl.later_refl(w2, m2), J.Jobs.at{t0, f, xs, D, XS, {==}, J.Here{p0, Sl.is_later(c, w, m, w2, m2, la, f, D, pd), A.tight_r(Nat.max(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 2n)), Mg.Term.loose(D), th), pxs, J.may_run(c, m2, T0, Sp.Calls(XS, t1), Sp.Calls(XS, D), (%eX : St.May<m2, J.Runs(c, T0, Sp.Calls(XS, Bk.Term.Rwt{_, B, D}))>; rwt_run(c, m2, T0, A, B, D, X, XS, q, qx)), St.May.yes{J.run_calls(St.Ctx.ds(c), XS, t1, D, Rn.one(St.Ctx.ds(c), t1, D, Th.Par.cast{B, D, Par2.refl(St.Ctx.ds(c), D), {==}}))})}}}); \{}}; \{False: \{True: he2 => eb2 => A.end_here(c, w2, m2, ok, hc, T0, t0, h, xs, Bk.Term.Rwt{A, B, D}, XS, he2); \{False: \{J.Here: p0 => _ => th => pxs => q => eb2 => (+tz: Sl.Tight(Bk.Term.Rwt{X, B, D}) = tight_three(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(B), 2n), Mg.Term.loose(D), Mg.Term.loose(A), tx, th); made_end(c, w2, m2, hc, T0, t0, xs, XS, p0, pxs, Bk.Term.Rwt{X, B, D}, rwt_run(c, m2, T0, A, B, D, X, XS, q, qx), S.Mk.three(St.st(m2), 7, x, p, f, 2), made_gives(c, w2, m2, S.Mk.three(St.st(m2), 7, x, p, f, 2), Bk.Term.Rwt{X, B, D}, tz, Sl.mk_three(c, w2, m2, ok, 7n, x, p, f, X, B, D, {==}, px, Sl.is_later(c, w, m, w2, m2, la, p, B, pb), Sl.is_later(c, w, m, w2, m2, la, f, D, pd), J.older(c, x, hc), J.older(c, p, hc), J.older(c, f, hc))))); \{}}; \{}}}; \{}}} : @b3: Bool -> @b22: Bool -> @he3: J.Here<c, w2, m2, T0, t0, h, xs, Bk.Term.Rwt{A, B, D}, XS> -> @eb2: {U32.is_eq(x, S.RFL()) == b3 : Bool} -> J.Stepped<c, w2, m2, T0, E.Rwt.step(Bool.pick(Nat, b3, 0n, Bool.pick(Nat, b22, 1n, 2n)), St.st(m2), t0, h, xs, x, p, f)>}(U32.is_eq(x, S.RFL()), U32.is_eq(x, a), J.here_later(c, w, m, w2, m2, T0, t0, h, xs, Bk.Term.Rwt{A, B, D}, XS, la, he), {==}))
 
 # Quantities
 # ----------
 
-def quan_of(A: Bk.Term, +q: Bk.Quan, h: {Th.Term.is_quan(A, q) == True{} : Bool}) -> {A == Th.Term.quan(q) : Bk.Term}:
+def quan_of(A: Bk.Term, +q: Bk.Quan, h: Kt.Yes(Th.Term.is_quan(A, q))) -> {A == Th.Term.quan(q) : Bk.Term}:
   match A:
     case Bk.Term.Lab{+k}:
-      Equal.cong(Mg.Name, Bk.Term, x => Bk.Term.Lab{x}, k, Ev.Quan.name(q), Pk.name.eq(k, Ev.Quan.name(q), h))
+      %Pk.name.eq(k, Ev.Quan.name(q), h) : {Bk.Term.Lab{k} == Bk.Term.Lab{_} : Bk.Term}
+      {==}
     case Bk.Term.Var{x}:
       Kt.ff({Bk.Term.Var{x} == Th.Term.quan(q) : Bk.Term}, h)
     case Bk.Term.Ref{x}:
@@ -131,47 +119,13 @@ type Quans<-c: St.Ctx, -w: Mg.Rows> is Data:
 type Low<-N: Mg.Names> is Data:
   Low{
     e1: {Mg.Names.get(N, 1) == Ev.Quan.name(Bk.Quan.Q0{}) : Mg.Name}, e2: {Mg.Names.get(N, 2) == Ev.Quan.name(Bk.Quan.Q1{}) : Mg.Name}, e3: {Mg.Names.get(N, 3) == Ev.Quan.name(Bk.Quan.Q2{}) : Mg.Name},
-    h1: {Mg.Names.has(N, 1) == True{} : Bool}, h2: {Mg.Names.has(N, 2) == True{} : Bool}, h3: {Mg.Names.has(N, 3) == True{} : Bool}}
+    h1: Kt.Yes(Mg.Names.has(N, 1)), h2: Kt.Yes(Mg.Names.has(N, 2)), h3: Kt.Yes(Mg.Names.has(N, 3))}
 
-def low(-N: Mg.Names, no: St.NamesOk<N>) -> Low<N>:
-  match no:
-    case St.NamesOk{k0, more, eq, _, _}:
-      %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)}, eq) : Low<_>
-      Low{{==}, {==}, {==}, {==}, {==}, {==}}
-
-def quans(-c: St.Ctx, -w: Mg.Rows, l: Low<St.Ctx.N(c)>) -> Quans<c, w>:
-  match l:
-    case Low{e1, e2, e3, h1, h2, h3}:
-      Quans{(%e1 : St.Is(c, w, S.Q0(), Bk.Term.Lab{_}); Sl.is_lab(c, w, 1, h1, {==})), (%e2 : St.Is(c, w, S.Q1(), Bk.Term.Lab{_}); Sl.is_lab(c, w, 2, h2, {==})), (%e3 : St.Is(c, w, S.Q2(), Bk.Term.Lab{_}); Sl.is_lab(c, w, 3, h3, {==}))}
-
-def known(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +a: U32, +n: U32, +A: Bk.Term, +Z: Bk.Term, pa: St.Is(c, w, a, A), pn: St.Is(c, w, n, Z), e: {U32.is_eq(a, n) == True{} : Bool}) -> {A == Z : Bk.Term}:
+def known(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +a: U32, +n: U32, +A: Bk.Term, +Z: Bk.Term, pa: St.Is(c, w, a, A), pn: St.Is(c, w, n, Z), e: Kt.Yes(U32.is_eq(a, n))) -> {A == Z : Bk.Term}:
   Sl.is_one(c, w, m, ok, a, A, Z, pa, (%Equal.sym(U32, a, n, Q.eq.of(a, n, e)) : St.Is(c, w, _, Z); pn))
 
 def QQ(q: Bk.Quan) -> Bk.Term:
   Th.Term.quan(q)
-
-def min_r2(b: Bool, +A: Bk.Term, +eb: {Th.Term.is_quan(A, Bk.Quan.Q2{}) == b : Bool}) -> {Th.Term.qmin.pick(b, True{}, Th.Term.is_quan(A, Bk.Quan.Q0{}), False{}, Th.Term.is_quan(A, Bk.Quan.Q1{}) && False{}, A, QQ(Bk.Quan.Q2{})) == A : Bk.Term}:
-  match b:
-    case True{}:
-      Equal.sym(Bk.Term, A, QQ(Bk.Quan.Q2{}), quan_of(A, Bk.Quan.Q2{}, eb))
-    case False{}:
-      {==}
-
-def min_l0(b: Bool, +B: Bk.Term, -b0: Bool, -b1: Bool) -> {Th.Term.qmin.pick(False{}, b, True{}, b0, b1, QQ(Bk.Quan.Q0{}), B) == QQ(Bk.Quan.Q0{}) : Bk.Term}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def min_r0(b: Bool, b0: Bool, +A: Bk.Term, -b1: Bool) -> {Th.Term.qmin.pick(b, False{}, b0, True{}, b1, A, QQ(Bk.Quan.Q0{})) == QQ(Bk.Quan.Q0{}) : Bk.Term}:
-  match b b0:
-    case True{} _:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
 
 type Least<-way: Nat, -A: Bk.Term, -B: Bk.Term> is Data:
   Least.a{e: {way == 0n : Nat}, q: {Th.Term.qmin(A, B) == A : Bk.Term}}
@@ -186,27 +140,31 @@ def min_way(
     case True{} _ _ _ _ _ Quans{_, _, q2}:
       Least.b{{==}, (%Equal.sym(Bk.Term, A, QQ(Bk.Quan.Q2{}), known(c, w, m, ok, a, S.Q2(), A, QQ(Bk.Quan.Q2{}), pa, q2, ea2)) : {Th.Term.qmin(_, B) == B : Bk.Term}; {==})}
     case False{} True{} _ _ _ _ Quans{_, _, q2}:
-      Least.a{{==}, (%Equal.sym(Bk.Term, B, QQ(Bk.Quan.Q2{}), known(c, w, m, ok, b, S.Q2(), B, QQ(Bk.Quan.Q2{}), pb, q2, eb2)) : {Th.Term.qmin(A, _) == A : Bk.Term}; min_r2(Th.Term.is_quan(A, Bk.Quan.Q2{}), A, {==}))}
+      +t1 = QQ(Bk.Quan.Q2{})
+      Least.a{{==}, (%Equal.sym(Bk.Term, B, t1, known(c, w, m, ok, b, S.Q2(), B, t1, pb, q2, eb2)) : {Th.Term.qmin(A, _) == A : Bk.Term}; By.bool.of(Te.is_quan.Q2(A), b3 => {Th.Term.qmin.pick(b3, True{}, Te.is_quan.Q0(A), False{}, Te.is_quan.Q1(A) && False{}, A, t1) == A : Bk.Term}, +eb => Equal.sym(Bk.Term, A, t1, quan_of(A, Bk.Quan.Q2{}, eb)), eb => {==}))}
     case False{} False{} True{} _ _ _ Quans{q0, _, _}:
-      Least.a{{==}, (%Equal.sym(Bk.Term, A, QQ(Bk.Quan.Q0{}), known(c, w, m, ok, a, S.Q0(), A, QQ(Bk.Quan.Q0{}), pa, q0, ea0)) : {Th.Term.qmin(_, B) == _ : Bk.Term}; min_l0(Th.Term.is_quan(B, Bk.Quan.Q2{}), B, Th.Term.is_quan(B, Bk.Quan.Q0{}), a2 && Th.Term.is_quan(B, Bk.Quan.Q1{})))}
+      +t2 = QQ(Bk.Quan.Q0{})
+      Least.a{{==}, (%Equal.sym(Bk.Term, A, t2, known(c, w, m, ok, a, S.Q0(), A, t2, pa, q0, ea0)) : {Th.Term.qmin(_, B) == _ : Bk.Term}; By.bool(Te.is_quan.Q2(B), b4 => {Th.Term.qmin.pick(False{}, b4, True{}, Te.is_quan.Q0(B), a2 && Te.is_quan.Q1(B), t2, B) == t2 : Bk.Term}, {==}, {==}))}
     case False{} False{} False{} True{} _ _ Quans{q0, _, _}:
-      Least.b{{==}, (%Equal.sym(Bk.Term, B, QQ(Bk.Quan.Q0{}), known(c, w, m, ok, b, S.Q0(), B, QQ(Bk.Quan.Q0{}), pb, q0, eb0)) : {Th.Term.qmin(A, _) == _ : Bk.Term}; min_r0(Th.Term.is_quan(A, Bk.Quan.Q2{}), Th.Term.is_quan(A, Bk.Quan.Q0{}), A, Th.Term.is_quan(A, Bk.Quan.Q1{}) && a2))}
+      +t3 = QQ(Bk.Quan.Q0{})
+      Least.b{{==}, (%Equal.sym(Bk.Term, B, t3, known(c, w, m, ok, b, S.Q0(), B, t3, pb, q0, eb0)) : {Th.Term.qmin(A, _) == _ : Bk.Term}; {\{True: _ => {==}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @b5: Bool -> @b02: Bool -> {Th.Term.qmin.pick(b5, False{}, b02, True{}, Te.is_quan.Q1(A) && a2, A, t3) == t3 : Bk.Term}}(Te.is_quan.Q2(A), Te.is_quan.Q0(A)))}
     case False{} False{} False{} False{} True{} True{} Quans{_, +q1, _}:
+      +t4 = QQ(Bk.Quan.Q1{})
       Least.a{{==},
-        (%Equal.sym(Bk.Term, A, QQ(Bk.Quan.Q1{}), known(c, w, m, ok, a, S.Q1(), A, QQ(Bk.Quan.Q1{}), pa, q1, ea1)) : {Th.Term.qmin(_, B) == _ : Bk.Term};
-         %Equal.sym(Bk.Term, B, QQ(Bk.Quan.Q1{}), known(c, w, m, ok, b, S.Q1(), B, QQ(Bk.Quan.Q1{}), pb, q1, eb1)) : {Th.Term.qmin(QQ(Bk.Quan.Q1{}), _) == QQ(Bk.Quan.Q1{}) : Bk.Term}; {==})}
+        (%Equal.sym(Bk.Term, A, t4, known(c, w, m, ok, a, S.Q1(), A, t4, pa, q1, ea1)) : {Th.Term.qmin(_, B) == _ : Bk.Term};
+         %Equal.sym(Bk.Term, B, t4, known(c, w, m, ok, b, S.Q1(), B, t4, pb, q1, eb1)) : {Th.Term.qmin(t4, _) == t4 : Bk.Term}; {==})}
     case False{} False{} False{} False{} True{} False{} _:
       Least.no{{==}}
     case False{} False{} False{} False{} False{} _ _:
       Least.no{{==}}
 
-def tight_two(+a: Nat, +b: Nat, ha: {a == 0n : Nat}, hb: {b == 0n : Nat}) -> {Mg.Most(a, b) == 0n : Nat}:
-  %Equal.sym(Nat, a, 0n, ha) : {Mg.Most(_, b) == 0n : Nat}
-  %Equal.sym(Nat, b, 0n, hb) : {Mg.Most(0n, _) == 0n : Nat}
+def tight_two(+a: Nat, +b: Nat, ha: {a == 0n : Nat}, hb: {b == 0n : Nat}) -> {Nat.max(a, b) == 0n : Nat}:
+  %Equal.sym(Nat, a, 0n, ha) : {Nat.max(_, b) == 0n : Nat}
+  %Equal.sym(Nat, b, 0n, hb) : {Nat.max(0n, _) == 0n : Nat}
   {==}
 
 def meet_run(-c: St.Ctx, -m: St.M, -T0: Bk.Term, +A: Bk.Term, +B: Bk.Term, +Z: Bk.Term, +XS: List<&2, Sp.Call>, q: St.May<m, J.Runs(c, T0, Sp.Calls(XS, Bk.Term.Min{A, B}))>, e: {Th.Term.qmin(A, B) == Z : Bk.Term}) -> St.May<m, J.Runs(c, T0, Sp.Calls(XS, Z))>:
-  J.may_run(c, m, T0, Sp.Calls(XS, Bk.Term.Min{A, B}), Sp.Calls(XS, Z), q, St.May.yes{(%e : J.Runs(c, Sp.Calls(XS, Bk.Term.Min{A, B}), Sp.Calls(XS, _)); J.run_calls(St.Ctx.ds(c), XS, Bk.Term.Min{A, B}, Th.Term.qmin(A, B), Rn.meet(St.Ctx.ds(c), A, B)))})
+  J.may_run(c, m, T0, Sp.Calls(XS, Bk.Term.Min{A, B}), Sp.Calls(XS, Z), q, St.May.yes{(%e : J.Runs(c, Sp.Calls(XS, Bk.Term.Min{A, B}), Sp.Calls(XS, _)); J.run_calls(St.Ctx.ds(c), XS, Bk.Term.Min{A, B}, Th.Term.qmin(A, B), Rn.one(St.Ctx.ds(c), Bk.Term.Min{A, B}, Th.Term.qmin(A, B), Th.Par.meet{A, A, B, B, Par2.refl(St.Ctx.ds(c), A), Par2.refl(St.Ctx.ds(c), B), {==}, {==}})))})
 
 def min_step(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +T0: Bk.Term, +t0: U32, +xs: E.Args, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +XS: List<&2, Sp.Call>,
@@ -232,11 +190,12 @@ def after_min(
 ) -> J.Stepped<c, w, m, T0, E.After.min(r, t0, xs, b)>:
   match he g:
     case J.Here{p0, _, th, pxs, q} St.Ran{w2, +m2, +x, +X, e, +ok, +la, +px, _, +tx, +qx}:
+      -t1 = Sp.Calls(XS, Bk.Term.Min{A, B})
       %Equal.sym(S.St & U32, r, (St.st(m2), x), e) : J.Stepped<c, w, m, T0, E.After.min(_, t0, xs, b)>
       J.Stepped{w2, m2, ok, la, J.Jobs.min2{t0, xs, x, b, X, B, XS, {==}, Sl.is_later(c, w, m, w2, m2, la, t0, T0, p0), Sp.args_later(c, w, m, w2, m2, la, True{}, xs, XS, pxs),
         px, tx, Sl.is_later(c, w, m, w2, m2, la, b, B, pb), A.tight_r(Mg.Term.loose(A), Mg.Term.loose(B), th),
-        J.may_run(c, m2, T0, Sp.Calls(XS, Bk.Term.Min{A, B}), Sp.Calls(XS, Bk.Term.Min{X, B}), Sl.may_later(w, m, w2, m2, J.Runs(c, T0, Sp.Calls(XS, Bk.Term.Min{A, B})), la, q),
-          J.may_map(m2, J.Runs(c, A, X), J.Runs(c, Sp.Calls(XS, Bk.Term.Min{A, B}), Sp.Calls(XS, Bk.Term.Min{X, B})), qx, u => J.run_calls(St.Ctx.ds(c), XS, Bk.Term.Min{A, B}, Bk.Term.Min{X, B}, Rn.min_a(St.Ctx.ds(c), A, X, B, u))))}}
+        J.may_run(c, m2, T0, t1, Sp.Calls(XS, Bk.Term.Min{X, B}), Sl.may_later(w, m, w2, m2, J.Runs(c, T0, t1), la, q),
+          Ssubst_.may_one(m2, J.Runs(c, A, X), J.Runs(c, t1, Sp.Calls(XS, Bk.Term.Min{X, B})), u => J.run_calls(St.Ctx.ds(c), XS, Bk.Term.Min{A, B}, Bk.Term.Min{X, B}, Met.Run.of(St.Ctx.ds(c), Bk.Term.Min{A, B}, Bk.Term.Min{X, B}, Par.min_a(St.Ctx.ds(c), B, A, X, Met.Run.pars(St.Ctx.ds(c), A, X, u), A, {==}))), qx))}}
 
 # both are
 def after_min2(
@@ -245,12 +204,13 @@ def after_min2(
 ) -> J.Stepped<c, w, m, T0, E.After.min2(r, t0, xs, a)>:
   match g:
     case St.Ran{w2, +m2, +x, +X, e, +ok, +la, +px, _, +tx, +qx}:
+      -t1 = Sp.Calls(XS, Bk.Term.Min{A, B})
       %Equal.sym(S.St & U32, r, (St.st(m2), x), e) : J.Stepped<c, w, m, T0, E.After.min2(_, t0, xs, a)>
       +pa2 = Sl.is_later(c, w, m, w2, m2, la, a, A, pa)
       J.stepped_later(c, w, m, w2, m2, T0, E.After.min2((St.st(m2), x), t0, xs, a), la,
         min_step(c, w2, m2, ok, hc, T0, t0, xs, a, x, A, X, XS, Sl.is_later(c, w, m, w2, m2, la, t0, T0, p0), Sp.args_later(c, w, m, w2, m2, la, True{}, xs, XS, pxs), pa2, ta, px, tx,
-          J.may_run(c, m2, T0, Sp.Calls(XS, Bk.Term.Min{A, B}), Sp.Calls(XS, Bk.Term.Min{A, X}), Sl.may_later(w, m, w2, m2, J.Runs(c, T0, Sp.Calls(XS, Bk.Term.Min{A, B})), la, q),
-            J.may_map(m2, J.Runs(c, B, X), J.Runs(c, Sp.Calls(XS, Bk.Term.Min{A, B}), Sp.Calls(XS, Bk.Term.Min{A, X})), qx, u => J.run_calls(St.Ctx.ds(c), XS, Bk.Term.Min{A, B}, Bk.Term.Min{A, X}, Rn.min_b(St.Ctx.ds(c), A, B, X, u)))),
+          J.may_run(c, m2, T0, t1, Sp.Calls(XS, Bk.Term.Min{A, X}), Sl.may_later(w, m, w2, m2, J.Runs(c, T0, t1), la, q),
+            Ssubst_.may_one(m2, J.Runs(c, B, X), J.Runs(c, t1, Sp.Calls(XS, Bk.Term.Min{A, X})), u => J.run_calls(St.Ctx.ds(c), XS, Bk.Term.Min{A, B}, Bk.Term.Min{A, X}, Met.Run.of(St.Ctx.ds(c), Bk.Term.Min{A, B}, Bk.Term.Min{A, X}, Par.min_b(St.Ctx.ds(c), A, B, X, Met.Run.pars(St.Ctx.ds(c), B, X, u), B, {==}))), qx)),
           E.Min.way(a, x),
           min_way(c, w2, U32.is_eq(a, S.Q2()), U32.is_eq(x, S.Q2()), U32.is_eq(a, S.Q0()), U32.is_eq(x, S.Q0()), U32.is_eq(a, S.Q1()), U32.is_eq(x, S.Q1()), m2, ok, a, x, A, X, pa2, px,
-            quans(c, w2, low(St.Ctx.N(c), Es.ok_names(c, w2, m2, ok))), {==}, {==}, {==}, {==}, {==}, {==})))
+            {\{Low: e1 => e2 => e3 => h1 => h2 => h3 => Quans{(%e1 : St.Is(c, w2, S.Q0(), Bk.Term.Lab{_}); Sl.is_lab(c, w2, 1, h1, {==})), (%e2 : St.Is(c, w2, S.Q1(), Bk.Term.Lab{_}); Sl.is_lab(c, w2, 2, h2, {==})), (%e3 : St.Is(c, w2, S.Q2(), Bk.Term.Lab{_}); Sl.is_lab(c, w2, 3, h3, {==}))}; \{}} : @l2: Low<St.Ctx.N(c)> -> Quans<c, w2>}({\{St.NamesOk: k0 => more => eq => _ => _ => (%Equal.sym(Mg.Names, St.Ctx.N(c), Con{k0, K.append.of2(more)}, eq) : Low<_>; Low{{==}, {==}, {==}, {==}, {==}, {==}}); \{}} : @no2: St.NamesOk<St.Ctx.N(c)> -> Low<St.Ctx.N(c)>}(Sstore_.names_ok(c, w2, m2, ok))), {==}, {==}, {==}, {==}, {==}, {==})))

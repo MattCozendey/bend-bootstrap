@@ -35,6 +35,9 @@ import ../../../Theory/proofs/meta_par.bend as MP
 import ./check_value.bend as V
 import ./eval_rest.bend as Re
 import ./eval_lacks.bend as Ls
+import ../../../Shared/proofs/split.bend as By
+import ./eval_need.bend as Seval_n
+import ./subst_join.bend as Ssubst_
 
 # The type of a call
 # ==================
@@ -55,17 +58,6 @@ def same_run(-c: St.Ctx, +cs: FT.Cells(), +A: Bk.Term, -F: Bk.Term, -q: Bk.Quan,
     case Su.Both{Su.Both{J.Soft{_, x, _}, Su.Both{k, _}}, _}:
       Su.Both{V.low_inst(FT.Cells.len(cs), K0, X0, A, e, k, x), MF.Run.refl{e}}
 
-def ann_step(+c: St.Ctx, +K0: Bk.Term, +A: Bk.Term, +D: Bk.Term) -> MF.Run<St.Ctx.ds(c), Ev.Term.inst(K0, Bk.Term.Ann{A, D}), Ev.Term.inst(K0, A)>:
-  MF.Run.step{Ev.Term.inst(K0, A), MP.Step.of(St.Ctx.ds(c), Ev.Term.inst(K0, Bk.Term.Ann{A, D}), Ev.Term.inst(K0, A),
-    MP.par_inst(St.Ctx.ds(c), K0, K0, Bk.Term.Ann{A, D}, A, PR.refl(St.Ctx.ds(c), K0), Th.Par.unann{A, D, PR.refl(St.Ctx.ds(c), A), {==}})), MF.Run.refl{{==}}}
-
-def ann_run(+c: St.Ctx, +cs: FT.Cells(), +A: Bk.Term, -F: Bk.Term, -q: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +X0: Bk.Term, s: Ready(c, cs, A, F, q, D, K0), e: {X0 == Bk.Term.Ann{A, D} : Bk.Term}) ->
-  Su.Both<FT.Below(FT.Cells.len(cs), Ev.Term.inst(K0, X0)), MF.Run<St.Ctx.ds(c), Ev.Term.inst(K0, X0), Ev.Term.inst(K0, A)>>:
-  match s:
-    case Su.Both{Su.Both{J.Soft{_, x, y}, Su.Both{k, _}}, _}:
-      %Equal.sym(Bk.Term, X0, Bk.Term.Ann{A, D}, e) : Su.Both<FT.Below(FT.Cells.len(cs), Ev.Term.inst(K0, _)), MF.Run<St.Ctx.ds(c), Ev.Term.inst(K0, _), Ev.Term.inst(K0, A)>>
-      Su.Both{V.low_inst(FT.Cells.len(cs), K0, Bk.Term.Ann{A, D}, Bk.Term.Ann{A, D}, {==}, k, K.and.i(Mg.Term.below(A, FT.Cells.len(cs)), Mg.Term.below(D, FT.Cells.len(cs)), x, y)), ann_step(c, K0, A, D)}
-
 def arged_from(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, la: St.Later<w, m, w1, m1>, -r: S.St & U32, -l: Nat, -K0: Bk.Term, -A: Bk.Term, p: Arged<c, w1, m1, r, l, K0, A>
 ) -> Arged<c, w, m, r, l, K0, A>:
@@ -73,23 +65,20 @@ def arged_from(
     case Arged{w2, m2, x, X0, er, ok, l2, px, tx, so}:
       Arged{w2, m2, x, X0, er, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), px, tx, so}
 
-def ann_eq(-X1: Bk.Term, -A: Bk.Term, -D2: Bk.Term, -D: Bk.Term, -T2: Bk.Term, e: Su.Both<{X1 == A : Bk.Term}, {D2 == D : Bk.Term}>, e2: {T2 == Bk.Term.Ann{X1, D2} : Bk.Term}) -> {T2 == Bk.Term.Ann{A, D} : Bk.Term}:
-  match e:
-    case Su.Both{e0, e1}:
-      %e0 : {T2 == Bk.Term.Ann{_, D} : Bk.Term}
-      %e1 : {T2 == Bk.Term.Ann{X1, _} : Bk.Term}
-      e2
-
 def arg_made(
   +c: St.Ctx, -w: Mg.Rows, -m: St.M, +cs: FT.Cells(), +A: Bk.Term, -F: Bk.Term, -q: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +s: St.May<m, Ready(c, cs, A, F, q, D, K0)>,
   +X1: Bk.Term, +D2: Bk.Term, t1: Sl.Tight(X1), t2: Sl.Tight(D2), e: St.May<m, Su.Both<{X1 == A : Bk.Term}, {D2 == D : Bk.Term}>>, -r: S.St & U32, p: Sl.made(c, w, m, r, Bk.Term.Ann{X1, D2})
 ) -> Arged<c, w, m, r, FT.Cells.len(cs), K0, A>:
   match p:
     case St.Ran{w2, +m2, +x, +X0, er, ok, +la, px, _, md, e2}:
-      Arged{w2, m2, x, X0, er, ok, la, px, Cd.made_tight(X0, Bk.Term.Ann{X1, D2}, md, Re.tight_two(Mg.Term.loose(X1), Mg.Term.loose(D2), t1, t2)),
-        B.may_two(m2, Ready(c, cs, A, F, q, D, K0), {X0 == Bk.Term.Ann{A, D} : Bk.Term}, Su.Both<FT.Below(FT.Cells.len(cs), Ev.Term.inst(K0, X0)), MF.Run<St.Ctx.ds(c), Ev.Term.inst(K0, X0), Ev.Term.inst(K0, A)>>,
-          s => e => ann_run(c, cs, A, F, q, D, K0, X0, s, e), Sl.may_later(w, m, w2, m2, Ready(c, cs, A, F, q, D, K0), la, s),
-          B.may_two(m2, Su.Both<{X1 == A : Bk.Term}, {D2 == D : Bk.Term}>, {X0 == Bk.Term.Ann{X1, D2} : Bk.Term}, {X0 == Bk.Term.Ann{A, D} : Bk.Term}, a => b => ann_eq(X1, A, D2, D, X0, a, b),
+      -t6 = Ready(c, cs, A, F, q, D, K0)
+      -t5 = Ev.Term.inst(K0, X0)
+      +t4 = Ev.Term.inst(K0, A)
+      +t3: Bk.Term = Bk.Term.Ann{A, D}
+      Arged{w2, m2, x, X0, er, ok, la, px, Seval_n.made_tight(X0, Bk.Term.Ann{X1, D2}, md, Re.tight_two(Mg.Term.loose(X1), Mg.Term.loose(D2), t1, t2)),
+        B.may_two(m2, t6, {X0 == t3 : Bk.Term}, Su.Both<FT.Below(FT.Cells.len(cs), t5), MF.Run<St.Ctx.ds(c), t5, t4>>,
+          s => e => {\{Su.Both: \{Su.Both: \{J.Soft: _ => x2 => y => \{Su.Both: k => _ => _ => (%Equal.sym(Bk.Term, X0, t3, e) : Su.Both<FT.Below(FT.Cells.len(cs), Ev.Term.inst(K0, _)), MF.Run<St.Ctx.ds(c), Ev.Term.inst(K0, _), t4>>; Su.Both{V.low_inst(FT.Cells.len(cs), K0, t3, t3, {==}, k, K.and.i(Mg.Term.below(A, FT.Cells.len(cs)), Mg.Term.below(D, FT.Cells.len(cs)), x2, y)), MF.Run.step{t4, MP.Step.of(St.Ctx.ds(c), Ev.Term.inst(K0, t3), t4, MP.Step.par(St.Ctx.ds(c), Ev.Term.inst(K0, t3), t4, MP.step_inst(St.Ctx.ds(c), K0, K0, t3, A, MP.Step.of(St.Ctx.ds(c), K0, K0, PR.refl(St.Ctx.ds(c), K0)), MP.Step.of(St.Ctx.ds(c), t3, A, Th.Par.unann{A, D, PR.refl(St.Ctx.ds(c), A), {==}})))), MF.Run.refl{{==}}}}); \{}}; \{}}; \{}}; \{}} : @s2: t6 -> Su.Both<FT.Below(FT.Cells.len(cs), t5), MF.Run<St.Ctx.ds(c), t5, t4>>}(s), Sl.may_later(w, m, w2, m2, t6, la, s),
+          B.may_two(m2, Su.Both<{X1 == A : Bk.Term}, {D2 == D : Bk.Term}>, {X0 == Bk.Term.Ann{X1, D2} : Bk.Term}, {X0 == t3 : Bk.Term}, a => b => {\{Su.Both: e0 => e1 => (%e0 : {X0 == Bk.Term.Ann{_, D} : Bk.Term}; %e1 : {X0 == Bk.Term.Ann{X1, _} : Bk.Term}; b); \{}} : @e3: Su.Both<{X1 == A : Bk.Term}, {D2 == D : Bk.Term}> -> {X0 == t3 : Bk.Term}}(a),
             Sl.may_later(w, m, w2, m2, Su.Both<{X1 == A : Bk.Term}, {D2 == D : Bk.Term}>, la, e), e2))}
 
 def arg_ann(
@@ -103,7 +92,7 @@ def arg_ann(
         arg_made(c, w2, m2, cs, A, F, q, D, K0, Sl.may_later(w, m, w2, m2, Ready(c, cs, A, F, q, D, K0), la, s), X1, D2, t1, t2,
           B.may_two(m2, {X1 == A : Bk.Term}, {D2 == D : Bk.Term}, Su.Both<{X1 == A : Bk.Term}, {D2 == D : Bk.Term}>, a => b => Su.Both{a, b}, Sl.may_later(w, m, w2, m2, {X1 == A : Bk.Term}, la, e1), e2),
           S.Mk.two(St.st(m2), 5, 0, x, d, 0),
-          Sl.mk_two(c, w2, m2, ok, 5n, 0, x, d, X1, D2, {==}, {==}, Sl.is_later(c, w, m, w2, m2, la, x, X1, p1), p2, Cd.older(c, hc, x), Cd.older(c, hc, d), {==})))
+          Sl.mk_two(c, w2, m2, ok, 5n, 0, x, d, X1, D2, {==}, {==}, Sl.is_later(c, w, m, w2, m2, la, x, X1, p1), p2, Ssubst_.old(c, hc, x), Ssubst_.old(c, hc, d), {==})))
 
 def arg_if(
   b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cs: FT.Cells(), +A: Bk.Term, -F: Bk.Term, -q: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +s: St.May<m, Ready(c, cs, A, F, q, D, K0)>,
@@ -128,13 +117,6 @@ def arg_value(
       arged_from(c, w, m, w2, m2, la, Ch.Arg.if(S.Ref.takes(x), St.st(m2), x, d, e), FT.Cells.len(cs), K0, A,
         arg_if(S.Ref.takes(x), c, hc, w2, m2, ok, cs, A, F, q, D, K0, Sl.may_later(w, m, w2, m2, Ready(c, cs, A, F, q, D, K0), la, s), x, X1, p1, t1, e1, d, e, B.valued_later(c, w, m, w2, m2, la, d, e, D, pd)))
 
-# the call has its type
-def app_ty(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +A: Bk.Term, +F: Bk.Term, +q: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +R0: Bk.Term, s: Ready(c, cs, A, F, q, D, K0),
-  p: Su.Both<FT.Below(FT.Cells.len(cs), R0), MF.Run<St.Ctx.ds(c), R0, Ev.Term.inst(K0, A)>>) -> Le.Typ1(c, cs, Bk.Term.App{q, F, A}, R0):
-  match s p:
-    case Su.Both{Su.Both{_, Su.Both{_, pf}}, pa} Su.Both{b, r}:
-      Su.Both{b, R.back(c, so, cs, Bk.Term.App{q, F, A}, R0, Ev.Term.inst(K0, A), r, R.app(c, cs, q, F, A, D, K0, pf, pa))}
-
 def arg_type(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cs: FT.Cells(), +A: Bk.Term, +F: Bk.Term, +q: Bk.Quan, +D: Bk.Term, +K0: Bk.Term, +s: St.May<m, Ready(c, cs, A, F, q, D, K0)>,
   +named: Bool, +k: U32, +e: List<&2, U32>, pk: B.AtIs<c, w, named, k, e, K0>, -r: S.St & U32, p: Arged<c, w, m, r, FT.Cells.len(cs), K0, A>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
@@ -142,11 +124,14 @@ def arg_type(
 ) -> J.Res<c, w, m, Ch.Arg.type(r, k, e), Q>:
   match p:
     case Arged{w2, +m2, +x, +X0, er, ok, +la, px, tx, so}:
+      -t2 = Ready(c, cs, A, F, q, D, K0)
+      +t1 = Ev.Term.inst(K0, X0)
+      -t3 = Le.Typ1(c, cs, Bk.Term.App{q, F, A}, t1)
       %Equal.sym(S.St & U32, r, (St.st(m2), x), er) : J.Res<c, w, m, Ch.Arg.type(_, k, e), Q>
       J.Res{w2, m2, k, Con{x, e}, {==}, ok, la, J.nz_yes(k, Q(w2, m2, k, Con{x, e}), back(w2, m2, k, Con{x, e}, la,
-        J.Inferred{Ev.Term.inst(K0, X0), V.at_valued(c, w2, named, k, e, K0, Sg.at_later(c, w, m, w2, m2, la, named, k, e, K0, pk), x, X0, px, tx),
-          B.may_two(m2, Ready(c, cs, A, F, q, D, K0), Su.Both<FT.Below(FT.Cells.len(cs), Ev.Term.inst(K0, X0)), MF.Run<St.Ctx.ds(c), Ev.Term.inst(K0, X0), Ev.Term.inst(K0, A)>>, Le.Typ1(c, cs, Bk.Term.App{q, F, A}, Ev.Term.inst(K0, X0)),
-            s => p => app_ty(c, P.solid(c, ba), cs, A, F, q, D, K0, Ev.Term.inst(K0, X0), s, p), Sl.may_later(w, m, w2, m2, Ready(c, cs, A, F, q, D, K0), la, s), so)}))}
+        J.Inferred{t1, V.at_valued(c, w2, named, k, e, K0, Sg.at_later(c, w, m, w2, m2, la, named, k, e, K0, pk), x, X0, px, tx),
+          B.may_two(m2, t2, Su.Both<FT.Below(FT.Cells.len(cs), t1), MF.Run<St.Ctx.ds(c), t1, Ev.Term.inst(K0, A)>>, t3,
+            s => p => {\{Su.Both: \{Su.Both: _ => \{Su.Both: _ => pf => pa => \{Su.Both: b => r2 => Su.Both{b, R.back(c, P.solid(c, ba), cs, Bk.Term.App{q, F, A}, t1, Ev.Term.inst(K0, A), r2, R.app(c, cs, q, F, A, D, K0, pf, pa))}; \{}}; \{}}; \{}}; \{}} : @s2: t2 -> @p2: Su.Both<FT.Below(FT.Cells.len(cs), t1), MF.Run<St.Ctx.ds(c), t1, Ev.Term.inst(K0, A)>> -> t3}(s, p), Sl.may_later(w, m, w2, m2, t2, la, s), so)}))}
 
 def res_no(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data) -> J.Res<c, w, m, Ch.Got{St.st(m), 0, Nil{}}, Q>:
   J.Res{w, m, 0, Nil{}, {==}, ok, Sl.later_refl(w, m), J.NZ.no{{==}}}
@@ -156,15 +141,6 @@ type ArgIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -cx: Ch.Cx, -x: U32, -named: Bool,
   ArgIs{
     px: B.CxIs(c, w, cx, cs, xs), pa: St.Is(c, w, x, X0), cv: Su.Covers(X0, xs), pd: B.Valued<c, w, d, e, D>, pk: B.AtIs<c, w, named, k, e, K0>,
     so: St.May<m, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0)>, back: J.FinT(c, w, m, cs, Bk.Term.App{q, F, J.At(X0, xs)}, Q)}
-
-def arg_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, +cx: Ch.Cx, +x: U32, +named: Bool, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
-) -> ArgIs<c, w2, m2, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>:
-  match u:
-    case ArgIs{px, pa, cv, pd, pk, so, back}:
-      ArgIs{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), Sl.is_later(c, w, m, w2, m2, la, x, X0, pa), cv, B.valued_later(c, w, m, w2, m2, la, d, e, D, pd), Sg.at_later(c, w, m, w2, m2, la, named, k, e, K0, pk),
-        Sl.may_later(w, m, w2, m2, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0), la, so), J.fint_later(c, w, m, w2, m2, la, cs, Bk.Term.App{q, F, J.At(X0, xs)}, Q, back)}
 
 def arg_yes(
   named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
@@ -177,18 +153,7 @@ def arg_yes(
     case False{} ArgIs{_, _, _, _, +pk, _, back}:
       arg_type(c, ba, w, m, cs, J.At(X0, xs), F, q, D, K0, s, named, k, e, pk, (St.st(m), S.RFL()),
         Arged{w, m, S.RFL(), Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), {==},
-          B.may_map(m, Ready(c, cs, J.At(X0, xs), F, q, D, K0), Su.Both<FT.Below(FT.Cells.len(cs), Ev.Term.inst(K0, Bk.Term.Rfl{})), MF.Run<St.Ctx.ds(c), Ev.Term.inst(K0, Bk.Term.Rfl{}), Ev.Term.inst(K0, J.At(X0, xs))>>,
-            s => same_run(c, cs, J.At(X0, xs), F, q, D, K0, Bk.Term.Rfl{}, s, V.at_any(c, w, k, e, K0, pk, Bk.Term.Rfl{}, J.At(X0, xs))), s)}, Q, back)
-
-def arg_some(
-  b0: Bool, +named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  s: St.May<m, Ready(c, cs, J.At(X0, xs), F, q, D, K0)>, u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
-) -> J.Res<c, w, m, Ch.Arg.go(Bool.pick(Nat, b0, 0n, Bool.pick(Nat, named, 1n, 2n)), St.st(m), cx, x, d, k, e), Q>:
-  match b0:
-    case True{}:
-      res_no(c, w, m, ok, Q)
-    case False{}:
-      arg_yes(named, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, s, u)
+          Ssubst_.may_one(m, Ready(c, cs, J.At(X0, xs), F, q, D, K0), Su.Both<FT.Below(FT.Cells.len(cs), Ev.Term.inst(K0, Bk.Term.Rfl{})), MF.Run<St.Ctx.ds(c), Ev.Term.inst(K0, Bk.Term.Rfl{}), Ev.Term.inst(K0, J.At(X0, xs))>>, s => same_run(c, cs, J.At(X0, xs), F, q, D, K0, Bk.Term.Rfl{}, s, V.at_any(c, w, k, e, K0, pk, Bk.Term.Rfl{}, J.At(X0, xs))), s)}, Q, back)
 
 def Fine(-P: Data) -> Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data:
   w => m => t => e => St.May<m, P>
@@ -202,29 +167,7 @@ def arg_got(
       %Equal.sym(U32, t, 0, h) : J.Res<c, w, m, Ch.Arg.go(Bool.pick(Nat, U32.is_zero(_), 0n, Bool.pick(Nat, named, 1n, 2n)), St.st(m), cx, x, d, k, e), Q>
       res_no(c, w, m, ok, Q)
     case J.NZ.yes{h} ArgIs{_, _, _, _, _, +so, _}:
-      arg_some(U32.is_zero(t), named, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q,
-        B.may_two(m, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0), J.Holds(c, cs, J.At(X0, xs), D), Ready(c, cs, J.At(X0, xs), F, q, D, K0), a => b => Su.Both{a, b}, so, h), u)
-
-# the value is needed only when the index 0 may be in the type k
-def at_lacks(b: Bool, -L: Bool, h: Ls.Imp(b, L)) -> {Bool.or(Bool.not(b), L) == True{} : Bool}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-def arg_of(
-  +t: U32, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  p: J.NZ<t, St.May<m, J.Holds(c, cs, J.At(X0, xs), D)>>, px: B.CxIs(c, w, cx, cs, xs), pa: St.Is(c, w, x, X0), cv: Su.Covers(X0, xs), pd: B.Valued<c, w, d, e, D>,
-  so: St.May<m, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0)>, back: J.FinT(c, w, m, cs, Bk.Term.App{q, F, J.At(X0, xs)}, Q),
-  +P: Bk.Term, es: List<&2, Bk.Term>, pp: St.Is(c, w, k, P), pe: Su.Env(c, w, e, es), cp: B.Covers1(P, es), eK: {K0 == Ev.Term.subst(P, es, 1n) : Bk.Term},
-  o: Ls.Of<m, P, E.Lacks.of(St.st(m), k)>
-) -> J.Res<c, w, m, Ch.Arg.lacks(E.Lacks.of(St.st(m), k), t, cx, x, d, k, e), Q>:
-  match o:
-    case Ls.Of{+b, eo, h}:
-      %Equal.sym(S.St & Bool, E.Lacks.of(St.st(m), k), (St.st(m), b), eo) : J.Res<c, w, m, Ch.Arg.lacks(_, t, cx, x, d, k, e), Q>
-      arg_got(t, Bool.not(b), c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p,
-        ArgIs{px, pa, cv, pd, B.AtIs{P, es, pp, pe, cp, at_lacks(b, Mg.Term.lacks(P, 0n), h), eK}, so, back})
+      By.bool(U32.is_zero(t), b0 => J.Res<c, w, m, Ch.Arg.go(Bool.pick(Nat, b0, 0n, Bool.pick(Nat, named, 1n, 2n)), St.st(m), cx, x, d, k, e), Q>, res_no(c, w, m, ok, Q), arg_yes(named, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, B.may_two(m, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0), J.Holds(c, cs, J.At(X0, xs), D), Ready(c, cs, J.At(X0, xs), F, q, D, K0), a => b => Su.Both{a, b}, so, h), u))
 
 def arg_at(
   +t: U32, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
@@ -232,24 +175,15 @@ def arg_at(
 ) -> J.Res<c, w, m, Ch.Arg.lacks(E.Lacks.of(St.st(m), k), t, cx, x, d, k, e), Q>:
   match u:
     case ArgIs{px, pa, cv, pd, B.AtIs{+P, es, +pp, pe, cp, _, eK}, so, back}:
-      arg_of(t, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, px, pa, cv, pd, so, back, P, es, pp, pe, cp, eK, Ls.of_is(c, w, m, ok, k, P, pp))
-
-def arg_named(
-  +t: U32, named: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  p: J.NZ<t, St.May<m, J.Holds(c, cs, J.At(X0, xs), D)>>, u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
-) -> J.Res<c, w, m, Ch.Arg.named(named, St.st(m), t, cx, x, d, k, e), Q>:
-  match named:
-    case True{}:
-      arg_at(t, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, u)
-    case False{}:
-      arg_got(t, named, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, u)
+      -t1 = E.Lacks.of(St.st(m), k)
+      {\{Ls.Of: +b => eo => h => (%Equal.sym(S.St & Bool, t1, (St.st(m), b), eo) : J.Res<c, w, m, Ch.Arg.lacks(_, t, cx, x, d, k, e), Q>; arg_got(t, Bool.not(b), c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, ArgIs{px, pa, cv, pd, B.AtIs{P, es, pp, pe, cp, By.bool(b, b2 => @h2: Ls.Imp(b2, Mg.Term.lacks(P, 0n)) -> K.Yes(Bool.or(Bool.not(b2), Mg.Term.lacks(P, 0n))), h2 => h2, h2 => {==})(h), eK}, so, back})); \{}} : @o2: Ls.Of<m, P, t1> -> J.Res<c, w, m, Ch.Arg.lacks(t1, t, cx, x, d, k, e), Q>}((+n: Nat = U32.to_nat(U32.shr(U32.or(k, 4294967295))); Ls.of_gone(m, P, E.Lacks.go(n, E.Lacks.look(St.st(m), k, 0n, True{}), 0n), Ls.go_is(n, c, w, m, ok, k, P, pp, 0n, True{}))))
 
 def arg_next(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +x: U32, +named: Bool, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
-  -g: Ch.Got, p: J.Res<c, w, m, g, Fine(J.Holds(c, cs, J.At(X0, xs), D))>, u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
+  -g: Ch.Got, +p: J.Res<c, w, m, g, Fine(J.Holds(c, cs, J.At(X0, xs), D))>, u: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>
 ) -> J.Res<c, w, m, Ch.Arg.next(g, cx, x, named, d, k, e), Q>:
   match p:
-    case J.Res{w2, +m2, +t, +e2, eg, +ok, +la, p}:
+    case J.Res{+w2, +m2, +t, +e2, eg, +ok, +la, p}:
       %Equal.sym(Ch.Got, g, Ch.Got{St.st(m2), t, e2}, eg) : J.Res<c, w, m, Ch.Arg.next(_, cx, x, named, d, k, e), Q>
       J.res_from(c, w, m, w2, m2, la, Ch.Arg.named(named, St.st(m2), t, cx, x, d, k, e), Q,
-        arg_named(t, named, c, hc, ba, w2, m2, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, arg_later(c, w, m, w2, m2, la, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q, u)))
+        By.bool(named, named2 => @u2: ArgIs<c, w2, m2, cx, x, named2, d, k, e, cs, xs, q, F, X0, D, K0, Q> -> J.Res<c, w2, m2, Ch.Arg.named(named2, St.st(m2), t, cx, x, d, k, e), Q>, u2 => arg_at(t, c, hc, ba, w2, m2, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, u2), u2 => arg_got(t, False{}, c, hc, ba, w2, m2, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, u2))({\{ArgIs: px => pa => cv => pd => pk => so => back => ArgIs{B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), Sl.is_later(c, w, m, w2, m2, la, x, X0, pa), cv, B.valued_later(c, w, m, w2, m2, la, d, e, D, pd), Sg.at_later(c, w, m, w2, m2, la, named, k, e, K0, pk), Sl.may_later(w, m, w2, m2, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0), la, so), J.fint_later(c, w, m, w2, m2, la, cs, Bk.Term.App{q, F, J.At(X0, xs)}, Q, back)}; \{}} : @u3: ArgIs<c, w, m, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q> -> ArgIs<c, w2, m2, cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, Q>}(u)))

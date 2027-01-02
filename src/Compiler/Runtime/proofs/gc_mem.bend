@@ -7,6 +7,7 @@ import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ../../../Shared/proofs/lin.bend as L
+import ../../../Shared/proofs/numop.bend as Q
 
 # Order
 # -----
@@ -17,23 +18,12 @@ def lt.of(+a: Nat, +b: Nat, h: Sp.Le(1n+a, b)) -> Sp.Lt(a, b):
 def lt.to(+a: Nat, +b: Nat, h: Sp.Lt(a, b)) -> Sp.Le(1n+a, b):
   K.lt.le(a, b, h)
 
-def eq.flip(a: Nat, b: Nat) -> {Nat.is_eq(a, b) == Nat.is_eq(b, a) : Bool}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+_:
-      {==}
-    case 1n+_ 0n:
-      {==}
-    case 1n+p 1n+q:
-      eq.flip(p, q)
-
 # a < b: they are not the same, in both orders
-def ne.lt(+a: Nat, +b: Nat, h: Sp.Le(1n+a, b)) -> {Nat.is_eq(a, b) == False{} : Bool}:
+def ne.lt(+a: Nat, +b: Nat, h: Sp.Le(1n+a, b)) -> K.No(Nat.is_eq(a, b)):
   K.lt.ne(a, b, lt.of(a, b, h))
 
-def ne.gt(+a: Nat, +b: Nat, h: Sp.Le(1n+b, a)) -> {Nat.is_eq(a, b) == False{} : Bool}:
-  %Equal.sym(Bool, Nat.is_eq(a, b), Nat.is_eq(b, a), eq.flip(a, b)) : {_ == False{} : Bool}
+def ne.gt(+a: Nat, +b: Nat, h: Sp.Le(1n+b, a)) -> K.No(Nat.is_eq(a, b)):
+  %Equal.sym(Bool, Nat.is_eq(a, b), Nat.is_eq(b, a), Q.neq.sym(a, b)) : K.No(_)
   ne.lt(b, a, h)
 
 # a <= b or b < a
@@ -51,31 +41,25 @@ def le.or(a: Nat, b: Nat) -> Sp.Alt(Sp.Le(a, b), Sp.Le(1n+b, a)):
 
 def get.same(m: List<&2, Nt.Wd>, a: Nat, +w: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(m, a, w), a) == w : Nt.Wd}:
   match m a:
-    case Nil{} 0n:
+    case _ 0n:
       {==}
     case Nil{} 1n+p:
       get.same(m, p, w)
-    case Con{_, _} 0n:
-      {==}
     case Con{_, rest} 1n+p:
       get.same(rest, p, w)
 
-def get.other(m: List<&2, Nt.Wd>, a: Nat, b: Nat, +w: Nt.Wd, h: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nt.Mem.get(Nt.Wds.set(m, a, w), b) == Nt.Mem.get(m, b) : Nt.Wd}:
+def get.other(m: List<&2, Nt.Wd>, a: Nat, b: Nat, +w: Nt.Wd, h: K.No(Nat.is_eq(a, b))) -> {Nt.Mem.get(Nt.Wds.set(m, a, w), b) == Nt.Mem.get(m, b) : Nt.Wd}:
   match m a b:
     case Nil{} 0n 0n:
       K.ft({w == Nt.Wd.raw{m} : Nt.Wd}, h)
-    case Nil{} 0n 1n+_:
+    case _ 0n 1n+_:
       {==}
-    case Nil{} 1n+_ 0n:
+    case _ 1n+_ 0n:
       {==}
     case Nil{} 1n+p 1n+q:
       get.other(m, p, q, w, h)
     case Con{+x, _} 0n 0n:
       K.ft({w == x : Nt.Wd}, h)
-    case Con{_, _} 0n 1n+_:
-      {==}
-    case Con{_, _} 1n+_ 0n:
-      {==}
     case Con{_, rest} 1n+p 1n+q:
       get.other(rest, p, q, w, h)
 
@@ -117,8 +101,8 @@ def put.low(vs: List<&2, Nt.Wd>, +k: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat,
     case Nil{}:
       {==}
     case Con{+v, +rest}:
-      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, Nt.Mem.put(rest, Nt.Wds.set(m, a, v), 1n+a), b), Hp.Mem.words(k, Nt.Wds.set(m, a, v), b), Hp.Mem.words(k, m, b),
-        put.low(rest, k, Nt.Wds.set(m, a, v), 1n+a, b, K.le.succ(Nat.add(k, b), a, h)), words.low(k, m, a, v, b, h))
+      %words.low(k, m, a, v, b, h) : {Hp.Mem.words(k, Nt.Mem.put(rest, Nt.Wds.set(m, a, v), 1n+a), b) == _ : List<&2, Nt.Wd>}
+      put.low(rest, k, Nt.Wds.set(m, a, v), 1n+a, b, K.le.succ(Nat.add(k, b), a, h))
 
 def put.high(vs: List<&2, Nt.Wd>, +k: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat, +h: Sp.Le(Nat.add(len(vs), a), b)) ->
   {Hp.Mem.words(k, Nt.Mem.put(vs, m, a), b) == Hp.Mem.words(k, m, b) : List<&2, Nt.Wd>}:
@@ -127,13 +111,13 @@ def put.high(vs: List<&2, Nt.Wd>, +k: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat
       {==}
     case Con{+v, +rest}:
       +n = len(rest)
-      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, Nt.Mem.put(rest, Nt.Wds.set(m, a, v), 1n+a), b), Hp.Mem.words(k, Nt.Wds.set(m, a, v), b), Hp.Mem.words(k, m, b),
-        put.high(rest, k, Nt.Wds.set(m, a, v), 1n+a, b, L.le([n, a, b], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, (h, {==}))),
-        words.high(k, m, a, v, b, L.le([n, a, b], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (h, {==}))))
+      %words.high(k, m, a, v, b, L.le([n, a, b], [L.F{L.p.P2(), L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (h, {==}))) : {Hp.Mem.words(k, Nt.Mem.put(rest, Nt.Wds.set(m, a, v), 1n+a), b) == _ : List<&2, Nt.Wd>}
+      put.high(rest, k, Nt.Wds.set(m, a, v), 1n+a, b, L.le([n, a, b], [L.F{L.p.P2(), L.V{2n}}], L.p.P(), L.V{2n}, (h, {==})))
 
 # one word of them
 def get.low(+vs: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat, +h: Sp.Le(1n+b, a)) -> {Nt.Mem.get(Nt.Mem.put(vs, m, a), b) == Nt.Mem.get(m, b) : Nt.Wd}:
-  Equal.cong(List<&2, Nt.Wd>, Nt.Wd, ws => Nt.Mem.get(ws, 0n), Hp.Mem.words(1n, Nt.Mem.put(vs, m, a), b), Hp.Mem.words(1n, m, b), put.low(vs, 1n, m, a, b, h))
+  %put.low(vs, 1n, m, a, b, h) : {Nt.Mem.get(Hp.Mem.words(1n, Nt.Mem.put(vs, m, a), b), 0n) == Nt.Mem.get(_, 0n) : Nt.Wd}
+  {==}
 
 # the words that were written
 def Hp.put.words(vs, m, a):
@@ -142,6 +126,5 @@ def Hp.put.words(vs, m, a):
       {==}
     case Con{+v, +rest}:
       words.eq(Nt.Mem.get(Nt.Mem.put(rest, Nt.Wds.set(m, a, v), 1n+a), a), v, Hp.Mem.words(len(rest), Nt.Mem.put(rest, Nt.Wds.set(m, a, v), 1n+a), 1n+a), rest,
-        Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(rest, Nt.Wds.set(m, a, v), 1n+a), a), Nt.Mem.get(Nt.Wds.set(m, a, v), a), v,
-          get.low(rest, Nt.Wds.set(m, a, v), 1n+a, a, K.le.refl(a)), get.same(m, a, v)),
+        (%get.same(m, a, v) : {Nt.Mem.get(Nt.Mem.put(rest, Nt.Wds.set(m, a, v), 1n+a), a) == _ : Nt.Wd}; get.low(rest, Nt.Wds.set(m, a, v), 1n+a, a, K.le.refl(a))),
         Hp.put.words(rest, Nt.Wds.set(m, a, v), 1n+a))

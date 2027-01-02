@@ -11,6 +11,7 @@ import ../small.bend as Sb
 import ./heads_typed.bend as Hd
 import ./small.bend as Sm
 import ./shelf_tree.bend as Tr
+import ../../../Shared/proofs/split.bend as By
 
 # The small book for many defs
 # ============================
@@ -25,27 +26,18 @@ def Law.Made() -> Type:
     {Sb.Small.at(Sb.Defs.made(D.Defs.keep(ds, ks), real), k) == Some{j} : Maybe<&2, Nat>} ->
     Sigma<&2, &1, Nat, i => Sigma<&2, &1, {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, _ => L.Good<ds, i>>>
 
-# The defs that are made
-# ----------------------
-
-def made_one(b: Bool, -plain: Bool, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, -o: Bool, -r: List<&2, Bk.Def>, -r2: List<&2, Bk.Def>, ih: Hd.Heads(r, r2)) -> Hd.Heads(Con{Sl.Def.headed(b, plain, k, T, v, o), r}, Con{Bk.Def{k, T, v, o}, r2}):
-  match b:
-    case True{}:
-      ({==}, {==}, Hd.BodyOf.head{{==}}, ih)
-    case False{}:
-      ({==}, {==}, Hd.BodyOf.same{{==}}, ih)
-
 def made_heads(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>, +plain: Bool) -> Hd.Heads(Sb.Defs.small(ds, real, plain), ds):
   match ds:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      made_one(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, o, Sb.Defs.small(rest, real, plain), rest, made_heads(rest, real, plain))
+      By.bool(Bool.not(Y.Marks.has(k, real)), b => Hd.Heads(Con{Sl.Def.headed(b, plain, k, T, v, o), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{k, T, v, o}, rest}), ({==}, {==}, Hd.BodyOf.head{{==}}, made_heads(rest, real, plain)), ({==}, {==}, Hd.BodyOf.same{{==}}, made_heads(rest, real, plain)))
 
 def law_made() -> Law.Made():
-  +ds => +ks => +real => +k => +j => f => at =>
+  +ds => +ks => +real => k => j => f => at =>
     Sm.kept_go(Sb.Defs.made(D.Defs.keep(ds, ks), real), j, ds, ks, k, f, made_heads(D.Defs.keep(ds, ks), real, Sb.Defs.is_open(D.Defs.keep(ds, ks), real)), at)
 
 # FACT: the small book from the shelf of ds is made of the defs of ds
 def book_is(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +real: Nm.Trie<Bool>) -> {Sb.Small.book(ks, real, Sh.Shelf.of(ds)) == Sb.Defs.made(D.Defs.keep(ds, ks), real) : List<&2, Bk.Def>}:
-  Equal.cong(List<&2, Bk.Def>, List<&2, Bk.Def>, d => Sb.Defs.made(d, real), Sb.Shelf.names(Sh.Shelf.of(ds), ks), D.Defs.keep(ds, ks), Tr.taken(ds, ks))
+  %{(+t = Sh.Tree.of(ds); +at = Sh.At.of(t, Nil{}, Nm.Trie.empty{}); (%Tr.tree_of(ds) : {Sh.Tree.take(t, Sh.Ways.of(ks, at), Tr.Marks(ks), Nil{}) == D.Defs.keep(_, ks) : Tr.Defs()}; Tr.tree_take(t, Sh.Ways.of(ks, at), ks, Nil{}, Tr.fit(t, Nil{}, ks, at, Tr.of_inv(t, Nil{}, Nm.Trie.empty{}))))) : {Sb.Shelf.names(Sh.Shelf.of(ds), ks) == D.Defs.keep(ds, ks) : Tr.Defs()}} : {Sb.Defs.made(Sb.Shelf.names(Sh.Shelf.of(ds), ks), real) == Sb.Defs.made(_, real) : List<&2, Bk.Def>}
+  {==}

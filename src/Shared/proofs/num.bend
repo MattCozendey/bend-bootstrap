@@ -8,9 +8,14 @@ import Base
 import ../shared.bend as Sd
 import ./kit.bend as K
 import ./word.bend as W
+import ./split.bend as By
 
 def from(+w: Nat, n: Nat) -> Word(w):
   Sd.Word.from_nat(w, n)
+
+def cat.from(s: Nat) -> Word(Nat.add(23n, ( 9n))):
+  W.cat(23n, 9n, from(23n, s), Word.zero(9n))
+
 
 def to(w: Nat, x: Word(w)) -> Nat:
   Word.to_nat(w, x)
@@ -19,11 +24,27 @@ def to(w: Nat, x: Word(w)) -> Nat:
 def fits(+w: Nat, +n: Nat) -> Bool:
   Nat.is_eq(Word.to_nat(w, Sd.Word.from_nat(w, n)), n)
 
-def fits.eq(+w: Nat, +n: Nat, h: {fits(w, n) == True{} : Bool}) -> {to(w, from(w, n)) == n : Nat}:
+def fits.of2(bs: List<&2, Word(8n)>) -> Bool:
+  fits(32n, List.length(&2, Word(8n), bs))
+
+
+def Yes.fits3(-k: Nat, -i: Nat) -> Data:
+  K.Yes(fits(31n, Nat.add(k, i)))
+
+
+def Yes.fits2(-f1: U32) -> Data:
+  K.Yes(fits(7n, U32.to_nat(f1)))
+
+
+def Yes.fits(-k1: U32) -> Data:
+  K.Yes(fits(25n, U32.to_nat(k1)))
+
+
+def fits.eq(+w: Nat, +n: Nat, h: K.Yes(fits(w, n))) -> {to(w, from(w, n)) == n : Nat}:
   K.eq.nat(to(w, from(w, n)), n, h)
 
-def eq.fits(+w: Nat, +n: Nat, h: {to(w, from(w, n)) == n : Nat}) -> {fits(w, n) == True{} : Bool}:
-  %Equal.sym(Nat, to(w, from(w, n)), n, h) : {Nat.is_eq(_, n) == True{} : Bool}
+def eq.fits(-w: Nat, +n: Nat, h: {to(w, from(w, n)) == n : Nat}) -> K.Yes(fits(w, n)):
+  %Equal.sym(Nat, to(w, from(w, n)), n, h) : K.Yes(Nat.is_eq(_, n))
   K.eq.refl(n)
 
 def u32.from(n: Nat) -> {U32.from_nat(n) == U32{from(32n, n)} : U32}:
@@ -31,7 +52,8 @@ def u32.from(n: Nat) -> {U32.from_nat(n) == U32{from(32n, n)} : U32}:
     case 0n:
       {==}
     case 1n++p:
-      Equal.cong(U32, U32, u => U32.inc(u), U32.from_nat(p), U32{from(32n, p)}, u32.from(p))
+      %u32.from(p) : {U32.inc(U32.from_nat(p)) == U32.inc(_) : U32}
+      {==}
 
 # One more
 # --------
@@ -53,13 +75,6 @@ def bump(b: Bool, n: Nat) -> Nat:
     case False{}:
       1n+n
 
-def bump.double(b: Bool, -n: Nat) -> {Nat.double(bump(b, n)) == bump(b, 1n+Nat.double(n)) : Nat}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def inc.nat(w: Nat, x: Word(w)) -> {to(w, Word.inc(w, x)) == bump(full(w, x), to(w, x)) : Nat}:
   match w x:
     case 0n WNil{}:
@@ -67,26 +82,18 @@ def inc.nat(w: Nat, x: Word(w)) -> {to(w, Word.inc(w, x)) == bump(full(w, x), to
     case 1n+_ WCon{False{}, _}:
       {==}
     case 1n++p WCon{True{}, +t}:
-      Equal.trans(Nat, Nat.double(to(p, Word.inc(p, t))), Nat.double(bump(full(p, t), to(p, t))), bump(full(p, t), 1n+Nat.double(to(p, t))),
-        Equal.cong(Nat, Nat, n => Nat.double(n), to(p, Word.inc(p, t)), bump(full(p, t), to(p, t)), inc.nat(p, t)), bump.double(full(p, t), to(p, t)))
-
-def bump.pred(b: Bool, +n: Nat, +m: Nat, h: {bump(b, n) == 1n+m : Nat}) -> K.P2({b == False{} : Bool}, {n == m : Nat}):
-  match b:
-    case True{}:
-      K.zero.succ(K.P2({b == False{} : Bool}, {n == m : Nat}), m, h)
-    case False{}:
-      ({==}, K.succ.inj(n, m, h))
+      %By.bool(full(p, t), b => {Nat.double(bump(b, to(p, t))) == bump(b, 1n+Nat.double(to(p, t))) : Nat}, {==}, {==}) : {Nat.double(to(p, Word.inc(p, t))) == _ : Nat}
+      %inc.nat(p, t) : {Nat.double(to(p, Word.inc(p, t))) == Nat.double(_) : Nat}
+      {==}
 
 # one less fits, and is no word of ones
-def fits.prev(+w: Nat, +n: Nat, h: {fits(w, 1n+n) == True{} : Bool}) -> K.P2({full(w, from(w, n)) == False{} : Bool}, {to(w, from(w, n)) == n : Nat}):
-  bump.pred(full(w, from(w, n)), to(w, from(w, n)), n,
-    Equal.trans(Nat, bump(full(w, from(w, n)), to(w, from(w, n))), to(w, Word.inc(w, from(w, n))), 1n+n,
-      Equal.sym(Nat, to(w, Word.inc(w, from(w, n))), bump(full(w, from(w, n)), to(w, from(w, n))), inc.nat(w, from(w, n))), fits.eq(w, 1n+n, h)))
+def fits.prev(+w: Nat, +n: Nat, h: K.Yes(fits(w, 1n+n))) -> K.P2(K.No(full(w, from(w, n))), {to(w, from(w, n)) == n : Nat}):
+  By.bool(full(w, from(w, n)), b => @h2: {bump(b, to(w, from(w, n))) == 1n+n : Nat} -> K.P2(K.No(b), {to(w, from(w, n)) == n : Nat}), h2 => K.zero.succ(K.P2(K.No(True{}), {to(w, from(w, n)) == n : Nat}), n, h2), h2 => ({==}, K.succ.inj(to(w, from(w, n)), n, h2)))(Equal.trans(Nat, bump(full(w, from(w, n)), to(w, from(w, n))), to(w, Word.inc(w, from(w, n))), 1n+n, Equal.sym(Nat, to(w, Word.inc(w, from(w, n))), bump(full(w, from(w, n)), to(w, from(w, n))), inc.nat(w, from(w, n))), fits.eq(w, 1n+n, h)))
 
-def fits.pred(+w: Nat, +n: Nat, h: {fits(w, 1n+n) == True{} : Bool}) -> {fits(w, n) == True{} : Bool}:
-  eq.fits(w, n, K.p2.snd({full(w, from(w, n)) == False{} : Bool}, {to(w, from(w, n)) == n : Nat}, fits.prev(w, n, h)))
+def fits.pred(+w: Nat, +n: Nat, h: K.Yes(fits(w, 1n+n))) -> K.Yes(fits(w, n)):
+  eq.fits(w, n, K.p2.snd(K.No(full(w, from(w, n))), {to(w, from(w, n)) == n : Nat}, fits.prev(w, n, h)))
 
-def fits.part(d: Nat, +w: Nat, +n: Nat, h: {fits(w, Nat.add(d, n)) == True{} : Bool}) -> {fits(w, n) == True{} : Bool}:
+def fits.part(d: Nat, +w: Nat, +n: Nat, h: K.Yes(fits(w, Nat.add(d, n)))) -> K.Yes(fits(w, n)):
   match d:
     case 0n:
       h
@@ -94,18 +101,18 @@ def fits.part(d: Nat, +w: Nat, +n: Nat, h: {fits(w, Nat.add(d, n)) == True{} : B
       fits.part(e, w, n, fits.pred(w, Nat.add(e, n), h))
 
 # a smaller number fits too
-def fits.le(+w: Nat, +a: Nat, +b: Nat, +e: {Nat.is_le(a, b) == True{} : Bool}, h: {fits(w, b) == True{} : Bool}) -> {fits(w, a) == True{} : Bool}:
+def fits.le(+w: Nat, +a: Nat, +b: Nat, +e: K.Yes(Nat.is_le(a, b)), h: K.Yes(fits(w, b))) -> K.Yes(fits(w, a)):
   fits.part(Nat.sub(b, a), w, a,
-    (%K.add.comm(a, Nat.sub(b, a)) : {fits(w, _) == True{} : Bool};
-     %Equal.sym(Nat, Nat.add(a, Nat.sub(b, a)), b, K.le.sub(a, b, e)) : {fits(w, _) == True{} : Bool}; h : {fits(w, Nat.add(Nat.sub(b, a), a)) == True{} : Bool}))
+    (%K.add.comm(a, Nat.sub(b, a)) : K.Yes(fits(w, _));
+     %Equal.sym(Nat, Nat.add(a, Nat.sub(b, a)), b, K.le.sub(a, b, e)) : K.Yes(fits(w, _)); h : K.Yes(fits(w, Nat.add(Nat.sub(b, a), a)))))
 
-def fits.add(+w: Nat, +a: Nat, +b: Nat, h: {fits(w, Nat.add(a, b)) == True{} : Bool}) -> {fits(w, a) == True{} : Bool}:
+def fits.add(+w: Nat, +a: Nat, +b: Nat, h: K.Yes(fits(w, Nat.add(a, b)))) -> K.Yes(fits(w, a)):
   fits.le(w, a, Nat.add(a, b), K.le.add(a, b), h)
 
 # More bits
 # ---------
 
-def pad.inc(w: Nat, +k: Nat, x: Word(w), h: {full(w, x) == False{} : Bool}) -> {Sd.Word.pad(w, k, Word.inc(w, x)) == Word.inc(Nat.add(w, k), Sd.Word.pad(w, k, x)) : Word(Nat.add(w, k))}:
+def pad.inc(w: Nat, -k: Nat, x: Word(w), h: K.No(full(w, x))) -> {Sd.Word.pad(w, k, Word.inc(w, x)) == Word.inc(Nat.add(w, k), Sd.Word.pad(w, k, x)) : Word(Nat.add(w, k))}:
   match w x:
     case 0n WNil{}:
       K.ft({Word.zero(k) == Word.inc(k, Word.zero(k)) : Word(k)}, h)
@@ -114,7 +121,7 @@ def pad.inc(w: Nat, +k: Nat, x: Word(w), h: {full(w, x) == False{} : Bool}) -> {
     case 1n++p WCon{True{}, +t}:
       W.con.eq(Nat.add(p, k), False{}, Sd.Word.pad(p, k, Word.inc(p, t)), Word.inc(Nat.add(p, k), Sd.Word.pad(p, k, t)), pad.inc(p, k, t, h))
 
-def pad.zero(w: Nat, +k: Nat) -> {Sd.Word.pad(w, k, Word.zero(w)) == Word.zero(Nat.add(w, k)) : Word(Nat.add(w, k))}:
+def pad.zero(w: Nat, -k: Nat) -> {Sd.Word.pad(w, k, Word.zero(w)) == Word.zero(Nat.add(w, k)) : Word(Nat.add(w, k))}:
   match w:
     case 0n:
       {==}
@@ -122,14 +129,13 @@ def pad.zero(w: Nat, +k: Nat) -> {Sd.Word.pad(w, k, Word.zero(w)) == Word.zero(N
       W.con.eq(Nat.add(p, k), False{}, Sd.Word.pad(p, k, Word.zero(p)), Word.zero(Nat.add(p, k)), pad.zero(p, k))
 
 # a number that fits is the same in more bits
-def pad(n: Nat, +w: Nat, +k: Nat, +h: {fits(w, n) == True{} : Bool}) -> {Sd.Word.pad(w, k, from(w, n)) == from(Nat.add(w, k), n) : Word(Nat.add(w, k))}:
+def pad(n: Nat, +w: Nat, -k: Nat, +h: K.Yes(fits(w, n))) -> {Sd.Word.pad(w, k, from(w, n)) == from(Nat.add(w, k), n) : Word(Nat.add(w, k))}:
   match n:
     case 0n:
       pad.zero(w, k)
     case 1n++p:
-      Equal.trans(Word(Nat.add(w, k)), Sd.Word.pad(w, k, Word.inc(w, from(w, p))), Word.inc(Nat.add(w, k), Sd.Word.pad(w, k, from(w, p))), Word.inc(Nat.add(w, k), from(Nat.add(w, k), p)),
-        pad.inc(w, k, from(w, p), K.p2.fst({full(w, from(w, p)) == False{} : Bool}, {to(w, from(w, p)) == p : Nat}, fits.prev(w, p, h))),
-        Equal.cong(Word(Nat.add(w, k)), Word(Nat.add(w, k)), x => Word.inc(Nat.add(w, k), x), Sd.Word.pad(w, k, from(w, p)), from(Nat.add(w, k), p), pad(p, w, k, fits.pred(w, p, h))))
+      %pad(p, w, k, fits.pred(w, p, h)) : {Sd.Word.pad(w, k, Word.inc(w, from(w, p))) == Word.inc(Nat.add(w, k), _) : Word(Nat.add(w, k))}
+      pad.inc(w, k, from(w, p), K.p2.fst(K.No(full(w, from(w, p))), {to(w, from(w, p)) == p : Nat}, fits.prev(w, p, h)))
 
 def to.zero(w: Nat) -> {to(w, Word.zero(w)) == 0n : Nat}:
   match w:
@@ -143,14 +149,16 @@ def to.pad(w: Nat, +k: Nat, x: Word(w)) -> {to(Nat.add(w, k), Sd.Word.pad(w, k, 
     case 0n WNil{}:
       to.zero(k)
     case 1n++p WCon{False{}, +t}:
-      Equal.cong(Nat, Nat, n => Nat.double(n), to(Nat.add(p, k), Sd.Word.pad(p, k, t)), to(p, t), to.pad(p, k, t))
+      %to.pad(p, k, t) : {Nat.double(to(Nat.add(p, k), Sd.Word.pad(p, k, t))) == Nat.double(_) : Nat}
+      {==}
     case 1n++p WCon{True{}, +t}:
       Equal.cong(Nat, Nat, n => 1n+Nat.double(n), to(Nat.add(p, k), Sd.Word.pad(p, k, t)), to(p, t), to.pad(p, k, t))
 
-def fits.more(+w: Nat, +k: Nat, +n: Nat, +h: {fits(w, n) == True{} : Bool}) -> {fits(Nat.add(w, k), n) == True{} : Bool}:
+def fits.more(+w: Nat, +k: Nat, +n: Nat, +h: K.Yes(fits(w, n))) -> K.Yes(fits(Nat.add(w, k), n)):
   eq.fits(Nat.add(w, k), n,
     (%pad(n, w, k, h) : {to(Nat.add(w, k), _) == n : Nat};
-     Equal.trans(Nat, to(Nat.add(w, k), Sd.Word.pad(w, k, from(w, n))), to(w, from(w, n)), n, to.pad(w, k, from(w, n)), fits.eq(w, n, h))
+     %fits.eq(w, n, h) : {to(Nat.add(w, k), Sd.Word.pad(w, k, from(w, n))) == _ : Nat}
+     to.pad(w, k, from(w, n))
      : {to(Nat.add(w, k), from(Nat.add(w, k), n)) == n : Nat}))
 
 def low.inc(w: Nat, -k: Nat, x: Word(Nat.add(w, k))) -> {Sd.Word.low(w, k, Word.inc(Nat.add(w, k), x)) == Word.inc(w, Sd.Word.low(w, k, x)) : Word(w)}:
@@ -177,8 +185,8 @@ def low(n: Nat, +w: Nat, +k: Nat) -> {Sd.Word.low(w, k, from(Nat.add(w, k), n)) 
     case 0n:
       low.zero(w, k)
     case 1n++p:
-      Equal.trans(Word(w), Sd.Word.low(w, k, Word.inc(Nat.add(w, k), from(Nat.add(w, k), p))), Word.inc(w, Sd.Word.low(w, k, from(Nat.add(w, k), p))), Word.inc(w, from(w, p)),
-        low.inc(w, k, from(Nat.add(w, k), p)), Equal.cong(Word(w), Word(w), x => Word.inc(w, x), Sd.Word.low(w, k, from(Nat.add(w, k), p)), from(w, p), low(p, w, k)))
+      %low(p, w, k) : {Sd.Word.low(w, k, Word.inc(Nat.add(w, k), from(Nat.add(w, k), p))) == Word.inc(w, _) : Word(w)}
+      low.inc(w, k, from(Nat.add(w, k), p))
 
 # Sums and differences
 # --------------------
@@ -208,9 +216,9 @@ def inc.add(w: Nat, a: Word(w), b: Word(w)) -> {Word.adc(w, Word.inc(w, a), b, F
     case 1n++p WCon{True{}, +t} WCon{False{}, +u}:
       W.con.eq(p, False{}, Word.adc(p, Word.inc(p, t), u, False{}, False{}), Word.inc(p, Word.adc(p, t, u, False{}, False{})), inc.add(p, t, u))
     case 1n++p WCon{True{}, +t} WCon{True{}, +u}:
-      W.con.eq(p, True{}, Word.adc(p, Word.inc(p, t), u, False{}, False{}), Word.adc(p, t, u, False{}, True{}),
-        Equal.trans(Word(p), Word.adc(p, Word.inc(p, t), u, False{}, False{}), Word.inc(p, Word.adc(p, t, u, False{}, False{})), Word.adc(p, t, u, False{}, True{}),
-          inc.add(p, t, u), Equal.sym(Word(p), Word.adc(p, t, u, False{}, True{}), Word.inc(p, Word.adc(p, t, u, False{}, False{})), adc.inc(p, t, u))))
+      -t1 = Word.adc(p, Word.inc(p, t), u, False{}, False{})
+      W.con.eq(p, True{}, t1, Word.adc(p, t, u, False{}, True{}),
+        (%Equal.sym(Word(p), Word.adc(p, t, u, False{}, True{}), Word.inc(p, Word.adc(p, t, u, False{}, False{})), adc.inc(p, t, u)) : {t1 == _ : Word(p)}; inc.add(p, t, u)))
 
 def zero.add(w: Nat, b: Word(w)) -> {Word.adc(w, Word.zero(w), b, False{}, False{}) == b : Word(w)}:
   match w b:
@@ -226,8 +234,8 @@ def add(a: Nat, +b: Nat, +w: Nat) -> {Word.add(w, from(w, a), from(w, b)) == fro
     case 0n:
       zero.add(w, from(w, b))
     case 1n++p:
-      Equal.trans(Word(w), Word.adc(w, Word.inc(w, from(w, p)), from(w, b), False{}, False{}), Word.inc(w, Word.adc(w, from(w, p), from(w, b), False{}, False{})), Word.inc(w, from(w, Nat.add(p, b))),
-        inc.add(w, from(w, p), from(w, b)), Equal.cong(Word(w), Word(w), x => Word.inc(w, x), Word.add(w, from(w, p), from(w, b)), from(w, Nat.add(p, b)), add(p, b, w)))
+      %add(p, b, w) : {Word.adc(w, Word.inc(w, from(w, p)), from(w, b), False{}, False{}) == Word.inc(w, _) : Word(w)}
+      inc.add(w, from(w, p), from(w, b))
 
 # a + b + c, less b, less c
 def add.sub(w: Nat, a: Word(w), b: Word(w), c: Bool) -> {Word.adc(w, Word.adc(w, a, b, False{}, c), b, True{}, Bool.not(c)) == a : Word(w)}:
@@ -279,7 +287,7 @@ def sub(+a: Nat, +b: Nat, +w: Nat) -> {Word.sub(w, from(w, Nat.add(a, b)), from(
   add.sub(w, from(w, a), from(w, b), False{})
 
 # a less b, when b is no more
-def sub.le(+a: Nat, +b: Nat, +w: Nat, +h: {Nat.is_le(b, a) == True{} : Bool}) -> {Word.sub(w, from(w, a), from(w, b)) == from(w, Nat.sub(a, b)) : Word(w)}:
+def sub.le(+a: Nat, +b: Nat, +w: Nat, +h: K.Yes(Nat.is_le(b, a))) -> {Word.sub(w, from(w, a), from(w, b)) == from(w, Nat.sub(a, b)) : Word(w)}:
   +e = Equal.trans(Nat, Nat.add(Nat.sub(a, b), b), Nat.add(b, Nat.sub(a, b)), a, K.add.comm(Nat.sub(a, b), b), K.le.sub(b, a, h))
   %e : {Word.sub(w, from(w, _), from(w, b)) == from(w, Nat.sub(a, b)) : Word(w)}
   sub(Nat.sub(a, b), b, w)

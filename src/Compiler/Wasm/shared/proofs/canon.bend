@@ -18,7 +18,7 @@ def Bits() -> Data:
 def Is.number(w: Word(32n)) -> Bool:
   U32.is_lt(U32.and(U32{w}, 2147483647), 2139095041)
 
-def nan.word(s: Bool, f: Word(22n)) -> {Is.number(Ex.Wasm.nan(23n, 8n, s, Sd.Word.push(22n, True{}, f))) == False{} : Bool}:
+def nan.word(s: Bool, f: Word(22n)) -> K.No(Is.number(Ex.Wasm.nan(23n, 8n, s, Sd.Word.push(22n, True{}, f)))):
   match s f:
     case True{} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
@@ -28,31 +28,19 @@ def nan.word(s: Bool, f: Word(22n)) -> {Is.number(Ex.Wasm.nan(23n, 8n, s, Sd.Wor
 def Chosen(-o: Fl.Float.Out<32n>, -bits: Bits()) -> Data:
   Sigma<&2, &2, Word(32n), w => Sigma<&2, &2, Bits(), b => K.P2({Ex.Wasm.out(22n, 8n, o, bits) == (w, b) : Word(32n) & Bits()}, {F32.Float32.canon(w) == F32.Float32.out(o) : Word(32n)})>>
 
-def canon.nan(+w: Word(32n), h: {Is.number(w) == False{} : Bool}) -> {F32.Float32.canon(w) == F32.Float32.nan() : Word(32n)}:
+def canon.nan(+w: Word(32n), h: K.No(Is.number(w))) -> {F32.Float32.canon(w) == F32.Float32.nan() : Word(32n)}:
   %Equal.sym(Bool, Is.number(w), False{}, h) : {F32.Float32.canon.if(w, _) == F32.Float32.nan() : Word(32n)}
   {==}
 
-def drawn(+n: Nat, -bits: Bits(), r: Word(n) & Bits(), e: {Ex.Wasm.bits(n, bits) == r : Word(n) & Bits()}) -> Sigma<&2, &2, Word(n), f => Sigma<&2, &2, Bits(), b => {Ex.Wasm.bits(n, bits) == (f, b) : Word(n) & Bits()}>>:
-  match r:
-    case (f, b):
-      (f, (b, e))
-
 def Picked(-s: Bool, -a: Bool, -bits: Bits()) -> Data:
   Sigma<&2, &2, Word(32n), w => Sigma<&2, &2, Bits(), b => K.P2({Ex.Wasm.out.sign(22n, 8n, a, s, bits) == (w, b) : Word(32n) & Bits()}, {F32.Float32.canon(w) == F32.Float32.nan() : Word(32n)})>>
-
-def picked.any(+s: Bool, -bits: Bits(), d: Sigma<&2, &2, Word(22n), f => Sigma<&2, &2, Bits(), b => {Ex.Wasm.bits(22n, bits) == (f, b) : Word(22n) & Bits()}>>) -> Picked(s, True{}, bits):
-  (+f, d2) = d
-  (+b, e) = d2
-  +w = Ex.Wasm.nan(23n, 8n, s, Sd.Word.push(22n, True{}, f))
-  (w, (b, ((%Equal.sym(Word(22n) & Bits(), Ex.Wasm.bits(22n, bits), (f, b), e) : {Ex.Wasm.out.frac(22n, 8n, s, Ex.Wasm.nan.frac(22n, _)) == (w, b) : Word(32n) & Bits()};
-    {==} : {Ex.Wasm.out.sign(22n, 8n, True{}, s, bits) == (w, b) : Word(32n) & Bits()}), canon.nan(w, nan.word(s, f)))))
 
 def picked(+s: Bool, a: Bool, +bits: Bits()) -> Picked(s, a, bits):
   match a:
     case False{}:
       (Ex.Wasm.nan(23n, 8n, s, Sd.Word.top(23n)), (bits, ({==}, canon.nan(Ex.Wasm.nan(23n, 8n, s, Sd.Word.top(23n)), nan.word(s, Word.zero(22n))))))
     case True{}:
-      picked.any(s, bits, drawn(22n, bits, Ex.Wasm.bits(22n, bits), {==}))
+      {\{Tuple: +f3 => \{Tuple: +b3 => e => (+w = Ex.Wasm.nan(23n, 8n, s, Sd.Word.push(22n, True{}, f3)); (w, (b3, ((%Equal.sym(Word(22n) & Bits(), Ex.Wasm.bits(22n, bits), (f3, b3), e) : {Ex.Wasm.out.frac(22n, 8n, s, Ex.Wasm.nan.frac(22n, _)) == (w, b3) : Word(32n) & Bits()}; {==} : {Ex.Wasm.out.sign(22n, 8n, True{}, s, bits) == (w, b3) : Word(32n) & Bits()}), canon.nan(w, nan.word(s, f3)))))); \{}}; \{}} : @d3: Sigma<&2, &2, Word(22n), f4 => Sigma<&2, &2, Bits(), b4 => {Ex.Wasm.bits(22n, bits) == (f4, b4) : Word(22n) & Bits()}>> -> Picked(s, True{}, bits)}({\{Tuple: f => b => e2 => (f, (b, e2)); \{}} : @r2: Word(22n) & Bits() -> @e2: {Ex.Wasm.bits(22n, bits) == r2 : Word(22n) & Bits()} -> Sigma<&2, &2, Word(22n), f2 => Sigma<&2, &2, Bits(), b2 => {Ex.Wasm.bits(22n, bits) == (f2, b2) : Word(22n) & Bits()}>>}(Ex.Wasm.bits(22n, bits), {==}))
 
 # what the engine gives for o
 def chosen(o: Fl.Float.Out<32n>, bits: Bits()) -> Chosen(o, bits):

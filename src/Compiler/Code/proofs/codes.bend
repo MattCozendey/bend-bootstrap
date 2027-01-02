@@ -9,6 +9,7 @@ import ../impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ./kinds.bend as K
 import ./ops.bend as O
+import ../../../Shared/proofs/kit.bend as K1
 
 # Environments
 # ------------
@@ -32,7 +33,7 @@ def Pv(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -kd: List<&2, C
     case Nil{} None{}:
       Unit
     case _ _:
-      K.P2(K.As(p, kd, X, K.Sort.list{}), K.As(Nv.Atom.all(), kd, X, K.Sort.list{}))
+      K1.P2(K.As(p, kd, X, K.Sort.list{}), K.As(Nv.Atom.all(), kd, X, K.Sort.list{}))
 
 def pv.of(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sort>, -p: Cd.Atom,
   h: K.As(p, kd, X, K.Sort.list{}), g: K.As(Nv.Atom.all(), kd, X, K.Sort.list{})) -> Pv(ps, me, kd, X, p):
@@ -63,9 +64,10 @@ def one.at(-a: Cd.Atom, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sort>, -k: K.Sort,
 
 def three.at(-a: Cd.Atom, -b: Cd.Atom, -c: Cd.Atom, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sort>, -i: K.Sort, -j: K.Sort, -k: K.Sort, -F: List<&2, K.Sort> -> Data,
   ha: K.As(a, kd, X, i), hb: K.As(b, kd, X, j), hc: K.As(c, kd, X, k), g: F([i, j, k])) -> K.With(K.Atoms.sorts([a, b, c], kd, X), F):
+  -t1 = K.Atoms.sorts.con(K.Atom.sort(c, kd, X), Some{Nil{}})
   %Equal.sym(Maybe<&2, K.Sort>, K.Atom.sort(a, kd, X), Some{i}, ha) :
-    K.With(K.Atoms.sorts.con(_, K.Atoms.sorts.con(K.Atom.sort(b, kd, X), K.Atoms.sorts.con(K.Atom.sort(c, kd, X), Some{Nil{}}))), F)
-  %Equal.sym(Maybe<&2, K.Sort>, K.Atom.sort(b, kd, X), Some{j}, hb) : K.With(K.Atoms.sorts.con(Some{i}, K.Atoms.sorts.con(_, K.Atoms.sorts.con(K.Atom.sort(c, kd, X), Some{Nil{}}))), F)
+    K.With(K.Atoms.sorts.con(_, K.Atoms.sorts.con(K.Atom.sort(b, kd, X), t1)), F)
+  %Equal.sym(Maybe<&2, K.Sort>, K.Atom.sort(b, kd, X), Some{j}, hb) : K.With(K.Atoms.sorts.con(Some{i}, K.Atoms.sorts.con(_, t1)), F)
   %Equal.sym(Maybe<&2, K.Sort>, K.Atom.sort(c, kd, X), Some{k}, hc) : K.With(K.Atoms.sorts.con(Some{i}, K.Atoms.sorts.con(Some{j}, K.Atoms.sorts.con(_, Some{Nil{}}))), F)
   g
 
@@ -103,7 +105,7 @@ def wait.of(o: Nv.Ops, +a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: 
       (+X, he, hx, ha, hn) = t
       +c2 = Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)
       O.ex.kd(ops, kd, E1(), X, Cd.Code.push{f, [x], c2}, r, he,
-        one.at(x, kd, X, K.Sort.list{}, vs => Sigma<&2, &2, K.Sort, j => K.P2(K.Kd(c2, kd, X, j), K.Kd(f, kd, K.Sorts.snoc(vs, j), r))>, ha,
+        one.at(x, kd, X, K.Sort.list{}, vs => Sigma<&2, &2, K.Sort, j => K1.P2(K.Kd(c2, kd, X, j), K.Kd(f, kd, K.Sorts.snoc(vs, j), r))>, ha,
           (k, trim.kd(Nil{}, None{}, b, a, Nv.Atom.e(), n, Nv.Atom.p(), c, kd, X, k, O.as.ext(Nv.Atom.e(), kd, E1(), X, K.Sort.list{}, hx, {==}), hn, Unit{}, hc), hf)))
 
 # c, then the frame f, which waits for a value of the sort k

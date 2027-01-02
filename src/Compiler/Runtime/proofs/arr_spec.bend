@@ -46,6 +46,10 @@ def Sh.r(t: Sh) -> Nat:
     case Sh{_, r, _}:
       r
 
+def mul.r(k: Nat, t: Sh) -> Nat:
+  Nat.mul(Nt.Flat.size(k), Sh.r(t))
+
+
 def Sh.d(t: Sh) -> Bool:
   match t:
     case Sh{_, _, d}:
@@ -69,7 +73,7 @@ def Sh.one() -> Sh:
   Sh{Sl.Name.leaf(), 1n, False{}}
 
 def Sh.fine(+t: Sh) -> Data:
-  Sp.Alt({t == Sh.one() : Sh}, Sp.And({Sh.d(t) == True{} : Bool}, Sp.And(Sp.Le(1n, Sh.r(t)), Sp.Le(Sh.r(t), Sl.Row.most()))))
+  Sp.Alt({t == Sh.one() : Sh}, Sp.And(K.Yes(Sh.d(t)), Sp.And(Sp.Le(1n, Sh.r(t)), Sp.Le(Sh.r(t), Sl.Row.most()))))
 
 def Els.get(es: List<&2, Row()>, j: Nat) -> Maybe<&2, Row()>:
   match es j:
@@ -96,6 +100,10 @@ def Els.len(es: List<&2, Row()>) -> Nat:
     case Con{_, rest}:
       1n+Els.len(rest)
 
+def le.size(k: Nat, s0: Nat, ea: List<&2, Row()>) -> Data:
+  Sp.Le(Nat.add(Nt.Flat.size(k), s0), Els.len(ea))
+
+
 def Els.undo(es: List<&2, Row()>, u: Old) -> List<&2, Row()>:
   match u:
     case Old{_, j, w}:
@@ -113,6 +121,10 @@ def Olds.top(us: List<&2, Old>, p: Nat) -> Nat:
       p
     case Con{u, _}:
       Old.adr(u)
+
+def Yes.fits(-us: List<&2, Old>, -b: Nat) -> Data:
+  K.Yes(Nt.Nat.fits(Olds.top(us, 2n+b)))
+
 
 def Olds.len(us: List<&2, Old>) -> Nat:
   match us:
@@ -158,6 +170,10 @@ def Row.in(w: Row(), +ws: List<&2, Nt.Wd>, +x: Nat) -> Data:
 def Block.size(+r: Nat, +n: Nat) -> Nat:
   3n+Nat.mul(n, r)
 
+def size.r(t: Sh, k: Nat) -> Nat:
+  Block.size(Sh.r(t), Nt.Flat.size(k))
+
+
 # an element that a flat array can have
 def Wd.is_scalar(+w: Nt.Wd) -> Bool:
   Nt.Wd.is_data(w) && (Sp.Wd.is_plain(w) && Bool.not(Sp.Wd.is_arr(w)))
@@ -167,7 +183,7 @@ def Row.fine(w: Row()) -> Data:
     case Nil{}:
       Unit
     case Con{v, rest}:
-      Sp.And({Wd.is_scalar(v) == True{} : Bool}, Row.fine(rest))
+      Sp.And(K.Yes(Wd.is_scalar(v)), Row.fine(rest))
 
 # r scalars
 def Row.is(+r: Nat, +w: Row()) -> Data:
@@ -179,6 +195,10 @@ def Els.fine(+r: Nat, es: List<&2, Row()>) -> Data:
       Unit
     case Con{w, rest}:
       Sp.And(Row.is(r, w), Els.fine(r, rest))
+
+def And.fine(-t: Sh, -ea: List<&2, Row()>) -> Data:
+  Sp.And(Sh.fine(t), Els.fine(Sh.r(t), ea))
+
 
 def Olds.fine(+r: Nat, us: List<&2, Old>) -> Data:
   match us:
@@ -274,7 +294,7 @@ def Blk.fine(x: Blk, +b: Nat) -> Data:
 def Blk.size(x: Blk) -> Nat:
   match x:
     case Blk{t, k, _, _}:
-      Block.size(Sh.r(t), Nt.Flat.size(k))
+      size.r(t, k)
     case Gap{n}:
       2n+n
     case Log{n, _}:
@@ -290,6 +310,10 @@ def Dir.end(ds: List<&2, Blk>) -> Nat:
       8n
     case Con{x, rest}:
       Nat.add(Blk.size(x), Dir.end(rest))
+
+def add.end(x: Blk, rest: List<&2, Blk>) -> Nat:
+  Nat.add(Blk.size(x), Dir.end(rest))
+
 
 def Dir.in(ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
   match ds:
@@ -339,7 +363,7 @@ def Gap.at(+ds: List<&2, Blk>, +ws: List<&2, Nt.Wd>) -> Data:
     Hp.Ex(Nat, b => Hp.Ex(Nat, n => Sp.And(Dir.has(ds, b, Gap{n}), Sp.And(Is(ws, 2n, Nt.Wd.num{b}), Is(ws, 3n, Nt.Wd.num{2n+Nat.add(n, b)}))))))
 
 def Num.at(+ws: List<&2, Nt.Wd>, +i: Nat) -> Data:
-  Hp.Ex(Nat, n => Sp.And(Is(ws, i, Nt.Wd.num{n}), {Nt.Nat.fits(n) == True{} : Bool}))
+  Hp.Ex(Nat, n => Sp.And(Is(ws, i, Nt.Wd.num{n}), K.Yes(Nt.Nat.fits(n))))
 
 # the log has the version e at a
 def Dir.logs(+ds: List<&2, Blk>, +a: Nat, +e: Ent) -> Data:
@@ -418,6 +442,10 @@ def Flat.is(+f: Nt.Wd, +ds: List<&2, Blk>, +max: Nat) -> Data:
     Sp.And(Sp.Alt(Sp.And(Is(ws, 1n, Nt.Wd.num{0n}), {pages == 1n : Nat}), Is(ws, 1n, Nt.Wd.num{end})),
       Sp.And(Sp.Le(Dir.end(ds), end), Sp.And(Sp.Le(1n, pages), Sp.Le(pages, max))))))
 
+def is.flat(u: Nt.State, ds: List<&2, Blk>, max: Nat) -> Data:
+  Flat.is(Nt.State.flat(u), ds, max)
+
+
 # Growth
 # ------
 
@@ -425,9 +453,9 @@ def Flat.is(+f: Nt.Wd, +ds: List<&2, Blk>, +max: Nat) -> Data:
 def Olds.fresh(+q: Nat, us: List<&2, Old>, +p: Nat) -> Data:
   match us:
     case Nil{}:
-      {Nat.is_eq(q, p) == False{} : Bool}
+      K.No(Nat.is_eq(q, p))
     case Con{u, rest}:
-      Sp.And({Nat.is_eq(q, Old.adr(u)) == False{} : Bool}, Olds.fresh(q, rest, p))
+      Sp.And(K.No(Nat.is_eq(q, Old.adr(u))), Olds.fresh(q, rest, p))
 
 # y is x with some more versions: es and us are those of x, vs has the ones of y. The first one is at p
 def Olds.after(+es: List<&2, Row()>, +us: List<&2, Old>, vs: List<&2, Old>, +fs: List<&2, Row()>, +p: Nat) -> Data:
@@ -482,7 +510,7 @@ def Dir.after(ds: List<&2, Blk>, +xs: List<&2, Blk>) -> Data:
     case Nil{}:
       Unit
     case Con{+x, +rest}:
-      Sp.And(Sp.Alt({Blk.is_gap(x) == True{} : Bool}, Later(x, Dir.end(rest), xs)), Dir.after(rest, xs))
+      Sp.And(Sp.Alt(K.Yes(Blk.is_gap(x)), Later(x, Dir.end(rest), xs)), Dir.after(rest, xs))
 
 # Arrays
 # ------
@@ -527,7 +555,7 @@ def Els.tree(+t: Sh, k: Nat, +s: Nat, +es: List<&2, Row()>) -> Sp.Tree:
 
 # the word arr{a, s, k} stands for the tree z
 def Arr(+ds: List<&2, Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree) -> Data:
-  Hp.Ex(Sh, t => Hp.Ex(List<&2, Row()>, es => Sp.And(Dir.sees(ds, a, t, es), Sp.And(Sp.Le(Nat.add(Nt.Flat.size(k), s), Els.len(es)), Sp.And({Nt.Flat.is_at(k, s) == True{} : Bool}, {z == Els.tree(t, k, s, es) : Sp.Tree})))))
+  Hp.Ex(Sh, t => Hp.Ex(List<&2, Row()>, es => Sp.And(Dir.sees(ds, a, t, es), Sp.And(le.size(k, s, es), Sp.And(K.Yes(Nt.Flat.is_at(k, s)), {z == Els.tree(t, k, s, es) : Sp.Tree})))))
 
 # y is the tree x, where flat arrays stand for some parts
 def Rep(+ds: List<&2, Blk>, x: Sp.Tree, y: Sp.Tree) -> Data:
@@ -544,3 +572,7 @@ def Rep(+ds: List<&2, Blk>, x: Sp.Tree, y: Sp.Tree) -> Data:
       Arr(ds, a, s, k, x)
     case _ _:
       Empty
+
+def absurd.of2(-es: List<&2, Blk>, -x: Sp.Tree, -y: Sp.Tree, e0: Empty) -> Rep(es, x, y):
+  Empty.absurd(Rep(es, x, y), e0)
+

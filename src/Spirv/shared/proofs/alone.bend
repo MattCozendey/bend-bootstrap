@@ -1,8 +1,12 @@
 import Base
-import ../../../Shared/proofs/word.bend as W
 import ../shared/tree.bend as Tr
 import ../shared/proofs/tree.bend as T
 import ../memory.bend as Mm
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/word.bend as W
 
 # A lane that is alone with the buffers
 # =====================================
@@ -11,47 +15,15 @@ import ../memory.bend as Mm
 # of that lane that is not private goes on. What it finds and leaves is what a memory with no marks
 # (Buffers.settle) finds and leaves.
 
-def Yes(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 # Bools
 # -----
 
-def and.l(a: Bool, b: Bool, h: Yes(Bool.and(a, b))) -> Yes(a):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def and.r(a: Bool, b: Bool, h: Yes(Bool.and(a, b))) -> Yes(b):
-  match a:
-    case True{}:
-      h
-    case False{}:
-      T.clash(Yes(b), Equal.sym(Bool, a, True{}, h))
-
-def and.i(a: Bool, b: Bool, g: Yes(a), h: Yes(b)) -> Yes(Bool.and(a, b)):
-  match a:
-    case True{}:
-      h
-    case False{}:
-      g
-
-def or.l(a: Bool, b: Bool, h: Yes(a)) -> Yes(Bool.or(a, b)):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      T.clash(Yes(b), Equal.sym(Bool, a, True{}, h))
-
-def u32.same(a: U32) -> Yes(U32.is_eq(a, a)):
-  match a:
-    case U32{w}:
-      Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(32n, w, w), EQ{}, W.cmp.same(32n, w))
-
 # Marks
 # -----
+
+def sees.Self(l: U32, n: Nat, k: Mm.Clock, ts: List<&2, Mm.Stamp>) -> Bool:
+  Mm.Self.sees(Mm.Self{l, n, k}, True{}, ts)
 
 def Stamp.lane(t: Mm.Stamp) -> U32:
   match t:
@@ -78,15 +50,14 @@ def Cell.own(+l: U32, c: Mm.Cell) -> Bool:
     case Mm.Cell{w, rs, _, u, _, _}:
       Stamps.own(l, w) && Stamps.own(l, rs) && Use.strict(u)
 
-def sees(+l: U32, +n: Nat, +k: Mm.Clock, ts: List<&2, Mm.Stamp>, h: Yes(Stamps.own(l, ts))) -> Yes(Mm.Self.sees(Mm.Self{l, n, k}, True{}, ts)):
+def sees(+l: U32, +n: Nat, +k: Mm.Clock, ts: List<&2, Mm.Stamp>, h: K.Yes(Stamps.own(l, ts))) -> K.Yes(sees.Self(l, n, k, ts)):
   match ts:
     case Nil{}:
       {==}
     case Con{Mm.Stamp{+m, +q, +both}, +rest}:
+      -t1 = Nat.is_lt(q, Mm.Clock.at(k, m))
       +g = h
-      and.i(Bool.or(U32.is_eq(l, m), True{} && both && Nat.is_lt(q, Mm.Clock.at(k, m))), Mm.Self.sees(Mm.Self{l, n, k}, True{}, rest),
-        or.l(U32.is_eq(l, m), True{} && both && Nat.is_lt(q, Mm.Clock.at(k, m)), and.l(U32.is_eq(l, m), Stamps.own(l, rest), g)),
-        sees(l, n, k, rest, and.r(U32.is_eq(l, m), Stamps.own(l, rest), g)))
+      K.and.i(Bool.or(U32.is_eq(l, m), True{} && both && t1), sees.Self(l, n, k, rest), By.bool(U32.is_eq(l, m), a => @h2: K.Yes(a) -> K.Yes(Bool.or(a, True{} && both && t1)), h2 => {==}, h2 => K.ft(K.Yes(True{} && both && t1), Equal.sym(Bool, False{}, True{}, h2)))(K.and.l(U32.is_eq(l, m), Stamps.own(l, rest), g)), sees(l, n, k, rest, K.and.r(U32.is_eq(l, m), Stamps.own(l, rest), g)))
 
 def stamp.lane(ts: List<&2, Mm.Stamp>, +l: U32, +n: Nat, +k: Mm.Clock, b: Bool) -> {Stamp.lane(Mm.Self.stamp(ts, Mm.Self{l, n, k}, b)) == l : U32}:
   match ts:
@@ -97,30 +68,19 @@ def stamp.lane(ts: List<&2, Mm.Stamp>, +l: U32, +n: Nat, +k: Mm.Clock, b: Bool) 
         case Mm.Stamp{lane, _, shared}:
           stamp.lane(tail, l, n, k, Bool.and(b, Bool.or(shared, Bool.not(Cmp.is_eq(U32.cmp(l, lane))))))
 
-def Reads.pick.own(b: Bool, +l: U32, +xs: List<&2, Mm.Stamp>, +ys: List<&2, Mm.Stamp>, g: Yes(Stamps.own(l, xs)), h: Yes(Stamps.own(l, ys))) ->
-  Yes(Stamps.own(l, Bool.pick(List<&2, Mm.Stamp>, b, xs, ys))):
-  match b:
-    case True{}:
-      g
-    case False{}:
-      h
-
-def reads.own(ts: List<&2, Mm.Stamp>, +l: U32, +t: Mm.Stamp, h: Yes(Stamps.own(l, ts)), +g: Yes(U32.is_eq(l, Stamp.lane(t)))) ->
-  Yes(Stamps.own(l, Mm.Cell.reads.with(ts, t))):
+def reads.own(ts: List<&2, Mm.Stamp>, +l: U32, +t: Mm.Stamp, h: K.Yes(Stamps.own(l, ts)), +g: K.Yes(U32.is_eq(l, Stamp.lane(t)))) ->
+  K.Yes(Stamps.own(l, Mm.Cell.reads.with(ts, t))):
   match ts t:
     case Nil{} t:
-      and.i(U32.is_eq(l, Stamp.lane(t)), True{}, g, {==})
+      K.and.i(U32.is_eq(l, Stamp.lane(t)), True{}, g, {==})
     case Con{Mm.Stamp{+m, +q, +both}, +rest} Mm.Stamp{+m2, +q2, +b2}:
       +e = h
-      +hr = and.r(U32.is_eq(l, m), Stamps.own(l, rest), e)
-      Reads.pick.own(U32.is_eq(m, m2), l, Con{t, rest}, Con{Mm.Stamp{m, q, both}, Mm.Cell.reads.with(rest, t)},
-        and.i(U32.is_eq(l, m2), Stamps.own(l, rest), g, hr),
-        and.i(U32.is_eq(l, m), Stamps.own(l, Mm.Cell.reads.with(rest, t)), and.l(U32.is_eq(l, m), Stamps.own(l, rest), e),
-          reads.own(rest, l, t, hr, g)))
+      +hr = K.and.r(U32.is_eq(l, m), Stamps.own(l, rest), e)
+      By.bool(U32.is_eq(m, m2), b => K.Yes(Stamps.own(l, Bool.pick(List<&2, Mm.Stamp>, b, Con{t, rest}, Con{Mm.Stamp{m, q, both}, Mm.Cell.reads.with(rest, t)}))), K.and.i(U32.is_eq(l, m2), Stamps.own(l, rest), g, hr), K.and.i(U32.is_eq(l, m), Stamps.own(l, Mm.Cell.reads.with(rest, t)), K.and.l(U32.is_eq(l, m), Stamps.own(l, rest), e), reads.own(rest, l, t, hr, g)))
 
-def stamp.own(+ts: List<&2, Mm.Stamp>, +l: U32, +n: Nat, +k: Mm.Clock) -> Yes(U32.is_eq(l, Stamp.lane(Mm.Self.stamp(ts, Mm.Self{l, n, k}, True{})))):
-  %Equal.sym(U32, Stamp.lane(Mm.Self.stamp(ts, Mm.Self{l, n, k}, True{})), l, stamp.lane(ts, l, n, k, True{})) : Yes(U32.is_eq(l, _))
-  u32.same(l)
+def stamp.own(+ts: List<&2, Mm.Stamp>, +l: U32, +n: Nat, +k: Mm.Clock) -> K.Yes(U32.is_eq(l, Stamp.lane(Mm.Self.stamp(ts, Mm.Self{l, n, k}, True{})))):
+  %Equal.sym(U32, Stamp.lane(Mm.Self.stamp(ts, Mm.Self{l, n, k}, True{})), l, stamp.lane(ts, l, n, k, True{})) : K.Yes(U32.is_eq(l, _))
+  Q.eq.same(l)
 
 # A word
 # ------
@@ -136,71 +96,31 @@ def Cell.written_by(c: Mm.Cell, +s: Mm.Self) -> Mm.Cell:
     case Mm.Cell{w, rs, y, u, ws, ts}:
       Mm.Cell{[Mm.Self.stamp(List.append(&2, Mm.Stamp, w, rs), s, True{})], Nil{}, y, u, Mm.Lanes.with(ws, s), Mm.Lanes.with(ts, s)}
 
-def pick.yes(-A: Data, b: Bool, -x: A, -y: A, h: Yes(b)) -> {Bool.pick(A, b, x, y) == x : A}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      T.clash({y == x : A}, Equal.sym(Bool, b, True{}, h))
-
-def cell.read(c: Mm.Cell, +l: U32, +n: Nat, +k: Mm.Clock, h: Yes(Cell.own(l, c))) ->
+def cell.read(c: Mm.Cell, +l: U32, +n: Nat, +k: Mm.Clock, h: K.Yes(Cell.own(l, c))) ->
   {Mm.Cell.read(c, Mm.Self{l, n, k}, True{}) == Some{Cell.read_by(c, Mm.Self{l, n, k})} : Maybe<&2, Mm.Cell>}:
   match c:
     case Mm.Cell{+w, +rs, +y, u, +ws, +ts}:
       match u:
         case Mm.Use.none{}:
-          pick.yes(Maybe<&2, Mm.Cell>, Mm.Self.sees(Mm.Self{l, n, k}, True{}, w) && (True{} || Mm.Lanes.only(ws, Mm.Self{l, n, k})),
-            Some{Cell.read_by(c, Mm.Self{l, n, k})}, None{},
-            and.i(Mm.Self.sees(Mm.Self{l, n, k}, True{}, w), True{}, sees(l, n, k, w, and.l(Stamps.own(l, w), Stamps.own(l, rs), and.l(Stamps.own(l, w) && Stamps.own(l, rs), True{}, h))), {==}))
+          Bo.pick.t(Maybe<&2, Mm.Cell>, sees.Self(l, n, k, w) && (True{} || Mm.Lanes.only(ws, Mm.Self{l, n, k})), Some{Cell.read_by(c, Mm.Self{l, n, k})}, None{}, K.and.i(sees.Self(l, n, k, w), True{}, sees(l, n, k, w, K.and.l(Stamps.own(l, w), Stamps.own(l, rs), K.and.l(Stamps.own(l, w) && Stamps.own(l, rs), True{}, h))), {==}))
         case Mm.Use.strict{}:
-          pick.yes(Maybe<&2, Mm.Cell>, Mm.Self.sees(Mm.Self{l, n, k}, True{}, w) && (True{} || Mm.Lanes.only(ws, Mm.Self{l, n, k})),
-            Some{Cell.read_by(c, Mm.Self{l, n, k})}, None{},
-            and.i(Mm.Self.sees(Mm.Self{l, n, k}, True{}, w), True{}, sees(l, n, k, w, and.l(Stamps.own(l, w), Stamps.own(l, rs), and.l(Stamps.own(l, w) && Stamps.own(l, rs), True{}, h))), {==}))
+          Bo.pick.t(Maybe<&2, Mm.Cell>, sees.Self(l, n, k, w) && (True{} || Mm.Lanes.only(ws, Mm.Self{l, n, k})), Some{Cell.read_by(c, Mm.Self{l, n, k})}, None{}, K.and.i(sees.Self(l, n, k, w), True{}, sees(l, n, k, w, K.and.l(Stamps.own(l, w), Stamps.own(l, rs), K.and.l(Stamps.own(l, w) && Stamps.own(l, rs), True{}, h))), {==}))
         case Mm.Use.relaxed{}:
-          T.clash({None{} == Some{Cell.read_by(c, Mm.Self{l, n, k})} : Maybe<&2, Mm.Cell>},
-            Equal.sym(Bool, False{}, True{}, and.r(Stamps.own(l, w) && Stamps.own(l, rs), False{}, h)))
+          K.ft({None{} == Some{Cell.read_by(c, Mm.Self{l, n, k})} : Maybe<&2, Mm.Cell>}, Equal.sym(Bool, False{}, True{}, K.and.r(Stamps.own(l, w) && Stamps.own(l, rs), False{}, h)))
 
-def cell.write(c: Mm.Cell, +l: U32, +n: Nat, +k: Mm.Clock, +h: Yes(Cell.own(l, c))) ->
+def cell.write(c: Mm.Cell, +l: U32, +n: Nat, +k: Mm.Clock, +h: K.Yes(Cell.own(l, c))) ->
   {Mm.Cell.write(c, Mm.Self{l, n, k}, True{}) == Some{Cell.written_by(c, Mm.Self{l, n, k})} : Maybe<&2, Mm.Cell>}:
   match c:
     case Mm.Cell{+w, +rs, +y, u, +ws, +ts}:
       match u:
         case Mm.Use.none{}:
-          +g = and.l(Stamps.own(l, w) && Stamps.own(l, rs), True{}, h)
-          pick.yes(Maybe<&2, Mm.Cell>, Mm.Self.sees(Mm.Self{l, n, k}, True{}, w) && Mm.Self.sees(Mm.Self{l, n, k}, True{}, rs) && True{},
-            Some{Cell.written_by(c, Mm.Self{l, n, k})}, None{},
-            and.i(Mm.Self.sees(Mm.Self{l, n, k}, True{}, w) && Mm.Self.sees(Mm.Self{l, n, k}, True{}, rs), True{},
-              and.i(Mm.Self.sees(Mm.Self{l, n, k}, True{}, w), Mm.Self.sees(Mm.Self{l, n, k}, True{}, rs),
-                sees(l, n, k, w, and.l(Stamps.own(l, w), Stamps.own(l, rs), g)), sees(l, n, k, rs, and.r(Stamps.own(l, w), Stamps.own(l, rs), g))), {==}))
+          +g = K.and.l(Stamps.own(l, w) && Stamps.own(l, rs), True{}, h)
+          Bo.pick.t(Maybe<&2, Mm.Cell>, sees.Self(l, n, k, w) && sees.Self(l, n, k, rs) && True{}, Some{Cell.written_by(c, Mm.Self{l, n, k})}, None{}, K.and.i(sees.Self(l, n, k, w) && sees.Self(l, n, k, rs), True{}, K.and.i(sees.Self(l, n, k, w), sees.Self(l, n, k, rs), sees(l, n, k, w, K.and.l(Stamps.own(l, w), Stamps.own(l, rs), g)), sees(l, n, k, rs, K.and.r(Stamps.own(l, w), Stamps.own(l, rs), g))), {==}))
         case Mm.Use.strict{}:
-          +g = and.l(Stamps.own(l, w) && Stamps.own(l, rs), True{}, h)
-          pick.yes(Maybe<&2, Mm.Cell>, Mm.Self.sees(Mm.Self{l, n, k}, True{}, w) && Mm.Self.sees(Mm.Self{l, n, k}, True{}, rs) && True{},
-            Some{Cell.written_by(c, Mm.Self{l, n, k})}, None{},
-            and.i(Mm.Self.sees(Mm.Self{l, n, k}, True{}, w) && Mm.Self.sees(Mm.Self{l, n, k}, True{}, rs), True{},
-              and.i(Mm.Self.sees(Mm.Self{l, n, k}, True{}, w), Mm.Self.sees(Mm.Self{l, n, k}, True{}, rs),
-                sees(l, n, k, w, and.l(Stamps.own(l, w), Stamps.own(l, rs), g)), sees(l, n, k, rs, and.r(Stamps.own(l, w), Stamps.own(l, rs), g))), {==}))
+          +g = K.and.l(Stamps.own(l, w) && Stamps.own(l, rs), True{}, h)
+          Bo.pick.t(Maybe<&2, Mm.Cell>, sees.Self(l, n, k, w) && sees.Self(l, n, k, rs) && True{}, Some{Cell.written_by(c, Mm.Self{l, n, k})}, None{}, K.and.i(sees.Self(l, n, k, w) && sees.Self(l, n, k, rs), True{}, K.and.i(sees.Self(l, n, k, w), sees.Self(l, n, k, rs), sees(l, n, k, w, K.and.l(Stamps.own(l, w), Stamps.own(l, rs), g)), sees(l, n, k, rs, K.and.r(Stamps.own(l, w), Stamps.own(l, rs), g))), {==}))
         case Mm.Use.relaxed{}:
-          T.clash({None{} == Some{Cell.written_by(c, Mm.Self{l, n, k})} : Maybe<&2, Mm.Cell>},
-            Equal.sym(Bool, False{}, True{}, and.r(Stamps.own(l, w) && Stamps.own(l, rs), False{}, h)))
-
-def read.own(c: Mm.Cell, +l: U32, +n: Nat, +k: Mm.Clock, +h: Yes(Cell.own(l, c))) -> Yes(Cell.own(l, Cell.read_by(c, Mm.Self{l, n, k}))):
-  match c:
-    case Mm.Cell{+w, +rs, _, +u, _, _}:
-      +g = and.l(Stamps.own(l, w) && Stamps.own(l, rs), Use.strict(u), h)
-      +t = Mm.Self.stamp(rs, Mm.Self{l, n, k}, True{})
-      and.i(Stamps.own(l, w) && Stamps.own(l, Mm.Cell.reads.with(rs, t)), Use.strict(u),
-        and.i(Stamps.own(l, w), Stamps.own(l, Mm.Cell.reads.with(rs, t)), and.l(Stamps.own(l, w), Stamps.own(l, rs), g),
-          reads.own(rs, l, t, and.r(Stamps.own(l, w), Stamps.own(l, rs), g), stamp.own(rs, l, n, k))),
-        and.r(Stamps.own(l, w) && Stamps.own(l, rs), Use.strict(u), h))
-
-def write.own(c: Mm.Cell, +l: U32, +n: Nat, +k: Mm.Clock, h: Yes(Cell.own(l, c))) -> Yes(Cell.own(l, Cell.written_by(c, Mm.Self{l, n, k}))):
-  match c:
-    case Mm.Cell{+w, +rs, _, +u, _, _}:
-      +t = Mm.Self.stamp(List.append(&2, Mm.Stamp, w, rs), Mm.Self{l, n, k}, True{})
-      and.i(U32.is_eq(l, Stamp.lane(t)) && True{} && True{}, Use.strict(u),
-        and.i(U32.is_eq(l, Stamp.lane(t)) && True{}, True{},
-          and.i(U32.is_eq(l, Stamp.lane(t)), True{}, stamp.own(List.append(&2, Mm.Stamp, w, rs), l, n, k), {==}), {==}),
-        and.r(Stamps.own(l, w) && Stamps.own(l, rs), Use.strict(u), h))
+          K.ft({None{} == Some{Cell.written_by(c, Mm.Self{l, n, k})} : Maybe<&2, Mm.Cell>}, Equal.sym(Bool, False{}, True{}, K.and.r(Stamps.own(l, w) && Stamps.own(l, rs), False{}, h)))
 
 # A buffer
 # --------
@@ -223,7 +143,7 @@ def Buffer.own(l: U32, b: Mm.Buffer) -> Bool:
 def Cell.or_new(m: Maybe<&2, Mm.Cell>) -> Mm.Cell:
   Maybe.default(&2, Mm.Cell, m, Mm.Cell.new())
 
-def cells.get(d: Nat, w: Word(d), t: Tr.Tree<Mm.Cell>, +l: U32, +h: Yes(Cells.own(l, t))) -> Yes(Cell.own(l, Cell.or_new(Tr.Tree.get.go(Mm.Cell, d, w, t)))):
+def cells.get(d: Nat, w: Word(d), t: Tr.Tree<Mm.Cell>, +l: U32, +h: K.Yes(Cells.own(l, t))) -> K.Yes(Cell.own(l, Cell.or_new(Tr.Tree.get.go(Mm.Cell, d, w, t)))):
   match d w t:
     case 0n WNil{} Tr.Tree.none{}:
       {==}
@@ -232,9 +152,9 @@ def cells.get(d: Nat, w: Word(d), t: Tr.Tree<Mm.Cell>, +l: U32, +h: Yes(Cells.ow
     case 0n WNil{} Tr.Tree.node{_, _}:
       {==}
     case 1n++p WCon{False{}, +r} Tr.Tree.node{+a, +b}:
-      cells.get(p, r, a, l, and.l(Cells.own(l, a), Cells.own(l, b), h))
+      cells.get(p, r, a, l, K.and.l(Cells.own(l, a), Cells.own(l, b), h))
     case 1n++p WCon{True{}, +r} Tr.Tree.node{+a, +b}:
-      cells.get(p, r, b, l, and.r(Cells.own(l, a), Cells.own(l, b), h))
+      cells.get(p, r, b, l, K.and.r(Cells.own(l, a), Cells.own(l, b), h))
     case 1n++p WCon{False{}, _} Tr.Tree.none{}:
       {==}
     case 1n++p WCon{True{}, _} Tr.Tree.none{}:
@@ -244,35 +164,23 @@ def cells.get(d: Nat, w: Word(d), t: Tr.Tree<Mm.Cell>, +l: U32, +h: Yes(Cells.ow
     case 1n++p WCon{True{}, _} Tr.Tree.leaf{_}:
       {==}
 
-def cells.set(d: Nat, w: Word(d), t: Tr.Tree<Mm.Cell>, +l: U32, +c: Mm.Cell, +h: Yes(Cells.own(l, t)), +g: Yes(Cell.own(l, c))) ->
-  Yes(Cells.own(l, Tr.Tree.set.go(Mm.Cell, d, w, c, t))):
+def cells.set(d: Nat, w: Word(d), t: Tr.Tree<Mm.Cell>, +l: U32, +c: Mm.Cell, +h: K.Yes(Cells.own(l, t)), +g: K.Yes(Cell.own(l, c))) ->
+  K.Yes(Cells.own(l, Tr.Tree.set.go(Mm.Cell, d, w, c, t))):
   match d w t:
     case 0n WNil{} t:
       g
     case 1n++p WCon{False{}, +r} Tr.Tree.node{+a, +b}:
-      and.i(Cells.own(l, Tr.Tree.set.go(Mm.Cell, p, r, c, a)), Cells.own(l, b), cells.set(p, r, a, l, c, and.l(Cells.own(l, a), Cells.own(l, b), h), g),
-        and.r(Cells.own(l, a), Cells.own(l, b), h))
+      K.and.i(Cells.own(l, Tr.Tree.set.go(Mm.Cell, p, r, c, a)), Cells.own(l, b), cells.set(p, r, a, l, c, K.and.l(Cells.own(l, a), Cells.own(l, b), h), g), K.and.r(Cells.own(l, a), Cells.own(l, b), h))
     case 1n++p WCon{True{}, +r} Tr.Tree.node{+a, +b}:
-      and.i(Cells.own(l, a), Cells.own(l, Tr.Tree.set.go(Mm.Cell, p, r, c, b)), and.l(Cells.own(l, a), Cells.own(l, b), h),
-        cells.set(p, r, b, l, c, and.r(Cells.own(l, a), Cells.own(l, b), h), g))
+      K.and.i(Cells.own(l, a), Cells.own(l, Tr.Tree.set.go(Mm.Cell, p, r, c, b)), K.and.l(Cells.own(l, a), Cells.own(l, b), h), cells.set(p, r, b, l, c, K.and.r(Cells.own(l, a), Cells.own(l, b), h), g))
     case 1n++p WCon{False{}, +r} Tr.Tree.none{}:
-      and.i(Cells.own(l, Tr.Tree.set.go(Mm.Cell, p, r, c, t)), True{}, cells.set(p, r, t, l, c, {==}, g), {==})
+      K.and.i(Cells.own(l, Tr.Tree.set.go(Mm.Cell, p, r, c, t)), True{}, cells.set(p, r, t, l, c, {==}, g), {==})
     case 1n++p WCon{True{}, +r} Tr.Tree.none{}:
       cells.set(p, r, t, l, c, {==}, g)
     case 1n++p WCon{False{}, +r} Tr.Tree.leaf{_}:
-      and.i(Cells.own(l, Tr.Tree.set.go(Mm.Cell, p, r, c, Tr.Tree.none{})), True{}, cells.set(p, r, Tr.Tree.none{}, l, c, {==}, g), {==})
+      K.and.i(Cells.own(l, Tr.Tree.set.go(Mm.Cell, p, r, c, Tr.Tree.none{})), True{}, cells.set(p, r, Tr.Tree.none{}, l, c, {==}, g), {==})
     case 1n++p WCon{True{}, +r} Tr.Tree.leaf{_}:
       cells.set(p, r, Tr.Tree.none{}, l, c, {==}, g)
-
-def u32.get(+cs: Tr.Tree<Mm.Cell>, w: U32, +l: U32, h: Yes(Cells.own(l, cs))) -> Yes(Cell.own(l, Cell.or_new(Tr.Tree.get(Mm.Cell, cs, w)))):
-  match w:
-    case U32{x}:
-      cells.get(32n, x, cs, l, h)
-
-def u32.set(+cs: Tr.Tree<Mm.Cell>, w: U32, +l: U32, +c: Mm.Cell, h: Yes(Cells.own(l, cs)), g: Yes(Cell.own(l, c))) -> Yes(Cells.own(l, Tr.Tree.set(Mm.Cell, cs, w, c))):
-  match w:
-    case U32{x}:
-      cells.set(32n, x, cs, l, c, h, g)
 
 # the buffer after the lane s read, or wrote, the word w
 def Buffer.read_by(+b: Mm.Buffer, +w: U32, s: Mm.Self) -> Mm.Buffer:
@@ -281,53 +189,22 @@ def Buffer.read_by(+b: Mm.Buffer, +w: U32, s: Mm.Self) -> Mm.Buffer:
 def Buffer.written_by(+b: Mm.Buffer, +w: U32, x: Word(32n), s: Mm.Self) -> Mm.Buffer:
   Mm.Buffer.with_word(Mm.Buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), s)), w, x)
 
-def buffer.cell(b: Mm.Buffer, +w: U32, +l: U32, h: Yes(Buffer.own(l, b))) -> Yes(Cell.own(l, Mm.Buffer.cell(b, w))):
+def buffer.cell(b: Mm.Buffer, +w: U32, +l: U32, h: K.Yes(Buffer.own(l, b))) -> K.Yes(Cell.own(l, Mm.Buffer.cell(b, w))):
   match b:
     case Mm.Buffer{_, _, +cs}:
-      u32.get(cs, w, l, h)
+      match w:
+        case U32{x}:
+          cells.get(32n, x, cs, l, h)
 
 def bind.some(-A: Data, -B: Data, -m: Maybe<&2, A>, -a: A, -f: A -> Maybe<&2, B>, h: {m == Some{a} : Maybe<&2, A>}) -> {Maybe.bind(&2, A, B, m, f) == f(a) : Maybe<&2, B>}:
   Equal.cong(Maybe<&2, A>, Maybe<&2, B>, x => Maybe.bind(&2, A, B, x, f), m, Some{a}, h)
 
-# LAW: what a lone lane reads
-def load(+b: Mm.Buffer, +w: U32, +l: U32, +n: Nat, +k: Mm.Clock, h: Yes(Buffer.own(l, b)), g: Yes(U32.is_lt(w, Mm.Buffer.size(b)))) ->
-  {Mm.Buffer.load(b, w, Mm.Self{l, n, k}, True{}) == Some{Mm.Read{Buffer.read_by(b, w, Mm.Self{l, n, k}), Mm.Buffer.word(b, w)}} : Maybe<&2, Mm.Read>}:
-  Equal.trans(Maybe<&2, Mm.Read>, Mm.Buffer.load(b, w, Mm.Self{l, n, k}, True{}),
-    Maybe.bind(&2, Mm.Cell, Mm.Read, Mm.Cell.read(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}, True{}), c => Some{Mm.Read{Mm.Buffer.with_cell(b, w, c), Mm.Buffer.word(b, w)}}),
-    Some{Mm.Read{Buffer.read_by(b, w, Mm.Self{l, n, k}), Mm.Buffer.word(b, w)}},
-    pick.yes(Maybe<&2, Mm.Read>, U32.is_lt(w, Mm.Buffer.size(b)),
-      Maybe.bind(&2, Mm.Cell, Mm.Read, Mm.Cell.read(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}, True{}), c => Some{Mm.Read{Mm.Buffer.with_cell(b, w, c), Mm.Buffer.word(b, w)}}), None{}, g),
-    bind.some(Mm.Cell, Mm.Read, Mm.Cell.read(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}, True{}), Cell.read_by(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}),
-      c => Some{Mm.Read{Mm.Buffer.with_cell(b, w, c), Mm.Buffer.word(b, w)}}, cell.read(Mm.Buffer.cell(b, w), l, n, k, buffer.cell(b, w, l, h))))
-
-# LAW: what a lone lane writes
-def store(+b: Mm.Buffer, +w: U32, +x: Word(32n), +l: U32, +n: Nat, +k: Mm.Clock, h: Yes(Buffer.own(l, b)), g: Yes(U32.is_lt(w, Mm.Buffer.size(b)))) ->
-  {Mm.Buffer.store(b, w, x, Mm.Self{l, n, k}, True{}) == Some{Buffer.written_by(b, w, x, Mm.Self{l, n, k})} : Maybe<&2, Mm.Buffer>}:
-  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffer.store(b, w, x, Mm.Self{l, n, k}, True{}),
-    Maybe.bind(&2, Mm.Cell, Mm.Buffer, Mm.Cell.write(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}, True{}), c => Some{Mm.Buffer.with_word(Mm.Buffer.with_cell(b, w, c), w, x)}),
-    Some{Buffer.written_by(b, w, x, Mm.Self{l, n, k})},
-    pick.yes(Maybe<&2, Mm.Buffer>, U32.is_lt(w, Mm.Buffer.size(b)),
-      Maybe.bind(&2, Mm.Cell, Mm.Buffer, Mm.Cell.write(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}, True{}), c => Some{Mm.Buffer.with_word(Mm.Buffer.with_cell(b, w, c), w, x)}), None{}, g),
-    bind.some(Mm.Cell, Mm.Buffer, Mm.Cell.write(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}, True{}), Cell.written_by(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}),
-      c => Some{Mm.Buffer.with_word(Mm.Buffer.with_cell(b, w, c), w, x)}, cell.write(Mm.Buffer.cell(b, w), l, n, k, buffer.cell(b, w, l, h))))
-
-def buffer.with_cell(b: Mm.Buffer, +w: U32, +c: Mm.Cell, +l: U32, h: Yes(Buffer.own(l, b)), g: Yes(Cell.own(l, c))) -> Yes(Buffer.own(l, Mm.Buffer.with_cell(b, w, c))):
+def buffer.with_cell(b: Mm.Buffer, +w: U32, +c: Mm.Cell, +l: U32, h: K.Yes(Buffer.own(l, b)), g: K.Yes(Cell.own(l, c))) -> K.Yes(Buffer.own(l, Mm.Buffer.with_cell(b, w, c))):
   match b:
     case Mm.Buffer{_, _, +cs}:
-      u32.set(cs, w, l, c, h, g)
-
-def buffer.with_word(b: Mm.Buffer, +w: U32, +x: Word(32n), +l: U32, h: Yes(Buffer.own(l, b))) -> Yes(Buffer.own(l, Mm.Buffer.with_word(b, w, x))):
-  match b:
-    case Mm.Buffer{_, _, _}:
-      h
-
-def load.own(+b: Mm.Buffer, +w: U32, +l: U32, +n: Nat, +k: Mm.Clock, +h: Yes(Buffer.own(l, b))) -> Yes(Buffer.own(l, Buffer.read_by(b, w, Mm.Self{l, n, k}))):
-  buffer.with_cell(b, w, Cell.read_by(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}), l, h, read.own(Mm.Buffer.cell(b, w), l, n, k, buffer.cell(b, w, l, h)))
-
-def store.own(+b: Mm.Buffer, +w: U32, +x: Word(32n), +l: U32, +n: Nat, +k: Mm.Clock, +h: Yes(Buffer.own(l, b))) ->
-  Yes(Buffer.own(l, Buffer.written_by(b, w, x, Mm.Self{l, n, k}))):
-  buffer.with_word(Mm.Buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), Mm.Self{l, n, k})), w, x, l,
-    buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}), l, h, write.own(Mm.Buffer.cell(b, w), l, n, k, buffer.cell(b, w, l, h))))
+      match w:
+        case U32{x}:
+          cells.set(32n, x, cs, l, c, h, g)
 
 # With no marks
 # -------------
@@ -337,21 +214,10 @@ def settle.cell(b: Mm.Buffer, w: U32, c: Mm.Cell) -> {Mm.Buffer.settle(Mm.Buffer
     case Mm.Buffer{_, _, _}:
       {==}
 
-def settle.load(+b: Mm.Buffer, +w: U32, +s: Mm.Self) -> {Mm.Buffer.settle(Buffer.read_by(b, w, s)) == Mm.Buffer.settle(b) : Mm.Buffer}:
-  settle.cell(b, w, Cell.read_by(Mm.Buffer.cell(b, w), s))
-
 def settle.word(b: Mm.Buffer, w: U32, x: Word(32n)) -> {Mm.Buffer.settle(Mm.Buffer.with_word(b, w, x)) == Mm.Buffer.with_word(Mm.Buffer.settle(b), w, x) : Mm.Buffer}:
   match b:
     case Mm.Buffer{_, _, _}:
       {==}
-
-def settle.store(+b: Mm.Buffer, +w: U32, +x: Word(32n), +s: Mm.Self) ->
-  {Mm.Buffer.settle(Buffer.written_by(b, w, x, s)) == Mm.Buffer.with_word(Mm.Buffer.settle(b), w, x) : Mm.Buffer}:
-  Equal.trans(Mm.Buffer, Mm.Buffer.settle(Buffer.written_by(b, w, x, s)),
-    Mm.Buffer.with_word(Mm.Buffer.settle(Mm.Buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), s))), w, x), Mm.Buffer.with_word(Mm.Buffer.settle(b), w, x),
-    settle.word(Mm.Buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), s)), w, x),
-    Equal.cong(Mm.Buffer, Mm.Buffer, y => Mm.Buffer.with_word(y, w, x), Mm.Buffer.settle(Mm.Buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), s))), Mm.Buffer.settle(b),
-      settle.cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), s))))
 
 def word.settle(b: Mm.Buffer, w: U32) -> {Mm.Buffer.word(Mm.Buffer.settle(b), w) == Mm.Buffer.word(b, w) : Word(32n)}:
   match b:
@@ -359,12 +225,6 @@ def word.settle(b: Mm.Buffer, w: U32) -> {Mm.Buffer.word(Mm.Buffer.settle(b), w)
       {==}
 
 def size.settle(b: Mm.Buffer) -> {Mm.Buffer.size(Mm.Buffer.settle(b)) == Mm.Buffer.size(b) : U32}:
-  match b:
-    case Mm.Buffer{_, _, _}:
-      {==}
-
-# after Buffers.settle all marks are gone
-def own.settle(b: Mm.Buffer, l: U32) -> Yes(Buffer.own(l, Mm.Buffer.settle(b))):
   match b:
     case Mm.Buffer{_, _, _}:
       {==}
@@ -420,11 +280,7 @@ def node.hi(-V: Data, -a: Tr.Tree<V>, -c: Tr.Tree<V>, -b: Tr.Tree<V>, h: {a == c
 def settle.set(d: Nat, w: Word(d), t: Tr.Tree<Mm.Buffer>, +b: Mm.Buffer) ->
   {Mm.Buffers.settle.go(Tr.Tree.set.go(Mm.Buffer, d, w, b, t)) == Tr.Tree.set.go(Mm.Buffer, d, w, Mm.Buffer.settle(b), Mm.Buffers.settle.go(t)) : Tr.Tree<Mm.Buffer>}:
   match d w t:
-    case 0n WNil{} Tr.Tree.none{}:
-      {==}
-    case 0n WNil{} Tr.Tree.leaf{_}:
-      {==}
-    case 0n WNil{} Tr.Tree.node{_, _}:
+    case 0n WNil{} _:
       {==}
     case 1n++p WCon{False{}, +r} Tr.Tree.node{+x, y}:
       node.lo(Mm.Buffer, Mm.Buffers.settle.go(Tr.Tree.set.go(Mm.Buffer, p, r, b, x)), Tr.Tree.set.go(Mm.Buffer, p, r, Mm.Buffer.settle(b), Mm.Buffers.settle.go(x)),
@@ -454,20 +310,22 @@ def settle.with(bs: Mm.Buffers, i: U32, +b: Mm.Buffer) ->
   {Mm.Buffers.settle(Mm.Buffers.with(bs, i, b)) == Mm.Buffers.with(Mm.Buffers.settle(bs), i, Mm.Buffer.settle(b)) : Mm.Buffers}:
   match bs i:
     case Mm.Buffers{+t} U32{+w}:
-      Equal.cong(Tr.Tree<Mm.Buffer>, Mm.Buffers, x => Mm.Buffers{x}, Mm.Buffers.settle.go(Tr.Tree.set.go(Mm.Buffer, 32n, w, b, t)),
-        Tr.Tree.set.go(Mm.Buffer, 32n, w, Mm.Buffer.settle(b), Mm.Buffers.settle.go(t)), settle.set(32n, w, t, b))
+      %settle.set(32n, w, t, b) : {Mm.Buffers{Mm.Buffers.settle.go(Tr.Tree.set.go(Mm.Buffer, 32n, w, b, t))} == Mm.Buffers{_} : Mm.Buffers}
+      {==}
 
-def tree.settled(t: Tr.Tree<Mm.Buffer>, +l: U32) -> Yes(Tree.own(l, Mm.Buffers.settle.go(t))):
+def tree.settled(t: Tr.Tree<Mm.Buffer>, +l: U32) -> K.Yes(Tree.own(l, Mm.Buffers.settle.go(t))):
   match t:
     case Tr.Tree.none{}:
       {==}
     case Tr.Tree.leaf{b}:
-      own.settle(b, l)
+      match b:
+        case Mm.Buffer{_, _, _}:
+          {==}
     case Tr.Tree.node{+a, +b}:
-      and.i(Tree.own(l, Mm.Buffers.settle.go(a)), Tree.own(l, Mm.Buffers.settle.go(b)), tree.settled(a, l), tree.settled(b, l))
+      K.and.i(Tree.own(l, Mm.Buffers.settle.go(a)), Tree.own(l, Mm.Buffers.settle.go(b)), tree.settled(a, l), tree.settled(b, l))
 
 # a dispatch starts with no marks
-def settled(bs: Mm.Buffers, +l: U32) -> Yes(Buffers.own(l, Mm.Buffers.settle(bs))):
+def settled(bs: Mm.Buffers, +l: U32) -> K.Yes(Buffers.own(l, Mm.Buffers.settle(bs))):
   match bs:
     case Mm.Buffers{t}:
       tree.settled(t, l)
@@ -477,9 +335,9 @@ def Own.at(+l: U32, m: Maybe<&2, Mm.Buffer>) -> Data:
     case None{}:
       Unit
     case Some{b}:
-      Yes(Buffer.own(l, b))
+      K.Yes(Buffer.own(l, b))
 
-def own.get(d: Nat, w: Word(d), t: Tr.Tree<Mm.Buffer>, +l: U32, +h: Yes(Tree.own(l, t))) -> Own.at(l, Tr.Tree.get.go(Mm.Buffer, d, w, t)):
+def own.get(d: Nat, w: Word(d), t: Tr.Tree<Mm.Buffer>, +l: U32, +h: K.Yes(Tree.own(l, t))) -> Own.at(l, Tr.Tree.get.go(Mm.Buffer, d, w, t)):
   match d w t:
     case 0n WNil{} Tr.Tree.none{}:
       Unit{}
@@ -488,9 +346,9 @@ def own.get(d: Nat, w: Word(d), t: Tr.Tree<Mm.Buffer>, +l: U32, +h: Yes(Tree.own
     case 0n WNil{} Tr.Tree.node{_, _}:
       Unit{}
     case 1n++p WCon{False{}, +r} Tr.Tree.node{+a, +b}:
-      own.get(p, r, a, l, and.l(Tree.own(l, a), Tree.own(l, b), h))
+      own.get(p, r, a, l, K.and.l(Tree.own(l, a), Tree.own(l, b), h))
     case 1n++p WCon{True{}, +r} Tr.Tree.node{+a, +b}:
-      own.get(p, r, b, l, and.r(Tree.own(l, a), Tree.own(l, b), h))
+      own.get(p, r, b, l, K.and.r(Tree.own(l, a), Tree.own(l, b), h))
     case 1n++p WCon{False{}, _} Tr.Tree.none{}:
       Unit{}
     case 1n++p WCon{True{}, _} Tr.Tree.none{}:
@@ -500,32 +358,30 @@ def own.get(d: Nat, w: Word(d), t: Tr.Tree<Mm.Buffer>, +l: U32, +h: Yes(Tree.own
     case 1n++p WCon{True{}, _} Tr.Tree.leaf{_}:
       Unit{}
 
-def own.set(d: Nat, w: Word(d), t: Tr.Tree<Mm.Buffer>, +l: U32, +c: Mm.Buffer, +h: Yes(Tree.own(l, t)), +g: Yes(Buffer.own(l, c))) ->
-  Yes(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, d, w, c, t))):
+def own.set(d: Nat, w: Word(d), t: Tr.Tree<Mm.Buffer>, +l: U32, +c: Mm.Buffer, +h: K.Yes(Tree.own(l, t)), +g: K.Yes(Buffer.own(l, c))) ->
+  K.Yes(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, d, w, c, t))):
   match d w t:
     case 0n WNil{} t:
       g
     case 1n++p WCon{False{}, +r} Tr.Tree.node{+a, +b}:
-      and.i(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, a)), Tree.own(l, b), own.set(p, r, a, l, c, and.l(Tree.own(l, a), Tree.own(l, b), h), g),
-        and.r(Tree.own(l, a), Tree.own(l, b), h))
+      K.and.i(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, a)), Tree.own(l, b), own.set(p, r, a, l, c, K.and.l(Tree.own(l, a), Tree.own(l, b), h), g), K.and.r(Tree.own(l, a), Tree.own(l, b), h))
     case 1n++p WCon{True{}, +r} Tr.Tree.node{+a, +b}:
-      and.i(Tree.own(l, a), Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, b)), and.l(Tree.own(l, a), Tree.own(l, b), h),
-        own.set(p, r, b, l, c, and.r(Tree.own(l, a), Tree.own(l, b), h), g))
+      K.and.i(Tree.own(l, a), Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, b)), K.and.l(Tree.own(l, a), Tree.own(l, b), h), own.set(p, r, b, l, c, K.and.r(Tree.own(l, a), Tree.own(l, b), h), g))
     case 1n++p WCon{False{}, +r} Tr.Tree.none{}:
-      and.i(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, t)), True{}, own.set(p, r, t, l, c, {==}, g), {==})
+      K.and.i(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, t)), True{}, own.set(p, r, t, l, c, {==}, g), {==})
     case 1n++p WCon{True{}, +r} Tr.Tree.none{}:
       own.set(p, r, t, l, c, {==}, g)
     case 1n++p WCon{False{}, +r} Tr.Tree.leaf{_}:
-      and.i(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, Tr.Tree.none{})), True{}, own.set(p, r, Tr.Tree.none{}, l, c, {==}, g), {==})
+      K.and.i(Tree.own(l, Tr.Tree.set.go(Mm.Buffer, p, r, c, Tr.Tree.none{})), True{}, own.set(p, r, Tr.Tree.none{}, l, c, {==}, g), {==})
     case 1n++p WCon{True{}, +r} Tr.Tree.leaf{_}:
       own.set(p, r, Tr.Tree.none{}, l, c, {==}, g)
 
-def own.at(bs: Mm.Buffers, i: U32, +l: U32, h: Yes(Buffers.own(l, bs))) -> Own.at(l, Mm.Buffers.at(bs, i)):
+def own.at(bs: Mm.Buffers, i: U32, +l: U32, h: K.Yes(Buffers.own(l, bs))) -> Own.at(l, Mm.Buffers.at(bs, i)):
   match bs i:
     case Mm.Buffers{t} U32{w}:
       own.get(32n, w, t, l, h)
 
-def own.with(bs: Mm.Buffers, i: U32, +b: Mm.Buffer, +l: U32, h: Yes(Buffers.own(l, bs)), g: Yes(Buffer.own(l, b))) -> Yes(Buffers.own(l, Mm.Buffers.with(bs, i, b))):
+def own.with(bs: Mm.Buffers, i: U32, +b: Mm.Buffer, +l: U32, h: K.Yes(Buffers.own(l, bs)), g: K.Yes(Buffer.own(l, b))) -> K.Yes(Buffers.own(l, Mm.Buffers.with(bs, i, b))):
   match bs i:
     case Mm.Buffers{t} U32{w}:
       own.set(32n, w, t, l, b, h, g)
@@ -533,4 +389,47 @@ def own.with(bs: Mm.Buffers, i: U32, +b: Mm.Buffer, +l: U32, h: Yes(Buffers.own(
 def with.same(bs: Mm.Buffers, i: U32, +b: Mm.Buffer, h: {Mm.Buffers.at(bs, i) == Some{b} : Maybe<&2, Mm.Buffer>}) -> {Mm.Buffers.with(bs, i, b) == bs : Mm.Buffers}:
   match bs:
     case Mm.Buffers{+t}:
-      Equal.cong(Tr.Tree<Mm.Buffer>, Mm.Buffers, x => Mm.Buffers{x}, Tr.Tree.set(Mm.Buffer, t, i, b), t, T.same(Mm.Buffer, i, b, t, h))
+      %T.same(Mm.Buffer, i, b, t, h) : {Mm.Buffers{Tr.Tree.set(Mm.Buffer, t, i, b)} == Mm.Buffers{_} : Mm.Buffers}
+      {==}
+
+def settle.store(+b: Mm.Buffer, +w: U32, +x: Word(32n), +s: Mm.Self) ->
+  {Mm.Buffer.settle(Buffer.written_by(b, w, x, s)) == Mm.Buffer.with_word(Mm.Buffer.settle(b), w, x) : Mm.Buffer}:
+  Equal.trans(Mm.Buffer, Mm.Buffer.settle(Buffer.written_by(b, w, x, s)),
+    Mm.Buffer.with_word(Mm.Buffer.settle(Mm.Buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), s))), w, x), Mm.Buffer.with_word(Mm.Buffer.settle(b), w, x),
+    settle.word(Mm.Buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), s)), w, x),
+    Equal.cong(Mm.Buffer, Mm.Buffer, y => Mm.Buffer.with_word(y, w, x), Mm.Buffer.settle(Mm.Buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), s))), Mm.Buffer.settle(b),
+      settle.cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), s))))
+
+def store.own(+b: Mm.Buffer, +w: U32, +x: Word(32n), +l: U32, +n: Nat, +k: Mm.Clock, +h: K.Yes(Buffer.own(l, b))) ->
+  K.Yes(Buffer.own(l, Buffer.written_by(b, w, x, Mm.Self{l, n, k}))):
+  {\{Mm.Buffer: _ => _ => _ => h3 => h3; \{}} : @b2: Mm.Buffer -> @h3: K.Yes(Buffer.own(l, b2)) -> K.Yes(Buffer.own(l, Mm.Buffer.with_word(b2, w, x)))}(Mm.Buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), Mm.Self{l, n, k})), buffer.with_cell(b, w, Cell.written_by(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}), l, h, {\{Mm.Cell: +w2 => +rs => _ => +u => _ => _ => h2 => (+t = Mm.Self.stamp(List.append(&2, Mm.Stamp, w2, rs), Mm.Self{l, n, k}, True{}); K.and.i(U32.is_eq(l, Stamp.lane(t)) && True{} && True{}, Use.strict(u), K.and.i(U32.is_eq(l, Stamp.lane(t)) && True{}, True{}, K.and.i(U32.is_eq(l, Stamp.lane(t)), True{}, stamp.own(List.append(&2, Mm.Stamp, w2, rs), l, n, k), {==}), {==}), K.and.r(Stamps.own(l, w2) && Stamps.own(l, rs), Use.strict(u), h2))); \{}} : @c2: Mm.Cell -> @h2: K.Yes(Cell.own(l, c2)) -> K.Yes(Cell.own(l, Cell.written_by(c2, Mm.Self{l, n, k})))}(Mm.Buffer.cell(b, w), buffer.cell(b, w, l, h))))
+
+def settle.load(+b: Mm.Buffer, +w: U32, +s: Mm.Self) -> {Mm.Buffer.settle(Buffer.read_by(b, w, s)) == Mm.Buffer.settle(b) : Mm.Buffer}:
+  settle.cell(b, w, Cell.read_by(Mm.Buffer.cell(b, w), s))
+
+def load.own(+b: Mm.Buffer, +w: U32, +l: U32, +n: Nat, +k: Mm.Clock, +h: K.Yes(Buffer.own(l, b))) -> K.Yes(Buffer.own(l, Buffer.read_by(b, w, Mm.Self{l, n, k}))):
+  buffer.with_cell(b, w, Cell.read_by(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}), l, h, {\{Mm.Cell: +w2 => +rs => _ => +u => _ => _ => +h2 => (+g = K.and.l(Stamps.own(l, w2) && Stamps.own(l, rs), Use.strict(u), h2); +t = Mm.Self.stamp(rs, Mm.Self{l, n, k}, True{}); K.and.i(Stamps.own(l, w2) && Stamps.own(l, Mm.Cell.reads.with(rs, t)), Use.strict(u), K.and.i(Stamps.own(l, w2), Stamps.own(l, Mm.Cell.reads.with(rs, t)), K.and.l(Stamps.own(l, w2), Stamps.own(l, rs), g), reads.own(rs, l, t, K.and.r(Stamps.own(l, w2), Stamps.own(l, rs), g), stamp.own(rs, l, n, k))), K.and.r(Stamps.own(l, w2) && Stamps.own(l, rs), Use.strict(u), h2))); \{}} : @c2: Mm.Cell -> @+h2: K.Yes(Cell.own(l, c2)) -> K.Yes(Cell.own(l, Cell.read_by(c2, Mm.Self{l, n, k})))}(Mm.Buffer.cell(b, w), buffer.cell(b, w, l, h)))
+def Yes(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def and.r(a: Bool, b: Bool, h: Yes(Bool.and(a, b))) -> Yes(b):
+  match a:
+    case True{}:
+      h
+    case False{}:
+      T.clash(Yes(b), Equal.sym(Bool, a, True{}, h))
+
+# Bools
+# -----
+
+def and.l(a: Bool, b: Bool, h: Yes(Bool.and(a, b))) -> Yes(a):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def u32.same(a: U32) -> Yes(U32.is_eq(a, a)):
+  match a:
+    case U32{w}:
+      Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(32n, w, w), EQ{}, W.cmp.same(32n, w))

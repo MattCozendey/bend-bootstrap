@@ -11,6 +11,7 @@ import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_ops.bend as O
+import ../../../Shared/proofs/split.bend as By
 
 # Cells between two addresses
 # ---------------------------
@@ -20,7 +21,7 @@ def fit.le(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Spots.fit(ps, lo, hi
     case Nil{} h0:
       h0
     case Con{Sp.Spot{+a, +n}, rest} Tuple{_, Tuple{le, t}}:
-      L.le([lo, a, n, hi], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.V{0n}, L.V{3n}, (fit.le(rest, lo, a, t), (le, {==})))
+      L.le([lo, a, n, hi], [L.F{L.V{0n}, L.V{1n}}, L.f.P10()], L.V{0n}, L.V{3n}, (fit.le(rest, lo, a, t), (le, {==})))
 
 # the cells fit up to a higher address
 def fit.up(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +top: Nat, h: Sp.Spots.fit(ps, lo, hi), le: Sp.Le(hi, top)) -> Sp.Spots.fit(ps, lo, top):
@@ -40,7 +41,7 @@ def has.fit(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.S
       %f : Sp.And(Sp.Le(1n, _), Sp.And(Sp.Le(lo, b), Sp.Le(Nat.add(_, b), hi)))
       (some, (fit.le(rest, lo, b, t), le))
     case Con{Sp.Spot{+b, +j}, rest} Tuple{_, Tuple{+le, t}} Inr{g0}:
-      has.fit(rest, lo, hi, a, k, fit.up(rest, lo, b, hi, t, L.le([j, b, hi], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.V{1n}, L.V{2n}, (le, {==}))), g0)
+      has.fit(rest, lo, hi, a, k, fit.up(rest, lo, b, hi, t, L.le([j, b, hi], [L.f.P2()], L.V{1n}, L.V{2n}, (le, {==}))), g0)
 
 def has.end(+ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.Spots.fit(ps, lo, hi), g: Sp.Spots.has(ps, a, k)) -> Sp.Le(Nat.add(k, a), hi):
   K.p2.snd(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), K.p2.snd(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g)))
@@ -143,17 +144,14 @@ def aged.has(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, +a: Nat, +k: Na
 def mark.below(+ps: List<&2, Sp.Spot>, +lo: Nat, +c: Nat, +f: Sp.Spots.fit(ps, lo, c), +a: Nat, +n: Nat, +t: Sp.Le(Nat.add(n, a), lo)) -> Hp.Spots.apart(Con{Sp.Spot{c, 0n}, ps}, a, n):
   (Inl{K.le.trans(Nat.add(n, a), lo, c, t, fit.le(ps, lo, c, f))}, Hp.apart.below(ps, lo, c, f, a, n, t))
 
-def next.below(+ps: List<&2, Sp.Spot>, +lo: Nat, +c: Nat, +k: Nat, +b: Nat, +f: Sp.Spots.aged(ps, lo, c, b), +a: Nat, +n: Nat, +t: Sp.Le(Nat.add(n, a), lo), ih: Sp.Spots.aged(ps, lo, c, b) -> Hp.Spots.apart(ps, a, n)) -> Hp.Spots.apart(Con{Sp.Spot{c, k}, ps}, a, n):
-  (Inl{K.le.trans(Nat.add(n, a), lo, c, t, aged.le(ps, lo, c, b, f))}, ih(f))
-
 def aged.below(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.aged(ps, lo, hi, b), +a: Nat, +n: Nat, +t: Sp.Le(Nat.add(n, a), lo)) -> Hp.Spots.apart(ps, a, n):
   match ps h:
     case Nil{} _:
       Unit{}
     case Con{Sp.Spot{+c, 0n}, +rest} Tuple{_, Tuple{_, f}}:
       mark.below(rest, lo, c, f, a, n, t)
-    case Con{Sp.Spot{+c, 1n+(+k)}, +rest} Tuple{_, f}:
-      next.below(rest, lo, c, 1n+k, b, f, a, n, t, g => aged.below(rest, lo, c, b, g, a, n, t))
+    case Con{Sp.Spot{+c, 1n+(+k)}, +rest} Tuple{_, +f}:
+      (Inl{K.le.trans(Nat.add(n, a), lo, c, t, aged.le(rest, lo, c, b, f))}, aged.below(rest, lo, c, b, f, a, n, t))
 
 def aged.above(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.aged(ps, lo, hi, b), +a: Nat, +n: Nat, +t: Sp.Le(hi, a)) -> Hp.Spots.apart(ps, a, n):
   match ps h:
@@ -167,12 +165,12 @@ def aged.above(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.a
       (Inr{ka}, aged.above(rest, lo, c, b, f, a, n, K.le.trans(c, Nat.add(1n+k, c), a, L.le.up(1n+k, c), ka)))
 
 # a cell from b on is young: it may point to all cells
-def aged.young(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.aged(ps, lo, hi, b), +a: Nat, +t: Sp.Le(b, a)) -> {Sp.Spots.below(ps, a) == False{} : Bool}:
+def aged.young(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.aged(ps, lo, hi, b), +a: Nat, +t: Sp.Le(b, a)) -> K.No(Sp.Spots.below(ps, a)):
   match ps h:
     case Nil{} _:
       {==}
     case Con{Sp.Spot{_, 0n}, _} Tuple{e, _}:
-      %e : {Nat.is_lt(a, _) == False{} : Bool}
+      %e : K.No(Nat.is_lt(a, _))
       O.not.lt(a, b, t)
     case Con{Sp.Spot{+c, 1n+_}, +rest} Tuple{_, f}:
       aged.young(rest, lo, c, b, f, a, t)
@@ -187,7 +185,7 @@ def below.app(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat,
     case Con{Sp.Spot{+c, 1n+_}, +rest} Tuple{_, Tuple{_, f}}:
       below.app(rest, ps, lo, c, a, f)
 
-def gen.all(+ps: List<&2, Sp.Spot>, +a: Nat, e: {Sp.Spots.below(ps, a) == False{} : Bool}) -> {Sp.Spots.gen(ps, a) == ps : List<&2, Sp.Spot>}:
+def gen.all(+ps: List<&2, Sp.Spot>, +a: Nat, e: K.No(Sp.Spots.below(ps, a))) -> {Sp.Spots.gen(ps, a) == ps : List<&2, Sp.Spot>}:
   %Equal.sym(Bool, Sp.Spots.below(ps, a), False{}, e) : {Bool.pick(List<&2, Sp.Spot>, _, Sp.Spots.past(ps), ps) == ps : List<&2, Sp.Spot>}
   {==}
 
@@ -201,14 +199,6 @@ def old.aged(-from: Nt.Wd, -to: Nt.Wd, -ps: List<&2, Sp.Spot>, -lo: Nat, -hi: Na
 def old.le(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Regs.aged(from, to, ps, lo, hi)) -> Sp.Le(lo, hi):
   aged.le(ps, lo, hi, Sp.Wd.place(from), old.aged(from, to, ps, lo, hi, h))
 
-def old.up(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +top: Nat, h: Sp.Regs.aged(from, to, ps, lo, hi), +t: Sp.Le(hi, top)) -> Sp.Regs.aged(from, to, ps, lo, top):
-  (e, (g, a)) = h
-  (e, (g, aged.up(ps, lo, hi, Sp.Wd.place(from), top, a, t)))
-
-def old.con(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, some: Sp.Le(1n, k), h: Sp.Regs.aged(from, to, ps, lo, a), t: Sp.Le(Nat.add(k, a), hi)) -> Sp.Regs.aged(from, to, Con{Sp.Spot{a, k}, ps}, lo, hi):
-  (e, (g, f)) = h
-  (e, (g, aged.con(ps, lo, hi, Sp.Wd.place(from), a, k, some, f, t)))
-
 def old.below(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Regs.aged(from, to, ps, lo, hi), +a: Nat, +n: Nat, +t: Sp.Le(Nat.add(n, a), lo)) -> Hp.Spots.apart(ps, a, n):
   aged.below(ps, lo, hi, Sp.Wd.place(from), old.aged(from, to, ps, lo, hi, h), a, n, t)
 
@@ -217,19 +207,6 @@ def old.above(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: N
 
 def old.has(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Regs.aged(from, to, ps, lo, hi), +a: Nat, +k: Nat, +some: Sp.Le(1n, k), g: Sp.Spots.has(ps, a, k)) -> Sp.Le(Nat.add(k, a), hi):
   K.p2.snd(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), aged.has(ps, lo, hi, Sp.Wd.place(from), a, k, some, old.aged(from, to, ps, lo, hi, h), g))
-
-def below.con(k: Nat, +ps: List<&2, Sp.Spot>, -a: Nat, some: Sp.Le(1n, k), e: {Sp.Spots.below(ps, a) == False{} : Bool}) -> {Sp.Spots.below(Con{Sp.Spot{a, k}, ps}, a) == False{} : Bool}:
-  match k:
-    case 0n:
-      K.ff({Sp.Spots.below(Con{Sp.Spot{a, 0n}, ps}, a) == False{} : Bool}, some)
-    case 1n+_:
-      e
-
-# a new cell may point to all cells
-def gen.new(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +a: Nat, +k: Nat, some: Sp.Le(1n, k), h: Sp.Regs.aged(from, to, ps, lo, a)) -> {Sp.Spots.gen(Con{Sp.Spot{a, k}, ps}, a) == Con{Sp.Spot{a, k}, ps} : List<&2, Sp.Spot>}:
-  +b = Sp.Wd.place(from)
-  +g = {old.aged(from, to, ps, lo, a, h) : Sp.Spots.aged(ps, lo, a, b)}
-  gen.all(Con{Sp.Spot{a, k}, ps}, a, below.con(k, ps, a, some, aged.young(ps, lo, a, b, g, a, K.p2.snd(Sp.Le(lo, b), Sp.Le(b, a), aged.from(ps, lo, a, b, g)))))
 
 # Writes
 # ------
@@ -268,7 +245,7 @@ def lim.eq(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> {Nat.add(Rt.Layout.spare(y
   K.le.sub(Rt.Layout.spare(y), Rt.Layout.old(y), L.le([Rt.Layout.start(y), Rt.Layout.nursery(y), Rt.Layout.spare(y)], [L.F{L.V{2n}, L.V{1n}}], L.V{2n}, L.P{L.V{0n}, L.V{1n}}, (c, {==})))
 
 def lim.lt(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> Sp.Le(1n+Rt.Layout.lim(y), Rt.Layout.old(y)):
-  L.le([Rt.Layout.spare(y), Rt.Layout.lim(y), Rt.Layout.old(y)], [L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (fine.some(y, fine), (L.eq.le(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), lim.eq(y, fine)), {==})))
+  L.le([Rt.Layout.spare(y), Rt.Layout.lim(y), Rt.Layout.old(y)], [L.F{L.C{1n}, L.V{0n}}, L.f.P2()], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (fine.some(y, fine), (L.eq.le(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), lim.eq(y, fine)), {==})))
 
 # Registers
 # ---------
@@ -305,14 +282,14 @@ def Hp.set.next(m, r, g, w):
       {==}
 
 # where new cells go says which of the two modes holds
-def small.yes(+y: Rt.Layout, r: Sp.Regs, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, h: Sp.Regs.in_nursery(y, r, new, old)) -> {Hp.Regs.is_small(y, r) == True{} : Bool}:
+def small.yes(+y: Rt.Layout, r: Sp.Regs, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, h: Sp.Regs.in_nursery(y, r, new, old)) -> K.Yes(Hp.Regs.is_small(y, r)):
   match r:
     case Sp.Regs{_, +lim, _, _, _, _, _, _}:
       (e, _) = h
-      %Equal.sym(Nat, lim, Rt.Layout.lim(y), e) : {Nat.is_eq(_, Rt.Layout.lim(y)) == True{} : Bool}
+      %Equal.sym(Nat, lim, Rt.Layout.lim(y), e) : K.Yes(Nat.is_eq(_, Rt.Layout.lim(y)))
       K.eq.refl(Rt.Layout.lim(y))
 
-def small.no(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, h: Sp.Regs.in_room(y, r, new, old)) -> {Hp.Regs.is_small(y, r) == False{} : Bool}:
+def small.no(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, h: Sp.Regs.in_room(y, r, new, old)) -> K.No(Hp.Regs.is_small(y, r)):
   match r:
     case Sp.Regs{_, +lim, _, _, _, _, _, _}:
       (le, _) = h
@@ -326,7 +303,7 @@ def fit.move(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2,
       Inl{(e, (fit.up(new, Rt.Layout.start(y), hp, a, fn, past),
         ((%lim.eq(y, fine) : Sp.Le(a, _); %e : Sp.Le(a, Nat.add(Rt.Layout.spare(y), _)); room : Sp.Le(a, Rt.Layout.old(y))), rest)))}
     case Sp.Regs{+hp, _, +from, +to, _, _, _, _} Inr{Tuple{le, Tuple{e, Tuple{fo, Tuple{_, last}}}}}:
-      Inr{(le, (e, (old.up(from, to, old, Rt.Layout.old(y), hp, a, fo, past), (room, last))))}
+      Inr{(le, (e, ({\{Tuple: e2 => \{Tuple: g => a2 => (e2, (g, aged.up(old, Rt.Layout.old(y), hp, Sp.Wd.place(from), a, a2, past))); \{}}; \{}} : @h2: Sp.Regs.aged(from, to, old, Rt.Layout.old(y), hp) -> Sp.Regs.aged(from, to, old, Rt.Layout.old(y), a)}(fo), (room, last))))}
 
 def Hp.up(y, fine, q, max, r, g, new, old, live, a, past, room):
   live.at(y, q, max, r, g, new, old, a, new, old, live, fit.move(y, fine, r, new, old, live.fit(y, q, max, r, g, new, old, live), a, past, room))
@@ -344,9 +321,15 @@ def fit.cell(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2,
       (le, (e, (fo, (_, last)))) = in
       %Equal.sym(Bool, Hp.Regs.is_small(y, r), False{}, small.no(y, fine, r, new, old, in)) :
         Sp.Regs.fit(y, Sp.Regs{a, lim, from, to, top, full, end, next}, Hp.New.add(_, Sp.Spot{hp, n}, new), Hp.Old.add(_, Sp.Spot{hp, n}, old))
-      Inr{(le, (e, (old.con(from, to, old, Rt.Layout.old(y), a, hp, n, some, fo, past), (room, last))))}
+      Inr{(le, (e, ({\{Tuple: e2 => \{Tuple: g => f => (e2, (g, aged.con(old, Rt.Layout.old(y), a, Sp.Wd.place(from), hp, n, some, f, past))); \{}}; \{}} : @h2: Sp.Regs.aged(from, to, old, Rt.Layout.old(y), hp) -> Sp.Regs.aged(from, to, Con{Sp.Spot{hp, n}, old}, Rt.Layout.old(y), a)}(fo), (room, last))))}
 
 def Hp.up.cell(y, fine, q, max, r, g, new, old, live, n, some, a, past, room):
   +small = Hp.Regs.is_small(y, r)
   live.at(y, q, max, r, g, new, old, a, Hp.New.add(small, Sp.Spot{Sp.Regs.hp(r), n}, new), Hp.Old.add(small, Sp.Spot{Sp.Regs.hp(r), n}, old), live,
     fit.cell(y, fine, r, new, old, live.fit(y, q, max, r, g, new, old, live), n, some, a, past, room))
+
+# a new cell may point to all cells
+def gen.new(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +a: Nat, +k: Nat, some: Sp.Le(1n, k), h: Sp.Regs.aged(from, to, ps, lo, a)) -> {Sp.Spots.gen(Con{Sp.Spot{a, k}, ps}, a) == Con{Sp.Spot{a, k}, ps} : List<&2, Sp.Spot>}:
+  +b = Sp.Wd.place(from)
+  +g = {old.aged(from, to, ps, lo, a, h) : Sp.Spots.aged(ps, lo, a, b)}
+  gen.all(Con{Sp.Spot{a, k}, ps}, a, By.nat(k, k2 => @some2: Sp.Le(1n, k2) -> K.No(Sp.Spots.below(Con{Sp.Spot{a, k2}, ps}, a)), some2 => K.ff(K.No(Sp.Spots.below(Con{Sp.Spot{a, 0n}, ps}, a)), some2), _ => some2 => aged.young(ps, lo, a, b, g, a, K.p2.snd(Sp.Le(lo, b), Sp.Le(b, a), aged.from(ps, lo, a, b, g))))(some))

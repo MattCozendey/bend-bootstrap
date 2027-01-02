@@ -11,7 +11,7 @@ import ../../Native/impl.bend as Nt
 import ./few_names.bend as N
 
 def No() -> Data:
-  {False{} == True{} : Bool}
+  K.Yes(False{})
 
 # The labels of instructions
 # --------------------------
@@ -92,6 +92,10 @@ def Exp.only(e: Nt.Exp, +xs: N.Keys()) -> Data:
       K.P2(Op.plain(o), K.P2(Exp.only(x, xs), Exp.only(y, xs)))
     case Nt.Exp.if{o, x, y, a, b}:
       K.P2(Test.only(o, xs), K.P2(Exp.only(x, xs), K.P2(Exp.only(y, xs), K.P2(Exp.only(a, xs), Exp.only(b, xs)))))
+
+def p2.only(-x: Nt.Exp, -xs: N.Keys(), -y: Nt.Exp) -> Data:
+  K.P2(Exp.only(x, xs), Exp.only(y, xs))
+
 
 def Exps.only(es: List<&2, Nt.Exp>, +xs: N.Keys()) -> Data:
   match es:

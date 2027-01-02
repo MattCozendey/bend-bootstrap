@@ -6,6 +6,9 @@ import ../../../Shared/proofs/sums.bend as U
 import ./array.bend as Ar
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/arith.bend as A1
+import ../../../Shared/proofs/word.bend as W
 
 # Places of an array
 # ==================
@@ -32,76 +35,49 @@ def Full(-T: Data, d: Nat, a: Ar.Tree<T>) -> Data:
 
 # a has 2^d elements for some d, and an U32 counts them
 type Uses<-a: Ar.Tree<U32>> is Data:
-  Uses{d: Nat, hd: {Nat.is_le(d, 24n) == True{} : Bool}, fu: Full(U32, d, a)}
+  Uses{d: Nat, hd: K.Yes(Nat.is_le(d, 24n)), fu: Full(U32, d, a)}
 
-def le_double(n: Nat) -> {Nat.is_le(n, Nat.double(n)) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      K.le.succ(p, Nat.double(p), le_double(p))
+def fits_pred(+p: Nat, h: K.Yes(N.fits(32n, Nat.double(Pow(p))))) -> K.Yes(N.fits(32n, Pow(p))):
+  N.fits.le(32n, Pow(p), Nat.double(Pow(p)), A1.le.double(Pow(p)), h)
 
-def half_double(n: Nat) -> {Q.half(Nat.double(n)) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      Equal.cong(Nat, Nat, m => 1n+m, Q.half(Nat.double(p)), p, half_double(p))
-
-def fits_pred(+p: Nat, h: {N.fits(32n, Nat.double(Pow(p))) == True{} : Bool}) -> {N.fits(32n, Pow(p)) == True{} : Bool}:
-  N.fits.le(32n, Pow(p), Nat.double(Pow(p)), le_double(Pow(p)), h)
-
-def fits_below(+i: Nat, +n: Nat, h: {Nat.is_lt(i, n) == True{} : Bool}, hn: {N.fits(32n, n) == True{} : Bool}) -> {N.fits(32n, i) == True{} : Bool}:
+def fits_below(+i: Nat, +n: Nat, h: K.Yes(Nat.is_lt(i, n)), hn: K.Yes(N.fits(32n, n))) -> K.Yes(N.fits(32n, i)):
   N.fits.le(32n, i, n, K.lt.weak(i, n, h), hn)
 
 # the half of 2^(1+p)
-def shr_pow(+p: Nat, h: {N.fits(32n, Nat.double(Pow(p))) == True{} : Bool}) -> {U32.shr(U.U(Nat.double(Pow(p)))) == U.U(Pow(p)) : U32}:
-  %half_double(Pow(p)) : {U32.shr(U.U(Nat.double(Pow(p)))) == U.U(_) : U32}
+def shr_pow(+p: Nat, h: K.Yes(N.fits(32n, Nat.double(Pow(p))))) -> {U32.shr(U.U(Nat.double(Pow(p)))) == U.U(Pow(p)) : U32}:
+  %Dou.half.double(Pow(p)) : {U32.shr(U.U(Nat.double(Pow(p)))) == U.U(_) : U32}
   U321.shr.half(Nat.double(Pow(p)), h)
-
-def lt_u(+a: Nat, +b: Nat, ha: {N.fits(32n, a) == True{} : Bool}, hb: {N.fits(32n, b) == True{} : Bool}) -> {U32.is_lt(U.U(a), U.U(b)) == Nat.is_lt(a, b) : Bool}:
-  Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), U32.cmp(U.U(a), U.U(b)), Nat.cmp(a, b), U.cmp(a, b, ha, hb))
-
 # i - P < P when i < 2 P
-def sub_lt(+i: Nat, P: Nat, +n: Nat, h: {Nat.is_lt(i, Nat.add(P, n)) == True{} : Bool}, g: {Nat.is_lt(i, P) == False{} : Bool}, z: {Nat.is_lt(0n, n) == True{} : Bool}) -> {Nat.is_lt(Nat.sub(i, P), n) == True{} : Bool}:
+def sub_lt(+i: Nat, P: Nat, +n: Nat, h: K.Yes(Nat.is_lt(i, Nat.add(P, n))), g: K.No(Nat.is_lt(i, P)), z: K.Yes(Nat.is_lt(0n, n))) -> K.Yes(Nat.is_lt(Nat.sub(i, P), n)):
   match i P:
     case i 0n:
-      %Equal.sym(Nat, Nat.sub(i, 0n), i, K.sub.zero(i)) : {Nat.is_lt(_, n) == True{} : Bool}
+      %Equal.sym(Nat, Nat.sub(i, 0n), i, K.sub.zero(i)) : K.Yes(Nat.is_lt(_, n))
       h
     case 0n 1n+q:
       z
     case 1n++k 1n+q:
       sub_lt(k, q, n, h, g, z)
-
-def double_add(n: Nat) -> {Nat.double(n) == Nat.add(n, n) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      %Equal.sym(Nat, Nat.add(p, 1n+p), 1n+Nat.add(p, p), K.add.succ(p, p)) : {1n+1n+Nat.double(p) == 1n+_ : Nat}
-      Equal.cong(Nat, Nat, m => 1n+1n+m, Nat.double(p), Nat.add(p, p), double_add(p))
-
-def pow_pos(d: Nat) -> {Nat.is_lt(0n, Pow(d)) == True{} : Bool}:
+def pow_pos(d: Nat) -> K.Yes(Nat.is_lt(0n, Pow(d))):
   match d:
     case 0n:
       {==}
     case 1n++p:
-      K.lt.le.lt(0n, Pow(p), Nat.double(Pow(p)), pow_pos(p), le_double(Pow(p)))
+      K.lt.le.lt(0n, Pow(p), Nat.double(Pow(p)), pow_pos(p), A1.le.double(Pow(p)))
 
-def sub_pow(+i: Nat, +p: Nat, h: {Nat.is_lt(i, Pow(1n+p)) == True{} : Bool}, g: {Nat.is_lt(i, Pow(p)) == False{} : Bool}) -> {Nat.is_lt(Nat.sub(i, Pow(p)), Pow(p)) == True{} : Bool}:
-  sub_lt(i, Pow(p), Pow(p), (%double_add(Pow(p)) : {Nat.is_lt(i, _) == True{} : Bool}; h), g, pow_pos(p))
+def sub_pow(+i: Nat, +p: Nat, h: K.Yes(Nat.is_lt(i, Pow(1n+p))), g: K.No(Nat.is_lt(i, Pow(p)))) -> K.Yes(Nat.is_lt(Nat.sub(i, Pow(p)), Pow(p))):
+  sub_lt(i, Pow(p), Pow(p), (%Q.twice(Pow(p)) : K.Yes(Nat.is_lt(i, _)); h), g, pow_pos(p))
 
 # numbers from P on that differ, differ without P
-def sub_ne(i: Nat, j: Nat, P: Nat, gi: {Nat.is_lt(i, P) == False{} : Bool}, gj: {Nat.is_lt(j, P) == False{} : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {Nat.is_eq(Nat.sub(i, P), Nat.sub(j, P)) == False{} : Bool}:
+def sub_ne(i: Nat, j: Nat, P: Nat, gi: K.No(Nat.is_lt(i, P)), gj: K.No(Nat.is_lt(j, P)), ne: K.No(Nat.is_eq(i, j))) -> K.No(Nat.is_eq(Nat.sub(i, P), Nat.sub(j, P))):
   match i j P:
     case +i +j 0n:
-      %Equal.sym(Nat, Nat.sub(i, 0n), i, K.sub.zero(i)) : {Nat.is_eq(_, Nat.sub(j, 0n)) == False{} : Bool}
-      %Equal.sym(Nat, Nat.sub(j, 0n), j, K.sub.zero(j)) : {Nat.is_eq(i, _) == False{} : Bool}
+      %Equal.sym(Nat, Nat.sub(i, 0n), i, K.sub.zero(i)) : K.No(Nat.is_eq(_, Nat.sub(j, 0n)))
+      %Equal.sym(Nat, Nat.sub(j, 0n), j, K.sub.zero(j)) : K.No(Nat.is_eq(i, _))
       ne
     case 0n +j 1n+q:
-      Ar.no({Nat.is_eq(Nat.sub(0n, 1n+q), Nat.sub(j, 1n+q)) == False{} : Bool}, Equal.sym(Bool, True{}, False{}, gi))
+      K.ff(K.No(Nat.is_eq(Nat.sub(0n, 1n+q), Nat.sub(j, 1n+q))), Equal.sym(Bool, True{}, False{}, gi))
     case 1n+a 0n 1n+q:
-      Ar.no({Nat.is_eq(Nat.sub(1n+a, 1n+q), Nat.sub(0n, 1n+q)) == False{} : Bool}, Equal.sym(Bool, True{}, False{}, gj))
+      K.ff(K.No(Nat.is_eq(Nat.sub(1n+a, 1n+q), Nat.sub(0n, 1n+q))), Equal.sym(Bool, True{}, False{}, gj))
     case 1n+a 1n+b 1n+q:
       sub_ne(a, b, q, gi, gj, ne)
 
@@ -109,56 +85,43 @@ def sub_ne(i: Nat, j: Nat, P: Nat, gi: {Nat.is_lt(i, P) == False{} : Bool}, gj: 
 def First(+n: U32, i: U32) -> Bool:
   U32.is_lt(i, U32.shr(n))
 
-def first_is(+p: Nat, +i: Nat, +h: {N.fits(32n, Pow(1n+p)) == True{} : Bool}, hi: {Nat.is_lt(i, Pow(1n+p)) == True{} : Bool}) -> {First(U.U(Pow(1n+p)), U.U(i)) == Nat.is_lt(i, Pow(p)) : Bool}:
+def first_is(+p: Nat, +i: Nat, +h: K.Yes(N.fits(32n, Pow(1n+p))), hi: K.Yes(Nat.is_lt(i, Pow(1n+p)))) -> {First(U.U(Pow(1n+p)), U.U(i)) == Nat.is_lt(i, Pow(p)) : Bool}:
   %Equal.sym(U32, U32.shr(U.U(Pow(1n+p))), U.U(Pow(p)), shr_pow(p, h)) : {U32.is_lt(U.U(i), _) == Nat.is_lt(i, Pow(p)) : Bool}
-  lt_u(i, Pow(p), fits_below(i, Pow(1n+p), hi, h), fits_pred(p, h))
+  U321.lt.nat(i, Pow(p), fits_below(i, Pow(1n+p), hi, h), fits_pred(p, h))
 
 # the goal for a and the places i and j
 def Parted(-T: Data, a: Ar.Tree<T>, +n: U32, +i: U32, +j: U32) -> Data:
-  {Ar.Apart(T, a, n, i, j, First(n, i), First(n, j)) == True{} : Bool}
+  K.Yes(Ar.Apart(T, a, n, i, j, First(n, i), First(n, j)))
 
-def sub_u(+i: Nat, +p: Nat, h: {Nat.is_lt(i, Pow(p)) == False{} : Bool}) -> {U32.sub(U.U(i), U.U(Pow(p))) == U.U(Nat.sub(i, Pow(p))) : U32}:
+def sub_u(+i: Nat, +p: Nat, h: K.No(Nat.is_lt(i, Pow(p)))) -> {U32.sub(U.U(i), U.U(Pow(p))) == U.U(Nat.sub(i, Pow(p))) : U32}:
   U.sub(i, Pow(p), K.lt.not(i, Pow(p), h))
 
 # the law for arrays of 2^p elements
 def Half(-T: Data, +p: Nat, xs: Ar.Tree<T>) -> Type:
-  @+i: Nat -> @+j: Nat -> @+hi: {Nat.is_lt(i, Pow(p)) == True{} : Bool} -> @+hj: {Nat.is_lt(j, Pow(p)) == True{} : Bool} -> @ne: {Nat.is_eq(i, j) == False{} : Bool} -> Parted(T, xs, U.U(Pow(p)), U.U(i), U.U(j))
-
-def apart_node(-T: Data, +p: Nat, -xs: Ar.Tree<T>, -ys: Ar.Tree<T>, +i: Nat, +j: Nat, y: Bool, z: Bool, +h: {N.fits(32n, Pow(1n+p)) == True{} : Bool}, +hi: {Nat.is_lt(i, Pow(1n+p)) == True{} : Bool}, +hj: {Nat.is_lt(j, Pow(1n+p)) == True{} : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}, +ey: {Nat.is_lt(i, Pow(p)) == y : Bool}, +ez: {Nat.is_lt(j, Pow(p)) == z : Bool}, l: Half(T, p, xs), r: Half(T, p, ys)) -> {Ar.Apart(T, Ar.Node{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), y, z) == True{} : Bool}:
-  match y z:
-    case True{} True{}:
-      %Equal.sym(U32, U32.shr(U.U(Pow(1n+p))), U.U(Pow(p)), shr_pow(p, h)) : {Ar.Apart(T, xs, _, U.U(i), U.U(j), U32.is_lt(U.U(i), U32.shr(_)), U32.is_lt(U.U(j), U32.shr(_))) == y : Bool}
-      l(i, j, ey, ez, ne)
-    case False{} False{}:
-      %Equal.sym(U32, U32.shr(U.U(Pow(1n+p))), U.U(Pow(p)), shr_pow(p, h)) : {Ar.Apart(T, ys, _, U32.sub(U.U(i), _), U32.sub(U.U(j), _), U32.is_lt(U32.sub(U.U(i), _), U32.shr(_)), U32.is_lt(U32.sub(U.U(j), _), U32.shr(_))) == True{} : Bool}
-      %Equal.sym(U32, U32.sub(U.U(i), U.U(Pow(p))), U.U(Nat.sub(i, Pow(p))), sub_u(i, p, ey)) : {Ar.Apart(T, ys, U.U(Pow(p)), _, U32.sub(U.U(j), U.U(Pow(p))), U32.is_lt(_, U32.shr(U.U(Pow(p)))), U32.is_lt(U32.sub(U.U(j), U.U(Pow(p))), U32.shr(U.U(Pow(p))))) == True{} : Bool}
-      %Equal.sym(U32, U32.sub(U.U(j), U.U(Pow(p))), U.U(Nat.sub(j, Pow(p))), sub_u(j, p, ez)) : {Ar.Apart(T, ys, U.U(Pow(p)), U.U(Nat.sub(i, Pow(p))), _, U32.is_lt(U.U(Nat.sub(i, Pow(p))), U32.shr(U.U(Pow(p)))), U32.is_lt(_, U32.shr(U.U(Pow(p))))) == True{} : Bool}
-      r(Nat.sub(i, Pow(p)), Nat.sub(j, Pow(p)), sub_pow(i, p, hi, ey), sub_pow(j, p, hj, ez), sub_ne(i, j, Pow(p), ey, ez, ne))
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
+  @+i: Nat -> @+j: Nat -> @+hi: K.Yes(Nat.is_lt(i, Pow(p))) -> @+hj: K.Yes(Nat.is_lt(j, Pow(p))) -> @ne: K.No(Nat.is_eq(i, j)) -> Parted(T, xs, U.U(Pow(p)), U.U(i), U.U(j))
 
 # places that differ part
-def apart(-T: Data, d: Nat, a: Ar.Tree<T>, f: Full(T, d, a), +h: {N.fits(32n, Pow(d)) == True{} : Bool}) -> Half(T, d, a):
+def apart(-T: Data, d: Nat, +a: Ar.Tree<T>, f: Full(T, d, a), +h: K.Yes(N.fits(32n, Pow(d)))) -> Half(T, d, a):
   match d a:
     case 0n Ar.Leaf{_}:
       +i => +j => +hi => +hj => ne =>
-        Ar.no(Parted(T, a, U.U(Pow(0n)), U.U(i), U.U(j)),
-          (%ne : {_ == True{} : Bool};
-           %Equal.sym(Nat, i, 0n, K.lt.one(i, hi)) : {Nat.is_eq(_, j) == True{} : Bool};
-           %Equal.sym(Nat, j, 0n, K.lt.one(j, hj)) : {Nat.is_eq(0n, _) == True{} : Bool};
-           {==} : {False{} == True{} : Bool}))
+        K.ff(Parted(T, a, U.U(Pow(0n)), U.U(i), U.U(j)),
+          (%ne : K.Yes(_);
+           %Equal.sym(Nat, i, 0n, K.lt.one(i, hi)) : K.Yes(Nat.is_eq(_, j));
+           %Equal.sym(Nat, j, 0n, K.lt.one(j, hj)) : K.Yes(Nat.is_eq(0n, _));
+           {==} : K.Yes(False{})))
     case 0n Ar.Node{_, _}:
       Empty.absurd(Half(T, 0n, a), f)
     case 1n+p Ar.Leaf{_}:
       Empty.absurd(Half(T, 1n+p, a), f)
-    case 1n++p Ar.Node{xs, ys}:
+    case 1n++p Ar.Node{+xs, +ys}:
       Ar.Both{l, r} = f
-      +i => +j => +hi => +hj => ne =>
-        (%Equal.sym(Bool, First(U.U(Pow(1n+p)), U.U(i)), Nat.is_lt(i, Pow(p)), first_is(p, i, h, hi)) : {Ar.Apart(T, a, U.U(Pow(1n+p)), U.U(i), U.U(j), _, First(U.U(Pow(1n+p)), U.U(j))) == True{} : Bool};
-         %Equal.sym(Bool, First(U.U(Pow(1n+p)), U.U(j)), Nat.is_lt(j, Pow(p)), first_is(p, j, h, hj)) : {Ar.Apart(T, a, U.U(Pow(1n+p)), U.U(i), U.U(j), Nat.is_lt(i, Pow(p)), _) == True{} : Bool};
-         apart_node(T, p, xs, ys, i, j, Nat.is_lt(i, Pow(p)), Nat.is_lt(j, Pow(p)), h, hi, hj, ne, {==}, {==}, apart(T, p, xs, l, fits_pred(p, h)), apart(T, p, ys, r, fits_pred(p, h))) : Parted(T, a, U.U(Pow(1n+p)), U.U(i), U.U(j)))
+      -t3 = U32.shr(U.U(Pow(p)))
+      +t1 = U.U(Pow(1n+p))
+      +i => +j => +hi => +hj => +ne =>
+        (-t4 = U.U(Nat.sub(i, Pow(p))); (-t2 = U32.sub(U.U(j), U.U(Pow(p))); (%Equal.sym(Bool, First(t1, U.U(i)), Nat.is_lt(i, Pow(p)), first_is(p, i, h, hi)) : K.Yes(Ar.Apart(T, a, t1, U.U(i), U.U(j), _, First(t1, U.U(j))));
+         %Equal.sym(Bool, First(t1, U.U(j)), Nat.is_lt(j, Pow(p)), first_is(p, j, h, hj)) : K.Yes(Ar.Apart(T, a, t1, U.U(i), U.U(j), Nat.is_lt(i, Pow(p)), _));
+         By.bool.of(Nat.is_lt(i, Pow(p)), y => K.Yes(Ar.Apart(T, Ar.Node{xs, ys}, t1, U.U(i), U.U(j), y, Nat.is_lt(j, Pow(p)))), +ey => By.bool.of(Nat.is_lt(j, Pow(p)), z => K.Yes(Ar.Apart(T, Ar.Node{xs, ys}, t1, U.U(i), U.U(j), True{}, z)), +ez => (%Equal.sym(U32, U32.shr(t1), U.U(Pow(p)), shr_pow(p, h)) : K.Yes(Ar.Apart(T, xs, _, U.U(i), U.U(j), U32.is_lt(U.U(i), U32.shr(_)), U32.is_lt(U.U(j), U32.shr(_)))); apart(T, p, xs, l, fits_pred(p, h))(i, j, ey, ez, ne)), ez => {==}), +ey => By.bool.of(Nat.is_lt(j, Pow(p)), z => K.Yes(Ar.Apart(T, Ar.Node{xs, ys}, t1, U.U(i), U.U(j), False{}, z)), +ez => {==}, +ez => (%Equal.sym(U32, U32.shr(t1), U.U(Pow(p)), shr_pow(p, h)) : K.Yes(Ar.Apart(T, ys, _, U32.sub(U.U(i), _), U32.sub(U.U(j), _), U32.is_lt(U32.sub(U.U(i), _), U32.shr(_)), U32.is_lt(U32.sub(U.U(j), _), U32.shr(_)))); %Equal.sym(U32, U32.sub(U.U(i), U.U(Pow(p))), t4, sub_u(i, p, ey)) : K.Yes(Ar.Apart(T, ys, U.U(Pow(p)), _, t2, U32.is_lt(_, t3), U32.is_lt(t2, t3))); %Equal.sym(U32, t2, U.U(Nat.sub(j, Pow(p))), sub_u(j, p, ez)) : K.Yes(Ar.Apart(T, ys, U.U(Pow(p)), t4, _, U32.is_lt(t4, t3), U32.is_lt(_, t3))); apart(T, p, ys, r, fits_pred(p, h))(Nat.sub(i, Pow(p)), Nat.sub(j, Pow(p)), sub_pow(i, p, hi, ey), sub_pow(j, p, hj, ez), sub_ne(i, j, Pow(p), ey, ez, ne))))) : Parted(T, a, t1, U.U(i), U.U(j)))))
 
 # Reads and writes
 # ----------------
@@ -198,10 +161,11 @@ def get_is(-T: Data, +a: Ar.Tree<T>, +i: U32) -> {Array.get(T, Ar.arr(T, a), i) 
   Ar.get_go(T, a, n, Wrap(n, i), First(n, Wrap(n, i)))
 
 def set_is(-T: Data, +a: Ar.Tree<T>, +i: U32, +v: T) -> {Array.set(T, Ar.arr(T, a), i, v) == Ar.arr(T, With(T, a, i, v)) : Array<T>}:
+  -t1 = Ar.arr(T, With(T, a, i, v))
   +n = Size(T, a)
   +w = Wrap(n, i)
-  %Equal.sym(Array<T> & U32, Array.size(T, Ar.arr(T, a)), (Ar.arr(T, a), n), size_go(T, a)) : {Array.set.fin(T, Array.swap.at(T, i, v, _)) == Ar.arr(T, With(T, a, i, v)) : Array<T>}
-  %Equal.sym(Array<T> & T, Array.swap.go(T, Ar.arr(T, a), n, w, v, First(n, w)), (Ar.arr(T, With(T, a, i, v)), At(T, a, i)), Ar.swap_go(T, a, n, w, v, First(n, w))) : {Array.set.fin(T, _) == Ar.arr(T, With(T, a, i, v)) : Array<T>}
+  %Equal.sym(Array<T> & U32, Array.size(T, Ar.arr(T, a)), (Ar.arr(T, a), n), size_go(T, a)) : {Array.set.fin(T, Array.swap.at(T, i, v, _)) == t1 : Array<T>}
+  %Equal.sym(Array<T> & T, Array.swap.go(T, Ar.arr(T, a), n, w, v, First(n, w)), (t1, At(T, a, i)), Ar.swap_go(T, a, n, w, v, First(n, w))) : {Array.set.fin(T, _) == t1 : Array<T>}
   {==}
 
 # a write keeps the size, and the form
@@ -211,7 +175,8 @@ def put_size(-T: Data, a: Ar.Tree<T>, +n: U32, +i: U32, -v: T, z: Bool) -> {Size
       {==}
     case Ar.Node{xs, _} True{}:
       +h = U32.shr(n)
-      Equal.cong(U32, U32, m => U32.shl(m), Size(T, Ar.Put(T, xs, h, i, v, U32.is_lt(i, U32.shr(h)))), Size(T, xs), put_size(T, xs, h, i, v, U32.is_lt(i, U32.shr(h))))
+      %put_size(T, xs, h, i, v, U32.is_lt(i, U32.shr(h))) : {U32.shl(Size(T, Ar.Put(T, xs, h, i, v, U32.is_lt(i, U32.shr(h))))) == U32.shl(_) : U32}
+      {==}
     case Ar.Node{_, _} False{}:
       {==}
 
@@ -232,13 +197,6 @@ def put_full(-T: Data, d: Nat, a: Ar.Tree<T>, +n: U32, +i: U32, -v: T, z: Bool, 
       +h = U32.shr(n)
       +j = U32.sub(i, h)
       Ar.Both{l, put_full(T, p, ys, h, j, v, U32.is_lt(j, U32.shr(h)), r)}
-
-# the size of an array of 2^d elements
-def shl_u(+n: Nat) -> {U32.shl(U.U(n)) == U.U(Nat.double(n)) : U32}:
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.shl(_) == U.U(Nat.double(n)) : U32}
-  %Equal.sym(U32, U.U(Nat.double(n)), U32{N.from(32n, Nat.double(n))}, N.u32.from(Nat.double(n))) : {U32.shl(U32{N.from(32n, n)}) == _ : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.shl(32n, N.from(32n, n)), N.from(32n, Nat.double(n)), Q.shl.one(32n, n))
-
 def full_size(-T: Data, d: Nat, a: Ar.Tree<T>, f: Full(T, d, a)) -> {Size(T, a) == U.U(Pow(d)) : U32}:
   match d a:
     case 0n Ar.Leaf{_}:
@@ -249,8 +207,9 @@ def full_size(-T: Data, d: Nat, a: Ar.Tree<T>, f: Full(T, d, a)) -> {Size(T, a) 
       Empty.absurd({Size(T, a) == U.U(Pow(1n+p)) : U32}, f)
     case 1n++p Ar.Node{xs, _}:
       Ar.Both{l, _} = f
-      Equal.trans(U32, U32.shl(Size(T, xs)), U32.shl(U.U(Pow(p))), U.U(Pow(1n+p)),
-        Equal.cong(U32, U32, m => U32.shl(m), Size(T, xs), U.U(Pow(p)), full_size(T, p, xs, l)), shl_u(Pow(p)))
+      %U321.shl(Pow(p)) : {U32.shl(Size(T, xs)) == _ : U32}
+      %full_size(T, p, xs, l) : {U32.shl(Size(T, xs)) == U32.shl(_) : U32}
+      {==}
 
 # 2^d - 1
 def Ones(d: Nat) -> Nat:
@@ -265,48 +224,32 @@ def pow_ones(d: Nat) -> {Pow(d) == 1n+Ones(d) : Nat}:
     case 0n:
       {==}
     case 1n++p:
-      Equal.cong(Nat, Nat, n => Nat.double(n), Pow(p), 1n+Ones(p), pow_ones(p))
-
-def nil(x: Word(0n), -y: Word(0n)) -> {Word.and(0n, x, y) == x : Word(0n)}:
-  match x:
-    case WNil{}:
+      %pow_ones(p) : {Nat.double(Pow(p)) == Nat.double(_) : Nat}
       {==}
-
-def and_true(b: Bool) -> {Bool.and(b, True{}) == b : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def and_zero(w: Nat) -> {Word.and(w, N.from(w, 0n), N.from(w, 0n)) == N.from(w, 0n) : Word(w)}:
-  match w:
-    case 0n:
-      {==}
-    case 1n++p:
-      Equal.cong(Word(p), Word(1n+p), t => WCon{False{}, t}, Word.and(p, N.from(p, 0n), N.from(p, 0n)), N.from(p, 0n), and_zero(p))
 
 # the last d bits of a number below 2^d are all it has
-def and_ones(d: Nat, +w: Nat, +i: Nat, +h: {Nat.is_lt(i, Pow(d)) == True{} : Bool}) -> {Word.and(w, N.from(w, i), N.from(w, Ones(d))) == N.from(w, i) : Word(w)}:
+def and_ones(d: Nat, +w: Nat, +i: Nat, +h: K.Yes(Nat.is_lt(i, Pow(d)))) -> {Word.and(w, N.from(w, i), N.from(w, Ones(d))) == N.from(w, i) : Word(w)}:
   match d w:
     case 0n +w:
       %Equal.sym(Nat, i, 0n, K.lt.one(i, h)) : {Word.and(w, N.from(w, _), N.from(w, 0n)) == N.from(w, _) : Word(w)}
-      and_zero(w)
+      W.and.zero(w, Word.zero(w))
     case 1n+p 0n:
-      nil(N.from(0n, i), N.from(0n, Ones(1n+p)))
+      {\{WNil: {==}; \{}} : @x2: Word(0n) -> {Word.and(0n, x2, N.from(0n, Ones(1n+p))) == x2 : Word(0n)}}(N.from(0n, i))
     case 1n++p 1n++w:
-      %Equal.sym(Word(1n+w), N.from(1n+w, i), WCon{Q.odd(i), N.from(w, Q.half(i))}, Q.from.half(i, w)) : {Word.and(1n+w, _, N.from(1n+w, Ones(1n+p))) == _ : Word(1n+w)}
-      %Equal.sym(Word(1n+w), N.from(1n+w, Ones(1n+p)), WCon{True{}, N.from(w, Ones(p))}, Q.from.bit(True{}, Ones(p), w)) : {Word.and(1n+w, WCon{Q.odd(i), N.from(w, Q.half(i))}, _) == WCon{Q.odd(i), N.from(w, Q.half(i))} : Word(1n+w)}
-      %Equal.sym(Word(w), Word.and(w, N.from(w, Q.half(i)), N.from(w, Ones(p))), N.from(w, Q.half(i)), and_ones(p, w, Q.half(i), Dou.lt.unbit(Q.odd(i), Q.half(i), Pow(p), (%Equal.sym(Nat, Q.bit(Q.odd(i), Q.half(i)), i, Q.halves(i)) : {Nat.is_lt(_, Pow(1n+p)) == True{} : Bool}; h : {Nat.is_lt(Q.bit(Q.odd(i), Q.half(i)), Pow(1n+p)) == True{} : Bool})))) : {WCon{Bool.and(Q.odd(i), True{}), _} == WCon{Q.odd(i), N.from(w, Q.half(i))} : Word(1n+w)}
-      Equal.cong(Bool, Word(1n+w), b => WCon{b, N.from(w, Q.half(i))}, Bool.and(Q.odd(i), True{}), Q.odd(i), and_true(Q.odd(i)))
+      -t1 = N.from(w, Q.half(i))
+      %Equal.sym(Word(1n+w), N.from(1n+w, i), WCon{Q.odd(i), t1}, Q.from.half(i, w)) : {Word.and(1n+w, _, N.from(1n+w, Ones(1n+p))) == _ : Word(1n+w)}
+      %Equal.sym(Word(1n+w), N.from(1n+w, Ones(1n+p)), WCon{True{}, N.from(w, Ones(p))}, Q.from.bit(True{}, Ones(p), w)) : {Word.and(1n+w, WCon{Q.odd(i), t1}, _) == WCon{Q.odd(i), t1} : Word(1n+w)}
+      %Equal.sym(Word(w), Word.and(w, t1, N.from(w, Ones(p))), t1, and_ones(p, w, Q.half(i), Dou.lt.unbit(Q.odd(i), Q.half(i), Pow(p), (%Equal.sym(Nat, Q.bit(Q.odd(i), Q.half(i)), i, Q.halves(i)) : K.Yes(Nat.is_lt(_, Pow(1n+p))); h : K.Yes(Nat.is_lt(Q.bit(Q.odd(i), Q.half(i)), Pow(1n+p))))))) : {WCon{Bool.and(Q.odd(i), True{}), _} == WCon{Q.odd(i), t1} : Word(1n+w)}
+      Equal.cong(Bool, Word(1n+w), b => WCon{b, t1}, Bool.and(Q.odd(i), True{}), Q.odd(i), By.bool(Q.odd(i), b2 => {Bool.and(b2, True{}) == b2 : Bool}, {==}, {==}))
 
 # a place below the size is its own
-def wrap_u(+d: Nat, +i: Nat, h: {Nat.is_lt(i, Pow(d)) == True{} : Bool}) -> {Wrap(U.U(Pow(d)), U.U(i)) == U.U(i) : U32}:
+def wrap_u(+d: Nat, +i: Nat, h: K.Yes(Nat.is_lt(i, Pow(d)))) -> {Wrap(U.U(Pow(d)), U.U(i)) == U.U(i) : U32}:
   %Equal.sym(Nat, Pow(d), 1n+Ones(d), pow_ones(d)) : {Wrap(U.U(_), U.U(i)) == U.U(i) : U32}
   %Equal.sym(U32, U32.sub(U.U(1n+Ones(d)), 1), U.U(Ones(d)), U321.succ.pred(Ones(d))) : {U32.and(U.U(i), _) == U.U(i) : U32}
   %Equal.sym(U32, U.U(Ones(d)), U32{N.from(32n, Ones(d))}, N.u32.from(Ones(d))) : {U32.and(U.U(i), _) == U.U(i) : U32}
   %Equal.sym(U32, U.U(i), U32{N.from(32n, i)}, N.u32.from(i)) : {U32.and(_, U32{N.from(32n, Ones(d))}) == _ : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, N.from(32n, i), N.from(32n, Ones(d))), N.from(32n, i), and_ones(d, 32n, i, h))
+  %and_ones(d, 32n, i, h) : {U32{Word.and(32n, N.from(32n, i), N.from(32n, Ones(d)))} == U32{_} : U32}
+  {==}
 
 # A row that is written leaves the ones before it
 # -----------------------------------------------
@@ -317,17 +260,19 @@ def with_same(-T: Data, +a: Ar.Tree<T>, +i: U32, -v: T) -> {At(T, With(T, a, i, 
   %Equal.sym(U32, Size(T, With(T, a, i, v)), n, put_size(T, a, n, w, v, First(n, w))) : {Ar.Look(T, With(T, a, i, v), _, Wrap(_, i), First(_, Wrap(_, i))) == v : T}
   Ar.look_put_same(T, a, n, w, v, First(n, w))
 
-def with_other(-T: Data, +d: Nat, +a: Ar.Tree<T>, +i: Nat, +j: Nat, -v: T, +f: Full(T, d, a), +h: {N.fits(32n, Pow(d)) == True{} : Bool}, +hi: {Nat.is_lt(i, Pow(d)) == True{} : Bool}, +hj: {Nat.is_lt(j, Pow(d)) == True{} : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {At(T, With(T, a, U.U(i), v), U.U(j)) == At(T, a, U.U(j)) : T}:
+def with_other(-T: Data, +d: Nat, +a: Ar.Tree<T>, +i: Nat, +j: Nat, -v: T, +f: Full(T, d, a), +h: K.Yes(N.fits(32n, Pow(d))), +hi: K.Yes(Nat.is_lt(i, Pow(d))), +hj: K.Yes(Nat.is_lt(j, Pow(d))), ne: K.No(Nat.is_eq(i, j))) -> {At(T, With(T, a, U.U(i), v), U.U(j)) == At(T, a, U.U(j)) : T}:
+  -t1 = Wrap(U.U(Pow(d)), U.U(j))
   +n = Size(T, a)
+  +t2 = Wrap(n, U.U(j))
   +e = full_size(T, d, a, f)
   +w = Wrap(n, U.U(i))
   %Equal.sym(U32, Size(T, With(T, a, U.U(i), v)), n, put_size(T, a, n, w, v, First(n, w))) : {Ar.Look(T, With(T, a, U.U(i), v), _, Wrap(_, U.U(j)), First(_, Wrap(_, U.U(j)))) == At(T, a, U.U(j)) : T}
-  Ar.look_put_other(T, a, n, w, Wrap(n, U.U(j)), v, First(n, w), First(n, Wrap(n, U.U(j))),
-    (%Equal.sym(U32, n, U.U(Pow(d)), e) : {Ar.Apart(T, a, _, Wrap(_, U.U(i)), Wrap(_, U.U(j)), First(_, Wrap(_, U.U(i))), First(_, Wrap(_, U.U(j)))) == True{} : Bool};
-     %Equal.sym(U32, Wrap(U.U(Pow(d)), U.U(i)), U.U(i), wrap_u(d, i, hi)) : {Ar.Apart(T, a, U.U(Pow(d)), _, Wrap(U.U(Pow(d)), U.U(j)), First(U.U(Pow(d)), _), First(U.U(Pow(d)), Wrap(U.U(Pow(d)), U.U(j)))) == True{} : Bool};
-     %Equal.sym(U32, Wrap(U.U(Pow(d)), U.U(j)), U.U(j), wrap_u(d, j, hj)) : {Ar.Apart(T, a, U.U(Pow(d)), U.U(i), _, First(U.U(Pow(d)), U.U(i)), First(U.U(Pow(d)), _)) == True{} : Bool};
+  Ar.look_put_other(T, a, n, w, t2, v, First(n, w), First(n, t2),
+    (%Equal.sym(U32, n, U.U(Pow(d)), e) : K.Yes(Ar.Apart(T, a, _, Wrap(_, U.U(i)), Wrap(_, U.U(j)), First(_, Wrap(_, U.U(i))), First(_, Wrap(_, U.U(j)))));
+     %Equal.sym(U32, Wrap(U.U(Pow(d)), U.U(i)), U.U(i), wrap_u(d, i, hi)) : K.Yes(Ar.Apart(T, a, U.U(Pow(d)), _, t1, First(U.U(Pow(d)), _), First(U.U(Pow(d)), t1)));
+     %Equal.sym(U32, t1, U.U(j), wrap_u(d, j, hj)) : K.Yes(Ar.Apart(T, a, U.U(Pow(d)), U.U(i), _, First(U.U(Pow(d)), U.U(i)), First(U.U(Pow(d)), _)));
      apart(T, d, a, f, h)(i, j, hi, hj, ne)
-     : {Ar.Apart(T, a, n, w, Wrap(n, U.U(j)), First(n, w), First(n, Wrap(n, U.U(j)))) == True{} : Bool}))
+     : K.Yes(Ar.Apart(T, a, n, w, t2, First(n, w), First(n, t2)))))
 
 def with_full(-T: Data, +d: Nat, +a: Ar.Tree<T>, +i: U32, -v: T, f: Full(T, d, a)) -> Full(T, d, With(T, a, i, v)):
   +n = Size(T, a)

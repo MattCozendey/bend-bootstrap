@@ -29,6 +29,8 @@ import ./laws.bend as La
 import ./turn_homes.bend as Th
 import ./all_on.bend as On
 import ./all_way.bend as Wa
+import ../../../Shared/proofs/kit.bend as K
+import ./prog_test.bend as Sprog_t
 
 def homes.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {G.Reg.edits(Tn.Turn.edits(t), Tn.Turns.homes(ts)) == Tn.Turns.homes(Con{t, ts}) : G.Reg()}:
   {==}
@@ -37,15 +39,8 @@ def homes.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {G.Reg.edits(Tn.Turn.edits(t), Tn.
 # -----------------------
 
 def step.count(+o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: On.Edits(), +deep: Nat, +gi: G.Is(g), f: E.Fair(es, g), e: {Lk.Linked.count(o) == Sa.Count(g) : Nat}) -> {Lk.Linked.count(On.On(o, rt, es, deep)) == Sa.Count(G.Reg.edits(es, g)) : Nat}:
-  Equal.trans(Nat, Lk.Linked.count(On.On(o, rt, es, deep)), Lk.Edits.count(es, Lk.Linked.count(o)), Sa.Count(G.Reg.edits(es, g)), On.count(o, rt, es, deep), Co.edits.count(es, g, Lk.Linked.count(o), gi, f, e))
-
-def new.count(+deep: Nat, +g: G.Reg(), +rt: Ob.Obj, +l: Lk.Linked, n: On.New(deep, g, rt, l)) -> {Lk.Linked.count(l) == Sa.Count(g) : Nat}:
-  (+fs, h1) = n
-  (el, h2) = h1
-  (f, eg) = h2
-  %Equal.sym(Lk.Linked, l, On.On(Lk.Linked.empty(), rt, fs, deep), el) : {Lk.Linked.count(_) == Sa.Count(g) : Nat}
-  %eg : {Lk.Linked.count(On.On(Lk.Linked.empty(), rt, fs, deep)) == Sa.Count(_) : Nat}
-  step.count(Lk.Linked.empty(), Nil{}, rt, fs, deep, Unit{}, f, {==})
+  %Co.edits.count(es, g, Lk.Linked.count(o), gi, f, e) : {Lk.Linked.count(On.On(o, rt, es, deep)) == _ : Nat}
+  On.count(o, rt, es, deep)
 
 def way.count(+deep: Nat, +o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: On.Edits(), +l: Lk.Linked, w: On.Way(deep, o, g, rt, es, l), +gi: G.Is(g), f: E.Fair(es, g), e: {Lk.Linked.count(o) == Sa.Count(g) : Nat}) -> {Lk.Linked.count(l) == Sa.Count(G.Reg.edits(es, g)) : Nat}:
   match w:
@@ -54,11 +49,16 @@ def way.count(+deep: Nat, +o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: On.Edits
       %Equal.sym(Lk.Linked, l, On.On(o, rt, es, deep), el) : {Lk.Linked.count(_) == Sa.Count(G.Reg.edits(es, g)) : Nat}
       step.count(o, g, rt, es, deep, gi, f, e)
     case Inr{v}:
-      new.count(deep, G.Reg.edits(es, g), rt, l, v)
+      (+fs, h1) = v
+      (el2, h2) = h1
+      (f2, eg) = h2
+      %Equal.sym(Lk.Linked, l, On.On(Lk.Linked.empty(), rt, fs, deep), el2) : {Lk.Linked.count(_) == Sa.Count(G.Reg.edits(es, g)) : Nat}
+      %eg : {Lk.Linked.count(On.On(Lk.Linked.empty(), rt, fs, deep)) == Sa.Count(_) : Nat}
+      step.count(Lk.Linked.empty(), Nil{}, rt, fs, deep, Unit{}, f2, {==})
 
 def turn.count(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), e: {Lk.Linked.count(Tn.Turns.linked(ts)) == Sa.Count(Tn.Turns.homes(ts)) : Nat}) -> {Lk.Linked.count(Tn.Turns.linked(Con{t, ts})) == Sa.Count(Tn.Turns.homes(Con{t, ts})) : Nat}:
   %homes.is(t, ts) : {Lk.Linked.count(Tn.Turns.linked(Con{t, ts})) == Sa.Count(_) : Nat}
-  way.count(Lk.Pages.depth(), Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.linked(Con{t, ts}), Wa.way(t, ts, c), Th.turns.is(ts), Th.comes.fair(t, ts, c), e)
+  way.count(Lk.Pages.depth(), Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.linked(Con{t, ts}), Wa.way(t, ts, c), Sprog_t.turns.is(ts), Th.comes.fair(t, ts, c), e)
 
 # FACT
 def turns.count(ts: Tn.Turns(), +r: Tn.Right(ts)) -> {Lk.Linked.count(Tn.Turns.linked(ts)) == Sa.Count(Tn.Turns.homes(ts)) : Nat}:
@@ -71,42 +71,37 @@ def turns.count(ts: Tn.Turns(), +r: Tn.Right(ts)) -> {Lk.Linked.count(Tn.Turns.l
 # Pages
 # -----
 
-def few.edited(+o: Lk.Linked, +rt: Ob.Obj, +es: On.Edits(), +deep: Nat, h: {N.fits(27n, Lk.Linked.count(On.On(o, rt, es, deep))) == True{} : Bool}) -> {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}:
-  %Nw.step.count(o, Lk.Linked.edited(o, rt, es), es, deep) : {N.fits(27n, _) == True{} : Bool}
+def few.edited(+o: Lk.Linked, +rt: Ob.Obj, +es: On.Edits(), +deep: Nat, h: K.Yes(N.fits(27n, Lk.Linked.count(On.On(o, rt, es, deep))))) -> K.Yes(N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es)))):
+  %Nw.step.count(o, Lk.Linked.edited(o, rt, es), es, deep) : K.Yes(N.fits(27n, _))
   h
 
-def new.paged(+deep: Nat, +g: G.Reg(), +rt: Ob.Obj, +l: Lk.Linked, n: On.New(deep, g, rt, l), +dp: Hs.Deep(deep), few: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}) -> Sa.Paged(deep, g, l):
-  (+fs, h1) = n
-  (+el, h2) = h1
-  (+f, eg) = h2
-  %Equal.sym(Lk.Linked, l, On.On(Lk.Linked.empty(), rt, fs, deep), el) : Sa.Paged(deep, g, _)
-  %eg : Sa.Paged(deep, _, On.On(Lk.Linked.empty(), rt, fs, deep))
-  Sp.step.paged(Lk.Linked.empty(), deep, rt, fs, Nil{}, dp, Unit{}, f, Mk.empty.starts(rt, fs), Sp.empty.paged(deep), few.edited(Lk.Linked.empty(), rt, fs, deep, (%el : {N.fits(27n, Lk.Linked.count(_)) == True{} : Bool}; few)))
-
-def way.paged(+deep: Nat, +o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: On.Edits(), +l: Lk.Linked, w: On.Way(deep, o, g, rt, es, l), +dp: Hs.Deep(deep), +gi: G.Is(g), +f: E.Fair(es, g), +p: Sa.Paged(deep, g, o), few: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}) -> Sa.Paged(deep, G.Reg.edits(es, g), l):
+def way.paged(+deep: Nat, +o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: On.Edits(), +l: Lk.Linked, w: On.Way(deep, o, g, rt, es, l), +dp: Hs.Deep(deep), +gi: G.Is(g), +f: E.Fair(es, g), +p: Sa.Paged(deep, g, o), few: K.Yes(N.fits(27n, Lk.Linked.count(l)))) -> Sa.Paged(deep, G.Reg.edits(es, g), l):
   match w:
     case Inl{v}:
       (st, +el) = v
       %Equal.sym(Lk.Linked, l, On.On(o, rt, es, deep), el) : Sa.Paged(deep, G.Reg.edits(es, g), _)
-      Sp.step.paged(o, deep, rt, es, g, dp, gi, f, st, p, few.edited(o, rt, es, deep, (%el : {N.fits(27n, Lk.Linked.count(_)) == True{} : Bool}; few)))
+      Sp.step.paged(o, deep, rt, es, g, dp, gi, f, st, p, few.edited(o, rt, es, deep, (%el : K.Yes(N.fits(27n, Lk.Linked.count(_))); few)))
     case Inr{v}:
-      new.paged(deep, G.Reg.edits(es, g), rt, l, v, dp, few)
+      (+fs, h1) = v
+      (+el2, h2) = h1
+      (+f2, eg) = h2
+      +t1 = Lk.Linked.empty()
+      %Equal.sym(Lk.Linked, l, On.On(t1, rt, fs, deep), el2) : Sa.Paged(deep, G.Reg.edits(es, g), _)
+      %eg : Sa.Paged(deep, _, On.On(t1, rt, fs, deep))
+      Sp.step.paged(t1, deep, rt, fs, Nil{}, dp, Unit{}, f2, Mk.empty.starts(rt, fs), Sp.empty.paged(deep), few.edited(t1, rt, fs, deep, (%el2 : K.Yes(N.fits(27n, Lk.Linked.count(_))); few)))
 
-def turn.paged(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), p: Sa.Paged(Lk.Pages.depth(), Tn.Turns.homes(ts), Tn.Turns.linked(ts)), few: {N.fits(27n, Lk.Linked.count(Tn.Turns.linked(Con{t, ts}))) == True{} : Bool}) ->
+def turn.paged(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), p: Sa.Paged(Lk.Pages.depth(), Tn.Turns.homes(ts), Tn.Turns.linked(ts)), few: K.Yes(N.fits(27n, Lk.Linked.count(Tn.Turns.linked(Con{t, ts}))))) ->
   Sa.Paged(Lk.Pages.depth(), Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts})):
   %homes.is(t, ts) : Sa.Paged(Lk.Pages.depth(), _, Tn.Turns.linked(Con{t, ts}))
-  way.paged(Lk.Pages.depth(), Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.linked(Con{t, ts}), Wa.way(t, ts, c), Hs.deep(), Th.turns.is(ts), Th.comes.fair(t, ts, c), p, few)
-
-def paged.nil(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, eg: {Nil{} == g : G.Reg()}, el: {Lk.Linked.empty() == l : Lk.Linked}) -> Sa.Paged(deep, g, l):
-  %eg : Sa.Paged(deep, _, l)
-  %el : Sa.Paged(deep, Nil{}, _)
-  Sp.empty.paged(deep)
+  way.paged(Lk.Pages.depth(), Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.linked(Con{t, ts}), Wa.way(t, ts, c), Hs.deep(), Sprog_t.turns.is(ts), Th.comes.fair(t, ts, c), p, few)
 
 # FACT
 def turns.paged(ts: Tn.Turns(), +r: Tn.Right(ts)) -> Sa.Paged(Lk.Pages.depth(), Tn.Turns.homes(ts), Tn.Turns.linked(ts)):
   match ts:
     case Nil{}:
-      paged.nil(Lk.Pages.depth(), Tn.Turns.homes(ts), Tn.Turns.linked(ts), {==}, {==})
+      %{{==} : {Nil{} == Tn.Turns.homes(ts) : G.Reg()}} : Sa.Paged(Lk.Pages.depth(), _, Tn.Turns.linked(ts))
+      %{{==} : {Lk.Linked.empty() == Tn.Turns.linked(ts) : Lk.Linked}} : Sa.Paged(Lk.Pages.depth(), Nil{}, _)
+      Sp.empty.paged(Lk.Pages.depth())
     case Con{+t, +rest}:
       turn.paged(t, rest, Th.right.comes(t, rest, r), turns.paged(rest, Th.right.rest(t, rest, r)), Fi.fits.count(Tn.Turns.linked(ts), Th.right.fits(t, rest, r)))
 
@@ -117,53 +112,33 @@ def turns.paged(ts: Tn.Turns(), +r: Tn.Right(ts)) -> Sa.Paged(Lk.Pages.depth(), 
 def Right(+deep: Nat, +l: Lk.Linked, +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
   {Me.Num(Lk.Linked.members(l), h, u) == Mb.Number(Mb.Nums(deep, l, F.Fn(h, u, b))) : U32}
 
-def new.num(+deep: Nat, +g: G.Reg(), +rt: Ob.Obj, +l: Lk.Linked, n: On.New(deep, g, rt, l), +h: Nt.Home, +u: Nat, +b: Ob.Body, +dp: Hs.Deep(deep), +d: Ol.Def(h), +hu: Ol.Fits(u), few: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}) -> Right(deep, l, h, u, b):
-  (+fs, h1) = n
-  (+el, h2) = h1
-  (+f, _) = h2
-  %Equal.sym(Lk.Linked, l, On.On(Lk.Linked.empty(), rt, fs, deep), el) : Right(deep, _, h, u, b)
-  Mb.step.num(Lk.Linked.empty(), deep, rt, fs, Nil{}, h, u, b, dp, d, hu, Unit{}, f, Mk.empty.starts(rt, fs), Sp.empty.paged(deep), {==}, few.edited(Lk.Linked.empty(), rt, fs, deep, (%el : {N.fits(27n, Lk.Linked.count(_)) == True{} : Bool}; few)), Mb.empty.obj(h), Mb.empty.num(deep, h, u, b, dp))
+def turn.num(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), +h: Nt.Home, +u: Nat, +b: Ob.Body, +d: Ol.Def(h), +hu: Ol.Fits(u), +so: K.Yes(N.fits(27n, Lk.Linked.count(Tn.Turns.linked(ts)))), on: Right(Lk.Pages.depth(), Tn.Turns.linked(ts), h, u, b),
+  few: K.Yes(N.fits(27n, Lk.Linked.count(Tn.Turns.linked(Con{t, ts}))))) -> Right(Lk.Pages.depth(), Tn.Turns.linked(Con{t, ts}), h, u, b):
+  +t4 = Tn.Turn.edits(t)
+  +t3 = Tn.Turns.linked(ts)
+  -t2 = Tn.Turns.linked(Con{t, ts})
+  +t1 = Tn.Turn.runtime(t)
+  {\{Inl: \{Tuple: st => +el => (%Equal.sym(Lk.Linked, t2, On.On(t3, t1, t4, Lk.Pages.depth()), el) : Right(Lk.Pages.depth(), _, h, u, b); Mb.step.num(t3, Lk.Pages.depth(), t1, t4, Tn.Turns.homes(ts), h, u, b, Hs.deep(), d, hu, Sprog_t.turns.is(ts), Th.comes.fair(t, ts, c), st, turns.paged(ts, Th.comes.right(t, ts, c)), so, few.edited(t3, t1, t4, Lk.Pages.depth(), (%el : K.Yes(N.fits(27n, Lk.Linked.count(_))); few)), Th.turns.its(ts, h, d, Th.comes.right(t, ts, c)), on)); \{}}; \{Inr: \{Tuple: +fs => \{Tuple: +el2 => \{Tuple: f2 => _ => (%Equal.sym(Lk.Linked, t2, On.On(Lk.Linked.empty(), t1, fs, Lk.Pages.depth()), el2) : Right(Lk.Pages.depth(), _, h, u, b); Mb.step.num(Lk.Linked.empty(), Lk.Pages.depth(), t1, fs, Nil{}, h, u, b, Hs.deep(), d, hu, Unit{}, f2, Mk.empty.starts(t1, fs), Sp.empty.paged(Lk.Pages.depth()), {==}, few.edited(Lk.Linked.empty(), t1, fs, Lk.Pages.depth(), (%el2 : K.Yes(N.fits(27n, Lk.Linked.count(_))); few)), Mb.empty.obj(h), Mb.empty.num(Lk.Pages.depth(), h, u, b, Hs.deep()))); \{}}; \{}}; \{}}; \{}}} : @w2: On.Way(Lk.Pages.depth(), t3, Tn.Turns.homes(ts), t1, t4, t2) -> Right(Lk.Pages.depth(), t2, h, u, b)}(Wa.way(t, ts, c))
 
-def way.num(+deep: Nat, +o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: On.Edits(), +l: Lk.Linked, w: On.Way(deep, o, g, rt, es, l), +h: Nt.Home, +u: Nat, +b: Ob.Body, +dp: Hs.Deep(deep), +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(g), +f: E.Fair(es, g),
-  +p: Sa.Paged(deep, g, o), +so: {N.fits(27n, Lk.Linked.count(o)) == True{} : Bool}, +oo: {Me.Its(Lk.Linked.members(o), h) == G.Get(g, h) : G.Obj()}, +on: Right(deep, o, h, u, b), few: {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}) -> Right(deep, l, h, u, b):
-  match w:
-    case Inl{v}:
-      (st, +el) = v
-      %Equal.sym(Lk.Linked, l, On.On(o, rt, es, deep), el) : Right(deep, _, h, u, b)
-      Mb.step.num(o, deep, rt, es, g, h, u, b, dp, d, hu, gi, f, st, p, so, few.edited(o, rt, es, deep, (%el : {N.fits(27n, Lk.Linked.count(_)) == True{} : Bool}; few)), oo, on)
-    case Inr{v}:
-      new.num(deep, G.Reg.edits(es, g), rt, l, v, h, u, b, dp, d, hu, few)
-
-def turn.num(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), +h: Nt.Home, +u: Nat, +b: Ob.Body, +d: Ol.Def(h), +hu: Ol.Fits(u), +so: {N.fits(27n, Lk.Linked.count(Tn.Turns.linked(ts))) == True{} : Bool}, on: Right(Lk.Pages.depth(), Tn.Turns.linked(ts), h, u, b),
-  few: {N.fits(27n, Lk.Linked.count(Tn.Turns.linked(Con{t, ts}))) == True{} : Bool}) -> Right(Lk.Pages.depth(), Tn.Turns.linked(Con{t, ts}), h, u, b):
-  way.num(Lk.Pages.depth(), Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.linked(Con{t, ts}), Wa.way(t, ts, c), h, u, b, Hs.deep(), d, hu, Th.turns.is(ts), Th.comes.fair(t, ts, c),
-    turns.paged(ts, Th.comes.right(t, ts, c)), so, Th.turns.its(ts, h, d, Th.comes.right(t, ts, c)), on, few)
-
-def turns.few(ts: Tn.Turns(), r: Tn.Right(ts)) -> {N.fits(27n, Lk.Linked.count(Tn.Turns.linked(ts))) == True{} : Bool}:
+def turns.few(ts: Tn.Turns(), r: Tn.Right(ts)) -> K.Yes(N.fits(27n, Lk.Linked.count(Tn.Turns.linked(ts)))):
   match ts:
     case Nil{}:
       {==}
     case Con{+t, +rest}:
       Fi.fits.count(Tn.Turns.linked(ts), Th.right.fits(t, rest, r))
 
-def num.nil(+deep: Nat, +l: Lk.Linked, +h: Nt.Home, +u: Nat, +b: Ob.Body, +dp: Hs.Deep(deep), el: {Lk.Linked.empty() == l : Lk.Linked}) -> Right(deep, l, h, u, b):
-  %el : Right(deep, _, h, u, b)
-  Mb.empty.num(deep, h, u, b, dp)
-
 # FACT
 def turns.num(ts: Tn.Turns(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +d: Ol.Def(h), +hu: Ol.Fits(u), +r: Tn.Right(ts)) -> Right(Lk.Pages.depth(), Tn.Turns.linked(ts), h, u, b):
   match ts:
     case Nil{}:
-      num.nil(Lk.Pages.depth(), Tn.Turns.linked(ts), h, u, b, Hs.deep(), {==})
+      %{{==} : {Lk.Linked.empty() == Tn.Turns.linked(ts) : Lk.Linked}} : Right(Lk.Pages.depth(), _, h, u, b)
+      Mb.empty.num(Lk.Pages.depth(), h, u, b, Hs.deep())
     case Con{+t, +rest}:
       turn.num(t, rest, Th.right.comes(t, rest, r), h, u, b, d, hu, turns.few(rest, Th.right.rest(t, rest, r)), turns.num(rest, h, u, b, d, hu, Th.right.rest(t, rest, r)), turns.few(ts, r))
-
-def right.is(+deep: Nat, +l: Lk.Linked, +h: Nt.Home, +u: Nat, +b: Ob.Body, n: Right(deep, l, h, u, b)) -> {Me.Num(Lk.Linked.members(l), h, u) == Mb.Number(Mb.Nums(deep, l, F.Fn(h, u, b))) : U32}:
-  n
 
 # FACT: so the linker's table and the places in the module agree
 def number.is(+l: Lk.Linked, +g: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +d: Ol.Def(h), p: Sa.Paged(Lk.Pages.depth(), g, l), n: Right(Lk.Pages.depth(), l, h, u, b)) -> {Nb.Num.fn(l, h, u) == Sa.Where(l, F.Fn(h, u, b)) : U32}:
   +z = F.Fn(h, u, b)
   %Mb.num.of(h, l, u, d) : {_ == Sa.Where(l, z) : U32}
-  Equal.trans(U32, Me.Num(Lk.Linked.members(l), h, u), Mb.Number(Mb.Nums(Lk.Pages.depth(), l, z)), Sa.Where(l, z), right.is(Lk.Pages.depth(), l, h, u, b, n),
-    Mb.nums.where(l, z, Mb.def.not.rt(h, d), Pa.right.good(Lk.Pages.depth(), g, Lk.Linked.width(l), Lk.Linked.layout(l), Lk.Linked.pages(l), Sp.paged.right(Lk.Pages.depth(), g, l, p))))
+  %Mb.nums.where(l, z, Mb.def.not.rt(h, d), Pa.right.good(Lk.Pages.depth(), g, Lk.Linked.width(l), Lk.Linked.layout(l), Lk.Linked.pages(l), Sp.paged.right(Lk.Pages.depth(), g, l, p))) : {Me.Num(Lk.Linked.members(l), h, u) == _ : U32}
+  n

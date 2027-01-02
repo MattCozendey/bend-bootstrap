@@ -18,6 +18,7 @@ import ./turn_homes.bend as Th
 import ./all_way.bend as Wa
 import ./all_labels.bend as Al
 import ./all_facts.bend as Fa
+import ./prog_test.bend as Sprog_t
 
 def La.the_turns_count(t, ts, comes):
   +c = comes
@@ -43,18 +44,15 @@ def La.the_turns_numbers(t, ts, comes, few, h, side, u, low, b):
 
 def turn.fine(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), h: Al.Fine(Tn.Turns.homes(ts), Tn.Turns.linked(ts))) -> Al.Fine(Tn.Turns.homes(Con{t, ts}), Tn.Turns.linked(Con{t, ts})):
   %Fa.homes.is(t, ts) : Al.Fine(_, Tn.Turns.linked(Con{t, ts}))
-  Al.way.fine(Lk.Pages.depth(), Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.linked(Con{t, ts}), Wa.way(t, ts, c), Th.turns.is(ts), Th.comes.fair(t, ts, c), h)
-
-def fine.nil(+g: G.Reg(), +l: Lk.Linked, eg: {Nil{} == g : G.Reg()}, el: {Lk.Linked.empty() == l : Lk.Linked}) -> Al.Fine(g, l):
-  %eg : Al.Fine(_, l)
-  %el : Al.Fine(Nil{}, _)
-  Al.empty.fine()
+  Al.way.fine(Lk.Pages.depth(), Tn.Turns.linked(ts), Tn.Turns.homes(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.linked(Con{t, ts}), Wa.way(t, ts, c), Sprog_t.turns.is(ts), Th.comes.fair(t, ts, c), h)
 
 # FACT: after any turns the labels are those of the homes and the runtime
 def turns.fine(ts: Tn.Turns(), +r: Tn.Right(ts)) -> Al.Fine(Tn.Turns.homes(ts), Tn.Turns.linked(ts)):
   match ts:
     case Nil{}:
-      fine.nil(Tn.Turns.homes(ts), Tn.Turns.linked(ts), {==}, {==})
+      %{{==} : {Nil{} == Tn.Turns.homes(ts) : G.Reg()}} : Al.Fine(_, Tn.Turns.linked(ts))
+      %{{==} : {Lk.Linked.empty() == Tn.Turns.linked(ts) : Lk.Linked}} : Al.Fine(Nil{}, _)
+      Al.empty.fine()
     case Con{+t, +rest}:
       turn.fine(t, rest, Th.right.comes(t, rest, r), turns.fine(rest, Th.right.rest(t, rest, r)))
 

@@ -6,6 +6,7 @@ import ../../../Shader/proofs/lane.bend as L
 import ../checks.bend as Ck
 import ../turn.bend as T
 import ./model.bend as M
+import ../../../../../Shared/proofs/kit.bend as K
 
 # The run of the host is that of the model
 # ========================================
@@ -52,7 +53,7 @@ law ends:
   for +f: Nat
   for +o: Sv.Spirv.Outcome
   for few: L.Le(Single(), words)
-  for some: {U32.is_lt(0, groups) == True{} : Bool}
+  for some: K.Yes(U32.is_lt(0, groups))
   for e: {M.Steps(k, M.Start(code, turns, grows, ins), most) == M.Cfg.end{o} : M.Cfg}
   for enough: L.Le(Bound(k, groups), f)
   {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == o : Sv.Spirv.Outcome}
@@ -71,7 +72,7 @@ law early:
   for +f: Nat
   for +o: Sv.Spirv.Outcome
   for few: L.Le(Single(), words)
-  for some: {U32.is_lt(0, groups) == True{} : Bool}
+  for some: K.Yes(U32.is_lt(0, groups))
   for e: {M.Steps(k, M.Start(code, turns, grows, ins), most) == M.Cfg.end{o} : M.Cfg}
   {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == o : Sv.Spirv.Outcome} |
     {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}
@@ -92,6 +93,6 @@ law goes_on:
   for +b: Nat
   for +r: M.Rest
   for few: L.Le(Single(), words)
-  for some: {U32.is_lt(0, groups) == True{} : Bool}
+  for some: K.Yes(U32.is_lt(0, groups))
   for e: {M.Steps(Long(f, turns), M.Start(code, turns, grows, ins), most) == M.Cfg.on{vs, m, b, r} : M.Cfg}
   {Run(f, Host(words, groups, most), code, order, turns, grows, ins) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}

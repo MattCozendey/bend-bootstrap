@@ -5,8 +5,8 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../impl.bend as Pm
-import ./kit.bend as K
 import ./call.bend as L
+import ../../../Shared/proofs/kit.bend as K1
 
 # Rows
 # ----
@@ -16,14 +16,14 @@ def Row.us(r: Pm.Row) -> List<&2, Pm.Prim>:
     case Pm.Row{us, _}:
       us
 
+# the defs that p calls
+def us(p: Pm.Prim) -> List<&2, Pm.Prim>:
+  Row.us(Pm.Prim.row(p))
+
 def Row.v(r: Pm.Row) -> Pm.Pat:
   match r:
     case Pm.Row{_, v}:
       v
-
-# the defs that p calls
-def us(p: Pm.Prim) -> List<&2, Pm.Prim>:
-  Row.us(Pm.Prim.row(p))
 
 # the body of p, when ns are the names of the def and of those that it calls
 def tm(p: Pm.Prim, ns: List<&2, List<&2, Word(8n)>>) -> Bk.Term:
@@ -41,7 +41,7 @@ def Goods(-ds: List<&2, Bk.Def>, ps: List<&2, Pm.Prim>, ns: List<&2, List<&2, Wo
     case Nil{} Nil{}:
       Unit
     case Con{p, ps2} Con{n, ns2}:
-      K.P2(Good<ds, p, n>, Goods(ds, ps2, ns2))
+      K1.P2(Good<ds, p, n>, Goods(ds, ps2, ns2))
     case _ _:
       Empty
 
@@ -62,13 +62,6 @@ type I3<-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim,
 
 type I4<-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, -b: Pm.Prim, -c: Pm.Prim, -d: Pm.Prim> is Data:
   I4.mk{i: List<&2, Word(8n)>, j: List<&2, Word(8n)>, k: List<&2, Word(8n)>, l: List<&2, Word(8n)>, hb: L.Body(ds, n, tm(p, [n, i, j, k, l])), ga: Good<ds, a, i>, gb: Good<ds, b, j>, gc: Good<ds, c, k>, gd: Good<ds, d, l>}
-
-def i0.of(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, ns: List<&2, List<&2, Word(8n)>>, hb: L.Body(ds, n, tm(p, Con{n, ns})), hg: Goods(ds, [], ns)) -> I0<ds, n, p>:
-  match ns:
-    case Nil{}:
-      I0.mk{hb}
-    case Con{_, _}:
-      Empty.absurd(I0<ds, n, p>, hg)
 
 def i1.of(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, ns: List<&2, List<&2, Word(8n)>>, hb: L.Body(ds, n, tm(p, Con{n, ns})), hg: Goods(ds, [a], ns)) -> I1<ds, n, p, a>:
   match ns:
@@ -135,7 +128,7 @@ def i4.of(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Pri
 def i0(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, g: Good<ds, p, n>, h: {us(p) == [] : List<&2, Pm.Prim>}) -> I0<ds, n, p>:
   match g:
     case Good.mk{+ns, hb, hg}:
-      i0.of(ds, n, p, ns, hb, (%h : Goods(ds, _, ns); hg))
+      {\{Nil: hb2 => hg2 => I0.mk{hb2}; \{Con: _ => _ => hb2 => hg2 => Empty.absurd(I0<ds, n, p>, hg2); \{}}} : @ns2: List<&2, List<&2, Word(8n)>> -> @hb2: L.Body(ds, n, tm(p, Con{n, ns2})) -> @hg2: Goods(ds, [], ns2) -> I0<ds, n, p>}(ns, hb, (%h : Goods(ds, _, ns); hg))
 
 def i1(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, g: Good<ds, p, n>, h: {us(p) == [a] : List<&2, Pm.Prim>}) -> I1<ds, n, p, a>:
   match g:

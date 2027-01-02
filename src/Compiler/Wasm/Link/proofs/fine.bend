@@ -25,6 +25,12 @@ import ./slots.bend as Sl
 import ./valid.bend as Va
 import ./sizes.bend as Si
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/shared.bend as Sd
+import ../../shared/proofs/code.bend as Cod
+import ../../shared/proofs/valid.bend as Val
+import ../../shared/proofs/typed.bend as Typ
+import ./low.bend as Low
+import ../../../Spirv/Link/proofs/terms.bend as Te
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -34,26 +40,28 @@ def fns.len(ss: List<&2, Sl.Slot>, +n: Nu.Nums) -> {List.length(&2, F.Fn, Sl.Slo
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, F.Fn, Sl.Slots.fns(rest, n)), List.length(&2, Sl.Slot, rest), fns.len(rest, n))
+      %fns.len(rest, n) : {1n+List.length(&2, F.Fn, Sl.Slots.fns(rest, n)) == 1n+_ : Nat}
+      {==}
 
 # the types of i words, i + 1, and so on
-def words.ok(n: Nat, +i: Nat, +x: Nat, +h: {Nat.is_le(Nat.add(n, i), x) == True{} : Bool}, +f: {N.fits(32n, x) == True{} : Bool}) -> {It.Tys.ok(Mp.Types.words(n, i)) == True{} : Bool}:
+def words.ok(n: Nat, +i: Nat, +x: Nat, +h: K.Yes.of6(n, i, x), +f: K.Yes(N.fits(32n, x))) -> K.Yes(It.Tys.ok(Mp.Types.words(n, i))):
   match n:
     case 0n:
       {==}
     case 1n++p:
-      K.and.i(N.fits(32n, i), It.Tys.ok(Mp.Types.words(p, 1n+i)), N.fits.le(32n, i, x, K.le.trans(i, Nat.add(1n+p, i), x, (%K.add.comm(i, 1n+p) : {Nat.is_le(i, _) == True{} : Bool}; K.le.add(i, 1n+p) : {Nat.is_le(i, Nat.add(1n+p, i)) == True{} : Bool}), h), f),
-        words.ok(p, 1n+i, x, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : {Nat.is_le(_, x) == True{} : Bool}; h : {Nat.is_le(Nat.add(p, 1n+i), x) == True{} : Bool}), f))
+      K.and.i(N.fits(32n, i), It.Tys.ok(Mp.Types.words(p, 1n+i)), N.fits.le(32n, i, x, K.le.trans(i, Nat.add(1n+p, i), x, (%K.add.comm(i, 1n+p) : K.Yes(Nat.is_le(i, _)); K.le.add(i, 1n+p) : K.Yes(Nat.is_le(i, Nat.add(1n+p, i)))), h), f),
+        words.ok(p, 1n+i, x, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : K.Yes(Nat.is_le(_, x)); h : K.Yes(Nat.is_le(Nat.add(p, 1n+i), x))), f))
 
-def limit.fits() -> {N.fits(32n, Nt.Fun.limit()) == True{} : Bool}:
-  N.fits.pred(32n, Nt.Fun.limit(), N.fits.pred(32n, 1n+Nt.Fun.limit(), Va.limit.fits()))
-
-def types.ok(+w: Nat, +h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> {It.Tys.ok(Mp.Types(w)) == True{} : Bool}:
-  words.ok(w, 0n, Nt.Fun.limit(), (%Equal.sym(Nat, Nat.add(w, 0n), w, K.add.zero(w)) : {Nat.is_le(_, Nt.Fun.limit()) == True{} : Bool}; h : {Nat.is_le(Nat.add(w, 0n), Nt.Fun.limit()) == True{} : Bool}), limit.fits())
-
-def export.lt(+x: Nat, +m: Nat, +h: {Nat.is_lt(x, m) == True{} : Bool}, +f: {N.fits(27n, m) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(U32.from_nat(x)), m) == True{} : Bool}:
-  %Equal.sym(Nat, U32.to_nat(U32.from_nat(x)), x, U321.to.from(x, N.fits.le(32n, x, m, K.lt.weak(x, m, h), N.fits.more(27n, 5n, m, f)))) : {Nat.is_lt(_, m) == True{} : Bool}
+def export.lt(+x: Nat, +m: Nat, +h: K.Yes(Nat.is_lt(x, m)), +f: K.Yes(N.fits(27n, m))) -> K.Yes(Nat.is_lt(U32.to_nat(U32.from_nat(x)), m)):
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(x)), x, U321.to.from(x, N.fits.le(32n, x, m, K.lt.weak(x, m, h), N.fits.more(27n, 5n, m, f)))) : K.Yes(Nat.is_lt(_, m))
   h
+
+# The module of a program
+# -----------------------
+
+# the program fs is valid, and has the functions that the exports call
+def Valid(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Data:
+  K.P2(K.Yes(Nt.Fun.all_valid(fs, fs, ds)), K.P2(K.Yes(Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)), K.Yes(Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n))))
 
 # the exports a, r and the two after r are among the m functions
 def exports.valid(+a: Nat, +r: Nat, +m: Nat, +ha: {Nat.is_lt(a, m) == True{} : Bool}, +hl: {Nat.is_lt(2n+r, m) == True{} : Bool}, +f: {N.fits(27n, m) == True{} : Bool}) -> {Mv.Xps.valid(Mp.Exports(a, r), m) == True{} : Bool}:
@@ -68,6 +76,12 @@ def exports.valid(+a: Nat, +r: Nat, +m: Nat, +ha: {Nat.is_lt(a, m) == True{} : B
 def fine.of(-m: M.Mod, h: {(M.Mod.ok(m) && (Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)))) == True{} : Bool}) -> {In.Mod.fine(m) == True{} : Bool}:
   h
 
+def limit.fits() -> {N.fits(32n, Nt.Fun.limit()) == True{} : Bool}:
+  N.fits.pred(32n, Nt.Fun.limit(), N.fits.pred(32n, 1n+Nt.Fun.limit(), Va.limit.fits()))
+
+def types.ok(+w: Nat, +h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> {It.Tys.ok(Mp.Types(w)) == True{} : Bool}:
+  words.ok(w, 0n, Nt.Fun.limit(), (%Equal.sym(Nat, Nat.add(w, 0n), w, K.add.zero(w)) : {Nat.is_le(_, Nt.Fun.limit()) == True{} : Bool}; h : {Nat.is_le(Nat.add(w, 0n), Nt.Fun.limit()) == True{} : Bool}), limit.fits())
+
 # the numbers of a module that has the functions of the program fs, all of them fine
 def join(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), h: Va.Fine(fs, Va.Cn(w, fs, a, r, ns)), +hw: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +hn: {N.fits(27n, List.length(&2, F.Fn, fs)) == True{} : Bool},
   +hx: {Mv.Xps.valid(Mp.Exports(a, r), List.length(&2, F.Fn, fs)) == True{} : Bool}, +hc: {N.fits(32n, 5n+F.len(F.Fns.bytes(fs, Nil{}))) == True{} : Bool}, +hs: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {In.Mod.fine(Mp.Mod(w, fs, a, r, ns)) == True{} : Bool}:
@@ -78,13 +92,6 @@ def join(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), h: Va.Fine(f
   +ok = {K.and.i(It.Tys.ok(Mp.Types(w)), F.Fns.ok(fs) && (It.Gls.ok(rg) && It.Xps.ok(xs)), types.ok(w, hw), K.and.i(F.Fns.ok(fs), It.Gls.ok(rg) && It.Xps.ok(xs), h2, {==})) : {M.Mod.ok(m) == True{} : Bool}}
   +va = {K.and.i(Mv.Fns.valid(fs, Mv.Mod.cn(m)), Mv.Gls.const(rg) && (U32.is_le(U32.from_nat(Rt.Start.pages()), 65536) && Mv.Xps.valid(xs, List.length(&2, F.Fn, fs))), h1, hx) : {Mv.Mod.valid(m) == True{} : Bool}}
   fine.of(m, K.and.i(M.Mod.ok(m), Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)), ok, K.and.i(Mv.Mod.valid(m), Sc.Secs.fit(M.Mod.secs(m)), va, Si.fit(w, fs, a, r, ns, hw, hn, hc, hs))))
-
-# The module of a program
-# -----------------------
-
-# the program fs is valid, and has the functions that the exports call
-def Valid(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Data:
-  K.P2({Nt.Fun.all_valid(fs, fs, ds) == True{} : Bool}, K.P2({Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n) == True{} : Bool}, {Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n) == True{} : Bool}))
 
 def made(+ss: List<&2, Sl.Slot>, +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h1: Nu.Made(n), h2: Sl.Placed(fs, ss, n), h3: Sl.From(ss, fs),
   h4: {Sl.At(ss, a) == Some{Sl.Slot.alloc{}} : Maybe<&2, Sl.Slot>}, h5: {Sl.At(ss, r) == Some{Sl.Slot.run{}} : Maybe<&2, Sl.Slot>}, +h6: {N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool},

@@ -2,29 +2,35 @@ import Base
 import ../../Shared/shared.bend as Sd
 import ../impl.bend as Bk
 import ../../Compiler/Names/proof.bend as Np
-import ../../Compiler/Build/proofs/kit.bend as K
 import ./impl.bend as Sm
+import ../../Shared/proofs/kit.bend as K1
+import ../../Shared/proofs/bools.bend as Bo
+import ../../Compiler/Build/proofs/kit.bend as K
 
 # Terms that are the same are equal
 # =================================
 
-def nat.eq(a: Nat, b: Nat, +h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+q:
-      K.ff({0n == 1n+q : Nat}, h)
-    case 1n+p 0n:
-      K.ff({1n+p == 0n : Nat}, h)
-    case 1n+(+p) 1n+(+q):
-      Equal.cong(Nat, Nat, x => 1n+x, p, q, nat.eq(p, q, h))
 
-def then.l(a: Bool, -b: Unit -> Bool, h: {Sm.Bool.then(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case False{}:
-      h
-    case True{}:
+def quan.eq(x: Bk.Quan, y: Bk.Quan, +h: K1.Yes(Sm.Quan.same(x, y))) -> {x == y : Bk.Quan}:
+  match x y:
+    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
       {==}
+    case Bk.Quan.Q0{} Bk.Quan.Q1{}:
+      K1.ff({x == y : Bk.Quan}, h)
+    case Bk.Quan.Q0{} Bk.Quan.Q2{}:
+      K1.ff({x == y : Bk.Quan}, h)
+    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
+      {==}
+    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
+      K1.ff({x == y : Bk.Quan}, h)
+    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
+      K1.ff({x == y : Bk.Quan}, h)
+    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
+      {==}
+    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
+      K1.ff({x == y : Bk.Quan}, h)
+    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
+      K1.ff({x == y : Bk.Quan}, h)
 
 def then.r(a: Bool, -b: Unit -> Bool, h: {Sm.Bool.then(a, b) == True{} : Bool}) -> {b(Unit{}) == True{} : Bool}:
   match a:
@@ -33,26 +39,12 @@ def then.r(a: Bool, -b: Unit -> Bool, h: {Sm.Bool.then(a, b) == True{} : Bool}) 
     case True{}:
       h
 
-def quan.eq(x: Bk.Quan, y: Bk.Quan, +h: {Sm.Quan.same(x, y) == True{} : Bool}) -> {x == y : Bk.Quan}:
-  match x y:
-    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
+def then.l(a: Bool, -b: Unit -> Bool, h: {Sm.Bool.then(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
+  match a:
+    case False{}:
+      h
+    case True{}:
       {==}
-    case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      K.ff({x == y : Bk.Quan}, h)
-    case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      K.ff({x == y : Bk.Quan}, h)
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({x == y : Bk.Quan}, h)
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      K.ff({x == y : Bk.Quan}, h)
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({x == y : Bk.Quan}, h)
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      K.ff({x == y : Bk.Quan}, h)
 
 def names.eq(x: List<&2, List<&2, Word(8n)>>, y: List<&2, List<&2, Word(8n)>>, +h: {Sm.Names.same(x, y) == True{} : Bool}) -> {x == y : List<&2, List<&2, Word(8n)>>}:
   match x y:
@@ -66,6 +58,16 @@ def names.eq(x: List<&2, List<&2, Word(8n)>>, y: List<&2, List<&2, Word(8n)>>, +
       {==}
     case Con{_, _} Nil{}:
       K.ff({x == y : List<&2, List<&2, Word(8n)>>}, h)
+def nat.eq(a: Nat, b: Nat, +h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+q:
+      K.ff({0n == 1n+q : Nat}, h)
+    case 1n+p 0n:
+      K.ff({1n+p == 0n : Nat}, h)
+    case 1n+(+p) 1n+(+q):
+      Equal.cong(Nat, Nat, x => 1n+x, p, q, nat.eq(p, q, h))
 
 def term.eq(x: Bk.Term, y: Bk.Term, +h: {Sm.Term.same(x, y) == True{} : Bool}) -> {x == y : Bk.Term}:
   match x y:

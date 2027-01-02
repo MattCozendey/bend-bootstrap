@@ -30,6 +30,12 @@ import ./host_looks.bend as L
 import ./host_sent.bend as S
 import ./host_fns.bend as Fn
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/sums.bend as Su
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/shared.bend as Sd
+import ../../../Shared/proofs/arith.bend as A
+import ../../../Shared/proofs/bools.bend as Bo
 
 def Ns() -> Data:
   List<&2, Nb.Slot>
@@ -39,29 +45,19 @@ def At(ns: Ns(), k: Nat) -> Maybe<&2, Nb.Slot>:
 
 # x is the number of one of the t slots ns, which is s. n: the number of the first one
 def Spot(+x: U32, +n: Nat, +t: Nat, +ns: Ns(), +s: Nb.Slot) -> Data:
-  Sigma<&2, &2, Nat, k => K.P2({x == N.U(Nat.add(n, k)) : U32}, K.P2({Nat.is_lt(k, t) == True{} : Bool}, {At(ns, k) == Some{s} : Maybe<&2, Nb.Slot>}))>
+  Sigma<&2, &2, Nat, k => K.P2({x == Su.U(Nat.add(n, k)) : U32}, K.P2(K.Yes(Nat.is_lt(k, t)), {At(ns, k) == Some{s} : Maybe<&2, Nb.Slot>}))>
 
 def spot.skip(-x: U32, +n: Nat, -t: Nat, -ns: Ns(), -s: Nb.Slot, -s0: Nb.Slot, h: Spot(x, 1n+n, t, ns, s)) -> Spot(x, n, 1n+t, Con{s0, ns}, s):
   match h:
     case Tuple{+k, Tuple{e, w}}:
-      (1n+k, ((%Equal.sym(Nat, Nat.add(n, 1n+k), 1n+Nat.add(n, k), K.add.succ(n, k)) : {x == N.U(_) : U32}; e), w))
+      (1n+k, ((%Equal.sym(Nat, Nat.add(n, 1n+k), 1n+Nat.add(n, k), K.add.succ(n, k)) : {x == Su.U(_) : U32}; e), w))
 
-# Free numbers
-# ------------
-
-def free.if(b: Bool, +x: U32, +n: Nat, +t: Nat, +ns: Ns(), -f: Bool, eb: {U32.is_eq(x, N.U(n)) == b : Bool}, h: {Bool.or(b, f) == True{} : Bool}, ih: {f == True{} : Bool} -> Spot(x, 1n+n, t, ns, Nb.Slot.empty{})) -> Spot(x, n, 1n+t, Con{Nb.Slot.empty{}, ns}, Nb.Slot.empty{}):
-  match b:
-    case True{}:
-      (0n, ((%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {x == N.U(_) : U32}; Fn.u32.is(x, N.U(n), eb)), ({==}, {==})))
-    case False{}:
-      spot.skip(x, n, t, ns, Nb.Slot.empty{}, Nb.Slot.empty{}, ih(h))
-
-def slots.free(ss: L.Slots(), +n: Nat, +r: Ns(), +x: U32, h: {S.Frees(ss, N.U(n), x) == True{} : Bool}) -> Spot(x, n, N.Len(ss), Nb.Slots.of(ss, r), Nb.Slot.empty{}):
+def slots.free(ss: L.Slots(), +n: Nat, +r: Ns(), +x: U32, h: K.Yes(S.Frees(ss, Su.U(n), x))) -> Spot(x, n, N.Len(ss), Nb.Slots.of(ss, r), Nb.Slot.empty{}):
   match ss:
     case Nil{}:
       K.ff(Spot(x, n, 0n, r, Nb.Slot.empty{}), h)
     case Con{Lk.Slot.free{}, +rest}:
-      free.if(U32.is_eq(x, N.U(n)), x, n, N.Len(rest), Nb.Slots.of(rest, r), S.Frees(rest, N.U(1n+n), x), {==}, h, g => slots.free(rest, 1n+n, r, x, g))
+      By.bool.of(U32.is_eq(x, Su.U(n)), b2 => @h2: K.Yes(Bool.or(b2, S.Frees(rest, Su.U(1n+n), x))) -> Spot(x, n, 1n+N.Len(rest), Con{Nb.Slot.empty{}, Nb.Slots.of(rest, r)}, Nb.Slot.empty{}), eb => h2 => (0n, ((%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {x == Su.U(_) : U32}; Q.eq.of(x, Su.U(n), eb)), ({==}, {==}))), eb => h2 => spot.skip(x, n, N.Len(rest), Nb.Slots.of(rest, r), Nb.Slot.empty{}, Nb.Slot.empty{}, slots.free(rest, 1n+n, r, x, h2)))(h)
     case Con{Lk.Slot.fn{Lk.Func{_, +h0, +u, _, _, _, _, +b}}, +rest}:
       spot.skip(x, n, N.Len(rest), Nb.Slots.of(rest, r), Nb.Slot.empty{}, Nb.Slot.fn{h0, u, b}, slots.free(rest, 1n+n, r, x, h))
 
@@ -74,31 +70,20 @@ def spot.past(+x: U32, +n: Nat, +ss: L.Slots(), +u: Nat, +r: Ns(), +s: Nb.Slot, 
   match h:
     case Tuple{+k, Tuple{e, Tuple{lt, g}}}:
       +m = N.Len(ss)
-      (Nat.add(m, k), ((%K.add.assoc(n, m, k) : {x == N.U(_) : U32}; e), ((%Equal.sym(Cmp, Nat.cmp(Nat.add(m, k), Nat.add(m, u)), Nat.cmp(k, u), T.cmp.add(m, k, u)) : {Cmp.is_lt(_) == True{} : Bool}; lt),
-        Equal.trans(Maybe<&2, Nb.Slot>, At(Nb.Slots.of(ss, r), Nat.add(m, k)), At(r, k), Some{s}, Pl.of.get(ss, r, k), g))))
+      (Nat.add(m, k), ((%K.add.assoc(n, m, k) : {x == Su.U(_) : U32}; e), ((%Equal.sym(Cmp, Nat.cmp(Nat.add(m, k), Nat.add(m, u)), Nat.cmp(k, u), T.cmp.add(m, k, u)) : K.Yes(Cmp.is_lt(_)); lt),
+        (%g : {At(Nb.Slots.of(ss, r), Nat.add(m, k)) == _ : Maybe<&2, Nb.Slot>}; Pl.of.get(ss, r, k)))))
 
-def parts.free(ps: L.Parts(), +n: Nat, +x: U32, +p: Lk.Part, i: L.In(ps, p), c: P.Chain(ps, n), +h: {S.Part.frees(p, x) == True{} : Bool}) -> Spot(x, n, P.Total(ps), Nb.Parts.slots(ps), Nb.Slot.empty{}):
+def parts.free(ps: L.Parts(), +n: Nat, +x: U32, +p: Lk.Part, i: L.In(ps, p), c: P.Chain(ps, n), +h: K.Yes(S.Part.frees(p, x))) -> Spot(x, n, P.Total(ps), Nb.Parts.slots(ps), Nb.Slot.empty{}):
   match ps i:
     case Nil{} +e:
       K.ff(Spot(x, n, 0n, ps, Nb.Slot.empty{}), e)
     case Con{Lk.Part{+j, +y, +ss}, +rest} Inl{e}:
       (ey, _) = c
-      +g = {(%ey : {S.Frees(ss, _, x) == True{} : Bool}; (%Equal.sym(Lk.Part, Lk.Part{j, y, ss}, p, e) : {S.Part.frees(_, x) == True{} : Bool}; h)) : {S.Frees(ss, N.U(n), x) == True{} : Bool}}
+      +g = {(%ey : K.Yes(S.Frees(ss, _, x)); (%Equal.sym(Lk.Part, Lk.Part{j, y, ss}, p, e) : K.Yes(S.Part.frees(_, x)); h)) : K.Yes(S.Frees(ss, Su.U(n), x))}
       spot.more(x, n, N.Len(ss), P.Total(rest), Nb.Slots.of(ss, Nb.Parts.slots(rest)), Nb.Slot.empty{}, slots.free(ss, n, Nb.Parts.slots(rest), x, g))
     case Con{Lk.Part{_, _, +ss}, +rest} Inr{k}:
       (_, c2) = c
       spot.past(x, n, ss, P.Total(rest), Nb.Parts.slots(rest), Nb.Slot.empty{}, parts.free(rest, Nat.add(n, N.Len(ss)), x, p, k, c2, h))
-
-def spot.at(+x: U32, +t: Nat, +ns: Ns(), +s: Nb.Slot, +fits: {Nu.fits(32n, t) == True{} : Bool}, h: Spot(x, 0n, t, ns, s)) -> {At(ns, U32.to_nat(x)) == Some{s} : Maybe<&2, Nb.Slot>}:
-  match h:
-    case Tuple{+k, Tuple{e, Tuple{lt, g}}}:
-      %Equal.sym(U32, x, N.U(k), e) : {At(ns, U32.to_nat(_)) == Some{s} : Maybe<&2, Nb.Slot>}
-      %Equal.sym(Nat, U32.to_nat(U32.from_nat(k)), k, U321.to.from(k, Nu.fits.le(32n, k, t, K.lt.weak(k, t, lt), fits))) : {At(ns, _) == Some{s} : Maybe<&2, Nb.Slot>}
-      g
-
-# FACT: the slot of a free number
-def free.at(+ps: L.Parts(), +x: U32, +p: Lk.Part, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, h: {S.Part.frees(p, x) == True{} : Bool}) -> {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}:
-  spot.at(x, P.Total(ps), Nb.Parts.slots(ps), Nb.Slot.empty{}, fits, parts.free(ps, 0n, x, p, i, c, h))
 
 # The slot of a function
 # ----------------------
@@ -136,10 +121,10 @@ def Slot.is_fn(m: Maybe<&2, Nb.Slot>) -> Bool:
 
 # no function is at a free slot, and none after the last one
 def empty.not(-G: Type, -h: Nt.Home, -u: Nat, -b: Ob.Body, e: {Some{Nb.Slot.empty{}} == Some{Nb.Slot.fn{h, u, b}} : Maybe<&2, Nb.Slot>}) -> G:
-  K.ff(G, Equal.cong(Maybe<&2, Nb.Slot>, Bool, m => Slot.is_fn(m), Some{Nb.Slot.empty{}}, Some{Nb.Slot.fn{h, u, b}}, e))
+  K.ff(G, (%e : {Slot.is_fn(Some{Nb.Slot.empty{}}) == Slot.is_fn(_) : Bool}; {==}))
 
 def none.not(-G: Type, -h: Nt.Home, -u: Nat, -b: Ob.Body, e: {None{} == Some{Nb.Slot.fn{h, u, b}} : Maybe<&2, Nb.Slot>}) -> G:
-  K.ff(G, Equal.cong(Maybe<&2, Nb.Slot>, Bool, m => Slot.is_fn(m), None{}, Some{Nb.Slot.fn{h, u, b}}, e))
+  K.ff(G, (%e : {Slot.is_fn(None{}) == Slot.is_fn(_) : Bool}; {==}))
 
 # the function f, which is u of h, is z = Fn(h, u, c) in the order
 def nil.at(k: Nat) -> {None{} == At(Nil{}, k) : Maybe<&2, Nb.Slot>}:
@@ -149,48 +134,34 @@ def nil.at(k: Nat) -> {None{} == At(Nil{}, k) : Maybe<&2, Nb.Slot>}:
     case 1n+_:
       {==}
 
-def is.same(f: Lk.Func, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: F.Own(f), e: {Some{Nb.Slot.of(Lk.Slot.fn{f})} == Some{Nb.Slot.fn{h, u, b}} : Maybe<&2, Nb.Slot>}) -> {St.Slot.is(Lk.Slot.fn{f}, F.Fn(h, u, c)) == True{} : Bool}:
+def is.same(f: Lk.Func, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: F.Own(f), e: {Some{Nb.Slot.of(Lk.Slot.fn{f})} == Some{Nb.Slot.fn{h, u, b}} : Maybe<&2, Nb.Slot>}) -> K.Yes(St.Slot.is(Lk.Slot.fn{f}, F.Fn(h, u, c))):
   match f:
     case Lk.Func{+x, +i, +v, +a, +ds, +m, +w, +d}:
       +e0 = e
       +q = {Equal.cong(Maybe<&2, Nb.Slot>, Nt.Home, s => Slot.h(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0) : {i == h : Nt.Home}}
       +p = {Equal.cong(Maybe<&2, Nb.Slot>, Nat, s => Slot.u(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0) : {v == u : Nat}}
-      %Equal.sym(Lk.Func, f, F.Fn(i, v, d), o) : {Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, c), _)) == True{} : Bool}
-      %q : {Cmp.is_eq(Lk.Func.cmp(F.Fn(_, u, c), F.Fn(i, v, d))) == True{} : Bool}
-      %p : {Cmp.is_eq(Lk.Func.cmp(F.Fn(i, _, c), F.Fn(i, v, d))) == True{} : Bool}
-      %Equal.sym(Cmp, Lk.Func.cmp(F.Fn(i, v, c), F.Fn(i, v, d)), EQ{}, F.fn.refl(i, v, c, d)) : {Cmp.is_eq(_) == True{} : Bool}
+      %Equal.sym(Lk.Func, f, F.Fn(i, v, d), o) : K.Yes(Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, c), _)))
+      %q : K.Yes(Cmp.is_eq(Lk.Func.cmp(F.Fn(_, u, c), F.Fn(i, v, d))))
+      %p : K.Yes(Cmp.is_eq(Lk.Func.cmp(F.Fn(i, _, c), F.Fn(i, v, d))))
+      %Equal.sym(Cmp, Lk.Func.cmp(F.Fn(i, v, c), F.Fn(i, v, d)), EQ{}, F.fn.refl(i, v, c, d)) : K.Yes(Cmp.is_eq(_))
       {==}
 
-def one.le.hit(+b: Bool, +n: Nat, h: {Nat.is_le(1n, n) == True{} : Bool}) -> {Nat.is_le(1n, C.Hit(b, n)) == True{} : Bool}:
-  match b:
-    case True{}:
-      K.le.of_zero(n)
-    case False{}:
-      h
-
-def one.le.here(b: Bool, +n: Nat, h: {b == True{} : Bool}) -> {Nat.is_le(1n, C.Hit(b, n)) == True{} : Bool}:
-  match b:
-    case True{}:
-      K.le.of_zero(n)
-    case False{}:
-      K.ff({Nat.is_le(1n, n) == True{} : Bool}, h)
-
 # a function that is there is there once or more
-def slots.some(ss: L.Slots(), k: Nat, +r: Ns(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: N.Owned(ss), lt: {Nat.is_lt(k, N.Len(ss)) == True{} : Bool}, g: {At(Nb.Slots.of(ss, r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> {Nat.is_le(1n, C.Slots.times(ss, F.Fn(h, u, c))) == True{} : Bool}:
+def slots.some(ss: L.Slots(), k: Nat, +r: Ns(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: N.Owned(ss), lt: K.Yes(Nat.is_lt(k, N.Len(ss))), g: {At(Nb.Slots.of(ss, r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> K.Yes(Nat.is_le(1n, C.Slots.times(ss, F.Fn(h, u, c)))):
   match ss k:
     case Nil{} +j:
-      K.lt.zero({Nat.is_le(1n, 0n) == True{} : Bool}, j, lt)
+      K.lt.zero(K.Yes(Nat.is_le(1n, 0n)), j, lt)
     case Con{Lk.Slot.free{}, +rest} 0n:
-      empty.not({Nat.is_le(1n, C.Slots.times(rest, F.Fn(h, u, c))) == True{} : Bool}, h, u, b, g)
+      empty.not(K.Yes(Nat.is_le(1n, C.Slots.times(rest, F.Fn(h, u, c)))), h, u, b, g)
     case Con{Lk.Slot.fn{+f}, +rest} 0n:
       (a, _) = o
-      one.le.here(St.Slot.is(Lk.Slot.fn{f}, F.Fn(h, u, c)), C.Slots.times(rest, F.Fn(h, u, c)), is.same(f, h, u, b, c, a, g))
+      By.bool(St.Slot.is(Lk.Slot.fn{f}, F.Fn(h, u, c)), b3 => @h2: K.Yes(b3) -> K.Yes(Nat.is_le(1n, Sd.Nat.inc_if(b3, C.Slots.times(rest, F.Fn(h, u, c))))), h2 => K.le.of_zero(C.Slots.times(rest, F.Fn(h, u, c))), h2 => K.ff(K.Yes(Nat.is_le(1n, C.Slots.times(rest, F.Fn(h, u, c)))), h2))(is.same(f, h, u, b, c, a, g))
     case Con{+s, +rest} 1n++j:
       (_, o2) = o
-      one.le.hit(St.Slot.is(s, F.Fn(h, u, c)), C.Slots.times(rest, F.Fn(h, u, c)), slots.some(rest, j, r, h, u, b, c, o2, lt, g))
+      By.bool(St.Slot.is(s, F.Fn(h, u, c)), b2 => K.Yes(Nat.is_le(1n, Sd.Nat.inc_if(b2, C.Slots.times(rest, F.Fn(h, u, c))))), K.le.of_zero(C.Slots.times(rest, F.Fn(h, u, c))), slots.some(rest, j, r, h, u, b, c, o2, lt, g))
 
 # not twice
-def twice.not(-G: Type, b: Bool, +n: Nat, h: {Nat.is_le(C.Hit(b, n), 1n) == True{} : Bool}, g: {Nat.is_le(1n, n) == True{} : Bool}, e: {b == True{} : Bool}) -> G:
+def twice.not(-G: Type, b: Bool, +n: Nat, h: K.Yes(Nat.is_le(Sd.Nat.inc_if(b, n), 1n)), g: K.Yes(Nat.is_le(1n, n)), e: K.Yes(b)) -> G:
   match b n:
     case True{} 0n:
       K.ff(G, g)
@@ -199,38 +170,29 @@ def twice.not(-G: Type, b: Bool, +n: Nat, h: {Nat.is_le(C.Hit(b, n), 1n) == True
     case False{} _:
       K.ff(G, e)
 
-def where.if(b: Bool, +n: Nat, +j: Nat, +t: Nat, m: Maybe<&2, U32>, h: {Nat.is_le(C.Hit(b, t), 1n) == True{} : Bool}, g: {Nat.is_le(1n, t) == True{} : Bool}, ih: {Nat.is_le(t, 1n) == True{} : Bool} -> {m == Some{N.U(Nat.add(1n+n, j))} : Maybe<&2, U32>}) ->
-  {St.Where.if(b, N.U(n), m) == Some{N.U(Nat.add(n, 1n+j))} : Maybe<&2, U32>}:
-  match b:
-    case True{}:
-      twice.not({Some{N.U(n)} == Some{N.U(Nat.add(n, 1n+j))} : Maybe<&2, U32>}, b, t, h, g, {==})
-    case False{}:
-      %Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : {m == Some{N.U(_)} : Maybe<&2, U32>}
-      ih(h)
-
 # FACT: a function that is there once has the number of its slot
-def slots.where(ss: L.Slots(), k: Nat, +n: Nat, +r: Ns(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: N.Owned(ss), +le: {Nat.is_le(C.Slots.times(ss, F.Fn(h, u, c)), 1n) == True{} : Bool}, +lt: {Nat.is_lt(k, N.Len(ss)) == True{} : Bool}, +g: {At(Nb.Slots.of(ss, r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) ->
-  {St.Slots.where(ss, N.U(n), F.Fn(h, u, c)) == Some{N.U(Nat.add(n, k))} : Maybe<&2, U32>}:
+def slots.where(ss: L.Slots(), k: Nat, +n: Nat, +r: Ns(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: N.Owned(ss), +le: K.Yes(Nat.is_le(C.Slots.times(ss, F.Fn(h, u, c)), 1n)), +lt: K.Yes(Nat.is_lt(k, N.Len(ss))), +g: {At(Nb.Slots.of(ss, r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) ->
+  {St.Slots.where(ss, Su.U(n), F.Fn(h, u, c)) == Some{Su.U(Nat.add(n, k))} : Maybe<&2, U32>}:
   match ss k:
     case Nil{} +j:
-      K.lt.zero({None{} == Some{N.U(Nat.add(n, j))} : Maybe<&2, U32>}, j, lt)
+      K.lt.zero({None{} == Some{Su.U(Nat.add(n, j))} : Maybe<&2, U32>}, j, lt)
     case Con{Lk.Slot.free{}, +rest} 0n:
-      empty.not({St.Slots.where(rest, N.U(1n+n), F.Fn(h, u, c)) == Some{N.U(Nat.add(n, 0n))} : Maybe<&2, U32>}, h, u, b, g)
+      empty.not({St.Slots.where(rest, Su.U(1n+n), F.Fn(h, u, c)) == Some{Su.U(Nat.add(n, 0n))} : Maybe<&2, U32>}, h, u, b, g)
     case Con{Lk.Slot.fn{+f}, +rest} 0n:
       (a, _) = o
-      %Equal.sym(Bool, St.Slot.is(Lk.Slot.fn{f}, F.Fn(h, u, c)), True{}, is.same(f, h, u, b, c, a, g)) : {St.Where.if(_, N.U(n), St.Slots.where(rest, N.U(1n+n), F.Fn(h, u, c))) == Some{N.U(Nat.add(n, 0n))} : Maybe<&2, U32>}
-      %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Some{N.U(n)} == Some{N.U(_)} : Maybe<&2, U32>}
+      %Equal.sym(Bool, St.Slot.is(Lk.Slot.fn{f}, F.Fn(h, u, c)), True{}, is.same(f, h, u, b, c, a, g)) : {St.Where.if(_, Su.U(n), St.Slots.where(rest, Su.U(1n+n), F.Fn(h, u, c))) == Some{Su.U(Nat.add(n, 0n))} : Maybe<&2, U32>}
+      %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Some{Su.U(n)} == Some{Su.U(_)} : Maybe<&2, U32>}
       {==}
     case Con{+s, +rest} 1n++j:
       (_, +o2) = o
-      where.if(St.Slot.is(s, F.Fn(h, u, c)), n, j, C.Slots.times(rest, F.Fn(h, u, c)), St.Slots.where(rest, N.U(1n+n), F.Fn(h, u, c)), le, slots.some(rest, j, r, h, u, b, c, o2, lt, g),
-        q => slots.where(rest, j, 1n+n, r, h, u, b, c, o2, q, lt, g))
+      -t1 = St.Slots.where(rest, Su.U(1n+n), F.Fn(h, u, c))
+      By.bool(St.Slot.is(s, F.Fn(h, u, c)), b2 => @h2: K.Yes(Nat.is_le(Sd.Nat.inc_if(b2, C.Slots.times(rest, F.Fn(h, u, c))), 1n)) -> {St.Where.if(b2, Su.U(n), t1) == Some{Su.U(Nat.add(n, 1n+j))} : Maybe<&2, U32>}, h2 => twice.not({Some{Su.U(n)} == Some{Su.U(Nat.add(n, 1n+j))} : Maybe<&2, U32>}, True{}, C.Slots.times(rest, F.Fn(h, u, c)), h2, slots.some(rest, j, r, h, u, b, c, o2, lt, g), {==}), h2 => (%Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : {t1 == Some{Su.U(_)} : Maybe<&2, U32>}; slots.where(rest, j, 1n+n, r, h, u, b, c, o2, h2, lt, g)))(le)
 
 # Parts
 # -----
 
 # a number of the slots of ss and those of r after them: k of ss, or j of r
-def cut(b: Bool, +k: Nat, +m: Nat, e: {Nat.is_lt(k, m) == b : Bool}) -> Either<&2, &2, {Nat.is_lt(k, m) == True{} : Bool}, {Nat.add(m, Nat.sub(k, m)) == k : Nat}>:
+def cut(b: Bool, +k: Nat, +m: Nat, e: {Nat.is_lt(k, m) == b : Bool}) -> Either<&2, &2, K.Yes(Nat.is_lt(k, m)), {Nat.add(m, Nat.sub(k, m)) == k : Nat}>:
   match b:
     case True{}:
       Inl{e}
@@ -238,80 +200,50 @@ def cut(b: Bool, +k: Nat, +m: Nat, e: {Nat.is_lt(k, m) == b : Bool}) -> Either<&
       Inr{K.le.sub(m, k, K.lt.not(k, m, e))}
 
 def past.get(+ss: L.Slots(), +r: Ns(), +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, e: {Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))) == k : Nat}, g: {At(Nb.Slots.of(ss, r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> {At(r, Nat.sub(k, N.Len(ss))) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}:
-  Equal.trans(Maybe<&2, Nb.Slot>, At(r, Nat.sub(k, N.Len(ss))), At(Nb.Slots.of(ss, r), Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss)))), Fun(h, u, b),
-    Equal.sym(Maybe<&2, Nb.Slot>, At(Nb.Slots.of(ss, r), Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss)))), At(r, Nat.sub(k, N.Len(ss))), Pl.of.get(ss, r, Nat.sub(k, N.Len(ss)))),
-    (%Equal.sym(Nat, Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))), k, e) : {At(Nb.Slots.of(ss, r), _) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g))
+  %Pl.of.get(ss, r, Nat.sub(k, N.Len(ss))) : {_ == Fun(h, u, b) : Maybe<&2, Nb.Slot>}
+  (%Equal.sym(Nat, Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))), k, e) : {At(Nb.Slots.of(ss, r), _) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g)
 
-def le.more(+a: Nat, +b: Nat, h: {Nat.is_le(1n, b) == True{} : Bool}) -> {Nat.is_le(1n, Nat.add(a, b)) == True{} : Bool}:
-  %K.add.comm(b, a) : {Nat.is_le(1n, _) == True{} : Bool}
+def le.more(+a: Nat, +b: Nat, h: K.Yes(Nat.is_le(1n, b))) -> K.Yes(Nat.is_le(1n, Nat.add(a, b))):
+  %K.add.comm(b, a) : K.Yes(Nat.is_le(1n, _))
   K.le.trans(1n, b, Nat.add(b, a), h, K.le.add(b, a))
 
-def some.if(+ss: L.Slots(), +rest: L.Parts(), +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: N.Owned(ss), g: {At(Nb.Slots.of(ss, Nb.Parts.slots(rest)), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>},
-  ih: {At(Nb.Parts.slots(rest), Nat.sub(k, N.Len(ss))) == Fun(h, u, b) : Maybe<&2, Nb.Slot>} -> {Nat.is_le(1n, Pl.Times(rest, F.Fn(h, u, c))) == True{} : Bool}, d: Either<&2, &2, {Nat.is_lt(k, N.Len(ss)) == True{} : Bool}, {Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))) == k : Nat}>) ->
-  {Nat.is_le(1n, Nat.add(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c)))) == True{} : Bool}:
-  match d:
-    case Inl{lt}:
-      K.le.trans(1n, C.Slots.times(ss, F.Fn(h, u, c)), Nat.add(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c))), slots.some(ss, k, Nb.Parts.slots(rest), h, u, b, c, o, lt, g), K.le.add(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c))))
-    case Inr{e}:
-      le.more(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c)), ih(past.get(ss, Nb.Parts.slots(rest), k, h, u, b, e, g)))
-
-def parts.some(ps: L.Parts(), +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: P.Owned(ps), g: {At(Nb.Parts.slots(ps), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> {Nat.is_le(1n, Pl.Times(ps, F.Fn(h, u, c))) == True{} : Bool}:
+def parts.some(ps: L.Parts(), +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: P.Owned(ps), g: {At(Nb.Parts.slots(ps), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> K.Yes(Nat.is_le(1n, Pl.Times(ps, F.Fn(h, u, c)))):
   match ps:
     case Nil{}:
-      none.not({Nat.is_le(1n, 0n) == True{} : Bool}, h, u, b, (%nil.at(k) : {_ == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g))
+      none.not(K.Yes(Nat.is_le(1n, 0n)), h, u, b, (%nil.at(k) : {_ == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g))
     case Con{Lk.Part{_, _, +ss}, +rest}:
       (o1, o2) = o
-      some.if(ss, rest, k, h, u, b, c, o1, g, q => parts.some(rest, Nat.sub(k, N.Len(ss)), h, u, b, c, o2, q), cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
+      {\{Inl: lt => K.le.trans(1n, C.Slots.times(ss, F.Fn(h, u, c)), Nat.add(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c))), slots.some(ss, k, Nb.Parts.slots(rest), h, u, b, c, o1, lt, g), K.le.add(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c)))); \{Inr: e => le.more(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c)), parts.some(rest, Nat.sub(k, N.Len(ss)), h, u, b, c, o2, past.get(ss, Nb.Parts.slots(rest), k, h, u, b, e, g))); \{}}} : @d2: Either<&2, &2, K.Yes(Nat.is_lt(k, N.Len(ss))), {Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))) == k : Nat}> -> K.Yes(Nat.is_le(1n, Nat.add(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c)))))}(cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
 
-def sum.zero(a: Nat, +b: Nat, h: {Nat.is_le(Nat.add(a, b), 1n) == True{} : Bool}, g: {Nat.is_le(1n, b) == True{} : Bool}) -> {a == 0n : Nat}:
+def sum.zero(a: Nat, +b: Nat, h: K.Yes(Nat.is_le(Nat.add(a, b), 1n)), g: K.Yes(Nat.is_le(1n, b))) -> {a == 0n : Nat}:
   match a b:
     case 0n _:
       {==}
     case 1n++p 0n:
       K.ff({1n+p == 0n : Nat}, g)
     case 1n++p 1n++q:
-      K.ff({1n+p == 0n : Nat}, (%K.add.succ(p, q) : {Nat.is_le(1n+_, 1n) == True{} : Bool}; h))
-
-def sum.r(+a: Nat, +b: Nat, h: {Nat.is_le(Nat.add(a, b), 1n) == True{} : Bool}) -> {Nat.is_le(b, 1n) == True{} : Bool}:
-  K.le.trans(b, Nat.add(a, b), 1n, (%K.add.comm(b, a) : {Nat.is_le(b, _) == True{} : Bool}; K.le.add(b, a)), h)
-
-def sum.l(+a: Nat, +b: Nat, h: {Nat.is_le(Nat.add(a, b), 1n) == True{} : Bool}) -> {Nat.is_le(a, 1n) == True{} : Bool}:
-  K.le.trans(a, Nat.add(a, b), 1n, K.le.add(a, b), h)
-
-def first.some(-w: Maybe<&2, U32>, -v: Maybe<&2, U32>, +x: U32, e: {w == Some{x} : Maybe<&2, U32>}) -> {E.First(U32, w, v) == Some{x} : Maybe<&2, U32>}:
-  %Equal.sym(Maybe<&2, U32>, w, Some{x}, e) : {E.First(U32, _, v) == Some{x} : Maybe<&2, U32>}
-  {==}
+      K.ff({1n+p == 0n : Nat}, (%K.add.succ(p, q) : K.Yes(Nat.is_le(1n+_, 1n)); h))
 
 def first.none(-w: Maybe<&2, U32>, +v: Maybe<&2, U32>, e: {w == None{} : Maybe<&2, U32>}) -> {E.First(U32, w, v) == v : Maybe<&2, U32>}:
   %Equal.sym(Maybe<&2, U32>, w, None{}, e) : {E.First(U32, _, v) == v : Maybe<&2, U32>}
   {==}
 
-def where.cut(+ss: L.Slots(), +rest: L.Parts(), +n: Nat, +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: N.Owned(ss), or: P.Owned(rest), +le: {Nat.is_le(Nat.add(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c))), 1n) == True{} : Bool}, +g: {At(Nb.Slots.of(ss, Nb.Parts.slots(rest)), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>},
-  ih: {At(Nb.Parts.slots(rest), Nat.sub(k, N.Len(ss))) == Fun(h, u, b) : Maybe<&2, Nb.Slot>} -> {St.Parts.where(rest, F.Fn(h, u, c)) == Some{N.U(Nat.add(Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss))))} : Maybe<&2, U32>}, d: Either<&2, &2, {Nat.is_lt(k, N.Len(ss)) == True{} : Bool}, {Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))) == k : Nat}>) ->
-  {E.First(U32, St.Slots.where(ss, N.U(n), F.Fn(h, u, c)), St.Parts.where(rest, F.Fn(h, u, c))) == Some{N.U(Nat.add(n, k))} : Maybe<&2, U32>}:
-  match d:
-    case Inl{lt}:
-      first.some(St.Slots.where(ss, N.U(n), F.Fn(h, u, c)), St.Parts.where(rest, F.Fn(h, u, c)), N.U(Nat.add(n, k)), slots.where(ss, k, n, Nb.Parts.slots(rest), h, u, b, c, o, sum.l(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c)), le), lt, g))
-    case Inr{+e}:
-      +g2 = {past.get(ss, Nb.Parts.slots(rest), k, h, u, b, e, g) : {At(Nb.Parts.slots(rest), Nat.sub(k, N.Len(ss))) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}}
-      Equal.trans(Maybe<&2, U32>, E.First(U32, St.Slots.where(ss, N.U(n), F.Fn(h, u, c)), St.Parts.where(rest, F.Fn(h, u, c))), St.Parts.where(rest, F.Fn(h, u, c)), Some{N.U(Nat.add(n, k))},
-        first.none(St.Slots.where(ss, N.U(n), F.Fn(h, u, c)), St.Parts.where(rest, F.Fn(h, u, c)), Re.at.none(ss, N.U(n), F.Fn(h, u, c), sum.zero(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c)), le, parts.some(rest, Nat.sub(k, N.Len(ss)), h, u, b, c, or, g2)))),
-        Equal.trans(Maybe<&2, U32>, St.Parts.where(rest, F.Fn(h, u, c)), Some{N.U(Nat.add(Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss))))}, Some{N.U(Nat.add(n, k))}, ih(g2),
-          (%Equal.sym(Nat, Nat.add(Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss))), Nat.add(n, Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss)))), K.add.assoc(n, N.Len(ss), Nat.sub(k, N.Len(ss)))) : {Some{N.U(_)} == Some{N.U(Nat.add(n, k))} : Maybe<&2, U32>};
-           %Equal.sym(Nat, Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))), k, e) : {Some{N.U(Nat.add(n, _))} == Some{N.U(Nat.add(n, k))} : Maybe<&2, U32>}; {==})))
-
 # FACT: the same for parts that follow each other from the number n on
-def parts.where(ps: L.Parts(), +n: Nat, +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, ch: P.Chain(ps, n), o: P.Owned(ps), +le: {Nat.is_le(Pl.Times(ps, F.Fn(h, u, c)), 1n) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) ->
-  {St.Parts.where(ps, F.Fn(h, u, c)) == Some{N.U(Nat.add(n, k))} : Maybe<&2, U32>}:
+def parts.where(ps: L.Parts(), +n: Nat, +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, ch: P.Chain(ps, n), o: P.Owned(ps), +le: K.Yes(Nat.is_le(Pl.Times(ps, F.Fn(h, u, c)), 1n)), +g: {At(Nb.Parts.slots(ps), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) ->
+  {St.Parts.where(ps, F.Fn(h, u, c)) == Some{Su.U(Nat.add(n, k))} : Maybe<&2, U32>}:
   match ps:
     case Nil{}:
-      none.not({None{} == Some{N.U(Nat.add(n, k))} : Maybe<&2, U32>}, h, u, b, (%nil.at(k) : {_ == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g))
+      none.not({None{} == Some{Su.U(Nat.add(n, k))} : Maybe<&2, U32>}, h, u, b, (%nil.at(k) : {_ == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g))
     case Con{Lk.Part{_, +i, +ss}, +rest}:
       (e, c2) = ch
       (o1, +o2) = o
-      %Equal.sym(U32, i, N.U(n), e) : {E.First(U32, St.Slots.where(ss, _, F.Fn(h, u, c)), St.Parts.where(rest, F.Fn(h, u, c))) == Some{N.U(Nat.add(n, k))} : Maybe<&2, U32>}
-      where.cut(ss, rest, n, k, h, u, b, c, o1, o2, le, g, q => parts.where(rest, Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss)), h, u, b, c, c2, o2, sum.r(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c)), le), q),
-        cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
+      -t5 = Nat.add(Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss)))
+      -t4 = Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss)))
+      -t3 = Su.U(Nat.add(n, k))
+      -t2 = St.Slots.where(ss, Su.U(n), F.Fn(h, u, c))
+      +t1 = St.Parts.where(rest, F.Fn(h, u, c))
+      %Equal.sym(U32, i, Su.U(n), e) : {E.First(U32, St.Slots.where(ss, _, F.Fn(h, u, c)), t1) == Some{t3} : Maybe<&2, U32>}
+      {\{Inl: lt => (%Equal.sym(Maybe<&2, U32>, t2, Some{t3}, slots.where(ss, k, n, Nb.Parts.slots(rest), h, u, b, c, o1, K.le.trans(C.Slots.times(ss, F.Fn(h, u, c)), Nat.add(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c))), 1n, K.le.add(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c))), le), lt, g)) : {E.First(U32, _, t1) == Some{t3} : Maybe<&2, U32>}; {==}); \{Inr: +e2 => (+g2 = {past.get(ss, Nb.Parts.slots(rest), k, h, u, b, e2, g) : {At(Nb.Parts.slots(rest), Nat.sub(k, N.Len(ss))) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}}; (%Equal.trans(Maybe<&2, U32>, t1, Some{Su.U(t5)}, Some{t3}, parts.where(rest, Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss)), h, u, b, c, c2, o2, A.le.back(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c)), 1n, le), g2), (%Equal.sym(Nat, t5, Nat.add(n, t4), K.add.assoc(n, N.Len(ss), Nat.sub(k, N.Len(ss)))) : {Some{Su.U(_)} == Some{t3} : Maybe<&2, U32>}; %Equal.sym(Nat, t4, k, e2) : {Some{Su.U(Nat.add(n, _))} == Some{t3} : Maybe<&2, U32>}; {==})) : {E.First(U32, t2, t1) == _ : Maybe<&2, U32>}; first.none(t2, t1, Re.at.none(ss, Su.U(n), F.Fn(h, u, c), sum.zero(C.Slots.times(ss, F.Fn(h, u, c)), Pl.Times(rest, F.Fn(h, u, c)), le, parts.some(rest, Nat.sub(k, N.Len(ss)), h, u, b, c, o2, g2)))))); \{}}} : @d2: Either<&2, &2, K.Yes(Nat.is_lt(k, N.Len(ss))), {t4 == k : Nat}> -> {E.First(U32, t2, t1) == Some{t3} : Maybe<&2, U32>}}(cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
 
 # What is at a number
 # -------------------
@@ -320,18 +252,13 @@ def parts.where(ps: L.Parts(), +n: Nat, +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Bo
 def Mine(+g: G.Reg(), +f: Lk.Func) -> Data:
   K.P2(F.Own(f), {St.Fun(g, F.H(f), F.U(f)) == Some{f} : E.One()})
 
-def its.mine(-deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, -f: Lk.Func, h: St.Its(deep, g, b, p, f)) -> Mine(g, f):
-  (a, r) = h
-  (_, c) = r
-  (a, c)
-
 def fns.mine(fs: R.Fns(), -deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, h: So.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> So.All(Lk.Func, fs, f => Mine(g, f)):
   match fs:
     case Nil{}:
       Unit{}
     case Con{+f, +rest}:
       (a, r) = h
-      (its.mine(deep, g, b, p, f, a), fns.mine(rest, deep, g, b, p, r))
+      ({\{Tuple: a2 => \{Tuple: _ => c => (a2, c); \{}}; \{}} : @h2: St.Its(deep, g, b, p, f) -> Mine(g, f)}(a), fns.mine(rest, deep, g, b, p, r))
 
 def tree.mine(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, -g: G.Reg(), good: R.Good(d, n, a, y, deep, t), sound: St.Sound(d, deep, g, b, z, t)) -> Kn.Tree.All(d, t, f => Mine(g, f)):
   match d t:
@@ -342,31 +269,17 @@ def tree.mine(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +de
       Unit{}
     case 1n++e Lk.Pages.page{+s, +q}:
       (e1, _) = good
-      K.ft(Kn.Tree.All(1n+e, t, f => Mine(g, f)), Equal.cong(Lk.Pages, Bool, x => Kn.Pages.is_page(x), t, Lk.Pages.none{}, e1))
+      K.ft(Kn.Tree.All(1n+e, t, f => Mine(g, f)), (%e1 : {Kn.Pages.is_page(t) == Kn.Pages.is_page(_) : Bool}; {==}))
     case 1n++e Lk.Pages.node{+s, +lo, +hi}:
       (_, (gl, gh)) = good
       (sl, sh) = sound
       (tree.mine(e, lo, n, a, z, y, deep, b, g, gl, sl), tree.mine(e, hi, Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, R.Two(e)), Nat.add(z, R.Two(e)), y, deep, b, g, gh, sh))
 
-# FACT: each function after the runtime's part is one of the homes
-def tail.mine(+deep: Nat, -g: G.Reg(), +l: Lk.Linked, good: W.Good(deep, l), s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l))) -> Kn.Parts.All(W.Tail(deep, l), f => Mine(g, f)):
-  +w = Lk.Linked.pages(l)
-  +t = {tree.mine(deep, w, W.Wide(l), 0n, 0n, P.Lay(W.End(l), W.W(l)), deep, Lk.Linked.width(l), g, good, s) : Kn.Tree.All(deep, w, f => Mine(g, f))}
-  Kn.parts.all(deep, w, N.U(0n), P.Lay(W.End(l), W.W(l)), [Lk.Linked.over(l)], f => Mine(g, f), t,
-    (Kn.slots.all(Lk.Pages.over(w, Nil{}), Nil{}, f => Mine(g, f), Kn.over.all(deep, w, Nil{}, f => Mine(g, f), t, Unit{}), Unit{}), Unit{}))
-
 # a function that p holds of is u of h, with the body b
 def Holds(-p: Lk.Func -> Data, +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
   Sigma<&2, &2, Lk.Func, f => K.P2(p(f), K.P2({F.H(f) == h : Nt.Home}, K.P2({F.U(f) == u : Nat}, {F.B(f) == b : Ob.Body})))>
 
-def slot.holds(f: Lk.Func, -p: Lk.Func -> Data, +h: Nt.Home, +u: Nat, +b: Ob.Body, a: p(f), e: {Some{Nb.Slot.of(Lk.Slot.fn{f})} == Some{Nb.Slot.fn{h, u, b}} : Maybe<&2, Nb.Slot>}) -> Holds(p, h, u, b):
-  match f:
-    case Lk.Func{+x, +i, +v, +y, +ds, +m, +w, +d}:
-      +e0 = e
-      (f, (a, (Equal.cong(Maybe<&2, Nb.Slot>, Nt.Home, s => Slot.h(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0),
-        (Equal.cong(Maybe<&2, Nb.Slot>, Nat, s => Slot.u(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0), Equal.cong(Maybe<&2, Nb.Slot>, Ob.Body, s => Slot.b(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0)))))
-
-def slots.holds(ss: L.Slots(), k: Nat, +r: Ns(), -p: Lk.Func -> Data, +h: Nt.Home, +u: Nat, +b: Ob.Body, a: C.Slots.All(ss, p), lt: {Nat.is_lt(k, N.Len(ss)) == True{} : Bool}, g: {At(Nb.Slots.of(ss, r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> Holds(p, h, u, b):
+def slots.holds(ss: L.Slots(), k: Nat, +r: Ns(), -p: Lk.Func -> Data, +h: Nt.Home, +u: Nat, +b: Ob.Body, a: C.Slots.All(ss, p), lt: K.Yes(Nat.is_lt(k, N.Len(ss))), g: {At(Nb.Slots.of(ss, r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> Holds(p, h, u, b):
   match ss k:
     case Nil{} +j:
       K.lt.zero(Holds(p, h, u, b), j, lt)
@@ -374,18 +287,10 @@ def slots.holds(ss: L.Slots(), k: Nat, +r: Ns(), -p: Lk.Func -> Data, +h: Nt.Hom
       empty.not(Holds(p, h, u, b), h, u, b, g)
     case Con{Lk.Slot.fn{+f}, _} 0n:
       (a1, _) = a
-      slot.holds(f, p, h, u, b, a1, g)
+      {\{Lk.Func: x => +i => +v => y => ds => m => w => +d => a3 => e2 => (+e0 = e2; (Lk.Func{x, i, v, y, ds, m, w, d}, (a3, (Equal.cong(Maybe<&2, Nb.Slot>, Nt.Home, s => Slot.h(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0), (Equal.cong(Maybe<&2, Nb.Slot>, Nat, s => Slot.u(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0), (%e0 : {Slot.b(Some{Nb.Slot.fn{i, v, d}}) == Slot.b(_) : Ob.Body}; {==})))))); \{}} : @f2: Lk.Func -> @a3: p(f2) -> @e2: {Some{Nb.Slot.of(Lk.Slot.fn{f2})} == Some{Nb.Slot.fn{h, u, b}} : Maybe<&2, Nb.Slot>} -> Holds(p, h, u, b)}(f, a1, g)
     case Con{_, +rest} 1n++j:
       (_, a2) = a
       slots.holds(rest, j, r, p, h, u, b, a2, lt, g)
-
-def cut.holds(+ss: L.Slots(), +rest: L.Parts(), +k: Nat, -p: Lk.Func -> Data, +h: Nt.Home, +u: Nat, +b: Ob.Body, a: C.Slots.All(ss, p), g: {At(Nb.Slots.of(ss, Nb.Parts.slots(rest)), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>},
-  ih: {At(Nb.Parts.slots(rest), Nat.sub(k, N.Len(ss))) == Fun(h, u, b) : Maybe<&2, Nb.Slot>} -> Holds(p, h, u, b), d: Either<&2, &2, {Nat.is_lt(k, N.Len(ss)) == True{} : Bool}, {Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))) == k : Nat}>) -> Holds(p, h, u, b):
-  match d:
-    case Inl{lt}:
-      slots.holds(ss, k, Nb.Parts.slots(rest), p, h, u, b, a, lt, g)
-    case Inr{e}:
-      ih(past.get(ss, Nb.Parts.slots(rest), k, h, u, b, e, g))
 
 def parts.holds(ps: L.Parts(), +k: Nat, -p: Lk.Func -> Data, +h: Nt.Home, +u: Nat, +b: Ob.Body, a: Kn.Parts.All(ps, p), g: {At(Nb.Parts.slots(ps), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> Holds(p, h, u, b):
   match ps:
@@ -393,18 +298,11 @@ def parts.holds(ps: L.Parts(), +k: Nat, -p: Lk.Func -> Data, +h: Nt.Home, +u: Na
       none.not(Holds(p, h, u, b), h, u, b, (%nil.at(k) : {_ == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g))
     case Con{Lk.Part{_, _, +ss}, +rest}:
       (a1, a2) = a
-      cut.holds(ss, rest, k, p, h, u, b, a1, g, q => parts.holds(rest, Nat.sub(k, N.Len(ss)), p, h, u, b, a2, q), cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
+      {\{Inl: lt => slots.holds(ss, k, Nb.Parts.slots(rest), p, h, u, b, a1, lt, g); \{Inr: e => parts.holds(rest, Nat.sub(k, N.Len(ss)), p, h, u, b, a2, past.get(ss, Nb.Parts.slots(rest), k, h, u, b, e, g)); \{}}} : @d2: Either<&2, &2, K.Yes(Nat.is_lt(k, N.Len(ss))), {Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))) == k : Nat}> -> Holds(p, h, u, b)}(cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
 
 # the home h has the function u, which is b
 def Has(+g: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body) -> Data:
   Sigma<&2, &2, Ob.Obj, o => K.P2({G.Get(g, h) == Some{o} : G.Obj()}, {Fn.At(Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>})>
-
-def has.of(m: G.Obj(), +g: G.Reg(), +f: Lk.Func, em: {G.Get(g, F.H(f)) == m : G.Obj()}, e: {E.Of(m, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Has(g, F.H(f), F.U(f), F.B(f)):
-  match m:
-    case Some{+o}:
-      (o, (em, Kn.its.get(Fn.At(Lk.Obj.bodies(o), F.U(f)), F.H(f), F.U(f), f, e)))
-    case None{}:
-      Kn.some.no(Has(g, F.H(f), F.U(f), F.B(f)), Lk.Func, f, e)
 
 def mine.has(+g: G.Reg(), -h: Nt.Home, -u: Nat, -b: Ob.Body, h0: Holds(f => Mine(g, f), h, u, b)) -> Has(g, h, u, b):
   match h0:
@@ -412,12 +310,12 @@ def mine.has(+g: G.Reg(), -h: Nt.Home, -u: Nat, -b: Ob.Body, h0: Holds(f => Mine
       %eh : Has(g, _, u, b)
       %eu : Has(g, F.H(f), _, b)
       %eb : Has(g, F.H(f), F.U(f), _)
-      has.of(G.Get(g, F.H(f)), g, f, {==}, e)
+      {\{Some: +o => em2 => e2 => (o, (em2, Kn.its.get(Fn.At(Lk.Obj.bodies(o), F.U(f)), F.H(f), F.U(f), f, e2))); \{None: em2 => e2 => Kn.some.no(Has(g, F.H(f), F.U(f), F.B(f)), Lk.Func, f, e2); \{}}} : @m2: G.Obj() -> @em2: {G.Get(g, F.H(f)) == m2 : G.Obj()} -> @e2: {E.Of(m2, F.H(f), F.U(f)) == Some{f} : E.One()} -> Has(g, F.H(f), F.U(f), F.B(f))}(G.Get(g, F.H(f)), {==}, e)
 
 # The runtime
 # -----------
 
-def free.slot(m: Nat, j: Nat, +r: Ns(), lt: {Nat.is_lt(j, N.Len(Lk.Slots.free(m, Nil{}))) == True{} : Bool}) -> {At(Nb.Slots.of(Lk.Slots.free(m, Nil{}), r), j) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}:
+def free.slot(m: Nat, j: Nat, +r: Ns(), lt: K.Yes(Nat.is_lt(j, N.Len(Lk.Slots.free(m, Nil{}))))) -> {At(Nb.Slots.of(Lk.Slots.free(m, Nil{}), r), j) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}:
   match m j:
     case 0n +i:
       K.lt.zero({At(r, i) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}, i, lt)
@@ -434,7 +332,7 @@ def Runs(+bs: Fn.Bodies(), +n: Nat, +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body) 
   K.P2({Nt.Home.rt{} == h : Nt.Home}, K.P2({Nat.add(n, k) == u : Nat}, {Fn.At(bs, k) == Some{b} : Maybe<&2, Ob.Body>}))
 
 # FACT: a function in the part of the runtime has its own number
-def runs.at(bs: Fn.Bodies(), k: Nat, +n: Nat, +m: Nat, +r: Ns(), +h: Nt.Home, +u: Nat, +b: Ob.Body, lt: {Nat.is_lt(k, N.Len(Row(bs, n, m))) == True{} : Bool}, g: {At(Nb.Slots.of(Row(bs, n, m), r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> Runs(bs, n, k, h, u, b):
+def runs.at(bs: Fn.Bodies(), k: Nat, +n: Nat, +m: Nat, +r: Ns(), +h: Nt.Home, +u: Nat, +b: Ob.Body, lt: K.Yes(Nat.is_lt(k, N.Len(Row(bs, n, m)))), g: {At(Nb.Slots.of(Row(bs, n, m), r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> Runs(bs, n, k, h, u, b):
   match bs k:
     case Nil{} +j:
       empty.not(Runs(bs, n, j, h, u, b), h, u, b, (%free.slot(m, j, r, lt) : {_ == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g))
@@ -443,7 +341,7 @@ def runs.at(bs: Fn.Bodies(), k: Nat, +n: Nat, +m: Nat, +r: Ns(), +h: Nt.Home, +u
       %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : K.P2({Nt.Home.rt{} == h : Nt.Home}, K.P2({_ == u : Nat}, {Some{b0} == Some{b} : Maybe<&2, Ob.Body>}))
       (Equal.cong(Maybe<&2, Nb.Slot>, Nt.Home, s => Slot.h(s), Some{Nb.Slot.fn{Nt.Home.rt{}, n, b0}}, Some{Nb.Slot.fn{h, u, b}}, g0),
         (Equal.cong(Maybe<&2, Nb.Slot>, Nat, s => Slot.u(s), Some{Nb.Slot.fn{Nt.Home.rt{}, n, b0}}, Some{Nb.Slot.fn{h, u, b}}, g0),
-          Equal.cong(Ob.Body, Maybe<&2, Ob.Body>, x => Some{x}, b0, b, Equal.cong(Maybe<&2, Nb.Slot>, Ob.Body, s => Slot.b(s), Some{Nb.Slot.fn{Nt.Home.rt{}, n, b0}}, Some{Nb.Slot.fn{h, u, b}}, g0))))
+          (%g0 : {Some{b0} == Some{Slot.b(_)} : Maybe<&2, Ob.Body>}; {==})))
     case Con{_, +rest} 1n++j:
       %Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : K.P2({Nt.Home.rt{} == h : Nt.Home}, K.P2({_ == u : Nat}, {Fn.At(rest, j) == Some{b} : Maybe<&2, Ob.Body>}))
       runs.at(rest, j, 1n+n, m, r, h, u, b, lt, g)
@@ -451,59 +349,33 @@ def runs.at(bs: Fn.Bodies(), k: Nat, +n: Nat, +m: Nat, +r: Ns(), +h: Nt.Home, +u
 # Free slots
 # ----------
 
-def slots.frees(ss: L.Slots(), k: Nat, +n: Nat, +r: Ns(), lt: {Nat.is_lt(k, N.Len(ss)) == True{} : Bool}, g: {At(Nb.Slots.of(ss, r), k) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}) -> {S.Frees(ss, N.U(n), N.U(Nat.add(n, k))) == True{} : Bool}:
+def slots.frees(ss: L.Slots(), k: Nat, +n: Nat, +r: Ns(), lt: K.Yes(Nat.is_lt(k, N.Len(ss))), g: {At(Nb.Slots.of(ss, r), k) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}) -> K.Yes(S.Frees(ss, Su.U(n), Su.U(Nat.add(n, k)))):
   match ss k:
     case Nil{} +j:
-      K.lt.zero({False{} == True{} : Bool}, j, lt)
+      K.lt.zero(K.Yes(False{}), j, lt)
     case Con{Lk.Slot.free{}, +rest} 0n:
-      %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Bool.or(U32.is_eq(N.U(_), N.U(n)), S.Frees(rest, N.U(1n+n), N.U(_))) == True{} : Bool}
-      %Equal.sym(Bool, U32.is_eq(N.U(n), N.U(n)), True{}, S.u32.refl(N.U(n))) : {Bool.or(_, S.Frees(rest, N.U(1n+n), N.U(n))) == True{} : Bool}
+      %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : K.Yes(Bool.or(U32.is_eq(Su.U(_), Su.U(n)), S.Frees(rest, Su.U(1n+n), Su.U(_))))
+      %Equal.sym(Bool, U32.is_eq(Su.U(n), Su.U(n)), True{}, Q.eq.same(Su.U(n))) : K.Yes(Bool.or(_, S.Frees(rest, Su.U(1n+n), Su.U(n))))
       {==}
     case Con{Lk.Slot.fn{Lk.Func{_, +i, +v, _, _, _, _, +d}}, +rest} 0n:
-      empty.not({S.Frees(rest, N.U(1n+n), N.U(Nat.add(n, 0n))) == True{} : Bool}, i, v, d, Equal.sym(Maybe<&2, Nb.Slot>, Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.empty{}}, g))
+      empty.not(K.Yes(S.Frees(rest, Su.U(1n+n), Su.U(Nat.add(n, 0n)))), i, v, d, Equal.sym(Maybe<&2, Nb.Slot>, Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.empty{}}, g))
     case Con{+s, +rest} 1n++j:
-      S.or.r(S.Slot.frees(s, N.U(n), N.U(Nat.add(n, 1n+j))), S.Frees(rest, N.U(1n+n), N.U(Nat.add(n, 1n+j))),
-        (%Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : {S.Frees(rest, N.U(1n+n), N.U(_)) == True{} : Bool}; slots.frees(rest, j, 1n+n, r, lt, g)))
+      Bo.or.r(S.Slot.frees(s, Su.U(n), Su.U(Nat.add(n, 1n+j))), S.Frees(rest, Su.U(1n+n), Su.U(Nat.add(n, 1n+j))), (%Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : K.Yes(S.Frees(rest, Su.U(1n+n), Su.U(_))); slots.frees(rest, j, 1n+n, r, lt, g)))
 
 # x is a free number of a part of ps
 def FreeIn(+ps: L.Parts(), +x: U32) -> Data:
   S.WasFree(ps, x)
 
-def free.here(+j: U32, +i: U32, +ss: L.Slots(), +rest: L.Parts(), +x: U32, h: {S.Frees(ss, i, x) == True{} : Bool}) -> FreeIn(Con{Lk.Part{j, i, ss}, rest}, x):
-  (Lk.Part{j, i, ss}, (Inl{{==}}, h))
-
-def free.next(-p: Lk.Part, -rest: L.Parts(), -x: U32, h: FreeIn(rest, x)) -> FreeIn(Con{p, rest}, x):
-  match h:
-    case Tuple{+q, Tuple{i, e}}:
-      (q, (Inr{i}, e))
-
-def cut.frees(+j: U32, +i: U32, +ss: L.Slots(), +rest: L.Parts(), +n: Nat, +k: Nat, ei: {i == N.U(n) : U32}, +g: {At(Nb.Slots.of(ss, Nb.Parts.slots(rest)), k) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>},
-  ih: {At(Nb.Parts.slots(rest), Nat.sub(k, N.Len(ss))) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>} -> FreeIn(rest, N.U(Nat.add(Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss))))), d: Either<&2, &2, {Nat.is_lt(k, N.Len(ss)) == True{} : Bool}, {Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))) == k : Nat}>) ->
-  FreeIn(Con{Lk.Part{j, i, ss}, rest}, N.U(Nat.add(n, k))):
-  match d:
-    case Inl{lt}:
-      free.here(j, i, ss, rest, N.U(Nat.add(n, k)), (%Equal.sym(U32, i, N.U(n), ei) : {S.Frees(ss, _, N.U(Nat.add(n, k))) == True{} : Bool}; slots.frees(ss, k, n, Nb.Parts.slots(rest), lt, g)))
-    case Inr{+e}:
-      +m = Nat.sub(k, N.Len(ss))
-      +q = {Equal.trans(Maybe<&2, Nb.Slot>, At(Nb.Parts.slots(rest), m), At(Nb.Slots.of(ss, Nb.Parts.slots(rest)), Nat.add(N.Len(ss), m)), Some{Nb.Slot.empty{}}, Equal.sym(Maybe<&2, Nb.Slot>, At(Nb.Slots.of(ss, Nb.Parts.slots(rest)), Nat.add(N.Len(ss), m)), At(Nb.Parts.slots(rest), m), Pl.of.get(ss, Nb.Parts.slots(rest), m)),
-        (%Equal.sym(Nat, Nat.add(N.Len(ss), m), k, e) : {At(Nb.Slots.of(ss, Nb.Parts.slots(rest)), _) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}; g)) : {At(Nb.Parts.slots(rest), m) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}}
-      free.next(Lk.Part{j, i, ss}, rest, N.U(Nat.add(n, k)), (%e : FreeIn(rest, N.U(Nat.add(n, _))); (%K.add.assoc(n, N.Len(ss), m) : FreeIn(rest, N.U(_)); ih(q))))
-
 # FACT: a slot without a function has a free number
-def parts.frees(ps: L.Parts(), +n: Nat, +k: Nat, ch: P.Chain(ps, n), +g: {At(Nb.Parts.slots(ps), k) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}) -> FreeIn(ps, N.U(Nat.add(n, k))):
+def parts.frees(ps: L.Parts(), +n: Nat, +k: Nat, ch: P.Chain(ps, n), +g: {At(Nb.Parts.slots(ps), k) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}) -> FreeIn(ps, Su.U(Nat.add(n, k))):
   match ps:
     case Nil{}:
-      K.none.some(Nb.Slot, FreeIn(ps, N.U(Nat.add(n, k))), Nb.Slot.empty{}, (%nil.at(k) : {_ == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}; g))
+      K.none.some(Nb.Slot, FreeIn(ps, Su.U(Nat.add(n, k))), Nb.Slot.empty{}, (%nil.at(k) : {_ == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}; g))
     case Con{Lk.Part{+j, +i, +ss}, +rest}:
       (e, c2) = ch
-      cut.frees(j, i, ss, rest, n, k, e, g, q => parts.frees(rest, Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss)), c2, q), cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
-
-def not.free.if(b: Bool, +ps: L.Parts(), +x: U32, +p: Lk.Part, +h: Nt.Home, +u: Nat, +b0: Ob.Body, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}, eb: {S.Part.frees(p, x) == b : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      empty.not({b == False{} : Bool}, h, u, b0, (%free.at(ps, x, p, i, c, fits, eb) : {_ == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}; g))
-    case False{}:
-      {==}
+      -t2 = FreeIn(Con{Lk.Part{j, i, ss}, rest}, Su.U(Nat.add(n, k)))
+      +t1 = Nb.Parts.slots(rest)
+      {\{Inl: lt => (Lk.Part{j, i, ss}, (Inl{{==}}, (%Equal.sym(U32, i, Su.U(n), e) : K.Yes(S.Frees(ss, _, Su.U(Nat.add(n, k)))); slots.frees(ss, k, n, t1, lt, g)))); \{Inr: +e3 => (+m = Nat.sub(k, N.Len(ss)); -t3 = At(Nb.Slots.of(ss, t1), Nat.add(N.Len(ss), m)); +q3 = {Equal.trans(Maybe<&2, Nb.Slot>, At(t1, m), t3, Some{Nb.Slot.empty{}}, Equal.sym(Maybe<&2, Nb.Slot>, t3, At(t1, m), Pl.of.get(ss, t1, m)), (%Equal.sym(Nat, Nat.add(N.Len(ss), m), k, e3) : {At(Nb.Slots.of(ss, t1), _) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}; g)) : {At(t1, m) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}}; {\{Tuple: q2 => \{Tuple: i2 => e2 => (q2, (Inr{i2}, e2)); \{}}; \{}} : @h2: FreeIn(rest, Su.U(Nat.add(n, k))) -> t2}((%e3 : FreeIn(rest, Su.U(Nat.add(n, _))); (%K.add.assoc(n, N.Len(ss), m) : FreeIn(rest, Su.U(_)); parts.frees(rest, Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss)), c2, q3))))); \{}}} : @d2: Either<&2, &2, K.Yes(Nat.is_lt(k, N.Len(ss))), {Nat.add(N.Len(ss), Nat.sub(k, N.Len(ss))) == k : Nat}> -> t2}(cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
 
 # each of qs is one of ps
 def Subs(qs: L.Parts(), +ps: L.Parts()) -> Data:
@@ -528,14 +400,11 @@ def subs.refl(ps: L.Parts()) -> Subs(ps, ps):
     case Con{+p, +rest}:
       (Inl{{==}}, subs.more(rest, rest, p, subs.refl(rest)))
 
-def not.free.all(qs: L.Parts(), +ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, s: Subs(qs, ps), +c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(qs, x):
+def not.free.all(qs: L.Parts(), +ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, s: Subs(qs, ps), +c: P.Chain(ps, 0n), +fits: K.Yes(Nu.fits(32n, P.Total(ps))), +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(qs, x):
   match qs:
     case Nil{}:
       Unit{}
     case Con{+q, +rest}:
       (i, r) = s
-      (not.free.if(S.Part.frees(q, x), ps, x, q, h, u, b, i, c, fits, g, {==}), not.free.all(rest, ps, x, h, u, b, r, c, fits, g))
-
-# FACT: the number of a function is not free
-def not.free(+ps: L.Parts(), +x: U32, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, +g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> S.NotFree(ps, x):
-  not.free.all(ps, ps, x, h, u, b, subs.refl(ps), c, fits, g)
+      -t1 = Nb.Parts.slots(ps)
+      (By.bool.of(S.Part.frees(q, x), b2 => K.No(b2), eb => empty.not(K.No(True{}), h, u, b, (%{{\{Tuple: +k => \{Tuple: e => \{Tuple: lt => g2 => (%Equal.sym(U32, x, Su.U(k), e) : {At(t1, U32.to_nat(_)) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}; %Equal.sym(Nat, U32.to_nat(U32.from_nat(k)), k, U321.to.from(k, Nu.fits.le(32n, k, P.Total(ps), K.lt.weak(k, P.Total(ps), lt), fits))) : {At(t1, _) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}; g2); \{}}; \{}}; \{}} : @h2: Spot(x, 0n, P.Total(ps), t1, Nb.Slot.empty{}) -> {At(t1, U32.to_nat(x)) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}}(parts.free(ps, 0n, x, q, i, c, eb)) : {At(t1, U32.to_nat(x)) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}} : {_ == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g)), eb => {==}), not.free.all(rest, ps, x, h, u, b, r, c, fits, g))

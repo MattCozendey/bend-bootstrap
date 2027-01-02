@@ -194,19 +194,12 @@ def Func.cmp(f: Func, g: Func) -> Cmp:
     case Func{x, h, u, _, _, _, _, _} Func{y, i, v, _, _, _, _, _}:
       Ord.Cmp.or(U32.cmp(x, y), a => Ord.Cmp.or(Home.cmp(h, i), b => Nat.cmp(u, v)))
 
-def Same.if(same: Bool, rest: Unit -> Bool) -> Bool:
-  match same:
-    case True{}:
-      rest(Unit{})
-    case False{}:
-      same
-
 def Home.same(h: Nt.Home, i: Nt.Home) -> Bool:
   match h i:
     case Nt.Home.rt{} Nt.Home.rt{}:
       True{}
     case Nt.Home.def{s, j} Nt.Home.def{t, k}:
-      Same.if(Nt.Side.is_eq(s, t), u => Nm.Name.same(j, k))
+      Sd.Bool.then(Nt.Side.is_eq(s, t), u => Nm.Name.same(j, k))
     case _ _:
       False{}
 
@@ -214,7 +207,7 @@ def Home.same(h: Nt.Home, i: Nt.Home) -> Bool:
 def Func.same(f: Func, g: Func) -> Bool:
   match f g:
     case Func{x, h, u, _, _, _, _, _} Func{y, i, v, _, _, _, _, _}:
-      Same.if(U32.is_eq(x, y), a => Same.if(Nat.is_eq(u, v), b => Home.same(h, i)))
+      Sd.Bool.then(U32.is_eq(x, y), a => Sd.Bool.then(Nat.is_eq(u, v), b => Home.same(h, i)))
 
 # Sorted lists
 # ------------
@@ -359,13 +352,6 @@ def Page.find(d: Nat, +x: U32, +b: U32) -> U32:
     case 1n++e:
       Page.or(Page.level(U32.is_le(b, U32.shln(1, e)), u => Page.ask(64n, x, U32.shln(1, e), 0, b)), u => Page.find(e, x, b))
 
-def Page.skip.if(stop: Bool, s: U32, again: Unit -> U32) -> U32:
-  match stop:
-    case True{}:
-      s
-    case False{}:
-      again(Unit{})
-
 # the first one of s and of the pages of the level m that the hash x asks for before it
 # finds one below b
 def Page.skip(n: Nat, +x: U32, +m: U32, +i: U32, +b: U32, +s: U32) -> U32:
@@ -374,7 +360,7 @@ def Page.skip(n: Nat, +x: U32, +m: U32, +i: U32, +b: U32, +s: U32) -> U32:
       s
     case 1n+p:
       +q = Hash.ask(x, m, i)
-      Page.skip.if(Bool.or(U32.is_lt(q, m), U32.is_lt(q, b)), s, u => Page.skip(p, x, m, U32.inc(i), b, U32.min(s, q)))
+      Sd.U32.or_else(Bool.or(U32.is_lt(q, m), U32.is_lt(q, b)), s, u => Page.skip(p, x, m, U32.inc(i), b, U32.min(s, q)))
 
 def Page.up(full: Bool, s: Unit -> U32) -> U32:
   match full:
@@ -1204,13 +1190,6 @@ def Labels.less(t: Nm.Trie<Ob.Place>, ls: Labels) -> Labels:
     case Nm.Trie.node{_, +k, _, lo, hi}:
       Labels.less(hi, Labels.less(lo, Label.less(Label.cell(Nm.Name.hash(k)), k, ls)))
 
-def Label.index.if(here: Bool, i: U32, more: Unit -> U32) -> U32:
-  match here:
-    case True{}:
-      i
-    case False{}:
-      more(Unit{})
-
 # the number of k: 2^23 and its place in ks, when the place of the first one is i; 0 when it is none
 # of them
 def Label.index(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +i: U32) -> U32:
@@ -1218,7 +1197,7 @@ def Label.index(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +i: U3
     case Nil{}:
       0
     case Con{j, rest}:
-      Label.index.if(Sd.Name.is_eq(j, k), U32.or(8388608, i), u => Label.index(rest, k, U32.inc(i)))
+      Sd.U32.or_else(Sd.Name.is_eq(j, k), U32.or(8388608, i), u => Label.index(rest, k, U32.inc(i)))
 
 def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
   match us:
@@ -1230,7 +1209,7 @@ def Uses.is_first(us: List<&2, Use>, k: List<&2, Word(8n)>) -> Bool:
 # the number of the label k, whose hash is h
 def Label.number(h: U32, +k: List<&2, Word(8n)>, +ls: Labels) -> U32:
   +c = Label.cell(h)
-  Label.index.if(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Label.index(Labels.others(ls), k, 0))
+  Sd.U32.or_else(Uses.is_first(Labels.at(ls, c), k), U32.or(4194304, c), u => Label.index(Labels.others(ls), k, 0))
 
 def Obj.labels(o: Ob.Obj) -> Nm.Trie<Ob.Place>:
   match o:
@@ -1416,24 +1395,24 @@ def Part.is_eq(p: Ob.Part, q: Ob.Part) -> Bool:
     case Ob.Part.three{a} Ob.Part.three{b}:
       U32.is_eq(a, b)
     case Ob.Part.fn{s, a, u} Ob.Part.fn{t, b, v}:
-      Same.if(Place.is_eq(a, b), x => Same.if(Nt.Side.is_eq(s, t), y => Nat.is_eq(u, v)))
+      Sd.Bool.then(Place.is_eq(a, b), x => Sd.Bool.then(Nt.Side.is_eq(s, t), y => Nat.is_eq(u, v)))
     case Ob.Part.fn_low{s, a, u} Ob.Part.fn_low{t, b, v}:
-      Same.if(Place.is_eq(a, b), x => Same.if(Nt.Side.is_eq(s, t), y => Nat.is_eq(u, v)))
+      Sd.Bool.then(Place.is_eq(a, b), x => Sd.Bool.then(Nt.Side.is_eq(s, t), y => Nat.is_eq(u, v)))
     case Ob.Part.kind{a} Ob.Part.kind{b}:
       Place.is_eq(a, b)
     case Ob.Part.kind_low{a} Ob.Part.kind_low{b}:
       Place.is_eq(a, b)
     case Ob.Part.ctor{a, f, l} Ob.Part.ctor{b, g, m}:
-      Same.if(Place.is_eq(a, b), x => Same.if(U32.is_eq(f, g), y => U32.is_eq(l, m)))
+      Sd.Bool.then(Place.is_eq(a, b), x => Sd.Bool.then(U32.is_eq(f, g), y => U32.is_eq(l, m)))
     case _ _:
       False{}
 
 def Parts.are_eq(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>) -> Bool:
   match ps qs:
     case Con{Ob.Part.four{a}, r} Con{Ob.Part.four{b}, s}:
-      Same.if(U32.is_eq(a, b), x => Parts.are_eq(r, s))
+      Sd.Bool.then(U32.is_eq(a, b), x => Parts.are_eq(r, s))
     case Con{p, r} Con{q, s}:
-      Same.if(Part.is_eq(p, q), x => Parts.are_eq(r, s))
+      Sd.Bool.then(Part.is_eq(p, q), x => Parts.are_eq(r, s))
     case Nil{} Nil{}:
       True{}
     case _ _:
@@ -1442,7 +1421,7 @@ def Parts.are_eq(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>) -> Bool:
 def Body.is_eq(b: Ob.Body, c: Ob.Body) -> Bool:
   match b c:
     case Ob.Body{t, m, ps} Ob.Body{s, n, qs}:
-      Same.if(Nat.is_eq(m, n), x => Same.if(U32.is_eq(t, s), y => Parts.are_eq(ps, qs)))
+      Sd.Bool.then(Nat.is_eq(m, n), x => Sd.Bool.then(U32.is_eq(t, s), y => Parts.are_eq(ps, qs)))
 
 def Bodies.news.if(same: Bool, f: Unit -> Func, r: List<&2, Func>) -> List<&2, Func>:
   match same:
@@ -1957,9 +1936,6 @@ type Patch is Data:
   Patch.part{p: Part, n: Naming}
   Patch.fn{i: U32, b: Ob.Body, t: Ob.Rows}
 
-def Put.number(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  By.Put(x, By.Put(U32.shrn(x, 8n), By.Put(U32.shrn(x, 16n), By.Put(U32.shrn(x, 24n), r))))
-
 type Piece is Data:
   Piece{k: U32, i: U32, bs: List<&2, Word(8n)>}
 
@@ -1967,7 +1943,7 @@ type Piece is Data:
 def Piece.put(p: Piece, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:
     case Piece{k, i, +bs}:
-      By.Put(k, Put.number(i, Put.number(U32.from_nat(List.length(&2, Word(8n), bs)), List.append(&2, Word(8n), bs, r))))
+      By.Put(k, Sd.Byte.put4(i, Sd.Byte.put4(U32.from_nat(List.length(&2, Word(8n), bs)), List.append(&2, Word(8n), bs, r))))
 
 # all up to the types of the n functions, which take tz bytes. top: the largest type
 def Head.start(top: U32, n: Nat, tz: Nat) -> List<&2, Word(8n)>:
@@ -2015,7 +1991,7 @@ def Pieces.put(ps: List<&2, Piece>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>
 def Patch.put(p: Patch, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:
     case Patch.fn{i, +b, t}:
-      By.Put(70, Put.number(i, Put.number(U32.from_nat(Body.room(b)), Ob.Body.bytes(b, t, r))))
+      By.Put(70, Sd.Byte.put4(i, Sd.Byte.put4(U32.from_nat(Body.room(b)), Ob.Body.bytes(b, t, r))))
     case p0:
       Pieces.put(Patch.pieces(p0), r)
 
@@ -2107,36 +2083,36 @@ def Parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
     case Nil{} Nil{}:
       True{}
     case Con{Ob.Part.four{a}, +ps2} Con{Ob.Part.four{b}, +qs2}:
-      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1}, +ps2} Con{Ob.Part.eight{a2, b2, c2, d2, e2, f2, g2, h2}, +qs2}:
-      Same.if(Eight.is_eq(a1, b1, c1, d1, e1, f1, g1, h1, a2, b2, c2, d2, e2, f2, g2, h2), y => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(Eight.is_eq(a1, b1, c1, d1, e1, f1, g1, h1, a2, b2, c2, d2, e2, f2, g2, h2), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.half{a1, b1, c1, d1}, +ps2} Con{Ob.Part.half{a2, b2, c2, d2}, +qs2}:
-      Same.if(Half.is_eq(a1, b1, c1, d1, a2, b2, c2, d2), y => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(Half.is_eq(a1, b1, c1, d1, a2, b2, c2, d2), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.pair{a1, b1}, +ps2} Con{Ob.Part.pair{a2, b2}, +qs2}:
-      Same.if(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), y => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.byte{a}, +ps2} Con{Ob.Part.byte{b}, +qs2}:
-      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.two{a}, +ps2} Con{Ob.Part.two{b}, +qs2}:
-      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.three{a}, +ps2} Con{Ob.Part.three{b}, +qs2}:
-      Same.if(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(U32.is_eq(a, b), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.fn{r, p, x}, +ps2} Con{Ob.Part.fn{s, q, y}, +qs2}:
-      Same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.fn_low{r, p, x}, +ps2} Con{Ob.Part.fn_low{s, q, y}, +qs2}:
-      Same.if(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(U32.is_eq(Ob.Rows.fn(r, p, x, t), Ob.Rows.fn(s, q, y, u)), z => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.kind{p}, +ps2} Con{Ob.Part.kind{q}, +qs2}:
-      Same.if(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), y => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.kind_low{p}, +ps2} Con{Ob.Part.kind_low{q}, +qs2}:
-      Same.if(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), y => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), y => Parts.same(ps2, qs2, t, u))
     case Con{Ob.Part.ctor{p, f, a}, +ps2} Con{Ob.Part.ctor{q, g, b}, +qs2}:
-      Same.if(Bool.and(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), Bool.and(U32.is_eq(f, g), U32.is_eq(a, b))), y => Parts.same(ps2, qs2, t, u))
+      Sd.Bool.then(Bool.and(U32.is_eq(Ob.Rows.kind(p, t), Ob.Rows.kind(q, u)), Bool.and(U32.is_eq(f, g), U32.is_eq(a, b))), y => Parts.same(ps2, qs2, t, u))
     case _ _:
       False{}
 
 def Body.same(b: Ob.Body, c: Ob.Body, t: Ob.Rows, u: Ob.Rows) -> Bool:
   match b c:
     case Ob.Body{_, m, ps} Ob.Body{_, n, qs}:
-      Same.if(Nat.is_eq(m, n), x => Parts.same(ps, qs, t, u))
+      Sd.Bool.then(Nat.is_eq(m, n), x => Parts.same(ps, qs, t, u))
 
 # the numbers of the functions of a home: the runtime's are their own
 type Numbers is Data:
@@ -2167,7 +2143,7 @@ def Bodies.patches(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +u: Nat, +ns: N
       Con{Patch.fn{Numbers.at(ns, u), b, t}, Bodies.patches(rest, cs, 1n+u, ns, ms, t, s, r)}
     case Con{+b, rest} Con{c, more}:
       +i = Numbers.at(ns, u)
-      Body.patch(Same.if(U32.is_eq(i, Numbers.at(ms, u)), x => Body.same(b, c, t, s)), i, b, t, Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r))
+      Body.patch(Sd.Bool.then(U32.is_eq(i, Numbers.at(ms, u)), x => Body.same(b, c, t, s)), i, b, t, Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r))
 
 # the numbers of the names in the tables of the object o, in the program l
 def Linked.rows(o: Ob.Obj, l: Linked) -> Ob.Rows:

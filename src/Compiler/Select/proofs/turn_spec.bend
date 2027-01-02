@@ -16,6 +16,7 @@ import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
+import ../../../Shared/proofs/kit.bend as K
 
 # the word of the bottom frame
 def Turn.frame() -> Nt.Wd:
@@ -77,7 +78,7 @@ law begins:
   for +fl: Nt.Wd
   for +same: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}
   for +input: Ah.Input.is(y, q, max, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old})
-  for +free: Ss.T(Tree.is_free(z))
+  for +free: K.Yes(Tree.is_free(z))
   exs w: Nt.Wd
   exs h: Ss.Here
   Begun(y, q, max, fl, z, i, h, w) &

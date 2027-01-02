@@ -9,9 +9,14 @@ import ../../Shared/shared.bend as Sd
 import ../../Compiler/Names/impl.bend as Nm
 import ./index.bend as I
 import ./reach.bend as R
-import ./walk.bend as W
-import ./memo_walk.bend as Mw
-import ./memo_edit.bend as Me
+import ./proofs/walk.bend as W
+import ../../Shared/proofs/split.bend as By
+import ./proofs/fill.bend as F
+import ./proofs/files.bend as Fi
+import ./proofs/memo.bend as M
+import ./proofs/edit.bend as E
+import ../../Shared/proofs/bools.bend as Bo
+import ./proofs/tab.bend as Tab
 
 # What a session keeps: the proofs of its laws
 # ============================================
@@ -94,13 +99,83 @@ def edit.fin(+fi: X.Bytes, +al: W.Txs(), +fx: W.Fxs(), +path: X.Bytes, +bs: X.By
     W.go.at(W.Cf.edit{al, fx, path, bs, x}, had, same, 1000000000n, L.Job.file{fi, Nil{}}, L.Body.ix{Nil{}}, Unit{}, L.World.first, Nm.Trie.empty{}, List.reverse(&2, X.Bytes, L.Path.dir(fi)), None{}, Nil{}),
     ss, g)
 
-def memo.good.drop(me: Maybe<&2, R.Memo>, +ss: List<&2, L.Step>, +all: Nm.Trie<X.Pack>, hm: S.Memo.Good(me, ss, all)) -> Unit:
-  match me:
+# The kept memo
+# -------------
+
+# what the spec says of a kept edge list is a fact that the proofs decide
+def is.of(m: Maybe<&2, M.Us()>, +es: M.Us(), g: S.Edge.Good(m, es)) -> {M.Is(m, es) == True{} : Bool}:
+  match m:
     case None{}:
-      hm
-    case Some{R.Memo{_, _, _, +edges}}:
-      (_, (_, he)) = hm
-      Mw.edge.good.drop(T.Tab.get(List<&2, U32>, edges, 0), R.Edges.of(R.Memo.of(L.Steps.scans(ss)), all, 0), he(0))
+      {==}
+    case Some{+e}:
+      %Equal.sym(M.Us(), e, es, g) : {M.Us.is(_, es) == True{} : Bool}
+      M.us.same(es)
+
+def is.to(m: Maybe<&2, M.Us()>, es: M.Us(), h: {M.Is(m, es) == True{} : Bool}) -> S.Edge.Good(m, es):
+  match m:
+    case None{}:
+      Unit{}
+    case Some{e}:
+      M.us.eq(e, es, h)
+
+def Goods(+fs: Fi.Scans(), +all: M.Txt(), +es: T.Tab<M.Us()>) -> Type:
+  @+i: U32 -> S.Edge.Good(T.Tab.get(M.Us(), es, i), R.Edges.of(R.Memo.of(fs), all, i))
+
+def goods.at(+fs: Fi.Scans(), +all: M.Txt(), +es: T.Tab<M.Us()>, +ok: {M.Ok(fs) == True{} : Bool}, g: Goods(fs, all, es), +i: U32) -> {M.Is(T.Tab.get(M.Us(), es, i), M.Ed(fs, all, i)) == True{} : Bool}:
+  %M.ed.is(fs, all, i, ok) : {M.Is(T.Tab.get(M.Us(), es, i), _) == True{} : Bool}
+  is.of(T.Tab.get(M.Us(), es, i), R.Edges.of(R.Memo.of(fs), all, i), g(i))
+
+def goods.to(+fs: Fi.Scans(), +all: M.Txt(), +es: T.Tab<M.Us()>, +ok: {M.Ok(fs) == True{} : Bool}, +i: U32, h: {M.Is(T.Tab.get(M.Us(), es, i), M.Ed(fs, all, i)) == True{} : Bool})
+  -> S.Edge.Good(T.Tab.get(M.Us(), es, i), R.Edges.of(R.Memo.of(fs), all, i)):
+  is.to(T.Tab.get(M.Us(), es, i), R.Edges.of(R.Memo.of(fs), all, i), (%Equal.sym(M.Us(), R.Edges.of(R.Memo.of(fs), all, i), M.Ed(fs, all, i), M.ed.is(fs, all, i, ok)) : {M.Is(T.Tab.get(M.Us(), es, i), _) == True{} : Bool}; h))
+
+# a good memo is that of the files, with good edges: so what holds for those holds for it
+def Over(m: R.Memo, es: T.Tab<M.Us()>) -> R.Memo:
+  match m:
+    case R.Memo{b, files, fs, _}:
+      R.Memo{b, files, fs, es}
+
+def good.ind(m: R.Memo, +ss: List<&2, L.Step>, +all: M.Txt(), -P: R.Memo -> Type, g: S.Memo.Good(Some{m}, ss, all),
+  f: @+es: T.Tab<M.Us()> -> @+h: {R.Memo.ok(R.Memo.of(L.Steps.scans(ss))) == True{} : Bool} -> @u: Goods(L.Steps.scans(ss), all, es) -> P(E.Mem(L.Steps.scans(ss), es))) -> P(m):
+  match m:
+    case R.Memo{+b, +files, +fs, +es}:
+      (ok, (+e, u)) = g
+      %Equal.sym(R.Memo, R.Memo{b, files, fs, T.Tip{}}, R.Memo.of(L.Steps.scans(ss)), e) : P(Over(_, es))
+      f(es, (%e : {R.Memo.ok(_) == True{} : Bool}; ok), u)
+
+# after an edit
+def edit.good(+ss: List<&2, L.Step>, +path: X.Bytes, +xs: List<&2, I.Item>, +all: M.Txt(), +v: Maybe<&2, X.Pack>, +es: T.Tab<M.Us()>, +ok: {M.Ok(L.Steps.scans(ss)) == True{} : Bool}, u: Goods(L.Steps.scans(ss), all, es),
+  r: E.Edited(L.Steps.scans(ss), L.Steps.scans(L.Steps.with(ss, path, xs)), path, xs, all, v, es))
+  -> S.Memo.Good(R.Memo.edit(E.Mem(L.Steps.scans(ss), es), path, xs), L.Steps.with(ss, path, xs), Nm.Trie.set(X.Pack, path, v, all)):
+  match r:
+    case Inl{e}:
+      %Equal.sym(Maybe<&2, R.Memo>, R.Memo.edit(E.Mem(L.Steps.scans(ss), es), path, xs), None{}, e) : S.Memo.Good(_, L.Steps.with(ss, path, xs), Nm.Trie.set(X.Pack, path, v, all))
+      Unit{}
+    case Inr{(+i, (+e, (+o, f)))}:
+      +fs = L.Steps.scans(ss)
+      +ts = L.Steps.with(ss, path, xs)
+      +gs = L.Steps.scans(ts)
+      +w = Nm.Trie.set(X.Pack, path, v, all)
+      +ds = R.Edges.drop(Fi.len(xs), i, es)
+      %Equal.sym(Maybe<&2, R.Memo>, R.Memo.edit(E.Mem(fs, es), path, xs), Some{E.Mem(gs, ds)}, e) : S.Memo.Good(_, ts, w)
+      ((%Equal.sym(Bool, R.Known.ok(M.Know(gs)), M.Ok(gs), (%M.know.is(gs) : {R.Known.ok(M.Know(gs)) == R.Known.ok(_) : Bool}; {==})) : K.Yes(_); o), ({==}, +k => goods.to(gs, w, ds, o, k,
+        By.bool.of(F.At(Fi.len(xs), i, k), _ => {M.Is(T.Tab.get(M.Us(), ds, k), M.Ed(gs, w, k)) == True{} : Bool},
+          h => (%Equal.sym(Maybe<&2, M.Us()>, T.Tab.get(M.Us(), ds, k), None{}, (%Equal.sym(T.Tab<M.Us()>, R.Edges.drop(Fi.len(xs), i, es), F.Fill(M.Us(), E.Nones(Fi.len(xs)), i, es), E.drop.is(Fi.len(xs), i, es)) : {T.Tab.get(M.Us(), _, k) == None{} : Tab.M(M.Us())}; %E.nones.stay(Fi.len(xs), i, k) : {T.Tab.get(M.Us(), F.Fill(M.Us(), E.Nones(Fi.len(xs)), i, es), k) == _ : Tab.M(M.Us())}; %F.see.in(M.Us(), E.Nones(Fi.len(xs)), i, k, T.Tab.get(M.Us(), es, k), None{}, (%Equal.sym(Nat, F.Len(M.Us(), E.Nones(Fi.len(xs))), Fi.len(xs), E.nones.len(Fi.len(xs))) : K.Yes(F.At(_, i, k)); h)) : {T.Tab.get(M.Us(), F.Fill(M.Us(), E.Nones(Fi.len(xs)), i, es), k) == _ : Tab.M(M.Us())}; F.get.fill(M.Us(), E.Nones(Fi.len(xs)), i, es, k))) : {M.Is(_, M.Ed(gs, w, k)) == True{} : Bool}; {==}),
+          +h => (%Equal.sym(Maybe<&2, M.Us()>, T.Tab.get(M.Us(), ds, k), T.Tab.get(M.Us(), es, k), (%Equal.sym(T.Tab<M.Us()>, R.Edges.drop(Fi.len(xs), i, es), F.Fill(M.Us(), E.Nones(Fi.len(xs)), i, es), E.drop.is(Fi.len(xs), i, es)) : {T.Tab.get(M.Us(), _, k) == T.Tab.get(M.Us(), es, k) : Tab.M(M.Us())}; F.get.out(M.Us(), E.Nones(Fi.len(xs)), i, es, k, (%Equal.sym(Nat, F.Len(M.Us(), E.Nones(Fi.len(xs))), Fi.len(xs), E.nones.len(Fi.len(xs))) : K.No(F.At(_, i, k)); h)))) : {M.Is(_, M.Ed(gs, w, k)) == True{} : Bool};
+            %f(k, h) : {M.Is(T.Tab.get(M.Us(), es, k), _) == True{} : Bool};
+            goods.at(fs, all, es, ok, u, k))))))
+
+def scans.with(ss: List<&2, L.Step>, +path: X.Bytes, +xs: List<&2, I.Item>) -> {R.Scans.with(L.Steps.scans(ss), path, xs) == L.Steps.scans(L.Steps.with(ss, path, xs)) : Fi.Scans()}:
+  match ss:
+    case Nil{}:
+      {==}
+    case Con{L.Step.file{R.Scan{+p, +ns, +al, +ys, +end}}, +r}:
+      %scans.with(r, path, xs) : {Con{R.Scan{p, ns, al, R.Items.pick(Sd.Name.is_eq(p, path), xs, ys), end}, R.Scans.with(L.Steps.scans(r), path, xs)} == Con{R.Scan{p, ns, al, L.Items.pick(Sd.Name.is_eq(p, path), xs, ys), end}, _} : Fi.Scans()}
+      By.bool(Sd.Name.is_eq(p, path), c => {Con{R.Scan{p, ns, al, R.Items.pick(c, xs, ys), end}, R.Scans.with(L.Steps.scans(r), path, xs)} == Con{R.Scan{p, ns, al, L.Items.pick(c, xs, ys), end}, R.Scans.with(L.Steps.scans(r), path, xs)} : Fi.Scans()}, {==}, {==})
+    case Con{L.Step.host{}, +r}:
+      scans.with(r, path, xs)
+    case Con{L.Step.hosted{}, +r}:
+      scans.with(r, path, xs)
 
 def edit.memo(me: Maybe<&2, R.Memo>, +ss: List<&2, L.Step>, +path: X.Bytes, +x: L.Fix, +al: W.Txs(), +bs: X.Bytes,
   hm: S.Memo.Good(me, ss, al))
@@ -109,7 +184,46 @@ def edit.memo(me: Maybe<&2, R.Memo>, +ss: List<&2, L.Step>, +path: X.Bytes, +x: 
     case None{}:
       hm
     case Some{+m}:
-      Me.memo.edit.good(m, ss, path, L.Fix.xs(x), al, bs, hm)
+      +xs = L.Fix.xs(x)
+      +v : Maybe<&2, X.Pack> = Some{X.Pack.of(bs)}
+      good.ind(m, ss, al, z => S.Memo.Good(R.Memo.edit(z, path, xs), L.Steps.with(ss, path, xs), Nm.Trie.set(X.Pack, path, v, al)), hm,
+        +es => +h => u =>
+          +ok = M.ok.is(L.Steps.scans(ss), h)
+          edit.good(ss, path, xs, al, v, es, ok, u, (%scans.with(ss, path, xs) : E.Edited(L.Steps.scans(ss), _, path, xs, al, v, es); By.bool.of(Nat.is_eq(R.Scans.hits(L.Steps.scans(ss), path, 0n), 1n), c => @q: {R.Memo.edit(E.Mem(L.Steps.scans(ss), es), path, xs) == R.Memo.once(c, _ => R.Memo.at(R.Scans.find(L.Steps.scans(ss), path, 0, 0), path, xs, M.Know(L.Steps.scans(ss)), M.Tab(L.Steps.scans(ss)), L.Steps.scans(ss), es)) : Maybe<&2, R.Memo>} -> E.Edited(L.Steps.scans(ss), R.Scans.with(L.Steps.scans(ss), path, xs), path, xs, al, v, es), h => _ => E.edit.cut(L.Steps.scans(ss), path, xs, al, v, es, ok, E.cut(L.Steps.scans(ss), path, (%K.add.zero(E.Count(L.Steps.scans(ss), path)) : {_ == 1n : Nat}; (%E.hits.is(L.Steps.scans(ss), path, 0n) : {_ == 1n : Nat}; K.eq.nat(R.Scans.hits(L.Steps.scans(ss), path, 0n), 1n, h))))), _ => q => Inl{q})({==}))))
+
+# after a reach
+def Reach.Good(+ss: List<&2, L.Step>, +all: M.Txt(), +roots: List<&2, X.Bytes>, r: R.Reached) -> Type:
+  {R.Reached.keep(r) == R.Reached.keep(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), all, roots)) : Nm.Trie<M.Us()>} & S.Memo.Good(Some{R.Reached.m(r)}, ss, all)
+
+def reach.good(+ss: List<&2, L.Step>, +all: M.Txt(), +roots: List<&2, X.Bytes>, +es: T.Tab<M.Us()>, +h: {R.Memo.ok(R.Memo.of(L.Steps.scans(ss))) == True{} : Bool}, u: Goods(L.Steps.scans(ss), all, es), r: M.Same(L.Steps.scans(ss), all, roots, es))
+  -> Reach.Good(ss, all, roots, M.Reach(L.Steps.scans(ss), all, roots, es)):
+  match r:
+    case Inl{(+i, +b)}:
+      +fs = L.Steps.scans(ss)
+      +ok = M.ok.is(fs, h)
+      K.ff(Reach.Good(ss, all, roots, M.Reach(fs, all, roots, es)), (%b : {_ == True{} : Bool}; goods.at(fs, all, es, ok, u, i)))
+    case Inr{(+g, +e)}:
+      +fs = L.Steps.scans(ss)
+      +ok = M.ok.is(fs, h)
+      %Equal.sym(R.Reached, M.Reach(fs, all, roots, es), R.Reached{M.Keep(fs, all, roots), E.Mem(fs, M.Edges(g, fs, all, es))}, e) : Reach.Good(ss, all, roots, _)
+      (Equal.sym(Nm.Trie<M.Us()>, R.Reached.keep(R.Reach.with(R.Memo.of(fs), all, roots)), M.Keep(fs, all, roots), M.keep.first(fs, all, roots, M.reach.is(fs, all, roots, T.Tip{}, ok))), (h, ({==}, +i => goods.to(fs, all, M.Edges(g, fs, all, es), ok, i, M.edges.is(g, fs, all, es, i, goods.at(fs, all, es, ok, u, i))))))
+
+def reach.memo(+ss: List<&2, L.Step>, +all: M.Txt(), +roots: List<&2, X.Bytes>, m: R.Memo, g: S.Memo.Good(Some{m}, ss, all)) -> Reach.Good(ss, all, roots, R.Reach.with(m, all, roots)):
+  good.ind(m, ss, all, z => Reach.Good(ss, all, roots, R.Reach.with(z, all, roots)), g,
+    +es => +h => u => reach.good(ss, all, roots, es, h, u, M.reach.is(L.Steps.scans(ss), all, roots, es, M.ok.is(L.Steps.scans(ss), h))))
+
+def reach.ok(w: R.Walk, +b: R.Known, +files: T.Tab<R.Scan>, +fs: Fi.Scans()) -> {R.Memo.ok(R.Reached.m(R.Reached.of(w, b, files, fs))) == R.Known.ok(b) : Bool}:
+  match w:
+    case R.Walk{_, _, _, _}:
+      {==}
+
+def reach.first(+ss: List<&2, L.Step>, +all: M.Txt(), +roots: List<&2, X.Bytes>, +h: {R.Memo.ok(R.Reached.m(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), all, roots))) == True{} : Bool})
+  -> S.Memo.Good(Some{R.Reached.m(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), all, roots))}, ss, all):
+  +fs = L.Steps.scans(ss)
+  +b = M.Know(fs)
+  +r = R.Reach.with(R.Memo.of(fs), all, roots)
+  Pair.snd({R.Reached.keep(r) == R.Reached.keep(r) : Nm.Trie<M.Us()>}, S.Memo.Good(Some{R.Reached.m(r)}, ss, all), reach.memo(ss, all, roots, R.Memo.of(fs),
+    ((%reach.ok(R.Walk.go(1000000000n, R.Walk{T.Tip{}, T.Tip{}, R.Ids.of(roots, R.Known.decls(b), Nil{}), T.Tip{}}, b, M.Tab(fs), all), b, M.Tab(fs), fs) : {_ == True{} : Bool}; h), ({==}, +i => Unit{}))))
 
 def edit.same(same: Bool, +fi: X.Bytes, +al: W.Txs(), +fx: W.Fxs(), +ss: List<&2, L.Step>, me: Maybe<&2, R.Memo>, +path: X.Bytes, +bs: X.Bytes, +x: L.Fix,
   +esame: {Bool.and(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x)) == same : Bool},
@@ -118,7 +232,7 @@ def edit.same(same: Bool, +fi: X.Bytes, +al: W.Txs(), +fx: W.Fxs(), +ss: List<&2
   -> S.Kept.Good(L.Kept{L.Files.set(L.Files{fi, al, fx}, path, bs, x), L.Steps.edit(Some{ss}, same, path, x), L.Memo.edit(me, same, path, x)}):
   match same:
     case False{}:
-      memo.good.drop(me, ss, al, hm)
+      Unit{}
     case True{}:
       +had = K.and.l(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x), esame)
       +hfix = K.and.r(Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)), L.Fix.same(Nm.Trie.get(L.Fix, path, fx), x), esame)
@@ -138,39 +252,31 @@ def at.kept(+f: L.Files, +ss: List<&2, L.Step>, x: R.Reached)
     case R.Reached{_, _}:
       {==}
 
-def ask.first(+f: L.Files, +roots: List<&2, X.Bytes>, m: Scans(), +e: {L.Files.scans(f) == m : Scans()})
-  -> {L.Asked.r(L.Ask.with(m, None{}, f, roots)) == L.Fresh(f, roots) : L.Res}:
-  match m:
-    case Some{+ss}:
-      Equal.trans(L.Res, L.Asked.r(L.Ask.with(m, None{}, f, roots)), L.Load.keep(f, ss, roots), L.Fresh(f, roots),
-        at.keep(f, ss, R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)), keep.same(f, roots, ss, L.Load.first(f, L.Ix.of(f)), e))
+# a reach r of the steps of the files f, when it keeps what the first one keeps and its memo is good if it is kept
+def ask.at(+f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>, +r: R.Reached, +hscans: {L.Files.scans(f) == Some{ss} : Scans()},
+  hk: {R.Reached.keep(r) == R.Reached.keep(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)) : Nm.Trie<M.Us()>},
+  hm: @+h: {R.Memo.ok(R.Reached.m(r)) == True{} : Bool} -> S.Memo.Good(Some{R.Reached.m(r)}, ss, L.Files.all(f)))
+  -> {L.Asked.r(L.Ask.at(f, ss, r)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.at(f, ss, r))):
+  +rf = R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)
+  (Equal.trans(L.Res, L.Asked.r(L.Ask.at(f, ss, r)), L.Load.kept(f, ss, R.Reached.keep(r)), L.Fresh(f, roots), at.keep(f, ss, r),
+     Equal.trans(L.Res, L.Load.kept(f, ss, R.Reached.keep(r)), L.Load.kept(f, ss, R.Reached.keep(rf)), L.Fresh(f, roots),
+       Equal.cong(Nm.Trie<M.Us()>, L.Res, z => L.Load.kept(f, ss, z), R.Reached.keep(r), R.Reached.keep(rf), hk),
+       keep.same(f, roots, ss, L.Load.first(f, L.Ix.of(f)), hscans))),
+   (%Equal.sym(L.Kept, L.Asked.k(L.Ask.at(f, ss, r)), L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, R.Memo.ok(R.Reached.m(r)), Some{R.Reached.m(r)}, None{})}, at.kept(f, ss, r)) : S.Kept.Good(_);
+    By.bool.of(R.Memo.ok(R.Reached.m(r)), c => S.Kept.Good(L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, c, Some{R.Reached.m(r)}, None{})}), +h => (hscans, hm(h)), _ => (hscans, Unit{}))))
+
+def ask.good(+f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>, +r: R.Reached, +hscans: {L.Files.scans(f) == Some{ss} : Scans()}, g: Reach.Good(ss, L.Files.all(f), roots, r))
+  -> {L.Asked.r(L.Ask.at(f, ss, r)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.at(f, ss, r))):
+  (e, hm) = g
+  ask.at(f, ss, roots, r, hscans, e, _ => hm)
+
+def ask.some(me: Maybe<&2, R.Memo>, +f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>, +hscans: {L.Files.scans(f) == Some{ss} : Scans()}, hm: S.Memo.Good(me, ss, L.Files.all(f)))
+  -> {L.Asked.r(L.Ask.with(Some{ss}, me, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, me, f, roots))):
+  match me:
     case None{}:
-      {==}
-
-def ask.fresh.ok(c: Bool, +f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>,
-  +hscans: {L.Files.scans(f) == Some{ss} : Scans()},
-  +ec: {R.Memo.ok(R.Reached.m(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots))) == c : Bool})
-  -> S.Kept.Good(L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, c, Some{R.Reached.m(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots))}, None{})}):
-  match c:
-    case False{}:
-      (hscans, Unit{})
-    case True{}:
-      (hscans, Mw.reach.fresh.good(ss, L.Files.all(f), roots, ec))
-
-def ask.fresh.good(+f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>,
-  +hscans: {L.Files.scans(f) == Some{ss} : Scans()})
-  -> S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, None{}, f, roots))):
-  +r = R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)
-  %Equal.sym(L.Kept, L.Asked.k(L.Ask.at(f, ss, r)), L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, R.Memo.ok(R.Reached.m(r)), Some{R.Reached.m(r)}, None{})}, at.kept(f, ss, r)) :
-    S.Kept.Good(_)
-  ask.fresh.ok(R.Memo.ok(R.Reached.m(r)), f, ss, roots, hscans, {==})
-
-def ask.fresh.ss(+f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>,
-  +hscans: {L.Files.scans(f) == Some{ss} : Scans()})
-  -> {L.Asked.r(L.Ask.with(Some{ss}, None{}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, None{}, f, roots))):
-  (Equal.trans(L.Res, L.Asked.r(L.Ask.with(Some{ss}, None{}, f, roots)), L.Load.keep(f, ss, roots), L.Fresh(f, roots),
-     at.keep(f, ss, R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)), keep.same(f, roots, ss, L.Load.first(f, L.Ix.of(f)), hscans)),
-   ask.fresh.good(f, ss, roots, hscans))
+      ask.at(f, ss, roots, R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots), hscans, {==}, +h => reach.first(ss, L.Files.all(f), roots, h))
+    case Some{+m}:
+      ask.good(f, ss, roots, R.Reach.with(m, L.Files.all(f), roots), hscans, reach.memo(ss, L.Files.all(f), roots, m, hm))
 
 def ask.none(m: Scans(), +f: L.Files, +roots: List<&2, X.Bytes>, +e: {L.Files.scans(f) == m : Scans()})
   -> {L.Asked.r(L.Ask.with(m, None{}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(m, None{}, f, roots))):
@@ -178,46 +284,7 @@ def ask.none(m: Scans(), +f: L.Files, +roots: List<&2, X.Bytes>, +e: {L.Files.sc
     case None{}:
       ({==}, Unit{})
     case Some{+ss}:
-      ask.fresh.ss(f, ss, roots, e)
-
-def ask.memo.good(+f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>, +m: R.Memo,
-  +hscans: {L.Files.scans(f) == Some{ss} : Scans()},
-  +hmok: {R.Memo.ok(R.Reached.m(R.Reach.with(m, L.Files.all(f), roots))) == True{} : Bool},
-  hmgood: S.Memo.Good(Some{R.Reached.m(R.Reach.with(m, L.Files.all(f), roots))}, ss, L.Files.all(f)))
-  -> S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, Some{m}, f, roots))):
-  +r = R.Reach.with(m, L.Files.all(f), roots)
-  %Equal.sym(L.Kept, L.Asked.k(L.Ask.at(f, ss, r)), L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, R.Memo.ok(R.Reached.m(r)), Some{R.Reached.m(r)}, None{})}, at.kept(f, ss, r)) :
-    S.Kept.Good(_)
-  %Equal.sym(Bool, R.Memo.ok(R.Reached.m(r)), True{}, hmok) :
-    S.Kept.Good(L.Kept{f, Some{ss}, Bool.pick(Maybe<&2, R.Memo>, _, Some{R.Reached.m(r)}, None{})})
-  (hscans, hmgood)
-
-def ask.memo.some(+f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>, +m: R.Memo,
-  +hscans: {L.Files.scans(f) == Some{ss} : Scans()},
-  res: {R.Reached.keep(R.Reach.with(m, L.Files.all(f), roots)) == R.Reached.keep(R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)) : Nm.Trie<List<&2, U32>>} &
-       ({R.Memo.ok(R.Reached.m(R.Reach.with(m, L.Files.all(f), roots))) == True{} : Bool} &
-         S.Memo.Good(Some{R.Reached.m(R.Reach.with(m, L.Files.all(f), roots))}, ss, L.Files.all(f))))
-  -> {L.Asked.r(L.Ask.with(Some{ss}, Some{m}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, Some{m}, f, roots))):
-  (+hkeep, (+hmok, hmgood)) = res
-  +r = R.Reach.with(m, L.Files.all(f), roots)
-  +rf = R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)
-  (Equal.trans(L.Res, L.Asked.r(L.Ask.at(f, ss, r)), L.Load.kept(f, ss, R.Reached.keep(r)), L.Fresh(f, roots),
-     at.keep(f, ss, r),
-     Equal.trans(L.Res, L.Load.kept(f, ss, R.Reached.keep(r)), L.Load.kept(f, ss, R.Reached.keep(rf)), L.Fresh(f, roots),
-       Equal.cong(Nm.Trie<List<&2, U32>>, L.Res, z => L.Load.kept(f, ss, z), R.Reached.keep(r), R.Reached.keep(rf), hkeep),
-       keep.same(f, roots, ss, L.Load.first(f, L.Ix.of(f)), hscans))),
-   ask.memo.good(f, ss, roots, m, hscans, hmok, hmgood))
-
-def ask.some(me: Maybe<&2, R.Memo>, +f: L.Files, +ss: List<&2, L.Step>, +roots: List<&2, X.Bytes>,
-  +hscans: {L.Files.scans(f) == Some{ss} : Scans()},
-  hm: S.Memo.Good(me, ss, L.Files.all(f)))
-  -> {L.Asked.r(L.Ask.with(Some{ss}, me, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, me, f, roots))):
-  match me:
-    case None{}:
-      Mw.unit.then({L.Asked.r(L.Ask.with(Some{ss}, me, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, me, f, roots))),
-        hm, ask.fresh.ss(f, ss, roots, hscans))
-    case Some{+m}:
-      ask.memo.some(f, ss, roots, m, hscans, Mw.reach.good(m, ss, L.Files.all(f), roots, hm))
+      ask.some(None{}, f, ss, roots, e, Unit{})
 
 # Equivalence from equality
 # -------------------------
@@ -229,43 +296,36 @@ def u32s_map_id(xs: List<&2, U32>) -> {S.U32s.map(T.Tip{}, xs) == xs : List<&2, 
     case Con{+x, +r}:
       Equal.cong(List<&2, U32>, List<&2, U32>, t => Con{x, t}, S.U32s.map(T.Tip{}, r), r, u32s_map_id(r))
 
-def pick_id(r: Bool, +i: U32) -> {Bool.pick(U32, r, i, i) == i : U32}:
-  match r:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+# a term of two or three parts that the map keeps
+def same2(-f: T.Term -> T.Term -> T.Term, +a: T.Term, +b: T.Term, ea: {S.Term.map_names(T.Tip{}, a) == a : T.Term}, eb: {S.Term.map_names(T.Tip{}, b) == b : T.Term})
+  -> {f(S.Term.map_names(T.Tip{}, a), S.Term.map_names(T.Tip{}, b)) == f(a, b) : T.Term}:
+  %ea : {f(S.Term.map_names(T.Tip{}, a), S.Term.map_names(T.Tip{}, b)) == f(_, b) : T.Term}
+  %eb : {f(S.Term.map_names(T.Tip{}, a), S.Term.map_names(T.Tip{}, b)) == f(S.Term.map_names(T.Tip{}, a), _) : T.Term}
+  {==}
+
+def same3(-f: T.Term -> T.Term -> T.Term -> T.Term, +a: T.Term, +b: T.Term, +c: T.Term, ea: {S.Term.map_names(T.Tip{}, a) == a : T.Term}, eb: {S.Term.map_names(T.Tip{}, b) == b : T.Term}, ec: {S.Term.map_names(T.Tip{}, c) == c : T.Term})
+  -> {f(S.Term.map_names(T.Tip{}, a), S.Term.map_names(T.Tip{}, b), S.Term.map_names(T.Tip{}, c)) == f(a, b, c) : T.Term}:
+  %ec : {f(S.Term.map_names(T.Tip{}, a), S.Term.map_names(T.Tip{}, b), S.Term.map_names(T.Tip{}, c)) == f(a, b, _) : T.Term}
+  same2(x => y => f(x, y, S.Term.map_names(T.Tip{}, c)), a, b, ea, eb)
 
 def term_map_id(t: T.Term) -> {S.Term.map_names(T.Tip{}, t) == t : T.Term}:
   match t:
     case T.Var{_}: {==}
     case T.Ref{_}: {==}
     case T.Let{+bs, +e, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, bs), bs, term_map_id(bs)) : {T.Let{_, S.Term.map_names(T.Tip{}, e), S.Term.map_names(T.Tip{}, b)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Let{bs, _, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Let{bs, e, _} == t : T.Term}
-      {==}
+      same3(x1 => x2 => x3 => T.Let{x1, x2, x3}, bs, e, b, term_map_id(bs), term_map_id(e), term_map_id(b))
     case T.Typ{+g}:
       Equal.cong(T.Term, T.Term, z => T.Typ{z}, S.Term.map_names(T.Tip{}, g), g, term_map_id(g))
     case T.Qnt{}: {==}
     case T.Qan{_}: {==}
     case T.Min{+a, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, a), a, term_map_id(a)) : {T.Min{_, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Min{a, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Min{x1, x2}, a, b, term_map_id(a), term_map_id(b))
     case T.All{+q, +i, +A, +e, +B}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, A), A, term_map_id(A)) : {T.All{q, i, _, S.Term.map_names(T.Tip{}, e), S.Term.map_names(T.Tip{}, B)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.All{q, i, A, _, S.Term.map_names(T.Tip{}, B)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, B), B, term_map_id(B)) : {T.All{q, i, A, e, _} == t : T.Term}
-      {==}
+      same3(x1 => x2 => x3 => T.All{q, i, x1, x2, x3}, A, e, B, term_map_id(A), term_map_id(e), term_map_id(B))
     case T.Lam{+q, +i, +e, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Lam{q, i, _, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Lam{q, i, e, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Lam{q, i, x1, x2}, e, b, term_map_id(e), term_map_id(b))
     case T.Ap{+fn, +x}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, fn), fn, term_map_id(fn)) : {T.Ap{_, S.Term.map_names(T.Tip{}, x)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.Ap{fn, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Ap{x1, x2}, fn, x, term_map_id(fn), term_map_id(x))
     case T.Adt{+k, +xs, +r}:
       %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, xs), xs, term_map_id(xs)) : {T.Adt{k, _, S.U32s.map(T.Tip{}, r)} == t : T.Term}
       %Equal.sym(List<&2, U32>, S.U32s.map(T.Tip{}, r), r, u32s_map_id(r)) : {T.Adt{k, xs, _} == t : T.Term}
@@ -276,80 +336,46 @@ def term_map_id(t: T.Term) -> {S.Term.map_names(T.Tip{}, t) == t : T.Term}:
     case T.Wrd{_, _}: {==}
     case T.Str{_}: {==}
     case T.Mat{+k, +h, +m}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, h), h, term_map_id(h)) : {T.Mat{k, _, S.Term.map_names(T.Tip{}, m)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, m), m, term_map_id(m)) : {T.Mat{k, h, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Mat{k, x1, x2}, h, m, term_map_id(h), term_map_id(m))
     case T.Efq{}: {==}
     case T.Eql{+a, +b, +Ty}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, a), a, term_map_id(a)) : {T.Eql{_, S.Term.map_names(T.Tip{}, b), S.Term.map_names(T.Tip{}, Ty)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Eql{a, _, S.Term.map_names(T.Tip{}, Ty)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Eql{a, b, _} == t : T.Term}
-      {==}
+      same3(x1 => x2 => x3 => T.Eql{x1, x2, x3}, a, b, Ty, term_map_id(a), term_map_id(b), term_map_id(Ty))
     case T.Rfl{}: {==}
     case T.Rwt{+e, +p, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Rwt{_, S.Term.map_names(T.Tip{}, p), S.Term.map_names(T.Tip{}, b)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, p), p, term_map_id(p)) : {T.Rwt{e, _, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Rwt{e, p, _} == t : T.Term}
-      {==}
+      same3(x1 => x2 => x3 => T.Rwt{x1, x2, x3}, e, p, b, term_map_id(e), term_map_id(p), term_map_id(b))
     case T.Hol{}: {==}
     case T.Ann{+x, +Ty}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.Ann{_, S.Term.map_names(T.Tip{}, Ty)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Ann{x, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Ann{x1, x2}, x, Ty, term_map_id(x), term_map_id(Ty))
     case T.At{+x, +Ty}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.At{_, S.Term.map_names(T.Tip{}, Ty)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.At{x, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.At{x1, x2}, x, Ty, term_map_id(x), term_map_id(Ty))
     case T.Sus{+e, +u}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Sus{_, S.Term.map_names(T.Tip{}, u)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, u), u, term_map_id(u)) : {T.Sus{e, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Sus{x1, x2}, e, u, term_map_id(e), term_map_id(u))
     case T.Adr{_}: {==}
     case T.Lvr{+i, +v}:
       Equal.cong(T.Term, T.Term, z => T.Lvr{i, z}, S.Term.map_names(T.Tip{}, v), v, term_map_id(v))
     case T.End{}: {==}
     case T.Arg{+x, +xs}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.Arg{_, S.Term.map_names(T.Tip{}, xs)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, xs), xs, term_map_id(xs)) : {T.Arg{x, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Arg{x1, x2}, x, xs, term_map_id(x), term_map_id(xs))
     case T.Nul{}: {==}
     case T.Bnd{+i, +v, +e}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, v), v, term_map_id(v)) : {T.Bnd{i, _, S.Term.map_names(T.Tip{}, e)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Bnd{i, v, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Bnd{i, x1, x2}, v, e, term_map_id(v), term_map_id(e))
     case T.Cmp{+e, +d}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Cmp{_, S.Term.map_names(T.Tip{}, d)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, d), d, term_map_id(d)) : {T.Cmp{e, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Cmp{x1, x2}, e, d, term_map_id(e), term_map_id(d))
     case T.Bind{+q, +i, +v, +bs}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, v), v, term_map_id(v)) : {T.Bind{q, i, _, S.Term.map_names(T.Tip{}, bs)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, bs), bs, term_map_id(bs)) : {T.Bind{q, i, v, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Bind{q, i, x1, x2}, v, bs, term_map_id(v), term_map_id(bs))
     case T.Nam{+k, +i, +r, +p, +at}:
-      Equal.cong(U32, T.Term, z => T.Nam{k, z, r, p, at}, Bool.pick(U32, r, i, i), i, pick_id(r, i))
+      Equal.cong(U32, T.Term, z => T.Nam{k, z, r, p, at}, Bool.pick(U32, r, i, i), i, Bo.pick.same(U32, r, i))
     case T.Pva{_, _}: {==}
     case T.Mtc{+es, +rs}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, es), es, term_map_id(es)) : {T.Mtc{_, S.Term.map_names(T.Tip{}, rs)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, rs), rs, term_map_id(rs)) : {T.Mtc{es, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Mtc{x1, x2}, es, rs, term_map_id(es), term_map_id(rs))
     case T.Row{+ps, +b, +rs}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, ps), ps, term_map_id(ps)) : {T.Row{_, S.Term.map_names(T.Tip{}, b), S.Term.map_names(T.Tip{}, rs)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Row{ps, _, S.Term.map_names(T.Tip{}, rs)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, rs), rs, term_map_id(rs)) : {T.Row{ps, b, _} == t : T.Term}
-      {==}
+      same3(x1 => x2 => x3 => T.Row{x1, x2, x3}, ps, b, rs, term_map_id(ps), term_map_id(b), term_map_id(rs))
     case T.Loc{+ks, +q, +vs, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, ks), ks, term_map_id(ks)) : {T.Loc{_, q, S.Term.map_names(T.Tip{}, vs), S.Term.map_names(T.Tip{}, b)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, vs), vs, term_map_id(vs)) : {T.Loc{ks, q, _, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Loc{ks, q, vs, _} == t : T.Term}
-      {==}
+      same3(x1 => x2 => x3 => T.Loc{x1, q, x2, x3}, ks, vs, b, term_map_id(ks), term_map_id(vs), term_map_id(b))
     case T.Sub{+i, +v, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, v), v, term_map_id(v)) : {T.Sub{i, _, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Sub{i, v, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Sub{i, x1, x2}, v, b, term_map_id(v), term_map_id(b))
     case T.Tel{+q, +i, +k, +Ty, +b, +ti, +r}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Tel{q, i, k, _, b, ti, S.Term.map_names(T.Tip{}, r)} == t : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, r), r, term_map_id(r)) : {T.Tel{q, i, k, Ty, b, ti, _} == t : T.Term}
-      {==}
+      same2(x1 => x2 => T.Tel{q, i, k, x1, b, ti, x2}, Ty, r, term_map_id(Ty), term_map_id(r))
 
 def maybe_term_map_id(m: Maybe<&2, T.Term>) -> {Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m) == m : Maybe<&2, T.Term>}:
   match m:
@@ -458,7 +484,8 @@ def wrap_asked(+a: L.Res, -b: L.Res, -K: Type, p: {a == b : L.Res} & K) -> S.Res
 
 def S.a_first_ask_is_fresh(bs, roots):
   res_equiv_of_eq(L.Asked.r(L.Front.ask(L.Kept.first(bs), roots)), L.Load.bundle.reach(bs, roots),
-    ask.first(L.Files.indexed(bs), roots, L.Files.scans(L.Files.indexed(bs)), {==}))
+    Pair.fst({L.Asked.r(L.Front.ask(L.Kept.first(bs), roots)) == L.Load.bundle.reach(bs, roots) : L.Res}, S.Kept.Good(L.Asked.k(L.Front.ask(L.Kept.first(bs), roots))),
+      ask.none(L.Files.scans(L.Files.indexed(bs)), L.Files.indexed(bs), roots, {==})))
 
 def S.an_edit_is_good(k, g, path, bs):
   match k:
@@ -475,8 +502,7 @@ def kept_asks_exactly(k: L.Kept, +roots: List<&2, X.Bytes>, g: S.Kept.Good(k)) -
   {L.Asked.r(L.Front.ask(k, roots)) == L.Fresh(L.Kept.f(k), roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Front.ask(k, roots))):
   match k:
     case L.Kept{+f, None{}, _}:
-      Mw.unit.then({L.Asked.r(L.Ask.with(L.Files.scans(f), None{}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(L.Files.scans(f), None{}, f, roots))),
-        g, ask.none(L.Files.scans(f), f, roots, {==}))
+      ask.none(L.Files.scans(f), f, roots, {==})
     case L.Kept{+f, Some{+ss}, me}:
       (+hscans, hm) = g
       ask.some(me, f, ss, roots, hscans, hm)

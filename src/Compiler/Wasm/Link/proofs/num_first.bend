@@ -15,12 +15,13 @@ import ../../../../Shared/proofs/limits.bend as L
 import ../impl.bend as Lk
 import ../numbers.bend as Nb
 import ./num_labels.bend as La
+import ../../../../Incremental/Engine/proofs/terms.bend as Te
 
 # What Linked.fits says
 # ---------------------
 
 def Others(l: Lk.Linked) -> Nat:
-  List.length(&2, List<&2, Word(8n)>, Lk.Labels.others(Lk.Linked.labels(l)))
+  List.length(&2, List<&2, Word(8n)>, Te.others.labels(l))
 
 # n * 2^k fits into 32 bits: so n fits into the others
 def twice.is(k: Nat, +n: Nat) -> {Lk.Nat.twice(k, n) == Q.times2(k, n) : Nat}:
@@ -30,17 +31,17 @@ def twice.is(k: Nat, +n: Nat) -> {Lk.Nat.twice(k, n) == Q.times2(k, n) : Nat}:
     case 1n++p:
       twice.is(p, Nat.double(n))
 
-def fits.less(k: Nat, +w: Nat, +n: Nat, h: {N.fits(Nat.add(k, w), Q.times2(k, n)) == True{} : Bool}) -> {N.fits(w, n) == True{} : Bool}:
+def fits.less(k: Nat, +w: Nat, +n: Nat, h: K.Yes(N.fits(Nat.add(k, w), Q.times2(k, n)))) -> K.Yes(N.fits(w, n)):
   match k:
     case 0n:
       h
     case 1n++p:
-      Q.fits.unbit(False{}, n, w, fits.less(p, 1n+w, Nat.double(n), (%Equal.sym(Nat, Nat.add(p, 1n+w), 1n+Nat.add(p, w), K.add.succ(p, w)) : {N.fits(_, Q.times2(p, Nat.double(n))) == True{} : Bool}; h)))
+      Q.fits.unbit(False{}, n, w, fits.less(p, 1n+w, Nat.double(n), (%Equal.sym(Nat, Nat.add(p, 1n+w), 1n+Nat.add(p, w), K.add.succ(p, w)) : K.Yes(N.fits(_, Q.times2(p, Nat.double(n)))); h)))
 
 # n is less than 2^w when n * 2^k is less than 2^32
-def small(+k: Nat, +w: Nat, +n: Nat, e: {Nat.add(k, w) == 32n : Nat}, h: {Nt.Nat.fits(Lk.Nat.twice(k, n)) == True{} : Bool}) -> {N.fits(w, n) == True{} : Bool}:
-  fits.less(k, w, n, (%Equal.sym(Nat, Nat.add(k, w), 32n, e) : {N.fits(_, Q.times2(k, n)) == True{} : Bool};
-    (%twice.is(k, n) : {N.fits(32n, _) == True{} : Bool}; L.fits(Lk.Nat.twice(k, n), h))))
+def small(+k: Nat, +w: Nat, +n: Nat, e: {Nat.add(k, w) == 32n : Nat}, h: K.Yes(Nt.Nat.fits(Lk.Nat.twice(k, n)))) -> K.Yes(N.fits(w, n)):
+  fits.less(k, w, n, (%Equal.sym(Nat, Nat.add(k, w), 32n, e) : K.Yes(N.fits(_, Q.times2(k, n)));
+    (%twice.is(k, n) : K.Yes(N.fits(32n, _)); L.fits(Lk.Nat.twice(k, n), h))))
 
 def Fits.others(+l: Lk.Linked) -> Bool:
   Bool.and(Nt.Nat.fits(Lk.Nat.twice(9n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)))
@@ -52,33 +53,25 @@ def Fits.sizes(+l: Lk.Linked) -> Bool:
   Bool.and(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(l))), Fits.pages(l))
 
 # FACT: there are fewer than 2^27 functions
-def fits.count(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}:
+def fits.count(+l: Lk.Linked, h: K.Yes(Lk.Linked.fits(l))) -> K.Yes(N.fits(27n, Lk.Linked.count(l))):
   small(5n, 27n, Lk.Linked.count(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.count(l))), Fits.sizes(l), h))
 
-def fits.sizes(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Fits.sizes(l) == True{} : Bool}:
+def fits.sizes(+l: Lk.Linked, h: K.Yes(Lk.Linked.fits(l))) -> K.Yes(Fits.sizes(l)):
   K.and.r(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.count(l))), Fits.sizes(l), h)
 
 # FACT: and 2^27 numbers
-def fits.size(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(27n, Lk.Linked.size(l)) == True{} : Bool}:
+def fits.size(+l: Lk.Linked, h: K.Yes(Lk.Linked.fits(l))) -> K.Yes(N.fits(27n, Lk.Linked.size(l))):
   small(5n, 27n, Lk.Linked.size(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(l))), Fits.pages(l), fits.sizes(l, h)))
 
-def fits.pages(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Fits.pages(l) == True{} : Bool}:
+def fits.pages(+l: Lk.Linked, h: K.Yes(Lk.Linked.fits(l))) -> K.Yes(Fits.pages(l)):
   K.and.r(Nt.Nat.fits(Lk.Nat.twice(5n, Lk.Linked.size(l))), Fits.pages(l), fits.sizes(l, h))
 
 # FACT: and 2^21 pages
-def fits.width(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(21n, U32.to_nat(Lk.Linked.width(l))) == True{} : Bool}:
+def fits.width(+l: Lk.Linked, h: K.Yes(Lk.Linked.fits(l))) -> K.Yes(N.fits(21n, U32.to_nat(Lk.Linked.width(l)))):
   small(11n, 21n, U32.to_nat(Lk.Linked.width(l)), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(l)))), Fits.others(l), fits.pages(l, h)))
 
-def fits.rest(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Fits.others(l) == True{} : Bool}:
+def fits.rest(+l: Lk.Linked, h: K.Yes(Lk.Linked.fits(l))) -> K.Yes(Fits.others(l)):
   K.and.r(Nt.Nat.fits(Lk.Nat.twice(11n, U32.to_nat(Lk.Linked.width(l)))), Fits.others(l), fits.pages(l, h))
-
-# FACT: and 2^23 labels that are not the first ones with their bits
-def fits.others(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {N.fits(23n, Others(l)) == True{} : Bool}:
-  small(9n, 23n, Others(l), {==}, K.and.l(Nt.Nat.fits(Lk.Nat.twice(9n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)), fits.rest(l, h)))
-
-# FACT: and the sections are small
-def fits.sum(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Lk.Total.fits(Lk.Linked.total(l)) == True{} : Bool}:
-  K.and.r(Nt.Nat.fits(Lk.Nat.twice(9n, Others(l))), Lk.Total.fits(Lk.Linked.total(l)), fits.rest(l, h))
 
 # Labels
 # ------
@@ -105,6 +98,7 @@ def parts.ops(ps: List<&2, Nb.Part>, +r: La.Ops()) -> {Lk.Edits.labels(Nb.Parts.
 
 # FACT: the labels of a program are those after its operations
 def first.labels(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Linked.labels(Nb.Parts.linked(rt, ps)) == La.Run(Program.ops(rt, ps)) : Lk.Labels}:
-  %Equal.sym(Lk.Labels, La.Run(Program.ops(rt, ps)), Lk.Labels.more(Lk.Obj.labels(rt), La.Run(Parts.ops(ps, Nil{}))), La.run.more(Lk.Obj.labels(rt), Parts.ops(ps, Nil{}))) : {Lk.Linked.labels(Nb.Parts.linked(rt, ps)) == _ : Lk.Labels}
-  %parts.ops(ps, Nil{}) : {Lk.Linked.labels(Nb.Parts.linked(rt, ps)) == Lk.Labels.more(Lk.Obj.labels(rt), _) : Lk.Labels}
+  -t1 = Lk.Linked.labels(Nb.Parts.linked(rt, ps))
+  %Equal.sym(Lk.Labels, La.Run(Program.ops(rt, ps)), Lk.Labels.more(Lk.Obj.labels(rt), La.Run(Parts.ops(ps, Nil{}))), La.run.more(Lk.Obj.labels(rt), Parts.ops(ps, Nil{}))) : {t1 == _ : Lk.Labels}
+  %parts.ops(ps, Nil{}) : {t1 == Lk.Labels.more(Lk.Obj.labels(rt), _) : Lk.Labels}
   {==}

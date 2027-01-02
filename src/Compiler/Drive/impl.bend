@@ -4,6 +4,7 @@ import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
 import ../Names/impl.bend as Nm
+import ../Levels/impl.bend as Lv
 import ../Code/impl.bend as Cd
 import ../Native/impl.bend as Nt
 import ../Flow/impl.bend as Fl
@@ -682,20 +683,6 @@ def Tab.atoms(+t: Tab, ss: List<&2, Sym>) -> Got:
 # Equality
 # --------
 
-def Bool.any(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      a
-    case False{}:
-      b(Unit{})
-
-def Bool.all(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      b(Unit{})
-    case False{}:
-      a
-
 def Nat.maybe_eq(a: Maybe<&2, Nat>, b: Maybe<&2, Nat>) -> Bool:
   match a b:
     case Some{x} Some{y}:
@@ -729,7 +716,7 @@ def Atoms.is_eq(as: List<&2, Cd.Atom>, bs: List<&2, Cd.Atom>) -> Bool:
     case Nil{} Nil{}:
       True{}
     case Con{a, r} Con{b, s}:
-      Bool.all(Atom.is_eq(a, b), u => Atoms.is_eq(r, s))
+      Sd.Bool.then(Atom.is_eq(a, b), u => Atoms.is_eq(r, s))
     case _ _:
       False{}
 
@@ -741,7 +728,7 @@ def Lit.is_eq(a: Cd.Val, b: Cd.Val) -> Bool:
     case Cd.Val.rfl{} Cd.Val.rfl{}:
       True{}
     case Cd.Val.tup{p, x, y} Cd.Val.tup{q, z, w}:
-      Bool.all(Nt.Quan.is_eq(p, q), u => Bool.all(Lit.is_eq(x, z), u => Lit.is_eq(y, w)))
+      Sd.Bool.then(Nt.Quan.is_eq(p, q), u => Sd.Bool.then(Lit.is_eq(x, z), u => Lit.is_eq(y, w)))
     case _ _:
       False{}
 
@@ -754,45 +741,45 @@ def Code.is_eq(a: Cd.Code, b: Cd.Code) -> Bool:
     case Cd.Code.eval{x} Cd.Code.eval{y}:
       Atom.is_eq(x, y)
     case Cd.Code.app{d, f, x} Cd.Code.app{e, g, y}:
-      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Atom.is_eq(f, g), u => Atom.is_eq(x, y)))
+      Sd.Bool.then(Sd.Bool.is_eq(d, e), u => Sd.Bool.then(Atom.is_eq(f, g), u => Atom.is_eq(x, y)))
     case Cd.Code.apply{d, f, x} Cd.Code.apply{e, g, y}:
-      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Atom.is_eq(f, g), u => Atom.is_eq(x, y)))
+      Sd.Bool.then(Sd.Bool.is_eq(d, e), u => Sd.Bool.then(Atom.is_eq(f, g), u => Atom.is_eq(x, y)))
     case Cd.Code.call{k, as} Cd.Code.call{l, bs}:
-      Bool.all(Nm.Name.same(k, l), u => Atoms.is_eq(as, bs))
+      Sd.Bool.then(Nm.Name.same(k, l), u => Atoms.is_eq(as, bs))
     case Cd.Code.jump{k} Cd.Code.jump{l}:
       Nm.Name.same(k, l)
     case Cd.Code.pap{k, d, x, c} Cd.Code.pap{l, e, y, f}:
-      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Atom.is_eq(x, y), u => Bool.all(Nm.Name.same(k, l), u => Code.is_eq(c, f))))
+      Sd.Bool.then(Sd.Bool.is_eq(d, e), u => Sd.Bool.then(Atom.is_eq(x, y), u => Sd.Bool.then(Nm.Name.same(k, l), u => Code.is_eq(c, f))))
     case Cd.Code.more{x, h, m} Cd.Code.more{y, i, n}:
-      Bool.all(Atom.is_eq(x, y), u => Bool.all(Code.is_eq(h, i), u => Code.is_eq(m, n)))
+      Sd.Bool.then(Atom.is_eq(x, y), u => Sd.Bool.then(Code.is_eq(h, i), u => Code.is_eq(m, n)))
     case Cd.Code.push{f, as, c} Cd.Code.push{g, bs, d}:
-      Bool.all(Atoms.is_eq(as, bs), u => Bool.all(Code.is_eq(f, g), u => Code.is_eq(c, d)))
+      Sd.Bool.then(Atoms.is_eq(as, bs), u => Sd.Bool.then(Code.is_eq(f, g), u => Code.is_eq(c, d)))
     case Cd.Code.tup{q, x, y, c} Cd.Code.tup{r, z, w, d}:
-      Bool.all(Nt.Quan.is_eq(q, r), u => Bool.all(Atom.is_eq(x, z), u => Bool.all(Atom.is_eq(y, w), u => Code.is_eq(c, d))))
+      Sd.Bool.then(Nt.Quan.is_eq(q, r), u => Sd.Bool.then(Atom.is_eq(x, z), u => Sd.Bool.then(Atom.is_eq(y, w), u => Code.is_eq(c, d))))
     case Cd.Code.con{x, y, c} Cd.Code.con{z, w, d}:
-      Bool.all(Atom.is_eq(x, z), u => Bool.all(Atom.is_eq(y, w), u => Code.is_eq(c, d)))
+      Sd.Bool.then(Atom.is_eq(x, z), u => Sd.Bool.then(Atom.is_eq(y, w), u => Code.is_eq(c, d)))
     case Cd.Code.clo{q, f, as, c} Cd.Code.clo{r, g, bs, d}:
-      Bool.all(Nt.Bool.is_eq(q, r), u => Bool.all(Atoms.is_eq(as, bs), u => Bool.all(Code.is_eq(f, g), u => Code.is_eq(c, d))))
+      Sd.Bool.then(Sd.Bool.is_eq(q, r), u => Sd.Bool.then(Atoms.is_eq(as, bs), u => Sd.Bool.then(Code.is_eq(f, g), u => Code.is_eq(c, d))))
     case Cd.Code.exp{f, as, c} Cd.Code.exp{g, bs, d}:
-      Bool.all(Atoms.is_eq(as, bs), u => Bool.all(Code.is_eq(f, g), u => Code.is_eq(c, d)))
+      Sd.Bool.then(Atoms.is_eq(as, bs), u => Sd.Bool.then(Code.is_eq(f, g), u => Code.is_eq(c, d)))
     case Cd.Code.open{x, c} Cd.Code.open{y, d}:
-      Bool.all(Atom.is_eq(x, y), u => Code.is_eq(c, d))
+      Sd.Bool.then(Atom.is_eq(x, y), u => Code.is_eq(c, d))
     case Cd.Code.split{q, x, c} Cd.Code.split{r, y, d}:
-      Bool.all(Nt.Bool.is_eq(q, r), u => Bool.all(Atom.is_eq(x, y), u => Code.is_eq(c, d)))
+      Sd.Bool.then(Sd.Bool.is_eq(q, r), u => Sd.Bool.then(Atom.is_eq(x, y), u => Code.is_eq(c, d)))
     case Cd.Code.unpair{x, c} Cd.Code.unpair{y, d}:
-      Bool.all(Atom.is_eq(x, y), u => Code.is_eq(c, d))
+      Sd.Bool.then(Atom.is_eq(x, y), u => Code.is_eq(c, d))
     case Cd.Code.data{x, c} Cd.Code.data{y, d}:
-      Bool.all(Atom.is_eq(x, y), u => Code.is_eq(c, d))
+      Sd.Bool.then(Atom.is_eq(x, y), u => Code.is_eq(c, d))
     case Cd.Code.mat{x, k, h, m} Cd.Code.mat{y, l, i, n}:
-      Bool.all(Atom.is_eq(x, y), u => Bool.all(Nm.Name.same(k, l), u => Bool.all(Code.is_eq(h, i), u => Code.is_eq(m, n))))
+      Sd.Bool.then(Atom.is_eq(x, y), u => Sd.Bool.then(Nm.Name.same(k, l), u => Sd.Bool.then(Code.is_eq(h, i), u => Code.is_eq(m, n))))
     case Cd.Code.case{x, k, r, h, m} Cd.Code.case{y, l, s, i, n}:
-      Bool.all(Atom.is_eq(x, y), u => Bool.all(Nm.Name.same(k, l), u => Bool.all(Nat.is_eq(r, s), u => Bool.all(Code.is_eq(h, i), u => Code.is_eq(m, n)))))
+      Sd.Bool.then(Atom.is_eq(x, y), u => Sd.Bool.then(Nm.Name.same(k, l), u => Sd.Bool.then(Nat.is_eq(r, s), u => Sd.Bool.then(Code.is_eq(h, i), u => Code.is_eq(m, n)))))
     case Cd.Code.rfl{x, c} Cd.Code.rfl{y, d}:
-      Bool.all(Atom.is_eq(x, y), u => Code.is_eq(c, d))
+      Sd.Bool.then(Atom.is_eq(x, y), u => Code.is_eq(c, d))
     case Cd.Code.min{x, y} Cd.Code.min{z, w}:
-      Bool.all(Atom.is_eq(x, z), u => Atom.is_eq(y, w))
+      Sd.Bool.then(Atom.is_eq(x, z), u => Atom.is_eq(y, w))
     case Cd.Code.cut{as, c} Cd.Code.cut{bs, d}:
-      Bool.all(Atoms.is_eq(as, bs), u => Code.is_eq(c, d))
+      Sd.Bool.then(Atoms.is_eq(as, bs), u => Code.is_eq(c, d))
     case Cd.Code.stuck{} Cd.Code.stuck{}:
       True{}
     case _ _:
@@ -816,7 +803,7 @@ def Val.is_eq(a: Fl.Val, b: Fl.Val) -> Bool:
     case Fl.Val.u32{x} Fl.Val.u32{y}:
       U32.is_eq(x, y)
     case Fl.Val.word{+m, v} Fl.Val.word{+n, w}:
-      Bool.all(Nat.is_eq(m, n), u => Nat.is_eq(Word.to_nat(m, v), Word.to_nat(n, w)))
+      Sd.Bool.then(Nat.is_eq(m, n), u => Nat.is_eq(Word.to_nat(m, v), Word.to_nat(n, w)))
     case Fl.Val.fun{f, Fl.Val.nil{}} Fl.Val.fun{g, Fl.Val.nil{}}:
       Nt.Fn.is_eq(f, g)
     case Fl.Val.exp{f, Fl.Val.nil{}} Fl.Val.exp{g, Fl.Val.nil{}}:
@@ -831,7 +818,7 @@ def Sym.is_eq(a: Sym, b: Sym) -> Bool:
     case Sym.imm{v} Sym.imm{w}:
       Val.is_eq(v, w)
     case Sym.con{x, y} Sym.con{z, w}:
-      Bool.all(Sym.is_eq(x, z), u => Sym.is_eq(y, w))
+      Sd.Bool.then(Sym.is_eq(x, z), u => Sym.is_eq(y, w))
     case _ _:
       False{}
 
@@ -840,7 +827,7 @@ def Syms.is_eq(as: List<&2, Sym>, bs: List<&2, Sym>) -> Bool:
     case Nil{} Nil{}:
       True{}
     case Con{a, r} Con{b, s}:
-      Bool.all(Sym.is_eq(a, b), u => Syms.is_eq(r, s))
+      Sd.Bool.then(Sym.is_eq(a, b), u => Syms.is_eq(r, s))
     case _ _:
       False{}
 
@@ -850,17 +837,17 @@ def Node.is_eq(a: Node, b: Node) -> Bool:
     case Node.any{} Node.any{}:
       True{}
     case Node.tup{q, x, y} Node.tup{r, z, w}:
-      Bool.all(Nt.Quan.is_eq(q, r), u => Bool.all(Sym.is_eq(x, z), u => Sym.is_eq(y, w)))
+      Sd.Bool.then(Nt.Quan.is_eq(q, r), u => Sd.Bool.then(Sym.is_eq(x, z), u => Sym.is_eq(y, w)))
     case Node.row{as} Node.row{bs}:
       Syms.is_eq(as, bs)
     case Node.ctor{k, as} Node.ctor{l, bs}:
-      Bool.all(Nm.Name.same(k, l), u => Syms.is_eq(as, bs))
+      Sd.Bool.then(Nm.Name.same(k, l), u => Syms.is_eq(as, bs))
     case Node.pap{k, d, p} Node.pap{l, e, q}:
-      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Nm.Name.same(k, l), u => Sym.is_eq(p, q)))
+      Sd.Bool.then(Sd.Bool.is_eq(d, e), u => Sd.Bool.then(Nm.Name.same(k, l), u => Sym.is_eq(p, q)))
     case Node.fun{d, f, vs} Node.fun{e, g, ws}:
-      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Syms.is_eq(vs, ws), u => Code.is_eq(f, g)))
+      Sd.Bool.then(Sd.Bool.is_eq(d, e), u => Sd.Bool.then(Syms.is_eq(vs, ws), u => Code.is_eq(f, g)))
     case Node.exp{f, vs} Node.exp{g, ws}:
-      Bool.all(Syms.is_eq(vs, ws), u => Code.is_eq(f, g))
+      Sd.Bool.then(Syms.is_eq(vs, ws), u => Code.is_eq(f, g))
     case _ _:
       False{}
 
@@ -923,7 +910,7 @@ def Sort.is_eq(a: Sort, b: Sort) -> Bool:
 def Ent.is_eq(a: Ent, b: Ent) -> Bool:
   match a b:
     case Ent{x, nd, so, up} Ent{y, ne, sp, uq}:
-      Bool.all(Sort.is_eq(so, sp), u => Bool.all(Atom.at_eq(x, y), u => Bool.all(Nat.maybe_eq(up, uq), u => Node.is_eq(nd, ne))))
+      Sd.Bool.then(Sort.is_eq(so, sp), u => Sd.Bool.then(Atom.at_eq(x, y), u => Sd.Bool.then(Nat.maybe_eq(up, uq), u => Node.is_eq(nd, ne))))
 
 def Ent.maybe_eq(a: Maybe<&2, Ent>, b: Maybe<&2, Ent>) -> Bool:
   match a b:
@@ -939,14 +926,14 @@ def Ents.is_eq(as: Ix, bs: Ix) -> Bool:
     case Ix.tip{} Ix.tip{}:
       True{}
     case Ix.bin{a, l, r} Ix.bin{b, k, s}:
-      Bool.all(Ent.maybe_eq(a, b), u => Bool.all(Ents.is_eq(l, k), u => Ents.is_eq(r, s)))
+      Sd.Bool.then(Ent.maybe_eq(a, b), u => Sd.Bool.then(Ents.is_eq(l, k), u => Ents.is_eq(r, s)))
     case _ _:
       False{}
 
 def Tab.is_eq(a: Tab, b: Tab) -> Bool:
   match a b:
     case Tab{es, m, n} Tab{fs, o, p}:
-      Bool.all(Nat.is_eq(m, o), u => Bool.all(Nat.is_eq(n, p), u => Ents.is_eq(es, fs)))
+      Sd.Bool.then(Nat.is_eq(m, o), u => Sd.Bool.then(Nat.is_eq(n, p), u => Ents.is_eq(es, fs)))
 
 def Mark.is_eq(a: Mark, b: Mark) -> Bool:
   match a b:
@@ -964,29 +951,29 @@ def Frs.is_eq(as: List<&2, Fr>, bs: List<&2, Fr>) -> Bool:
     case Nil{} Nil{}:
       True{}
     case Con{Fr{f, vs, mk}, r} Con{Fr{g, ws, ml}, s}:
-      Bool.all(Mark.is_eq(mk, ml), u => Bool.all(Syms.is_eq(vs, ws), u => Bool.all(Frs.is_eq(r, s), u => Code.is_eq(f, g))))
+      Sd.Bool.then(Mark.is_eq(mk, ml), u => Sd.Bool.then(Syms.is_eq(vs, ws), u => Sd.Bool.then(Frs.is_eq(r, s), u => Code.is_eq(f, g))))
     case _ _:
       False{}
 
 def Body.is_eq(a: Body, b: Body) -> Bool:
   match a b:
     case Body.fun{f, vs} Body.fun{g, ws}:
-      Bool.all(Syms.is_eq(vs, ws), u => Code.is_eq(f, g))
+      Sd.Bool.then(Syms.is_eq(vs, ws), u => Code.is_eq(f, g))
     case Body.pap{k, d, p} Body.pap{l, e, q}:
-      Bool.all(Nt.Bool.is_eq(d, e), u => Bool.all(Sym.is_eq(p, q), u => Nm.Name.same(k, l)))
+      Sd.Bool.then(Sd.Bool.is_eq(d, e), u => Sd.Bool.then(Sym.is_eq(p, q), u => Nm.Name.same(k, l)))
     case Body.args{k, p} Body.args{l, q}:
-      Bool.all(Sym.is_eq(p, q), u => Nm.Name.same(k, l))
+      Sd.Bool.then(Sym.is_eq(p, q), u => Nm.Name.same(k, l))
     case Body.frs{fs} Body.frs{gs}:
       Frs.is_eq(fs, gs)
     case Body.go{c, e, fs, m} Body.go{d, g, gs, n}:
-      Bool.all(Nat.is_eq(m, n), u => Bool.all(Syms.is_eq(e, g), u => Bool.all(Code.is_eq(c, d), u => Frs.is_eq(fs, gs))))
+      Sd.Bool.then(Nat.is_eq(m, n), u => Sd.Bool.then(Syms.is_eq(e, g), u => Sd.Bool.then(Code.is_eq(c, d), u => Frs.is_eq(fs, gs))))
     case _ _:
       False{}
 
 def Tpl.is_eq(a: Tpl, b: Tpl) -> Bool:
   match a b:
     case Tpl{v, c, t, x} Tpl{w, d, u, y}:
-      Bool.all(Nt.Bool.is_eq(x, y), z => Bool.all(Fl.Way.is_eq(v, w), z => Bool.all(Tab.is_eq(t, u), z => Body.is_eq(c, d))))
+      Sd.Bool.then(Sd.Bool.is_eq(x, y), z => Sd.Bool.then(Fl.Way.is_eq(v, w), z => Sd.Bool.then(Tab.is_eq(t, u), z => Body.is_eq(c, d))))
 
 # Hashes
 # ------
@@ -1790,9 +1777,9 @@ def Memos.has(ms: Memos, +b: U32, +h: U32) -> Bool:
     case Memos.none{}:
       False{}
     case Memos.node{i, _, +lo, +hi}:
-      Bool.any(U32.is_eq(i, h), x => Bit.pick(~Bool, Bit.is_zero(b), y => Memos.has(lo, U32.shr(b), h), y => Memos.has(hi, U32.shr(b), h)))
+      Sd.Bool.or_else(U32.is_eq(i, h), x => Bit.pick(~Bool, Bit.is_zero(b), y => Memos.has(lo, U32.shr(b), h), y => Memos.has(hi, U32.shr(b), h)))
     case Memos.more{i, _, +lo, +hi}:
-      Bool.any(U32.is_eq(i, h), x => Bit.pick(~Bool, Bit.is_zero(b), y => Memos.has(lo, U32.shr(b), h), y => Memos.has(hi, U32.shr(b), h)))
+      Sd.Bool.or_else(U32.is_eq(i, h), x => Bit.pick(~Bool, Bit.is_zero(b), y => Memos.has(lo, U32.shr(b), h), y => Memos.has(hi, U32.shr(b), h)))
 
 # ms with m, which has the hash h; ms is from Memos.split, so it has no Memos.more
 def Memos.put(ms: Memos, +b: U32, +h: U32, +m: Memo) -> Memos:
@@ -1905,7 +1892,7 @@ def Lit.is_number(v: Cd.Val) -> Bool:
 
 # whether the constant v is made in one step: a number is one symbol, whatever its size
 def Lit.is_small(+v: Cd.Val) -> Bool:
-  Bool.any(Lit.is_number(v), u => Nat.is_lt(0n, Lit.left(v, 64n)))
+  Sd.Bool.or_else(Lit.is_number(v), u => Nat.is_lt(0n, Lit.left(v, 64n)))
 
 # n less the size of c, a code with no case; 0 when it has one
 def Code.left(c: Cd.Code, n: Nat) -> Nat:
@@ -2237,11 +2224,11 @@ def List.waits(c: Cd.Code, +l: Nat) -> Bool:
     case Cd.Code.apply{_, _, p}:
       Atom.is_loc(p, l)
     case Cd.Code.open{a, d}:
-      Bool.any(Atom.is_loc(a, l), u => List.waits(d, l))
+      Sd.Bool.or_else(Atom.is_loc(a, l), u => List.waits(d, l))
     case Cd.Code.con{_, b, d}:
-      Bool.any(Atom.is_loc(b, l), u => List.waits(d, l))
+      Sd.Bool.or_else(Atom.is_loc(b, l), u => List.waits(d, l))
     case Cd.Code.push{f, as, d}:
-      Bool.any(List.waits.cut(Atoms.find(as, l), i => List.waits(f, i)), u => List.waits(d, l))
+      Sd.Bool.or_else(List.waits.cut(Atoms.find(as, l), i => List.waits(f, i)), u => List.waits(d, l))
     case Cd.Code.cut{as, d}:
       List.waits.cut(Atoms.find(as, l), i => List.waits(d, i))
     case Cd.Code.tup{_, _, _, d}:
@@ -2259,9 +2246,9 @@ def List.waits(c: Cd.Code, +l: Nat) -> Bool:
     case Cd.Code.rfl{_, d}:
       List.waits(d, l)
     case Cd.Code.pap{_, _, a, d}:
-      Bool.any(Atom.is_loc(a, l), u => List.waits(d, l))
+      Sd.Bool.or_else(Atom.is_loc(a, l), u => List.waits(d, l))
     case Cd.Code.more{a, h, _}:
-      Bool.any(Atom.is_loc(a, l), u => List.waits(h, l))
+      Sd.Bool.or_else(Atom.is_loc(a, l), u => List.waits(h, l))
     case _:
       False{}
 
@@ -2280,7 +2267,7 @@ def Frs.count(fs: List<&2, Fr>, first: Bool, +room: Nat) -> Nat:
       0n
     case Con{Fr{f, +vs, _}, +rest}:
       +n = Nat.max(1n, Syms.weight(vs))
-      Frs.count.if(Bool.any(Bool.any(first, u => Nat.is_le(n, room)), u => List.waits(f, List.length(&2, Sym, vs))), u => Frs.count(rest, False{}, Nat.sub(room, n)))
+      Frs.count.if(Sd.Bool.or_else(Sd.Bool.or_else(first, u => Nat.is_le(n, room)), u => List.waits(f, List.length(&2, Sym, vs))), u => Frs.count(rest, False{}, Nat.sub(room, n)))
 
 def Frs.room() -> Nat:
   12n
@@ -2650,7 +2637,7 @@ def Args.prefix(ds: List<&2, Bool>, +d: Bool, p: Sym) -> Maybe<&2, List<&2, Sym>
     case Con{+e, rest} Sym.con{Sym.imm{Fl.Val.lab{q}}, Sym.con{x, p2}}:
       Args.prefix.if(Sd.Name.is_eq(q, Cd.Name.quan(e)), x, u => Args.prefix(rest, d, p2))
     case Con{e, _} Sym.imm{Fl.Val.nil{}}:
-      Args.prefix.end(Nt.Bool.is_eq(e, d))
+      Args.prefix.end(Sd.Bool.is_eq(e, d))
     case _ _:
       None{}
 
@@ -2793,8 +2780,7 @@ def Look.is_plain(l: Look) -> Bool:
 
 # whether each path goes on with a copy of the frame f
 def Fr.copies(+l: Look, +f: Cd.Code, vs: List<&2, Sym>) -> Bool:
-  Bool.any(Look.is_list(l),
-    u => Bool.any(Code.is_small(f), u => Bool.all(Bool.not(Look.is_plain(l)), u => Hole.is_used(f, List.length(&2, Sym, vs)))))
+  Sd.Bool.or_else(Look.is_list(l), u => Sd.Bool.or_else(Code.is_small(f), u => Sd.Bool.then(Bool.not(Look.is_plain(l)), u => Hole.is_used(f, List.length(&2, Sym, vs)))))
 
 def St.join.if(few: Bool, +s: St, x: Sym, h: Tpl, as: List<&2, Fl.Atom>) -> Act:
   match few:
@@ -2835,7 +2821,7 @@ def St.give(copy: Bool, +s: St, +x: Sym) -> Act:
 def St.ret(s: St, +x: Sym) -> Act:
   match s:
     case St{_, Con{Fr{+f, +vs, +mk}, +fs}, +t, +o}:
-      St.give(Bool.any(Bool.not(Bool.and(Mark.is_two(mk), Mode.goes(o))), u => Fr.copies(Tab.look(t, x), f, vs)), St{Run.val{x}, Con{Fr{f, vs, mk}, fs}, t, o}, x)
+      St.give(Sd.Bool.or_else(Bool.not(Bool.and(Mark.is_two(mk), Mode.goes(o))), u => Fr.copies(Tab.look(t, x), f, vs)), St{Run.val{x}, Con{Fr{f, vs, mk}, fs}, t, o}, x)
     case St{_, Nil{}, +t, +o}:
       St.tail(St{Run.val{x}, Nil{}, t, o}, Mode.goes(o), [x], Fin.ret{})
 
@@ -2892,10 +2878,10 @@ def Ent.up(e: Ent) -> Maybe<&2, Nat>:
 def Ctor.same(e: Ent, k: List<&2, Word(8n)>, as: List<&2, Sym>) -> Bool:
   match e:
     case Ent{_, Node.ctor{l, bs}, _, _}:
-      Bool.all(Nm.Name.same(k, l), u => Syms.is_eq(as, bs))
+      Sd.Bool.then(Nm.Name.same(k, l), u => Syms.is_eq(as, bs))
     # a number has no pairs of another quantity
     case Ent{_, Node.view{l, bs}, Sort.num{_}, _}:
-      Bool.all(Nm.Name.same(k, l), u => Syms.is_eq(as, bs))
+      Sd.Bool.then(Nm.Name.same(k, l), u => Syms.is_eq(as, bs))
     case _:
       False{}
 
@@ -3473,7 +3459,7 @@ def Syms.are(ks: Kinds(), xs: List<&2, Sym>, +t: Tab) -> Bool:
     case Con{None{}, ks2} Con{_, rest}:
       Syms.are(ks2, rest, t)
     case Con{Some{u}, +ks2} Con{x, +rest}:
-      Bool.all(Sort.is_num(Look.sort(Tab.look(t, x)), u), z => Syms.are(ks2, rest, t))
+      Sd.Bool.then(Sort.is_num(Look.sort(Tab.look(t, x)), u), z => Syms.are(ks2, rest, t))
     case _ _:
       False{}
 
@@ -3508,7 +3494,7 @@ def Loop.if(ok: Bool, h: Unit -> Tpl) -> Maybe<&2, Tpl>:
 def Loop.copy(ks: Maybe<&2, Kinds()>, own: Bool, k: List<&2, Word(8n)>, ds: List<&2, Bool>, xs: List<&2, Sym>, t: Tab) -> Maybe<&2, Tpl>:
   match ks:
     case Some{+js}:
-      Loop.if(Bool.all(Bool.not(own), u => Syms.are(js, xs, t)), u => Loop.tpl(k, ds, js))
+      Loop.if(Sd.Bool.then(Bool.not(own), u => Syms.are(js, xs, t)), u => Loop.tpl(k, ds, js))
     case None{}:
       ks
 
@@ -3523,7 +3509,7 @@ def Loop.or(a: Maybe<&2, Tpl>, b: Unit -> Maybe<&2, Tpl>) -> Maybe<&2, Tpl>:
 def Loop.round(l: Loop, +own: Bool, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Sym>, +t: Tab) -> Maybe<&2, Tpl>:
   match l:
     case Loop.at{+ks}:
-      Loop.or(Loop.if(Bool.all(own, u => Syms.are(ks, xs, t)), u => Loop.tpl(k, ds, ks)), u => Loop.copy(Fc.Copy.kinds(k), own, k, ds, xs, t))
+      Loop.or(Loop.if(Sd.Bool.then(own, u => Syms.are(ks, xs, t)), u => Loop.tpl(k, ds, ks)), u => Loop.copy(Fc.Copy.kinds(k), own, k, ds, xs, t))
     case _:
       Loop.copy(Fc.Copy.kinds(k), own, k, ds, xs, t)
 
@@ -3775,7 +3761,7 @@ def Ctx.runs(cx: Ctx, chain: Bool, d: Cd.Def) -> Bool:
 def Body.fit(b: Maybe<&2, Fc.Body>, runs: Cd.Def -> Bool, num: Unit -> Bool) -> Maybe<&2, Fc.Body>:
   match b:
     case Some{Fc.Body{+z, +d}}:
-      Body.when(Bool.all(Bool.or(Nat.is_le(z, Body.short()), Bool.all(Nat.is_le(z, Fc.Body.limit()), u => num(u))), u => Bool.not(runs(d))), Fc.Body{z, d})
+      Body.when(Sd.Bool.then(Bool.or(Nat.is_le(z, Body.short()), Sd.Bool.then(Nat.is_le(z, Fc.Body.limit()), u => num(u))), u => Bool.not(runs(d))), Fc.Body{z, d})
     case b0:
       b0
 
@@ -3827,7 +3813,7 @@ def St.args.as(cx: Ctx, s: St, +k: List<&2, Word(8n)>, +p: Sym) -> Act:
 def St.call.glo(ds: List<&2, Bool>, cx: Ctx, +s: St, +d: Bool, f: Sym, k: List<&2, Word(8n)>, x: Sym) -> Act:
   match ds:
     case Con{e, _}:
-      Act.when(Nt.Bool.is_eq(d, e), u => St.args.as(cx, s, k, Sym.con{Sym.quan(d), Sym.con{x, Sym.nil()}}))
+      Act.when(Sd.Bool.is_eq(d, e), u => St.args.as(cx, s, k, Sym.con{Sym.quan(d), Sym.con{x, Sym.nil()}}))
     case Nil{}:
       St.tail(s, St.goes(s), [f, x], Fin.app{d})
 
@@ -3836,7 +3822,7 @@ def St.call.pap(stays: Bool, cx: Ctx, +s: St, +d: Bool, f: Sym, x: Sym, k: List<
     case True{}:
       St.tail(s, St.goes(s), [f, x], Fin.app{d})
     case False{}:
-      Act.when(Nt.Bool.is_eq(d, e), u => St.args.as(cx, s, k, Args.snoc(p, d, x)))
+      Act.when(Sd.Bool.is_eq(d, e), u => St.args.as(cx, s, k, Args.snoc(p, d, x)))
 
 def Mode.calls(o: Mode) -> Bool:
   match o:
@@ -3850,7 +3836,7 @@ def St.call.of(l: Look, +cx: Ctx, +s: St, +d: Bool, +f: Sym, x: Sym) -> Act:
     case Look.imm{Fl.Val.fun{_, _}}:
       St.tail(s, St.goes(s), [f, x], Fin.app{d})
     case Look.nam{_, Ent{_, Node.fun{e, c, vs}, _, _}}:
-      Act.when(Nt.Bool.is_eq(d, e), u => Act.step{St.enter(s, c, Syms.snoc(vs, x))})
+      Act.when(Sd.Bool.is_eq(d, e), u => Act.step{St.enter(s, c, Syms.snoc(vs, x))})
     case Look.nam{_, Ent{_, Node.pap{k, e, p}, _, _}}:
       St.call.pap(Mode.calls(St.mode(s)), cx, s, d, f, x, k, e, p)
     # a closure of which nothing else is known
@@ -4105,7 +4091,7 @@ def Ent.fields(e: Ent) -> List<&2, Sym>:
 def Tab.holds(n: Nat, +t: Tab, ss: List<&2, Sym>, +i: Nat) -> Bool:
   match n ss:
     case 1n+(+p) Con{Sym.nam{+j}, +rest}:
-      Bool.any(Nat.is_eq(i, j), u => Tab.holds(p, t, Syms.append(rest, Ent.fields(Tab.at(t, j))), i))
+      Sd.Bool.or_else(Nat.is_eq(i, j), u => Tab.holds(p, t, Syms.append(rest, Ent.fields(Tab.at(t, j))), i))
     case 1n+(+p) Con{Sym.con{+a, +b}, +rest}:
       Tab.holds(p, t, Con{a, Con{b, rest}}, i)
     case 1n+(+p) Con{Sym.imm{_}, +rest}:
@@ -4885,13 +4871,13 @@ def St.act.if(small: Bool, cx: Ctx, +s: St) -> Act:
 def St.can_leave(s: St) -> Bool:
   match s:
     case St{Run.code{_, e}, _, _, Mode{_, _, _, _, _, go, Some{ev}}}:
-      Bool.all(go, u => Syms.is_eq(e, ev))
+      Sd.Bool.then(go, u => Syms.is_eq(e, ev))
     case _:
       False{}
 
 # what to do in the state s
 def St.act(cx: Ctx, +s: St) -> Act:
-  St.act.if(Bool.any(Nat.is_lt(Tab.vals(St.tab(s)), Block.limit()), u => Bool.not(St.can_leave(s))), cx, s)
+  St.act.if(Sd.Bool.or_else(Nat.is_lt(Tab.vals(St.tab(s)), Block.limit()), u => Bool.not(St.can_leave(s))), cx, s)
 
 # Code
 # ----
@@ -5399,87 +5385,11 @@ def Drive.run(n: Nat, +cx: Ctx, +t: Tpl, r: Acted, +h: Chooser) -> Driven:
 # steps, and each one walks and copies the environment. Drive.fast has the
 # environment of a run as an index of its levels.
 
-type Tree is Data:
-  Tree.leaf{s: Sym}
-  # hi has the levels from m on, and lo those before m
-  Tree.node{m: Nat, lo: Tree, hi: Tree}
-
-# the z levels from b on
-type Part is Data:
-  Part{z: Nat, b: Nat, t: Tree}
-
-# n levels; ps: the parts that have them, the last levels first
-type Env is Data:
-  Env{n: Nat, ps: List<&2, Part>}
-
-def Tree.at(t: Tree, +i: Nat) -> Sym:
-  match t:
-    case Tree.leaf{s}:
-      s
-    case Tree.node{m, +lo, +hi}:
-      Bit.pick(~Sym, Nat.is_le(m, i), u => Tree.at(hi, i), u => Tree.at(lo, i))
-
-def Parts.at(ps: List<&2, Part>, +i: Nat) -> Sym:
-  match ps:
-    case Nil{}:
-      Sym.nil()
-    case Con{Part{_, b, +t}, +rest}:
-      Bit.pick(~Sym, Nat.is_le(b, i), u => Tree.at(t, i), u => Parts.at(rest, i))
-
-# ps, and then the z levels from b on, which are in t: two parts of one size become
-# one
-def Parts.add(ps: List<&2, Part>, +z: Nat, +b: Nat, +t: Tree) -> List<&2, Part>:
-  match ps:
-    case Nil{}:
-      [Part{z, b, t}]
-    case Con{Part{+y, +a, +s}, +rest}:
-      Bit.pick(~List<&2, Part>, Nat.is_eq(y, z), u => Parts.add(rest, Nat.add(y, z), a, Tree.node{b, s, t}), u => Con{Part{z, b, t}, ps})
-
-# as Syms.snoc
-def Env.add(e: Env, s: Sym) -> Env:
-  match e:
-    case Env{+n, ps}:
-      Env{1n+n, Parts.add(ps, 1n, n, Tree.leaf{s})}
-
-# e, and then ss
-def Env.adds(ss: List<&2, Sym>, e: Env) -> Env:
-  match ss:
-    case Nil{}:
-      e
-    case Con{s, rest}:
-      Env.adds(rest, Env.add(e, s))
-
-# the symbols of t, and then ss
-def Tree.syms(t: Tree, ss: List<&2, Sym>) -> List<&2, Sym>:
-  match t:
-    case Tree.leaf{s}:
-      Con{s, ss}
-    case Tree.node{_, lo, hi}:
-      Tree.syms(lo, Tree.syms(hi, ss))
-
-def Parts.syms(ps: List<&2, Part>, ss: List<&2, Sym>) -> List<&2, Sym>:
-  match ps:
-    case Nil{}:
-      ss
-    case Con{Part{_, _, t}, rest}:
-      Parts.syms(rest, Tree.syms(t, ss))
-
-def Env.syms(e: Env) -> List<&2, Sym>:
-  match e:
-    case Env{_, ps}:
-      Parts.syms(ps, Nil{})
-
-# as Syms.at
-def Env.at(e: Env, +i: Nat) -> Sym:
-  match e:
-    case Env{n, +ps}:
-      Bit.pick(~Sym, Nat.is_lt(i, n), u => Parts.at(ps, i), u => Sym.nil())
-
 # as Atom.sym
-def Env.sym(e: Env, a: Cd.Atom) -> Sym:
+def Env.sym(e: Lv.Levels<Sym>, a: Cd.Atom) -> Sym:
   match a:
     case Cd.Atom.loc{i}:
-      Env.at(e, i)
+      Lv.Levels.at(Sym, e, i, Sym.nil())
     case a0:
       Atom.sym(Nil{}, a0)
 
@@ -5501,8 +5411,7 @@ def Code.lists(n: Nat, c: Cd.Code) -> Bool:
 def St.walks(s: St, e: List<&2, Sym>) -> Bool:
   match s:
     case St{_, _, t, Mode{Nil{}, _, _, _, _, True{}, ev}}:
-      Bool.any(Nat.is_lt(Tab.vals(t), Block.limit()),
-        u => Nat.is_lt(List.length(&2, Sym, Maybe.default(&2, List<&2, Sym>, ev, Nil{})), List.length(&2, Sym, e)))
+      Sd.Bool.or_else(Nat.is_lt(Tab.vals(t), Block.limit()), u => Nat.is_lt(List.length(&2, Sym, Maybe.default(&2, List<&2, Sym>, ev, Nil{})), List.length(&2, Sym, e)))
     case _:
       False{}
 
@@ -5510,7 +5419,7 @@ def St.walks(s: St, e: List<&2, Sym>) -> Bool:
 type Pace is Data:
   Pace.act{n: Nat, a: Act, w: World}
   # an act of the state s in a run, with the code c and the environment e
-  Pace.walk{n: Nat, c: Cd.Code, e: Env, s: St, w: World}
+  Pace.walk{n: Nat, c: Cd.Code, e: Lv.Levels<Sym>, s: St, w: World}
 
 def Pace.of(n: Nat, r: Acted) -> Pace:
   match r:
@@ -5529,7 +5438,7 @@ def Pace.tick(w: Maybe<&2, World>, n: Nat, w0: World, next: World -> Pace) -> Pa
 def Pace.start(ok: Bool, n: Nat, c: Cd.Code, e: List<&2, Sym>, cx: Ctx, s: St, w: World) -> Pace:
   match ok:
     case True{}:
-      Pace.walk{n, c, Env.adds(e, Env{0n, Nil{}}), s, w}
+      Pace.walk{n, c, Lv.Levels.pushes(Sym, e, Lv.Levels.none(Sym)), s, w}
     case False{}:
       Pace.act{n, St.act(cx, s), w}
 
@@ -5537,9 +5446,9 @@ def Pace.start(ok: Bool, n: Nat, c: Cd.Code, e: List<&2, Sym>, cx: Ctx, s: St, w
 def Pace.run(r: Run, n: Nat, cx: Ctx, +s: St, w: World) -> Pace:
   match r:
     case Run.code{Cd.Code.open{a, +d}, +e}:
-      Pace.start(Bool.all(Code.lists(6n, d), u => St.walks(s, e)), n, Cd.Code.open{a, d}, e, cx, s, w)
+      Pace.start(Sd.Bool.then(Code.lists(6n, d), u => St.walks(s, e)), n, Cd.Code.open{a, d}, e, cx, s, w)
     case Run.code{Cd.Code.con{a, b, +d}, +e}:
-      Pace.start(Bool.all(Code.lists(6n, d), u => St.walks(s, e)), n, Cd.Code.con{a, b, d}, e, cx, s, w)
+      Pace.start(Sd.Bool.then(Code.lists(6n, d), u => St.walks(s, e)), n, Cd.Code.con{a, b, d}, e, cx, s, w)
     case _:
       Pace.act{n, St.act(cx, s), w}
 
@@ -5625,7 +5534,7 @@ def Pace.pick(ok: Bool, n: Nat, z: Nat, +c: Cd.Code, +cx: Ctx, +e: List<&2, Sym>
 def Pace.from(z: Nat, n: Nat, cx: Ctx, s: St, w: World) -> Pace:
   match s:
     case St{Run.code{+c, +e}, +fs, +t, +o}:
-      Pace.pick(Bool.all(Mode.runs(o), u => Nat.is_lt(Tab.vals(t), Block.limit())), n, z, c, cx, e, fs, t, o, w)
+      Pace.pick(Sd.Bool.then(Mode.runs(o), u => Nat.is_lt(Tab.vals(t), Block.limit())), n, z, c, cx, e, fs, t, o, w)
     case s0:
       Pace.act{n, St.act(cx, s0), World.at(w, z)}
 
@@ -5641,24 +5550,24 @@ def Pace.next(n: Nat, cx: Ctx, s: St, +w: World) -> Pace:
   Pace.next.if(World.left(w), n, cx, s, w)
 
 # the same in a run, after a step to the code c with the environment e
-def Pace.go(+n: Nat, +c: Cd.Code, +e: Env, cx: Ctx, +s: St, +w: World) -> Pace:
+def Pace.go(+n: Nat, +c: Cd.Code, +e: Lv.Levels<Sym>, cx: Ctx, +s: St, +w: World) -> Pace:
   Pace.tick(World.tick(w), n, w, +w1 =>
-    Bit.pick(~Pace, Code.lists(1n, c), u => Pace.walk{n, c, e, s, w1}, u => Pace.act{n, St.act(cx, St.as(s, Run.code{c, Env.syms(e)})), w1}))
+    Bit.pick(~Pace, Code.lists(1n, c), u => Pace.walk{n, c, e, s, w1}, u => Pace.act{n, St.act(cx, St.as(s, Run.code{c, Lv.Levels.list(Sym, e, Nil{})})), w1}))
 
-def Pace.open(n: Nat, p: Sym, c: Cd.Code, e: Env, cx: Ctx, s: St, w: World) -> Pace:
+def Pace.open(n: Nat, p: Sym, c: Cd.Code, e: Lv.Levels<Sym>, cx: Ctx, s: St, w: World) -> Pace:
   match p:
     case Sym.con{a, b}:
-      Pace.go(n, c, Env.add(Env.add(e, a), b), cx, s, w)
+      Pace.go(n, c, Lv.Levels.push(Sym, Lv.Levels.push(Sym, e, a), b), cx, s, w)
     case _:
       Pace.act{n, Act.fail{}, w}
 
 # a step of a run (St.code)
-def Pace.step(n: Nat, c: Cd.Code, +e: Env, cx: Ctx, s: St, w: World) -> Pace:
+def Pace.step(n: Nat, c: Cd.Code, +e: Lv.Levels<Sym>, cx: Ctx, s: St, w: World) -> Pace:
   match c:
     case Cd.Code.open{a, d}:
       Pace.open(n, Env.sym(e, a), d, e, cx, s, w)
     case Cd.Code.con{a, b, d}:
-      Pace.go(n, d, Env.add(e, Sym.con{Env.sym(e, a), Env.sym(e, b)}), cx, s, w)
+      Pace.go(n, d, Lv.Levels.push(Sym, e, Sym.con{Env.sym(e, a), Env.sym(e, b)}), cx, s, w)
     case _:
       Pace.act{n, Act.fail{}, w}
 
@@ -6304,7 +6213,7 @@ def Kinds.loop(cs: List<&2, Arg>, +ks: Kinds()) -> Bool:
     case Con{x, Nil{}}:
       Kinds.stay(ks, x)
     case Con{x, Con{+y, +rest}}:
-      Bool.any(Kinds.stay(ks, x), u => Kinds.loop(Con{y, rest}, ks))
+      Sd.Bool.or_else(Kinds.stay(ks, x), u => Kinds.loop(Con{y, rest}, ks))
 
 def Kinds.if(b: Bool, ks: Kinds()) -> Maybe<&2, Kinds()>:
   match b:
@@ -6317,7 +6226,7 @@ def Wished.kinds(w: Wished) -> Maybe<&2, Kinds()>:
   match w:
     case Wished{Wish{ks, _, +cs}, _}:
       +js = Kinds.calls(cs, Kinds.calls(cs, ks))
-      Kinds.if(Bool.all(Kinds.some(js), u => Kinds.loop(cs, js)), js)
+      Kinds.if(Sd.Bool.then(Kinds.some(js), u => Kinds.loop(cs, js)), js)
 
 # at how many cases to look
 def Wish.cases() -> Nat:

@@ -4,6 +4,8 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../share.bend as Sh
+import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K
 
 # Server: one list for each name is the same book
 # ===============================================
@@ -29,11 +31,6 @@ def Trie.is(t: Nm.Trie<List<&2, Word(8n)>>) -> Bool:
 
 def Ok(s: Sh.Names()) -> Data:
   {Trie.is(s) == True{} : Bool}
-
-def and.i(a: Bool, b: Bool, ha: {a == True{} : Bool}, hb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, a, True{}, ha) : {Bool.and(_, b) == True{} : Bool}
-  %Equal.sym(Bool, b, True{}, hb) : {Bool.and(True{}, _) == True{} : Bool}
-  {==}
 
 # a node that has the name k is under k
 def has.eq(+i: U32, +j: List<&2, Word(8n)>, +h: U32, +k: List<&2, Word(8n)>, e: {Nm.Node.has(i, j, h, k) == True{} : Bool}) -> {j == k : List<&2, Word(8n)>}:
@@ -63,48 +60,19 @@ def found(t: Nm.Trie<List<&2, Word(8n)>>, +b: U32, +h: U32, +k: List<&2, Word(8n
       found.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), i, j, u, lo, hi, b, h, k, v, {==}, ok,
         ol => el => found(lo, U32.shr(b), h, k, v, ol, el), oh => ek => found(hi, U32.shr(b), h, k, v, oh, ek), e)
 
-def ok.empty() -> Ok(Nm.Trie.empty{}):
-  {==}
-
-def put.if(has: Bool, zero: Bool, +i: U32, +j: List<&2, Word(8n)>, +u: Maybe<&2, List<&2, Word(8n)>>, +lo: Nm.Trie<List<&2, Word(8n)>>, +hi: Nm.Trie<List<&2, Word(8n)>>, +b: U32, +h: U32, +k: List<&2, Word(8n)>,
-  eh: {Nm.Node.has(i, j, h, k) == has : Bool}, +ok: Ok(Nm.Trie.node{i, j, u, lo, hi}),
-  rl: @ol: Ok(lo) -> Ok(Nm.Trie.put(List<&2, Word(8n)>, lo, U32.shr(b), h, k, Some{k})), rh: @oh: Ok(hi) -> Ok(Nm.Trie.put(List<&2, Word(8n)>, hi, U32.shr(b), h, k, Some{k}))) ->
-  Ok(Nm.Put.if(List<&2, Word(8n)>, has, zero, x => Nm.Trie.node{i, j, Some{k}, lo, hi}, x => Nm.Trie.node{i, j, u, Nm.Trie.put(List<&2, Word(8n)>, lo, U32.shr(b), h, k, Some{k}), hi}, x => Nm.Trie.node{i, j, u, lo, Nm.Trie.put(List<&2, Word(8n)>, hi, U32.shr(b), h, k, Some{k})})):
-  match has zero:
-    case True{} _:
-      +kj = Equal.sym(List<&2, Word(8n)>, j, k, has.eq(i, j, h, k, eh))
-      and.i(Sd.Name.is_eq(k, j), Bool.and(Trie.is(lo), Trie.is(hi)), (%kj : {Sd.Name.is_eq(k, _) == has : Bool}; Np.name.refl(k)),
-        Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok))
-    case False{} True{}:
-      +r = Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)
-      and.i(Val.is(u, j), Bool.and(Trie.is(Nm.Trie.put(List<&2, Word(8n)>, lo, U32.shr(b), h, k, Some{k})), Trie.is(hi)), Np.and.l(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok),
-        and.i(Trie.is(Nm.Trie.put(List<&2, Word(8n)>, lo, U32.shr(b), h, k, Some{k})), Trie.is(hi), rl(Np.and.l(Trie.is(lo), Trie.is(hi), r)), Np.and.r(Trie.is(lo), Trie.is(hi), r)))
-    case False{} False{}:
-      +r = Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)
-      and.i(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(Nm.Trie.put(List<&2, Word(8n)>, hi, U32.shr(b), h, k, Some{k}))), Np.and.l(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok),
-        and.i(Trie.is(lo), Trie.is(Nm.Trie.put(List<&2, Word(8n)>, hi, U32.shr(b), h, k, Some{k})), Np.and.l(Trie.is(lo), Trie.is(hi), r), rh(Np.and.r(Trie.is(lo), Trie.is(hi), r))))
-
 # a name put under itself keeps each value the name that it is under
-def ok.put(t: Nm.Trie<List<&2, Word(8n)>>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, ok: Ok(t)) -> Ok(Nm.Trie.put(List<&2, Word(8n)>, t, b, h, k, Some{k})):
+def ok.put(t: Nm.Trie<List<&2, Word(8n)>>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, +ok: Ok(t)) -> Ok(Nm.Trie.put(List<&2, Word(8n)>, t, b, h, k, Some{k})):
   match t:
     case Nm.Trie.empty{}:
-      and.i(Sd.Name.is_eq(k, k), Bool.and(True{}, True{}), Np.name.refl(k), {==})
+      K.and.i(Sd.Name.is_eq(k, k), Bool.and(True{}, True{}), Np.name.refl(k), {==})
     case Nm.Trie.node{+i, +j, +u, +lo, +hi}:
-      put.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), i, j, u, lo, hi, b, h, k, {==}, ok,
-        ol => ok.put(lo, U32.shr(b), h, k, ol), oh => ok.put(hi, U32.shr(b), h, k, oh))
+      -t3 = Nm.Trie.put(List<&2, Word(8n)>, hi, U32.shr(b), h, k, Some{k})
+      -t2 = Nm.Trie.put(List<&2, Word(8n)>, lo, U32.shr(b), h, k, Some{k})
+      -t1 = Bool.and(Trie.is(lo), Trie.is(hi))
+      {\{True: _ => eh2 => (+kj = Equal.sym(List<&2, Word(8n)>, j, k, has.eq(i, j, h, k, eh2)); K.and.i(Sd.Name.is_eq(k, j), t1, (%kj : K.Yes(Sd.Name.is_eq(k, _)); Np.name.refl(k)), K.and.r(Val.is(u, j), t1, ok))); \{False: \{True: eh2 => (+r = K.and.r(Val.is(u, j), t1, ok); K.and.i(Val.is(u, j), Bool.and(Trie.is(t2), Trie.is(hi)), K.and.l(Val.is(u, j), t1, ok), K.and.i(Trie.is(t2), Trie.is(hi), ok.put(lo, U32.shr(b), h, k, K.and.l(Trie.is(lo), Trie.is(hi), r)), K.and.r(Trie.is(lo), Trie.is(hi), r)))); \{False: eh2 => (+r = K.and.r(Val.is(u, j), t1, ok); K.and.i(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(t3)), K.and.l(Val.is(u, j), t1, ok), K.and.i(Trie.is(lo), Trie.is(t3), K.and.l(Trie.is(lo), Trie.is(hi), r), ok.put(hi, U32.shr(b), h, k, K.and.r(Trie.is(lo), Trie.is(hi), r))))); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> @eh2: {Nm.Node.has(i, j, h, k) == has2 : Bool} -> Ok(Nm.Put.if(List<&2, Word(8n)>, has2, zero2, x => Nm.Trie.node{i, j, Some{k}, lo, hi}, x => Nm.Trie.node{i, j, u, t2, hi}, x => Nm.Trie.node{i, j, u, lo, t3}))}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), {==})
 
-def ok.set(+k: List<&2, Word(8n)>, +s: Sh.Names(), o: Ok(s)) -> Ok(Nm.Trie.set(List<&2, Word(8n)>, k, Some{k}, s)):
-  ok.put(s, Nm.Name.hash(k), Nm.Name.hash(k), k, o)
-
-def add.if(m: Maybe<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +s: Sh.Names(), o: Ok(s)) -> Ok(Sh.Name.add.if(m, k, s)):
-  match m:
-    case Some{_}:
-      o
-    case None{}:
-      ok.set(k, s, o)
-
-def name.add(+k: List<&2, Word(8n)>, +s: Sh.Names(), o: Ok(s)) -> Ok(Sh.Name.add(k, s)):
-  add.if(Nm.Trie.get(List<&2, Word(8n)>, k, s), k, s, o)
+def name.add(+k: List<&2, Word(8n)>, +s: Sh.Names(), +o: Ok(s)) -> Ok(Sh.Name.add(k, s)):
+  By.maybe(List<&2, Word(8n)>, Nm.Trie.get(List<&2, Word(8n)>, k, s), m => Ok(Sh.Name.add.if(m, k, s)), ok.put(s, Nm.Name.hash(k), Nm.Name.hash(k), k, o), _ => o)
 
 def names.add(ks: List<&2, List<&2, Word(8n)>>, +s: Sh.Names(), o: Ok(s)) -> Ok(Sh.Names.add(ks, s)):
   match ks:
@@ -263,6 +231,9 @@ def defs.same(ds: List<&2, Bk.Def>, +s: Sh.Names(), +o: Ok(s)) -> {Sh.Defs.share
       %Equal.sym(Bk.Term, Sh.Term.share(v, s), v, term.same(v, s, o)) : {Con{Bk.Def{k, T, _, b}, Sh.Defs.share(rest, s)} == ds : List<&2, Bk.Def>}
       %Equal.sym(List<&2, Bk.Def>, Sh.Defs.share(rest, s), rest, defs.same(rest, s, o)) : {Con{Bk.Def{k, T, v, b}, _} == ds : List<&2, Bk.Def>}
       {==}
+
+def ok.empty() -> Ok(Nm.Trie.empty{}):
+  {==}
 
 # LAW: the book with one list for each name is the book
 def book.same(+ds: List<&2, Bk.Def>) -> {Sh.Book.share(ds) == ds : List<&2, Bk.Def>}:

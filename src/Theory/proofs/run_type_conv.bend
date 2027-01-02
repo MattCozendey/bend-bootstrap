@@ -5,6 +5,8 @@ import ./meta_diamond.bend as MD
 import ./meta_fits.bend as MF
 import ./typed_data.bend as TD
 import ./run_type_step.bend as RS
+import ../../Shared/proofs/split.bend as By
+import ../../Shared/proofs/kit.bend as Ki
 
 # Conversion of the formers of types
 # ==================================
@@ -45,26 +47,6 @@ def kind(t: Bk.Term) -> Nat:
       5n
     case _:
       0n
-
-def is_succ(n: Nat) -> Type:
-  match n:
-    case 0n:
-      Empty
-    case 1n+_:
-      Unit
-
-def no_succ(-G: Type, -n: Nat, e: {0n == 1n+n : Nat}) -> G:
-  Empty.absurd(G, (%Equal.sym(Nat, 0n, 1n+n, e) : is_succ(_); Unit{} : Empty))
-
-def pred(n: Nat) -> Nat:
-  match n:
-    case 0n:
-      0n
-    case 1n+m:
-      m
-
-def succ_inj(-a: Nat, -b: Nat, e: {1n+a == 1n+b : Nat}) -> {a == b : Nat}:
-  Equal.cong(Nat, Nat, n => pred(n), 1n+a, 1n+b, e)
 
 def All.q(t: Bk.Term) -> Bk.Quan:
   match t:
@@ -139,58 +121,58 @@ def Eql.T(t: Bk.Term) -> Bk.Term:
 def step_kind(t: Bk.Term, -ds: List<&2, Bk.Def>, -u: Bk.Term, -k: Nat, p: RS.From(ds, t, u), e: {kind(t) == 1n+k : Nat}) -> {kind(u) == 1n+k : Nat}:
   match t:
     case Bk.Term.Var{_}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Ref{_}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Ann{_, _}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Let{_, _, _}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Typ{_}:
       match p:
         case RS.FromTyp.same{+g2, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.Typ{g2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Min{_, _}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.All{+q, +A, +B}:
       match p:
         case RS.FromAll.same{+A2, +B2, _, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.All{q, A2, B2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Lam{_, _}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.App{_, _, _}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Sig{+q, +A, +B}:
       match p:
         case RS.FromSig.same{+A2, +B2, _, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.Sig{q, A2, B2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Tup{_, _, _}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Prj{_}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Enu{+ks}:
       match p:
         case RS.FromEnu.same{eu}:
           %Equal.sym(Bk.Term, u, t, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Lab{_}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Mat{_, _, _}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Efq{}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Eql{_, _, +T}:
       match p:
         case RS.FromEql.same{+a2, +b2, +T2, _, _, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.Eql{a2, b2, T2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Rfl{}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Rwt{_, _, _}:
-      no_succ({kind(u) == 1n+k : Nat}, k, e)
+      Ki.zero.succ({kind(u) == 1n+k : Nat}, k, e)
 
 def run_kind(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, -k: Nat, r: MF.Run<ds, t, u>, +t1: Bk.Term, +et: {t == t1 : Bk.Term}, e: {kind(t1) == 1n+k : Nat}) -> {kind(u) == 1n+k : Nat}:
   match r:
@@ -205,7 +187,7 @@ def run_kind(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, -k: Nat, r: MF.Run
 def conv_kind(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, -i: Nat, -j: Nat, c: TD.ConvD<ds, a, b>, ea: {kind(a) == 1n+i : Nat}, eb: {kind(b) == 1n+j : Nat}) -> {i == j : Nat}:
   match c:
     case TD.ConvD{+m, pa, pb}:
-      succ_inj(i, j, Equal.trans(Nat, 1n+i, kind(m), 1n+j, Equal.sym(Nat, kind(m), 1n+i, run_kind(ds, a, m, i, pa, a, {==}, ea)), run_kind(ds, b, m, j, pb, b, {==}, eb)))
+      Equal.cong(Nat, Nat, n => By.nat(n, n2 => Nat, 0n, m2 => m2), 1n+i, 1n+j, (%run_kind(ds, a, m, i, pa, a, {==}, ea) : {_ == 1n+j : Nat}; run_kind(ds, b, m, j, pb, b, {==}, eb)))
 
 # Typ
 # ---
@@ -229,7 +211,7 @@ def RunAll.pre(-ds: List<&2, Bk.Def>, -q: Bk.Quan, -A: Bk.Term, -B: Bk.Term, -m:
 def run_all(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, r: MF.Run<ds, t, u>, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +et: {t == Bk.Term.All{q, A, B} : Bk.Term}) -> RunAll<ds, q, A, B, u>:
   match r:
     case MF.Run.refl{e}:
-      RunAll{A, B, MF.Run.refl{{==}}, MF.Run.refl{{==}}, Equal.trans(Bk.Term, u, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, u, e), et)}
+      RunAll{A, B, MF.Run.refl{{==}}, MF.Run.refl{{==}}, (%e : {_ == Bk.Term.All{q, A, B} : Bk.Term}; et)}
     case MF.Run.step{+m, p, +rest}:
       RunAll.pre(ds, q, A, B, m, u, RS.from(ds, Bk.Term.All{q, A, B}, m, (%et : MP.Step<ds, _, m>; p)), A2 => B2 => em => run_all(ds, m, u, rest, q, A2, B2, em))
 
@@ -239,7 +221,8 @@ type SameAll<-ds: List<&2, Bk.Def>, -q1: Bk.Quan, -A1: Bk.Term, -B1: Bk.Term, -q
 def same_all.of(-ds: List<&2, Bk.Def>, -q1: Bk.Quan, -A1: Bk.Term, -B1: Bk.Term, -q2: Bk.Quan, -A2: Bk.Term, -B2: Bk.Term, -m: Bk.Term, x: RunAll<ds, q1, A1, B1, m>, y: RunAll<ds, q2, A2, B2, m>) -> SameAll<ds, q1, A1, B1, q2, A2, B2>:
   match x y:
     case RunAll{+A1x, +B1x, rA1, rB1, +e1} RunAll{+A2x, +B2x, rA2, rB2, +e2}:
-      SameAll{Equal.cong(Bk.Term, Bk.Quan, s => All.q(s), Bk.Term.All{q1, A1x, B1x}, Bk.Term.All{q2, A2x, B2x}, Equal.trans(Bk.Term, Bk.Term.All{q1, A1x, B1x}, m, Bk.Term.All{q2, A2x, B2x}, Equal.sym(Bk.Term, m, Bk.Term.All{q1, A1x, B1x}, e1), e2)), TD.ConvD{A2x, (%Equal.cong(Bk.Term, Bk.Term, s => All.A(s), Bk.Term.All{q1, A1x, B1x}, Bk.Term.All{q2, A2x, B2x}, Equal.trans(Bk.Term, Bk.Term.All{q1, A1x, B1x}, m, Bk.Term.All{q2, A2x, B2x}, Equal.sym(Bk.Term, m, Bk.Term.All{q1, A1x, B1x}, e1), e2)) : MF.Run<ds, A1, _>; rA1), rA2}, TD.ConvD{B2x, (%Equal.cong(Bk.Term, Bk.Term, s => All.B(s), Bk.Term.All{q1, A1x, B1x}, Bk.Term.All{q2, A2x, B2x}, Equal.trans(Bk.Term, Bk.Term.All{q1, A1x, B1x}, m, Bk.Term.All{q2, A2x, B2x}, Equal.sym(Bk.Term, m, Bk.Term.All{q1, A1x, B1x}, e1), e2)) : MF.Run<ds, B1, _>; rB1), rB2}}
+      -t1: Bk.Term = Bk.Term.All{q2, A2x, B2x}
+      SameAll{Equal.cong(Bk.Term, Bk.Quan, s => All.q(s), Bk.Term.All{q1, A1x, B1x}, t1, (%e1 : {_ == t1 : Bk.Term}; e2)), TD.ConvD{A2x, (%Equal.cong(Bk.Term, Bk.Term, s => All.A(s), Bk.Term.All{q1, A1x, B1x}, t1, (%e1 : {_ == t1 : Bk.Term}; e2)) : MF.Run<ds, A1, _>; rA1), rA2}, TD.ConvD{B2x, (%Equal.cong(Bk.Term, Bk.Term, s => All.B(s), Bk.Term.All{q1, A1x, B1x}, t1, (%e1 : {_ == t1 : Bk.Term}; e2)) : MF.Run<ds, B1, _>; rB1), rB2}}
 
 def same_all(+ds: List<&2, Bk.Def>, +q1: Bk.Quan, +A1: Bk.Term, +B1: Bk.Term, +q2: Bk.Quan, +A2: Bk.Term, +B2: Bk.Term, c: TD.ConvD<ds, Bk.Term.All{q1, A1, B1}, Bk.Term.All{q2, A2, B2}>) -> SameAll<ds, q1, A1, B1, q2, A2, B2>:
   match c:
@@ -265,7 +248,7 @@ def RunSig.pre(-ds: List<&2, Bk.Def>, -q: Bk.Quan, -A: Bk.Term, -B: Bk.Term, -m:
 def run_sig(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, r: MF.Run<ds, t, u>, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +et: {t == Bk.Term.Sig{q, A, B} : Bk.Term}) -> RunSig<ds, q, A, B, u>:
   match r:
     case MF.Run.refl{e}:
-      RunSig{A, B, MF.Run.refl{{==}}, MF.Run.refl{{==}}, Equal.trans(Bk.Term, u, t, Bk.Term.Sig{q, A, B}, Equal.sym(Bk.Term, t, u, e), et)}
+      RunSig{A, B, MF.Run.refl{{==}}, MF.Run.refl{{==}}, (%e : {_ == Bk.Term.Sig{q, A, B} : Bk.Term}; et)}
     case MF.Run.step{+m, p, +rest}:
       RunSig.pre(ds, q, A, B, m, u, RS.from(ds, Bk.Term.Sig{q, A, B}, m, (%et : MP.Step<ds, _, m>; p)), A2 => B2 => em => run_sig(ds, m, u, rest, q, A2, B2, em))
 
@@ -275,7 +258,8 @@ type SameSig<-ds: List<&2, Bk.Def>, -q1: Bk.Quan, -A1: Bk.Term, -B1: Bk.Term, -q
 def same_sig.of(-ds: List<&2, Bk.Def>, -q1: Bk.Quan, -A1: Bk.Term, -B1: Bk.Term, -q2: Bk.Quan, -A2: Bk.Term, -B2: Bk.Term, -m: Bk.Term, x: RunSig<ds, q1, A1, B1, m>, y: RunSig<ds, q2, A2, B2, m>) -> SameSig<ds, q1, A1, B1, q2, A2, B2>:
   match x y:
     case RunSig{+A1x, +B1x, rA1, rB1, +e1} RunSig{+A2x, +B2x, rA2, rB2, +e2}:
-      SameSig{Equal.cong(Bk.Term, Bk.Quan, s => Sig.q(s), Bk.Term.Sig{q1, A1x, B1x}, Bk.Term.Sig{q2, A2x, B2x}, Equal.trans(Bk.Term, Bk.Term.Sig{q1, A1x, B1x}, m, Bk.Term.Sig{q2, A2x, B2x}, Equal.sym(Bk.Term, m, Bk.Term.Sig{q1, A1x, B1x}, e1), e2)), TD.ConvD{A2x, (%Equal.cong(Bk.Term, Bk.Term, s => Sig.A(s), Bk.Term.Sig{q1, A1x, B1x}, Bk.Term.Sig{q2, A2x, B2x}, Equal.trans(Bk.Term, Bk.Term.Sig{q1, A1x, B1x}, m, Bk.Term.Sig{q2, A2x, B2x}, Equal.sym(Bk.Term, m, Bk.Term.Sig{q1, A1x, B1x}, e1), e2)) : MF.Run<ds, A1, _>; rA1), rA2}, TD.ConvD{B2x, (%Equal.cong(Bk.Term, Bk.Term, s => Sig.B(s), Bk.Term.Sig{q1, A1x, B1x}, Bk.Term.Sig{q2, A2x, B2x}, Equal.trans(Bk.Term, Bk.Term.Sig{q1, A1x, B1x}, m, Bk.Term.Sig{q2, A2x, B2x}, Equal.sym(Bk.Term, m, Bk.Term.Sig{q1, A1x, B1x}, e1), e2)) : MF.Run<ds, B1, _>; rB1), rB2}}
+      -t1: Bk.Term = Bk.Term.Sig{q2, A2x, B2x}
+      SameSig{Equal.cong(Bk.Term, Bk.Quan, s => Sig.q(s), Bk.Term.Sig{q1, A1x, B1x}, t1, (%e1 : {_ == t1 : Bk.Term}; e2)), TD.ConvD{A2x, (%Equal.cong(Bk.Term, Bk.Term, s => Sig.A(s), Bk.Term.Sig{q1, A1x, B1x}, t1, (%e1 : {_ == t1 : Bk.Term}; e2)) : MF.Run<ds, A1, _>; rA1), rA2}, TD.ConvD{B2x, (%Equal.cong(Bk.Term, Bk.Term, s => Sig.B(s), Bk.Term.Sig{q1, A1x, B1x}, t1, (%e1 : {_ == t1 : Bk.Term}; e2)) : MF.Run<ds, B1, _>; rB1), rB2}}
 
 def same_sig(+ds: List<&2, Bk.Def>, +q1: Bk.Quan, +A1: Bk.Term, +B1: Bk.Term, +q2: Bk.Quan, +A2: Bk.Term, +B2: Bk.Term, c: TD.ConvD<ds, Bk.Term.Sig{q1, A1, B1}, Bk.Term.Sig{q2, A2, B2}>) -> SameSig<ds, q1, A1, B1, q2, A2, B2>:
   match c:
@@ -288,35 +272,20 @@ def same_sig(+ds: List<&2, Bk.Def>, +q1: Bk.Quan, +A1: Bk.Term, +B1: Bk.Term, +q
 type RunEnu<-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -u: Bk.Term> is Data:
   RunEnu{eu: {u == Bk.Term.Enu{ks} : Bk.Term}}
 
-def RunEnu.next(-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -u: Bk.Term, r: RunEnu<ds, ks, u>) -> RunEnu<ds, ks, u>:
-  match r:
-    case RunEnu{_}:
-      r
-
-def RunEnu.pre(-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -m: Bk.Term, -u: Bk.Term, s: RS.FromEnu<ds, ks, m>, rec: {m == Bk.Term.Enu{ks} : Bk.Term} -> RunEnu<ds, ks, u>) -> RunEnu<ds, ks, u>:
-  match s:
-    case RS.FromEnu.same{eu}:
-      RunEnu.next(ds, ks, u, rec(eu))
-
 def run_enu(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, r: MF.Run<ds, t, u>, +ks: List<&2, List<&2, Word(8n)>>, +et: {t == Bk.Term.Enu{ks} : Bk.Term}) -> RunEnu<ds, ks, u>:
   match r:
     case MF.Run.refl{e}:
       RunEnu{Equal.trans(Bk.Term, u, t, Bk.Term.Enu{ks}, Equal.sym(Bk.Term, t, u, e), et)}
     case MF.Run.step{+m, p, +rest}:
-      RunEnu.pre(ds, ks, m, u, RS.from(ds, Bk.Term.Enu{ks}, m, (%et : MP.Step<ds, _, m>; p)), em => run_enu(ds, m, u, rest, ks, em))
+      {\{RS.FromEnu.same: eu => {\{RunEnu: w3070 => RunEnu{w3070}; \{}} : @r2: RunEnu<ds, ks, u> -> RunEnu<ds, ks, u>}(run_enu(ds, m, u, rest, ks, eu)); \{}} : @s2: RS.FromEnu<ds, ks, m> -> RunEnu<ds, ks, u>}(RS.from(ds, Bk.Term.Enu{ks}, m, (%et : MP.Step<ds, _, m>; p)))
 
 type SameEnu<-ds: List<&2, Bk.Def>, -ks1: List<&2, List<&2, Word(8n)>>, -ks2: List<&2, List<&2, Word(8n)>>> is Data:
   SameEnu{eks: {ks1 == ks2 : List<&2, List<&2, Word(8n)>>}}
 
-def same_enu.of(-ds: List<&2, Bk.Def>, -ks1: List<&2, List<&2, Word(8n)>>, -ks2: List<&2, List<&2, Word(8n)>>, -m: Bk.Term, x: RunEnu<ds, ks1, m>, y: RunEnu<ds, ks2, m>) -> SameEnu<ds, ks1, ks2>:
-  match x y:
-    case RunEnu{+e1} RunEnu{+e2}:
-      SameEnu{Equal.cong(Bk.Term, List<&2, List<&2, Word(8n)>>, s => Enu.ks(s), Bk.Term.Enu{ks1}, Bk.Term.Enu{ks2}, Equal.trans(Bk.Term, Bk.Term.Enu{ks1}, m, Bk.Term.Enu{ks2}, Equal.sym(Bk.Term, m, Bk.Term.Enu{ks1}, e1), e2))}
-
 def same_enu(+ds: List<&2, Bk.Def>, +ks1: List<&2, List<&2, Word(8n)>>, +ks2: List<&2, List<&2, Word(8n)>>, c: TD.ConvD<ds, Bk.Term.Enu{ks1}, Bk.Term.Enu{ks2}>) -> SameEnu<ds, ks1, ks2>:
   match c:
     case TD.ConvD{+m, pa, pb}:
-      same_enu.of(ds, ks1, ks2, m, run_enu(ds, Bk.Term.Enu{ks1}, m, pa, ks1, {==}), run_enu(ds, Bk.Term.Enu{ks2}, m, pb, ks2, {==}))
+      {\{RunEnu: e1 => \{RunEnu: e2 => SameEnu{Equal.cong(Bk.Term, List<&2, List<&2, Word(8n)>>, s => Enu.ks(s), Bk.Term.Enu{ks1}, Bk.Term.Enu{ks2}, (%e1 : {_ == Bk.Term.Enu{ks2} : Bk.Term}; e2))}; \{}}; \{}} : @x2: RunEnu<ds, ks1, m> -> @y2: RunEnu<ds, ks2, m> -> SameEnu<ds, ks1, ks2>}(run_enu(ds, Bk.Term.Enu{ks1}, m, pa, ks1, {==}), run_enu(ds, Bk.Term.Enu{ks2}, m, pb, ks2, {==}))
 
 # Eql
 # ---
@@ -337,7 +306,7 @@ def RunEql.pre(-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -T: Bk.Term, -m:
 def run_eql(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, r: MF.Run<ds, t, u>, +a: Bk.Term, +b: Bk.Term, +T: Bk.Term, +et: {t == Bk.Term.Eql{a, b, T} : Bk.Term}) -> RunEql<ds, a, b, T, u>:
   match r:
     case MF.Run.refl{e}:
-      RunEql{a, b, T, MF.Run.refl{{==}}, MF.Run.refl{{==}}, MF.Run.refl{{==}}, Equal.trans(Bk.Term, u, t, Bk.Term.Eql{a, b, T}, Equal.sym(Bk.Term, t, u, e), et)}
+      RunEql{a, b, T, MF.Run.refl{{==}}, MF.Run.refl{{==}}, MF.Run.refl{{==}}, (%e : {_ == Bk.Term.Eql{a, b, T} : Bk.Term}; et)}
     case MF.Run.step{+m, p, +rest}:
       RunEql.pre(ds, a, b, T, m, u, RS.from(ds, Bk.Term.Eql{a, b, T}, m, (%et : MP.Step<ds, _, m>; p)), a2 => b2 => T2 => em => run_eql(ds, m, u, rest, a2, b2, T2, em))
 
@@ -347,7 +316,8 @@ type SameEql<-ds: List<&2, Bk.Def>, -a1: Bk.Term, -b1: Bk.Term, -T1: Bk.Term, -a
 def same_eql.of(-ds: List<&2, Bk.Def>, -a1: Bk.Term, -b1: Bk.Term, -T1: Bk.Term, -a2: Bk.Term, -b2: Bk.Term, -T2: Bk.Term, -m: Bk.Term, x: RunEql<ds, a1, b1, T1, m>, y: RunEql<ds, a2, b2, T2, m>) -> SameEql<ds, a1, b1, T1, a2, b2, T2>:
   match x y:
     case RunEql{+a1x, +b1x, +T1x, ra1, rb1, rT1, +e1} RunEql{+a2x, +b2x, +T2x, ra2, rb2, rT2, +e2}:
-      SameEql{TD.ConvD{a2x, (%Equal.cong(Bk.Term, Bk.Term, s => Eql.a(s), Bk.Term.Eql{a1x, b1x, T1x}, Bk.Term.Eql{a2x, b2x, T2x}, Equal.trans(Bk.Term, Bk.Term.Eql{a1x, b1x, T1x}, m, Bk.Term.Eql{a2x, b2x, T2x}, Equal.sym(Bk.Term, m, Bk.Term.Eql{a1x, b1x, T1x}, e1), e2)) : MF.Run<ds, a1, _>; ra1), ra2}, TD.ConvD{b2x, (%Equal.cong(Bk.Term, Bk.Term, s => Eql.b(s), Bk.Term.Eql{a1x, b1x, T1x}, Bk.Term.Eql{a2x, b2x, T2x}, Equal.trans(Bk.Term, Bk.Term.Eql{a1x, b1x, T1x}, m, Bk.Term.Eql{a2x, b2x, T2x}, Equal.sym(Bk.Term, m, Bk.Term.Eql{a1x, b1x, T1x}, e1), e2)) : MF.Run<ds, b1, _>; rb1), rb2}, TD.ConvD{T2x, (%Equal.cong(Bk.Term, Bk.Term, s => Eql.T(s), Bk.Term.Eql{a1x, b1x, T1x}, Bk.Term.Eql{a2x, b2x, T2x}, Equal.trans(Bk.Term, Bk.Term.Eql{a1x, b1x, T1x}, m, Bk.Term.Eql{a2x, b2x, T2x}, Equal.sym(Bk.Term, m, Bk.Term.Eql{a1x, b1x, T1x}, e1), e2)) : MF.Run<ds, T1, _>; rT1), rT2}}
+      -t1: Bk.Term = Bk.Term.Eql{a2x, b2x, T2x}
+      SameEql{TD.ConvD{a2x, (%Equal.cong(Bk.Term, Bk.Term, s => Eql.a(s), Bk.Term.Eql{a1x, b1x, T1x}, t1, (%e1 : {_ == t1 : Bk.Term}; e2)) : MF.Run<ds, a1, _>; ra1), ra2}, TD.ConvD{b2x, (%Equal.cong(Bk.Term, Bk.Term, s => Eql.b(s), Bk.Term.Eql{a1x, b1x, T1x}, t1, (%e1 : {_ == t1 : Bk.Term}; e2)) : MF.Run<ds, b1, _>; rb1), rb2}, TD.ConvD{T2x, (%Equal.cong(Bk.Term, Bk.Term, s => Eql.T(s), Bk.Term.Eql{a1x, b1x, T1x}, t1, (%e1 : {_ == t1 : Bk.Term}; e2)) : MF.Run<ds, T1, _>; rT1), rT2}}
 
 def same_eql(+ds: List<&2, Bk.Def>, +a1: Bk.Term, +b1: Bk.Term, +T1: Bk.Term, +a2: Bk.Term, +b2: Bk.Term, +T2: Bk.Term, c: TD.ConvD<ds, Bk.Term.Eql{a1, b1, T1}, Bk.Term.Eql{a2, b2, T2}>) -> SameEql<ds, a1, b1, T1, a2, b2, T2>:
   match c:

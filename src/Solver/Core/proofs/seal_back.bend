@@ -17,10 +17,6 @@ import ./heads_live.bend as Hl
 
 # a def that is not opaque is the same in the sealed book, so what the shut state tells of it, the state tells
 # a def that is not opaque is the same in the sealed book
-def get_plain(+ds: Sb.Defs(), +j: Nat, -n: Mg.Name, -T: Bk.Term, -v: Bk.Term, h: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>}) ->
-  {List.get(&2, Bk.Def, Se.Sealed(ds), j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>}:
-  Equal.trans(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, Se.Sealed(ds), j), Sb.Got(List.get(&2, Bk.Def, ds, j)), Some{Bk.Def{n, T, v, False{}}}, Sb.get_all(ds, j),
-    Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Bk.Def>, m => Sb.Got(m), List.get(&2, Bk.Def, ds, j), Some{Bk.Def{n, T, v, False{}}}, h))
 
 def Name.of(m: Maybe<&2, Bk.Def>) -> Mg.Name:
   match m:
@@ -33,8 +29,7 @@ def good_unshut(+ds: Sb.Defs(), +i: Nat, -n: Mg.Name, -T0: Bk.Term, -v0: Bk.Term
   match g:
     case I.Good{k, +T, +v, +o, at, fi, pT, pv, ec, lv}:
       +at2 = Equal.trans(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{n, T0, v0, False{}}}, Some{Bk.Def{k, T, v, o}}, at0,
-        Equal.trans(Maybe<&2, Bk.Def>, Some{Bk.Def{n, T0, v0, False{}}}, List.get(&2, Bk.Def, Se.Sealed(ds), i), Some{Bk.Def{k, T, v, o}},
-          Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, Se.Sealed(ds), i), Some{Bk.Def{n, T0, v0, False{}}}, get_plain(ds, i, n, T0, v0, at0)), at))
+        (%at0 : {Sb.Got(_) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}; %Sb.get_all(ds, i) : {_ == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}; at))
       +nm = Name.of(List.get(&2, Bk.Def, ds, i))
       +ek = Equal.cong(Maybe<&2, Bk.Def>, Mg.Name, m => Name.of(m), List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k, T, v, o}}, at2)
       I.Good{k, T, v, o, at2,
@@ -44,7 +39,7 @@ def good_unshut(+ds: Sb.Defs(), +i: Nat, -n: Mg.Name, -T0: Bk.Term, -v0: Bk.Term
         Hd.typed(Se.Sealed(ds), ds, Se.own_heads(ds), Nil{}, T, Th.Term.T1(), pT),
         Hd.typed(Se.Sealed(ds), ds, Se.own_heads(ds), Nil{}, v, T, pv),
         ec,
-        Equal.trans(Bool, Lv.Def.is_live(ds, i, v), Lv.Def.is_live(Se.Sealed(ds), i, v), True{}, Equal.sym(Bool, Lv.Def.is_live(Se.Sealed(ds), i, v), Lv.Def.is_live(ds, i, v), Hl.is_live(Se.Sealed(ds), ds, Se.own_heads(ds), i, v)), lv)}
+        (%Hl.is_live(Se.Sealed(ds), ds, Se.own_heads(ds), i, v) : {_ == True{} : Bool}; lv)}
 
 def told_unshut(+c: St.Ctx, +self: U32, a: Tl.Plain<St.Ctx.ds(c), self>, t: I.Told<Tl.Shut(c), self>) -> I.Told<c, self>:
   match c a t:

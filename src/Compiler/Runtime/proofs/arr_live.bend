@@ -11,7 +11,6 @@ import ./gc_heap.bend as Hp
 import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
-import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
 import ./arr_mem.bend as Am
@@ -44,24 +43,6 @@ def live.yes(s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd, +fs: List<&2, Nt
       D.fun.run(Rt.Fun.tidy.live(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{1n}, s0}, found, {==},
         (Nt.Wd.num{1n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{1n}, hf, {==}, in, i), Inr{({==}, (Nt.Wd.num{1n}, ({==}, {==})))})))
 
-def live.last(s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Live.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +in: Sp.Le(1n+x, A.Flat.end(f)), +i: A.Is(Nt.Flat.ws(f), x, Nt.Wd.num{0n}), +eq: {x == e : Nat}) -> {Live.run(1n+q, x, e, s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}:
-  match s:
-    case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {s : Nt.State}
-      D.fun.run(Rt.Fun.tidy.live(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, s0}, found, {==},
-        (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{0n}, hf, {==}, in, i), Inl{({==},
-          Inl{(O.some(Bool, Nat.is_eq(x, e), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))})})))
-
-def live.next(s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd, +o: Nt.Res, +fs: List<&2, Nt.Fun>, +found: Live.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +fx: {Nt.Nat.fits(1n+x) == True{} : Bool}, +in: Sp.Le(1n+x, A.Flat.end(f)), +i: A.Is(Nt.Flat.ws(f), x, Nt.Wd.num{0n}), +lt: Sp.Le(1n+x, e),
-  h: {Live.run(q, 1n+x, e, s, fs) == o : Nt.Res}) -> {Live.run(1n+q, x, e, s, fs) == o : Nt.Res}:
-  match s:
-    case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {s : Nt.State}
-      D.fun.run(Rt.Fun.tidy.live(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
-        (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{0n}, hf, {==}, in, i), Inl{({==},
-          Inr{(O.some(Bool, Nat.is_eq(x, e), False{}, M.ne.lt(x, e, lt)), ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{e}],
-            (Ao.cons(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{1n}), Nt.Wd.adr{1n+x}, Some{[Nt.Wd.adr{e}]}, [Nt.Wd.adr{e}], Ao.plus(x, 1n, 1n+x, {==}, fx), {==}), h)))})})))
-
 def lives.up(+p: Nat, +ws: List<&2, Nt.Wd>, +x: Nat, +s: Nt.State, +r: Nt.Res, +o: Nt.Res, +i: A.Is(ws, x, Nt.Wd.num{0n}), up: @+w: Nt.Res -> {r == w : Nt.Res} -> {o == w : Nt.Res}, h: Lives(p, ws, 1n+x, s, r)) -> Lives(1n+p, ws, x, s, o):
   match h:
     case Inl{Tuple{e, z}}:
@@ -74,15 +55,15 @@ def live.run(n: Nat, +j: Nat, +x: Nat, +e: Nat, +s: Nt.State, +f: Nt.Wd, +fs: Li
   Lives(n, Nt.Flat.ws(f), x, s, Live.run(Nat.add(n, 1n+j), x, e, s, fs)):
   match n h:
     case 0n Tuple{Inl{+z}, _}:
-      Inl{(live.last(s, j, x, e, f, fs, found, hf, (%Equal.sym(Nat, x, e, ee) : Sp.Le(1n+_, A.Flat.end(f)); hi), z, ee), (z, Unit{}))}
+      Inl{({\{Nt.State: m => gs => pages => max => oks => hf2 => (+s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}; D.fun.run(Rt.Fun.tidy.live(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, s0}, found, {==}, (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{0n}, hf2, {==}, (%Equal.sym(Nat, x, e, ee) : Sp.Le(1n+_, A.Flat.end(f)); hi), z), Inl{({==}, Inl{(K.some.eq(Bool, Nat.is_eq(x, e), True{}, (%ee : K.Yes(Nat.is_eq(x, _)); K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))})})))); \{}} : @s2: Nt.State -> @+hf2: {Nt.State.flat(s2) == f : Nt.Wd} -> {Live.run(1n+j, x, e, s2, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s2} : Nt.Res}}(s, hf), (z, Unit{}))}
     case 0n Tuple{Inr{+z}, _}:
       Inr{live.yes(s, j, x, e, f, fs, found, hf, (%Equal.sym(Nat, x, e, ee) : Sp.Le(1n+_, A.Flat.end(f)); hi), z)}
     case 1n+(+p) Tuple{Inr{+z}, _}:
-      Inr{live.yes(s, Nat.add(p, 1n+j), x, e, f, fs, found, hf, L.le([p, x, e, A.Flat.end(f)], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.V{1n}}, L.V{3n}, (L.eq.le(1n+Nat.add(p, x), e, ee), (hi, {==}))), z)}
+      Inr{live.yes(s, Nat.add(p, 1n+j), x, e, f, fs, found, hf, L.le([p, x, e, A.Flat.end(f)], [L.F{L.p.C(), L.V{2n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.V{1n}}, L.V{3n}, (L.eq.le(1n+Nat.add(p, x), e, ee), (hi, {==}))), z)}
     case 1n+(+p) Tuple{Inl{+z}, more}:
       +end = A.Flat.end(f)
-      +lt = {L.le([p, x, e], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (L.eq.le(1n+Nat.add(p, x), e, ee), {==})) : Sp.Le(1n+x, e)}
-      +in = {K.le.trans(1n+x, e, end, lt, K.le.trans(e, 1n+e, end, L.le.up(1n, e), hi)) : Sp.Le(1n+x, end)}
+      +lt = {L.le([p, x, e], [L.F{L.p.C(), L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (L.eq.le(1n+Nat.add(p, x), e, ee), {==})) : Sp.Le(1n+x, e)}
+      +in = {K.le.trans(1n+x, e, end, lt, L.trans.up(e, end, hi)) : Sp.Le(1n+x, end)}
       lives.up(p, Nt.Flat.ws(f), x, s, Live.run(Nat.add(p, 1n+j), 1n+x, e, s, fs), Live.run(1n+Nat.add(p, 1n+j), x, e, s, fs), z,
-        +w => g => live.next(s, Nat.add(p, 1n+j), x, e, f, w, fs, found, hf, Ft.below(1n+x, end, c, in), in, z, lt, g),
-        live.run(p, j, 1n+x, e, s, f, fs, found, hf, c, Equal.trans(Nat, Nat.add(p, 1n+x), 1n+Nat.add(p, x), e, L.eq([p, x], [], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}), ee), hi, more))
+        +w => g => {\{Nt.State: m2 => gs2 => pages2 => max2 => oks2 => hf3 => h2 => (+s02 = {Nt.State{m2, gs2, pages2, max2, oks2} : Nt.State}; D.fun.run(Rt.Fun.tidy.live(), Nat.add(p, 1n+j), [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s02, fs, w, found, {==}, (Nt.Wd.num{0n}, (Ao.fetch(s02, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{0n}, hf3, {==}, in, z), Inl{({==}, Inr{(K.some.eq(Bool, Nat.is_eq(x, e), False{}, M.ne.lt(x, e, lt)), ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{e}], (Ao.cons(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{1n}), Nt.Wd.adr{1n+x}, Some{[Nt.Wd.adr{e}]}, [Nt.Wd.adr{e}], Ao.plus(x, 1n, 1n+x, {==}, Ft.below(1n+x, end, c, in)), {==}), h2)))})})))); \{}} : @s3: Nt.State -> @+hf3: {Nt.State.flat(s3) == f : Nt.Wd} -> @h2: {Live.run(Nat.add(p, 1n+j), 1n+x, e, s3, fs) == w : Nt.Res} -> {Live.run(1n+Nat.add(p, 1n+j), x, e, s3, fs) == w : Nt.Res}}(s, hf, g),
+        live.run(p, j, 1n+x, e, s, f, fs, found, hf, c, (%ee : {Nat.add(p, 1n+x) == _ : Nat}; L.eq([p, x], [], L.p.P(), L.p.C(), {==})), hi, more))

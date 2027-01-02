@@ -13,19 +13,10 @@ import ./arr_spec.bend as A
 import ./arr_mem.bend as Am
 import ./arr_els.bend as Ae
 import ./arr_push.bend as Au
+import ../../../Shared/proofs/numop.bend as Q
 
 # Sizes
 # -----
-
-def double.add(n: Nat) -> {Nat.double(n) == Nat.add(n, n) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      Equal.trans(Nat, Nat.double(1n+p), 2n+Nat.add(p, p), Nat.add(1n+p, 1n+p), Equal.cong(Nat, Nat, x => 2n+x, Nat.double(p), Nat.add(p, p), double.add(p)), L.eq([p], [], L.P{L.C{2n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, {==}))
-
-def size.succ(+k: Nat) -> {Nt.Flat.size(1n+k) == Nat.add(Nt.Flat.size(k), Nt.Flat.size(k)) : Nat}:
-  double.add(Nt.Flat.size(k))
 
 def size.some(k: Nat) -> Sp.Le(1n, Nt.Flat.size(k)):
   match k:
@@ -33,7 +24,7 @@ def size.some(k: Nat) -> Sp.Le(1n, Nt.Flat.size(k)):
       {==}
     case 1n+(+p):
       +n = Nt.Flat.size(p)
-      %Equal.sym(Nat, Nt.Flat.size(1n+p), Nat.add(n, n), size.succ(p)) : Sp.Le(1n, _)
+      %Equal.sym(Nat, Nt.Flat.size(1n+p), Nat.add(n, n), Q.twice(Nt.Flat.size(p))) : Sp.Le(1n, _)
       L.le([n], [L.F{L.C{1n}, L.V{0n}}], L.C{1n}, L.P{L.V{0n}, L.V{0n}}, (size.some(p), {==}))
 
 # Trees
@@ -61,45 +52,17 @@ def node.eq(-x: Sp.Tree, -y: Sp.Tree, -v: Sp.Tree, -w: Sp.Tree, e: {x == v : Sp.
   %g : {A.Node.tree(x, y) == A.Node.tree(x, _) : Sp.Tree}
   {==}
 
-def ne.of(+j: Nat, +s: Nat, h: Sp.Alt(Sp.Le(1n+j, s), Sp.Le(1n+s, j))) -> {Nat.is_eq(j, s) == False{} : Bool}:
-  match h:
-    case Inl{l}:
-      M.ne.lt(j, s, l)
-    case Inr{l}:
-      M.ne.gt(j, s, l)
-
-def alt.low(+j: Nat, +s: Nat, +n: Nat, h: Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(Nat.add(n, n), s), j))) -> Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(n, s), j)):
-  match h:
-    case Inl{_}:
-      h
-    case Inr{l}:
-      Inr{L.le([n, s, j], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (l, {==}))}
-
-def alt.high(+j: Nat, +s: Nat, +n: Nat, h: Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(Nat.add(n, n), s), j))) -> Sp.Alt(Sp.Le(1n+j, Nat.add(n, s)), Sp.Le(Nat.add(n, Nat.add(n, s)), j)):
-  match h:
-    case Inl{l}:
-      Inl{L.le([j, n, s], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}, (l, {==}))}
-    case Inr{l}:
-      Inr{L.le([n, s, j], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (l, {==}))}
-
 # an element that is none of these
 def tree.other(+t: A.Sh, k: Nat, +s: Nat, +es: List<&2, A.Row()>, +j: Nat, +e: A.Row(), +h: Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(Nt.Flat.size(k), s), j))) -> {A.Els.tree(t, k, s, A.Els.set(es, j, e)) == A.Els.tree(t, k, s, es) : Sp.Tree}:
   match k:
     case 0n:
-      Equal.cong(Maybe<&2, A.Row()>, Sp.Tree, x => A.Leaf.tree(A.Row.tree(t, A.Row.or(x))), A.Els.get(A.Els.set(es, j, e), s), A.Els.get(es, s), Ae.get.other(es, j, s, e, ne.of(j, s, h)))
+      Equal.cong(Maybe<&2, A.Row()>, Sp.Tree, x => A.Leaf.tree(A.Row.tree(t, A.Row.or(x))), A.Els.get(A.Els.set(es, j, e), s), A.Els.get(es, s), Ae.get.other(es, j, s, e, {\{Inl: l => M.ne.lt(j, s, l); \{Inr: l => M.ne.gt(j, s, l); \{}}} : @h3: Sp.Alt(Sp.Le(1n+j, s), Sp.Le(1n+s, j)) -> K.No(Nat.is_eq(j, s))}(h)))
     case 1n+(+p):
       +n = Nt.Flat.size(p)
-      +h2 = {(%size.succ(p) : Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(_, s), j)); h) : Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(Nat.add(n, n), s), j))}
+      -t1 = Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(Nat.add(n, n), s), j))
+      +h2 = {(%Q.twice(Nt.Flat.size(p)) : Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(_, s), j)); h) : t1}
       node.eq(A.Els.tree(t, p, s, A.Els.set(es, j, e)), A.Els.tree(t, p, Nat.add(n, s), A.Els.set(es, j, e)), A.Els.tree(t, p, s, es), A.Els.tree(t, p, Nat.add(n, s), es),
-        tree.other(t, p, s, es, j, e, alt.low(j, s, n, h2)), tree.other(t, p, Nat.add(n, s), es, j, e, alt.high(j, s, n, h2)))
-
-def put.low(+i: Nat, +n: Nat, +x: Sp.Tree, +y: Sp.Tree, lt: Sp.Le(1n+i, n)) -> {Tree.put.if(Nat.is_lt(i, n), x, y) == x : Sp.Tree}:
-  %Equal.sym(Bool, Nat.is_lt(i, n), True{}, K.le.lt(i, n, lt)) : {Tree.put.if(_, x, y) == x : Sp.Tree}
-  {==}
-
-def put.high(+i: Nat, +n: Nat, +x: Sp.Tree, +y: Sp.Tree, le: Sp.Le(n, i)) -> {Tree.put.if(Nat.is_lt(i, n), x, y) == y : Sp.Tree}:
-  %Equal.sym(Bool, Nat.is_lt(i, n), False{}, O.not.lt(i, n, le)) : {Tree.put.if(_, x, y) == y : Sp.Tree}
-  {==}
+        tree.other(t, p, s, es, j, e, {\{Inl: w1730 => Inl{w1730}; \{Inr: l2 => Inr{L.le([n, s, j], [L.F{L.p.P6(), L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (l2, {==}))}; \{}}} : @h4: t1 -> Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(n, s), j))}(h2)), tree.other(t, p, Nat.add(n, s), es, j, e, {\{Inl: l3 => Inl{L.le([j, n, s], [L.f.P8()], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}, (l3, {==}))}; \{Inr: l3 => Inr{L.le([n, s, j], [L.F{L.p.P6(), L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (l3, {==}))}; \{}}} : @h5: t1 -> Sp.Alt(Sp.Le(1n+j, Nat.add(n, s)), Sp.Le(Nat.add(n, Nat.add(n, s)), j))}(h2)))
 
 def set.at(es: List<&2, A.Row()>, j: Nat, +e: A.Row(), lt: Sp.Le(1n+j, A.Els.len(es))) -> {A.Els.get(A.Els.set(es, j, e), j) == Some{e} : Maybe<&2, A.Row()>}:
   match es j:
@@ -110,36 +73,6 @@ def set.at(es: List<&2, A.Row()>, j: Nat, +e: A.Row(), lt: Sp.Le(1n+j, A.Els.len
     case Con{_, rest} 1n+p:
       set.at(rest, p, e, lt)
 
-def set.half(+t: A.Sh, +p: Nat, +s: Nat, +i: Nat, +es: List<&2, A.Row()>, +v: List<&2, Nt.Wd>, +lt: Sp.Le(1n+i, Nat.add(Nt.Flat.size(p), Nt.Flat.size(p))), o: Sp.Alt(Sp.Le(Nt.Flat.size(p), i), Sp.Le(1n+i, Nt.Flat.size(p))),
-  low: @+j: Nat -> Sp.Le(1n+j, Nt.Flat.size(p)) -> Sp.Le(1n+Nat.add(j, s), A.Els.len(es)) -> {A.Els.tree(t, p, s, A.Els.set(es, Nat.add(j, s), v)) == Tree.put(p, j, A.Row.tree(t, v), A.Els.tree(t, p, s, es)) : Sp.Tree},
-  high: @+j: Nat -> Sp.Le(1n+j, Nt.Flat.size(p)) -> Sp.Le(1n+Nat.add(j, Nat.add(Nt.Flat.size(p), s)), A.Els.len(es)) ->
-    {A.Els.tree(t, p, Nat.add(Nt.Flat.size(p), s), A.Els.set(es, Nat.add(j, Nat.add(Nt.Flat.size(p), s)), v)) == Tree.put(p, j, A.Row.tree(t, v), A.Els.tree(t, p, Nat.add(Nt.Flat.size(p), s), es)) : Sp.Tree},
-  +in: Sp.Le(1n+Nat.add(i, s), A.Els.len(es))) -> {A.Els.tree(t, 1n+p, s, A.Els.set(es, Nat.add(i, s), v)) == Tree.put(1n+p, i, A.Row.tree(t, v), A.Els.tree(t, 1n+p, s, es)) : Sp.Tree}:
-  match o:
-    case Inr{+l}:
-      +n = Nt.Flat.size(p)
-      +e = v
-      +es2 = A.Els.set(es, Nat.add(i, s), e)
-      +x = A.Els.tree(t, p, s, es)
-      +y = A.Els.tree(t, p, Nat.add(n, s), es)
-      Equal.trans(Sp.Tree, A.Node.tree(A.Els.tree(t, p, s, es2), A.Els.tree(t, p, Nat.add(n, s), es2)), A.Node.tree(Tree.put(p, i, A.Row.tree(t, v), x), y), Tree.put(1n+p, i, A.Row.tree(t, v), A.Node.tree(x, y)),
-        node.eq(A.Els.tree(t, p, s, es2), A.Els.tree(t, p, Nat.add(n, s), es2), Tree.put(p, i, A.Row.tree(t, v), x), y, low(i, l, in), tree.other(t, p, Nat.add(n, s), es, Nat.add(i, s), e, Inl{L.le([i, s, n], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.V{2n}, L.V{1n}}, (l, {==}))})),
-        Equal.sym(Sp.Tree, Tree.put(1n+p, i, A.Row.tree(t, v), A.Node.tree(x, y)), A.Node.tree(Tree.put(p, i, A.Row.tree(t, v), x), y), put.low(i, n, A.Node.tree(Tree.put(p, i, A.Row.tree(t, v), x), y), A.Node.tree(x, Tree.put(p, Nat.sub(i, n), A.Row.tree(t, v), y)), l)))
-    case Inl{+l}:
-      +n = Nt.Flat.size(p)
-      +e = v
-      +es2 = A.Els.set(es, Nat.add(i, s), e)
-      +x = A.Els.tree(t, p, s, es)
-      +y = A.Els.tree(t, p, Nat.add(n, s), es)
-      +j = Nat.sub(i, n)
-      +ij = {K.le.sub(n, i, l) : {Nat.add(n, j) == i : Nat}}
-      +at = {Equal.trans(Nat, Nat.add(j, Nat.add(n, s)), Nat.add(Nat.add(n, j), s), Nat.add(i, s), L.eq([j, n, s], [], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{1n}, L.V{0n}}, L.V{2n}}, {==}), Equal.cong(Nat, Nat, z => Nat.add(z, s), Nat.add(n, j), i, ij)) : {Nat.add(j, Nat.add(n, s)) == Nat.add(i, s) : Nat}}
-      +jn = {L.le.cancel(n, 1n+j, n, (%Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : Sp.Le(_, Nat.add(n, n)); %Equal.sym(Nat, Nat.add(n, j), i, ij) : Sp.Le(1n+_, Nat.add(n, n)); lt)) : Sp.Le(1n+j, n)}
-      Equal.trans(Sp.Tree, A.Node.tree(A.Els.tree(t, p, s, es2), A.Els.tree(t, p, Nat.add(n, s), es2)), A.Node.tree(x, Tree.put(p, j, A.Row.tree(t, v), y)), Tree.put(1n+p, i, A.Row.tree(t, v), A.Node.tree(x, y)),
-        node.eq(A.Els.tree(t, p, s, es2), A.Els.tree(t, p, Nat.add(n, s), es2), x, Tree.put(p, j, A.Row.tree(t, v), y), tree.other(t, p, s, es, Nat.add(i, s), e, Inr{L.le([n, s, i], [L.F{L.V{0n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{1n}}, (l, {==}))}),
-          (%at : {A.Els.tree(t, p, Nat.add(n, s), A.Els.set(es, _, e)) == Tree.put(p, j, A.Row.tree(t, v), y) : Sp.Tree}; high(j, jn, (%Equal.sym(Nat, Nat.add(j, Nat.add(n, s)), Nat.add(i, s), at) : Sp.Le(1n+_, A.Els.len(es)); in)))),
-        Equal.sym(Sp.Tree, Tree.put(1n+p, i, A.Row.tree(t, v), A.Node.tree(x, y)), A.Node.tree(x, Tree.put(p, j, A.Row.tree(t, v), y)), put.high(i, n, A.Node.tree(Tree.put(p, i, A.Row.tree(t, v), x), y), A.Node.tree(x, Tree.put(p, j, A.Row.tree(t, v), y)), l)))
-
 # the element i of these
 def tree.set(+t: A.Sh, k: Nat, +s: Nat, +i: Nat, +es: List<&2, A.Row()>, +v: List<&2, Nt.Wd>, +lt: Sp.Le(1n+i, Nt.Flat.size(k)), +in: Sp.Le(1n+Nat.add(i, s), A.Els.len(es))) ->
   {A.Els.tree(t, k, s, A.Els.set(es, Nat.add(i, s), v)) == Tree.put(k, i, A.Row.tree(t, v), A.Els.tree(t, k, s, es)) : Sp.Tree}:
@@ -148,8 +81,9 @@ def tree.set(+t: A.Sh, k: Nat, +s: Nat, +i: Nat, +es: List<&2, A.Row()>, +v: Lis
       %Equal.sym(Nat, i, 0n, K.le.zero(i, lt)) : {A.Els.tree(t, 0n, s, A.Els.set(es, Nat.add(_, s), v)) == A.Leaf.tree(A.Row.tree(t, v)) : Sp.Tree}
       Equal.cong(Maybe<&2, A.Row()>, Sp.Tree, x => A.Leaf.tree(A.Row.tree(t, A.Row.or(x))), A.Els.get(A.Els.set(es, s, v), s), Some{v}, set.at(es, s, v, (%K.le.zero(i, lt) : Sp.Le(1n+Nat.add(_, s), A.Els.len(es)); in)))
     case 1n+(+p):
+      -t1 = A.Row.tree(t, v)
       +n = Nt.Flat.size(p)
-      set.half(t, p, s, i, es, v, (%size.succ(p) : Sp.Le(1n+i, _); lt), M.le.or(n, i), +j => l => o => tree.set(t, p, s, j, es, v, l, o), +j => l => o => tree.set(t, p, Nat.add(n, s), j, es, v, l, o), in)
+      {\{Inr: +l2 => (+n2 = Nt.Flat.size(p); +e = v; +es2 = A.Els.set(es, Nat.add(i, s), e); +x2 = A.Els.tree(t, p, s, es); +y = A.Els.tree(t, p, Nat.add(n2, s), es); -t3 = A.Node.tree(Tree.put(p, i, t1, x2), y); (%Equal.sym(Sp.Tree, Tree.put(1n+p, i, t1, A.Node.tree(x2, y)), t3, (%Equal.sym(Bool, Nat.is_lt(i, n2), True{}, K.le.lt(i, n2, l2)) : {Tree.put.if(_, t3, A.Node.tree(x2, Tree.put(p, Nat.sub(i, n2), t1, y))) == t3 : Sp.Tree}; {==})) : {A.Node.tree(A.Els.tree(t, p, s, es2), A.Els.tree(t, p, Nat.add(n2, s), es2)) == _ : Sp.Tree}; node.eq(A.Els.tree(t, p, s, es2), A.Els.tree(t, p, Nat.add(n2, s), es2), Tree.put(p, i, t1, x2), y, tree.set(t, p, s, i, es, v, l2, in), tree.other(t, p, Nat.add(n2, s), es, Nat.add(i, s), e, Inl{L.le([i, s, n2], [L.f.P8()], L.p.C(), L.P{L.V{2n}, L.V{1n}}, (l2, {==}))})))); \{Inl: +l2 => (+n2 = Nt.Flat.size(p); +e = v; +es2 = A.Els.set(es, Nat.add(i, s), e); +x2 = A.Els.tree(t, p, s, es); +y = A.Els.tree(t, p, Nat.add(n2, s), es); +j2 = Nat.sub(i, n2); -t5 = Nat.add(j2, Nat.add(n2, s)); -t4 = Nat.add(n2, j2); -t2 = Tree.put(p, j2, t1, y); +ij = {K.le.sub(n2, i, l2) : {t4 == i : Nat}}; +at = {Equal.trans(Nat, t5, Nat.add(t4, s), Nat.add(i, s), L.eq([j2, n2, s], [], L.p.V(), L.p.P13(), {==}), Equal.cong(Nat, Nat, z => Nat.add(z, s), t4, i, ij)) : {t5 == Nat.add(i, s) : Nat}}; +jn = {L.le.cancel(n2, 1n+j2, n2, (%Equal.sym(Nat, Nat.add(n2, 1n+j2), 1n+t4, K.add.succ(n2, j2)) : Sp.Le(_, Nat.add(n2, n2)); %Equal.sym(Nat, t4, i, ij) : Sp.Le(1n+_, Nat.add(n2, n2)); (%Q.twice(Nt.Flat.size(p)) : Sp.Le(1n+i, _); lt))) : Sp.Le(1n+j2, n2)}; (%Equal.sym(Sp.Tree, Tree.put(1n+p, i, t1, A.Node.tree(x2, y)), A.Node.tree(x2, t2), (%Equal.sym(Bool, Nat.is_lt(i, n2), False{}, O.not.lt(i, n2, l2)) : {Tree.put.if(_, A.Node.tree(Tree.put(p, i, t1, x2), y), A.Node.tree(x2, t2)) == A.Node.tree(x2, t2) : Sp.Tree}; {==})) : {A.Node.tree(A.Els.tree(t, p, s, es2), A.Els.tree(t, p, Nat.add(n2, s), es2)) == _ : Sp.Tree}; node.eq(A.Els.tree(t, p, s, es2), A.Els.tree(t, p, Nat.add(n2, s), es2), x2, t2, tree.other(t, p, s, es, Nat.add(i, s), e, Inr{L.le([n2, s, i], [L.F{L.V{0n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{1n}}, (l2, {==}))}), (%at : {A.Els.tree(t, p, Nat.add(n2, s), A.Els.set(es, _, e)) == t2 : Sp.Tree}; tree.set(t, p, Nat.add(n, s), j2, es, v, jn, (%Equal.sym(Nat, t5, Nat.add(i, s), at) : Sp.Le(1n+_, A.Els.len(es)); in)))))); \{}}} : @o2: Sp.Alt(Sp.Le(Nt.Flat.size(p), i), Sp.Le(1n+i, Nt.Flat.size(p))) -> {A.Els.tree(t, 1n+p, s, A.Els.set(es, Nat.add(i, s), v)) == Tree.put(1n+p, i, t1, A.Els.tree(t, 1n+p, s, es)) : Sp.Tree}}(M.le.or(n, i))
 
 # Copies
 # ------
@@ -182,21 +116,24 @@ def cut.len(n: Nat, +s: Nat, +es: List<&2, A.Row()>) -> {A.Els.len(Els.cut(n, s,
     case 0n:
       {==}
     case 1n+(+p):
-      Equal.cong(Nat, Nat, x => 1n+x, A.Els.len(Els.cut(p, 1n+s, es)), p, cut.len(p, 1n+s, es))
+      %cut.len(p, 1n+s, es) : {1n+A.Els.len(Els.cut(p, 1n+s, es)) == 1n+_ : Nat}
+      {==}
 
 def all.len(n: Nat, +v: List<&2, Nt.Wd>) -> {A.Els.len(Els.all(n, v)) == n : Nat}:
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      Equal.cong(Nat, Nat, x => 1n+x, A.Els.len(Els.all(p, v)), p, all.len(p, v))
+      %all.len(p, v) : {1n+A.Els.len(Els.all(p, v)) == 1n+_ : Nat}
+      {==}
 
 def app.len(xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>) -> {A.Els.len(Els.app(xs, ys)) == Nat.add(A.Els.len(xs), A.Els.len(ys)) : Nat}:
   match xs:
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Equal.cong(Nat, Nat, x => 1n+x, A.Els.len(Els.app(rest, ys)), Nat.add(A.Els.len(rest), A.Els.len(ys)), app.len(rest, ys))
+      %app.len(rest, ys) : {1n+A.Els.len(Els.app(rest, ys)) == 1n+_ : Nat}
+      {==}
 
 def cut.get(n: Nat, +s: Nat, +es: List<&2, A.Row()>, i: Nat, lt: Sp.Le(1n+i, n)) -> {A.Row.or(A.Els.get(Els.cut(n, s, es), i)) == A.Row.or(A.Els.get(es, Nat.add(i, s))) : List<&2, Nt.Wd>}:
   match n i:
@@ -237,13 +174,15 @@ def app.high(xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>, +i: Nat) -> {A.Els.g
 def tree.cut(+t: A.Sh, k: Nat, +n: Nat, +s: Nat, +es: List<&2, A.Row()>, +i: Nat, +le: Sp.Le(Nat.add(Nt.Flat.size(k), i), n)) -> {A.Els.tree(t, k, i, Els.cut(n, s, es)) == A.Els.tree(t, k, Nat.add(i, s), es) : Sp.Tree}:
   match k:
     case 0n:
-      Equal.cong(List<&2, Nt.Wd>, Sp.Tree, x => A.Leaf.tree(A.Row.tree(t, x)), A.Row.or(A.Els.get(Els.cut(n, s, es), i)), A.Row.or(A.Els.get(es, Nat.add(i, s))), cut.get(n, s, es, i, le))
+      %cut.get(n, s, es, i, le) : {A.Leaf.tree(A.Row.tree(t, A.Row.or(A.Els.get(Els.cut(n, s, es), i)))) == A.Leaf.tree(A.Row.tree(t, _)) : Sp.Tree}
+      {==}
     case 1n+(+p):
       +m = Nt.Flat.size(p)
-      +le2 = {(%size.succ(p) : Sp.Le(Nat.add(_, i), n); le) : Sp.Le(Nat.add(Nat.add(m, m), i), n)}
-      node.eq(A.Els.tree(t, p, i, Els.cut(n, s, es)), A.Els.tree(t, p, Nat.add(m, i), Els.cut(n, s, es)), A.Els.tree(t, p, Nat.add(i, s), es), A.Els.tree(t, p, Nat.add(m, Nat.add(i, s)), es),
-        tree.cut(t, p, n, s, es, i, L.le([m, i, n], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (le2, {==}))),
-        (%K.add.assoc(m, i, s) : {A.Els.tree(t, p, Nat.add(m, i), Els.cut(n, s, es)) == A.Els.tree(t, p, _, es) : Sp.Tree}; tree.cut(t, p, n, s, es, Nat.add(m, i), L.le([m, i, n], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (le2, {==})))))
+      -t1 = A.Els.tree(t, p, Nat.add(m, i), Els.cut(n, s, es))
+      +le2 = {(%Q.twice(Nt.Flat.size(p)) : Sp.Le(Nat.add(_, i), n); le) : Sp.Le(Nat.add(Nat.add(m, m), i), n)}
+      node.eq(A.Els.tree(t, p, i, Els.cut(n, s, es)), t1, A.Els.tree(t, p, Nat.add(i, s), es), A.Els.tree(t, p, Nat.add(m, Nat.add(i, s)), es),
+        tree.cut(t, p, n, s, es, i, L.le([m, i, n], [L.F{L.p.P6(), L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (le2, {==}))),
+        (%K.add.assoc(m, i, s) : {t1 == A.Els.tree(t, p, _, es) : Sp.Tree}; tree.cut(t, p, n, s, es, Nat.add(m, i), L.le([m, i, n], [L.F{L.p.P6(), L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (le2, {==})))))
 
 # the tree of 2^k times v
 def Tree.all(k: Nat, +v: Sp.Tree) -> Sp.Tree:
@@ -259,21 +198,21 @@ def tree.all(+t: A.Sh, k: Nat, +n: Nat, +v: List<&2, Nt.Wd>, +i: Nat, +le: Sp.Le
       Equal.cong(List<&2, Nt.Wd>, Sp.Tree, x => A.Leaf.tree(A.Row.tree(t, x)), A.Row.or(A.Els.get(Els.all(n, v), i)), v, all.get(n, v, i, le))
     case 1n+(+p):
       +m = Nt.Flat.size(p)
-      +le2 = {(%size.succ(p) : Sp.Le(Nat.add(_, i), n); le) : Sp.Le(Nat.add(Nat.add(m, m), i), n)}
+      +le2 = {(%Q.twice(Nt.Flat.size(p)) : Sp.Le(Nat.add(_, i), n); le) : Sp.Le(Nat.add(Nat.add(m, m), i), n)}
       node.eq(A.Els.tree(t, p, i, Els.all(n, v)), A.Els.tree(t, p, Nat.add(m, i), Els.all(n, v)), Tree.all(p, A.Row.tree(t, v)), Tree.all(p, A.Row.tree(t, v)),
-        tree.all(t, p, n, v, i, L.le([m, i, n], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (le2, {==}))), tree.all(t, p, n, v, Nat.add(m, i), L.le([m, i, n], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (le2, {==}))))
+        tree.all(t, p, n, v, i, L.le([m, i, n], [L.F{L.p.P6(), L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (le2, {==}))), tree.all(t, p, n, v, Nat.add(m, i), L.le([m, i, n], [L.F{L.p.P6(), L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (le2, {==}))))
 
 # the two parts of a list
-def tree.low(+t: A.Sh, k: Nat, +xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>, +i: Nat, +le: Sp.Le(Nat.add(Nt.Flat.size(k), i), A.Els.len(xs))) -> {A.Els.tree(t, k, i, Els.app(xs, ys)) == A.Els.tree(t, k, i, xs) : Sp.Tree}:
+def tree.low(+t: A.Sh, k: Nat, +xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>, +i: Nat, +le: A.le.size(k, i, xs)) -> {A.Els.tree(t, k, i, Els.app(xs, ys)) == A.Els.tree(t, k, i, xs) : Sp.Tree}:
   match k:
     case 0n:
       Equal.cong(Maybe<&2, A.Row()>, Sp.Tree, x => A.Leaf.tree(A.Row.tree(t, A.Row.or(x))), A.Els.get(Els.app(xs, ys), i), A.Els.get(xs, i), app.low(xs, ys, i, le))
     case 1n+(+p):
       +m = Nt.Flat.size(p)
       +n = A.Els.len(xs)
-      +le2 = {(%size.succ(p) : Sp.Le(Nat.add(_, i), n); le) : Sp.Le(Nat.add(Nat.add(m, m), i), n)}
+      +le2 = {(%Q.twice(Nt.Flat.size(p)) : Sp.Le(Nat.add(_, i), n); le) : Sp.Le(Nat.add(Nat.add(m, m), i), n)}
       node.eq(A.Els.tree(t, p, i, Els.app(xs, ys)), A.Els.tree(t, p, Nat.add(m, i), Els.app(xs, ys)), A.Els.tree(t, p, i, xs), A.Els.tree(t, p, Nat.add(m, i), xs),
-        tree.low(t, p, xs, ys, i, L.le([m, i, n], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (le2, {==}))), tree.low(t, p, xs, ys, Nat.add(m, i), L.le([m, i, n], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (le2, {==}))))
+        tree.low(t, p, xs, ys, i, L.le([m, i, n], [L.F{L.p.P6(), L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (le2, {==}))), tree.low(t, p, xs, ys, Nat.add(m, i), L.le([m, i, n], [L.F{L.p.P6(), L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (le2, {==}))))
 
 def tree.high(+t: A.Sh, k: Nat, +xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>, +i: Nat) -> {A.Els.tree(t, k, Nat.add(A.Els.len(xs), i), Els.app(xs, ys)) == A.Els.tree(t, k, i, ys) : Sp.Tree}:
   match k:
@@ -283,4 +222,4 @@ def tree.high(+t: A.Sh, k: Nat, +xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>, 
       +m = Nt.Flat.size(p)
       +n = A.Els.len(xs)
       node.eq(A.Els.tree(t, p, Nat.add(n, i), Els.app(xs, ys)), A.Els.tree(t, p, Nat.add(m, Nat.add(n, i)), Els.app(xs, ys)), A.Els.tree(t, p, i, ys), A.Els.tree(t, p, Nat.add(m, i), ys),
-        tree.high(t, p, xs, ys, i), (%L.eq([n, m, i], [], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, {==}) : {A.Els.tree(t, p, _, Els.app(xs, ys)) == A.Els.tree(t, p, Nat.add(m, i), ys) : Sp.Tree}; tree.high(t, p, xs, ys, Nat.add(m, i))))
+        tree.high(t, p, xs, ys, i), (%L.eq([n, m, i], [], L.p.V(), L.p.V8(), {==}) : {A.Els.tree(t, p, _, Els.app(xs, ys)) == A.Els.tree(t, p, Nat.add(m, i), ys) : Sp.Tree}; tree.high(t, p, xs, ys, Nat.add(m, i))))

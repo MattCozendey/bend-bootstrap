@@ -21,17 +21,8 @@ import ../impl.bend as Bd
 def Code(+k: List<&2, Word(8n)>, g: Maybe<&2, Nv.Sig>) -> Cd.Code:
   Cd.Code.push{Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Cd.Atom.loc{0n}], Cd.Code.cut{[Cd.Atom.nil{}], Nv.Out.code(Nv.Ref.out(k, g))}}
 
-def flat.is(g: Maybe<&2, Nv.Sig>, +u: Nat, +k: List<&2, Word(8n)>, -ns: Nm.Trie<Fc.Info>) -> {Fa.Start.flat(u, Nm.Trie.empty{}, Code(k, g)) == Fa.Start.flat(u, ns, Code(k, g)) : List<&2, Fl.Block>}:
-  match g:
-    case Some{Nv.Sig.fun{_}}:
-      {==}
-    case Some{Nv.Sig.run{}}:
-      {==}
-    case None{}:
-      {==}
-
 def start.is(+u: Nat, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, -ns: Nm.Trie<Fc.Info>) -> {Fa.Start.flat(u, Nm.Trie.empty{}, Nv.Book.start(sg, k)) == Fa.Start.flat(u, ns, Nv.Book.start(sg, k)) : List<&2, Fl.Block>}:
-  flat.is(Nm.Trie.get(Nv.Sig, k, sg), u, k, ns)
+  {\{Some: \{Nv.Sig.fun: _ => {==}; \{Nv.Sig.run: {==}; \{}}}; \{None: {==}; \{}}} : @g2: Maybe<&2, Nv.Sig> -> {Fa.Start.flat(u, Nm.Trie.empty{}, Code(k, g2)) == Fa.Start.flat(u, ns, Code(k, g2)) : List<&2, Fl.Block>}}(Nm.Trie.get(Nv.Sig, k, sg))
 
 # FACT: the functions that start a program are those of the same code with any facts
 def funs.is(kn: Bd.Known, -ns: Nm.Trie<Fc.Info>) -> {Bd.Start.funs(kn) == Sl.Home.funs(Fa.Start.flat(Rt.Rt.start(), ns, Nv.Book.start(Bd.Known.sigs(kn), Pg.Program.name.main()))) : List<&2, Nt.Fun>}:

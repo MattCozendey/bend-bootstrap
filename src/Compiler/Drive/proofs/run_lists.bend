@@ -16,6 +16,7 @@ import ./run_find.bend as F
 import ./prog_find.bend as P
 import ./prog_list.bend as L
 import ./prog_opt.bend as O
+import ../../../Shared/proofs/kit.bend as K
 
 # no entry of ss has the name f
 def Fresh(-f: Nt.Fn, ss: List<&2, D.Spec>) -> Data:
@@ -23,7 +24,7 @@ def Fresh(-f: Nt.Fn, ss: List<&2, D.Spec>) -> Data:
     case Nil{}:
       Unit
     case Con{D.Spec{j, _, _, _}, rest}:
-      R.P2({Nt.Fn.is_eq(f, j) == False{} : Bool}, Fresh(f, rest))
+      K.P2(K.No(Nt.Fn.is_eq(f, j)), Fresh(f, rest))
 
 # the names of ss are different
 def Apart(ss: List<&2, D.Spec>) -> Data:
@@ -31,7 +32,7 @@ def Apart(ss: List<&2, D.Spec>) -> Data:
     case Nil{}:
       Unit
     case Con{D.Spec{j, _, _, _}, +rest}:
-      R.P2(Fresh(j, rest), Apart(rest))
+      K.P2(Fresh(j, rest), Apart(rest))
 
 # no name of pre is one of ss
 def Others(pre: List<&2, D.Spec>, +ss: List<&2, D.Spec>) -> Data:
@@ -39,7 +40,7 @@ def Others(pre: List<&2, D.Spec>, +ss: List<&2, D.Spec>) -> Data:
     case Nil{}:
       Unit
     case Con{D.Spec{j, _, _, _}, rest}:
-      R.P2(Fresh(j, ss), Others(rest, ss))
+      K.P2(Fresh(j, ss), Others(rest, ss))
 
 # each entry of ss is the first one of its name in ts
 def All(ss: List<&2, D.Spec>, -ts: List<&2, D.Spec>) -> Data:
@@ -47,7 +48,7 @@ def All(ss: List<&2, D.Spec>, -ts: List<&2, D.Spec>) -> Data:
     case Nil{}:
       Unit
     case Con{D.Spec{f, t, l, g}, rest}:
-      R.P2(F.At(ts, f, t, l, g), All(rest, ts))
+      K.P2(F.At(ts, f, t, l, g), All(rest, ts))
 
 def all.skip(ss: List<&2, D.Spec>, +j: Nt.Fn, +t0: Dr.Tpl, +l0: D.Fit, +g0: Bool, +ts: List<&2, D.Spec>, a: Fresh(j, ss), h: All(ss, ts)) -> All(ss, Con{D.Spec{j, t0, l0, g0}, ts}):
   match ss:
@@ -85,7 +86,7 @@ def Named(ss: List<&2, D.Spec>, -h: Nt.Home, -lo: Nat) -> Data:
     case Nil{}:
       Unit
     case Con{D.Spec{f, _, _, _}, rest}:
-      R.P2(Sigma<&2, &2, Nat, u => R.P2({f == Nt.Home.fn(h, u) : Nt.Fn}, T.Le(lo, u))>, Named(rest, h, lo))
+      K.P2(Sigma<&2, &2, Nat, u => K.P2({f == Nt.Home.fn(h, u) : Nt.Fn}, T.Le(lo, u))>, Named(rest, h, lo))
 
 # the numbers of ss go up from m on
 def Up(ss: List<&2, D.Spec>, -h: Nt.Home, -m: Nat) -> Data:
@@ -93,7 +94,7 @@ def Up(ss: List<&2, D.Spec>, -h: Nt.Home, -m: Nat) -> Data:
     case Nil{}:
       Unit
     case Con{D.Spec{f, _, _, _}, rest}:
-      R.P2({f == Nt.Home.fn(h, m) : Nt.Fn}, Up(rest, h, 1n+m))
+      K.P2({f == Nt.Home.fn(h, m) : Nt.Fn}, Up(rest, h, 1n+m))
 
 def up.named(ss: List<&2, D.Spec>, -h: Nt.Home, +m: Nat, +lo: Nat, l: T.Le(lo, m), h1: Up(ss, h, m)) -> Named(ss, h, lo):
   match ss:
@@ -102,7 +103,7 @@ def up.named(ss: List<&2, D.Spec>, -h: Nt.Home, +m: Nat, +lo: Nat, l: T.Le(lo, m
     case Con{D.Spec{_, _, _, _}, rest}:
       (e, r) = h1
       +l1 = {l : T.Le(lo, m)}
-      ((m, (e, l1)), up.named(rest, h, 1n+m, lo, T.le.s(lo, m, l1), r))
+      ((m, (e, l1)), up.named(rest, h, 1n+m, lo, K.le.succ(lo, m, l1), r))
 
 # numbers that differ make names that differ
 def fresh.up(ss: List<&2, D.Spec>, +h: Nt.Home, +v: Nat, +m: Nat, +l: T.Le(1n+v, m), h1: Up(ss, h, m)) -> Fresh(Nt.Home.fn(h, v), ss):
@@ -111,7 +112,7 @@ def fresh.up(ss: List<&2, D.Spec>, +h: Nt.Home, +v: Nat, +m: Nat, +l: T.Le(1n+v,
       Unit{}
     case Con{D.Spec{+f, _, _, _}, rest}:
       (e, r) = h1
-      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, m), e) : {Nt.Fn.is_eq(Nt.Home.fn(h, v), _) == False{} : Bool}; L.home.other(h, v, m, L.eq.less(v, m, l))), fresh.up(rest, h, v, 1n+m, T.le.s(1n+v, m, l), r))
+      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, m), e) : K.No(Nt.Fn.is_eq(Nt.Home.fn(h, v), _)); L.home.other(h, v, m, L.eq.less(v, m, l))), fresh.up(rest, h, v, 1n+m, K.le.succ(1n+v, m, l), r))
 
 def up.apart(ss: List<&2, D.Spec>, +h: Nt.Home, +m: Nat, h1: Up(ss, h, m)) -> Apart(ss):
   match ss:
@@ -120,18 +121,18 @@ def up.apart(ss: List<&2, D.Spec>, +h: Nt.Home, +m: Nat, h1: Up(ss, h, m)) -> Ap
     case Con{D.Spec{+f, _, _, _}, +rest}:
       (e, r0) = h1
       +r = {r0 : Up(rest, h, 1n+m)}
-      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, m), e) : Fresh(_, rest); fresh.up(rest, h, m, 1n+m, T.le.refl(1n+m), r)), up.apart(rest, h, 1n+m, r))
+      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, m), e) : Fresh(_, rest); fresh.up(rest, h, m, 1n+m, K.le.refl(1n+m), r)), up.apart(rest, h, 1n+m, r))
 
 # the names of two homes differ
-def fresh.other(ss: List<&2, D.Spec>, +g: Nt.Home, +v: Nat, +h: Nt.Home, -lo: Nat, +e: {Nt.Home.is_eq(g, h) == False{} : Bool}, h1: Named(ss, h, lo)) -> Fresh(Nt.Home.fn(g, v), ss):
+def fresh.other(ss: List<&2, D.Spec>, +g: Nt.Home, +v: Nat, +h: Nt.Home, -lo: Nat, +e: K.No(Nt.Home.is_eq(g, h)), h1: Named(ss, h, lo)) -> Fresh(Nt.Home.fn(g, v), ss):
   match ss:
     case Nil{}:
       Unit{}
     case Con{D.Spec{+f, _, _, _}, rest}:
       ((+u, (a, _)), r) = h1
-      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, u), a) : {Nt.Fn.is_eq(Nt.Home.fn(g, v), _) == False{} : Bool}; P.home.other(g, h, v, u, e)), fresh.other(rest, g, v, h, lo, e, r))
+      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, u), a) : K.No(Nt.Fn.is_eq(Nt.Home.fn(g, v), _)); P.home.other(g, h, v, u, e)), fresh.other(rest, g, v, h, lo, e, r))
 
-def others.home(pre: List<&2, D.Spec>, +ss: List<&2, D.Spec>, +g: Nt.Home, -lo0: Nat, +h: Nt.Home, -lo: Nat, +e: {Nt.Home.is_eq(g, h) == False{} : Bool}, h0: Named(pre, g, lo0), +h1: Named(ss, h, lo)) -> Others(pre, ss):
+def others.home(pre: List<&2, D.Spec>, +ss: List<&2, D.Spec>, +g: Nt.Home, -lo0: Nat, +h: Nt.Home, -lo: Nat, +e: K.No(Nt.Home.is_eq(g, h)), h0: Named(pre, g, lo0), +h1: Named(ss, h, lo)) -> Others(pre, ss):
   match pre:
     case Nil{}:
       Unit{}
@@ -145,7 +146,7 @@ def Falls(ss: List<&2, D.Spec>, -h: Nt.Home, -m: Nat) -> Data:
     case Nil{}:
       Unit
     case Con{D.Spec{f, _, _, _}, rest}:
-      Sigma<&2, &2, Nat, v => R.P3({f == Nt.Home.fn(h, v) : Nt.Fn}, T.Le(1n+v, m), Falls(rest, h, v))>
+      Sigma<&2, &2, Nat, v => K.P3({f == Nt.Home.fn(h, v) : Nt.Fn}, T.Le(1n+v, m), Falls(rest, h, v))>
 
 def fresh.down(ss: List<&2, D.Spec>, +h: Nt.Home, +v: Nat, +m: Nat, +l: T.Le(m, v), h1: Falls(ss, h, m)) -> Fresh(Nt.Home.fn(h, v), ss):
   match ss:
@@ -153,8 +154,8 @@ def fresh.down(ss: List<&2, D.Spec>, +h: Nt.Home, +v: Nat, +m: Nat, +l: T.Le(m, 
       Unit{}
     case Con{D.Spec{+f, _, _, _}, rest}:
       (+u, (e, (+a, r))) = h1
-      +b = {T.le.trans(1n+u, m, v, a, l) : T.Le(1n+u, v)}
-      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, u), e) : {Nt.Fn.is_eq(Nt.Home.fn(h, v), _) == False{} : Bool}; L.home.other(h, v, u, O.eq.more(v, u, b))), fresh.down(rest, h, v, u, T.le.trans(u, 1n+u, v, T.le.s(u, u, T.le.refl(u)), b), r))
+      +b = {K.le.trans(1n+u, m, v, a, l) : T.Le(1n+u, v)}
+      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, u), e) : K.No(Nt.Fn.is_eq(Nt.Home.fn(h, v), _)); L.home.other(h, v, u, O.eq.more(v, u, b))), fresh.down(rest, h, v, u, K.trans.succ(u, v, b), r))
 
 def falls.apart(ss: List<&2, D.Spec>, +h: Nt.Home, -m: Nat, h1: Falls(ss, h, m)) -> Apart(ss):
   match ss:
@@ -163,7 +164,7 @@ def falls.apart(ss: List<&2, D.Spec>, +h: Nt.Home, -m: Nat, h1: Falls(ss, h, m))
     case Con{D.Spec{+f, _, _, _}, +rest}:
       (+u, (e, (_, r0))) = h1
       +r = {r0 : Falls(rest, h, u)}
-      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, u), e) : Fresh(_, rest); fresh.down(rest, h, u, u, T.le.refl(u), r)), falls.apart(rest, h, u, r))
+      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(h, u), e) : Fresh(_, rest); fresh.down(rest, h, u, u, K.le.refl(u), r)), falls.apart(rest, h, u, r))
 
 # Functions and thunks give a term
 # --------------------------------
@@ -171,9 +172,9 @@ def falls.apart(ss: List<&2, D.Spec>, +h: Nt.Home, -m: Nat, h1: Falls(ss, h, m))
 def Flag(w: Fl.Way, -g: Bool) -> Data:
   match w:
     case Fl.Way.fun{_}:
-      {g == False{} : Bool}
+      K.No(g)
     case Fl.Way.exp{}:
-      {g == False{} : Bool}
+      K.No(g)
     case _:
       Unit
 
@@ -183,4 +184,4 @@ def Flags(ss: List<&2, D.Spec>) -> Data:
     case Nil{}:
       Unit
     case Con{D.Spec{_, t, _, g}, rest}:
-      R.P2(Flag(R.Tpl.way(t), g), Flags(rest))
+      K.P2(Flag(R.Tpl.way(t), g), Flags(rest))

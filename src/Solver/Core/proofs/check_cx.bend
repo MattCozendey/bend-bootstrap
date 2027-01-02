@@ -2,42 +2,21 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
-import ../../../Shared/proofs/sums.bend as U
 import ../../../Shared/proofs/nat.bend as Nn
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
 import ../store.bend as S
-import ../eval.bend as E
 import ../check.bend as Ch
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ./check_base.bend as B
-import ../../../Shared/proofs/u32.bend as U321
-import ../../../Shared/proofs/double.bend as Dou
+import ./store_grow.bend as Sto
 
 # Contexts
 # ========
-
-def inc_nat(+l: U32, h: {U32.is_lt(l, 16777216) == True{} : Bool}) -> {U32.to_nat(U32.inc(l)) == 1n+U32.to_nat(l) : Nat}:
-  Nn.inc.to(l, 16777216, h)
-
-def pred_go(n: Nat, -l: U32, +e: {U.U(n) == l : U32}, f: {N.fits(32n, n) == True{} : Bool}, nz: {U32.is_zero(l) == False{} : Bool}) -> {n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
-  match n:
-    case 0n:
-      K.ft({0n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}, (%Equal.sym(U32, 0, l, e) : {U32.is_zero(_) == False{} : Bool}; nz))
-    case 1n++p:
-      %e : {1n+p == 1n+U32.to_nat(U32.sub(_, 1)) : Nat}
-      %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : {1n+p == 1n+U32.to_nat(_) : Nat}
-      %Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, N.fits.part(1n, 32n, p, f))) : {1n+p == 1n+_ : Nat}
-      {==}
-
-# one less
-def pred(+l: U32, nz: {U32.is_zero(l) == False{} : Bool}) -> {U32.to_nat(l) == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
-  pred_go(U32.to_nat(l), l, Nn.from.to(l), Dou.fits.u32(l), nz)
 
 # The parts of a context
 # ----------------------
@@ -69,30 +48,23 @@ def cx_closed(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2,
 
 # room for one binder more
 def Room(-cx: Ch.Cx) -> Data:
-  {U32.is_lt(Ch.Cx.l(cx), 16777216) == True{} : Bool}
+  K.Yes(U32.is_lt(Ch.Cx.l(cx), 16777216))
 
 # there is room for two
 def Roomy(-cx: Ch.Cx) -> Data:
-  {U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}
+  K.Yes(U32.is_lt(Ch.Cx.l(cx), S.LEVELS()))
 
-def room_most(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> {U32.is_lt(l, 16777216) == True{} : Bool}:
+def room_most(+l: U32, h: K.Yes(U32.is_lt(l, S.LEVELS()))) -> K.Yes(U32.is_lt(l, 16777216)):
   Q.lt.trans(l, S.LEVELS(), 16777216, h, {==})
-
-def room_inc(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> {U32.is_lt(U32.inc(l), 16777216) == True{} : Bool}:
-  Q.le.lt.trans(U32.inc(l), S.LEVELS(), 16777216, Nn.inc.le(l, S.LEVELS(), h), {==})
 
 def room(+cx: Ch.Cx, h: Roomy(cx)) -> Room(cx):
   room_most(Ch.Cx.l(cx), h)
 
-# the variable of the level l
-def free_is(-c: St.Ctx, -w: Mg.Rows, +l: U32, -n: Nat, e: {U32.to_nat(l) == n : Nat}, h: {U32.is_lt(l, 16777216) == True{} : Bool}) -> St.Is(c, w, S.Ref.free(l), Fr.Term.free(n)):
-  %e : St.Is(c, w, S.Ref.free(l), Fr.Term.free(_))
-  Sl.is_free(c, w, l, h)
-
-def cx_free(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs), h: Room(cx)) -> St.Is(c, w, S.Ref.free(Ch.Cx.l(cx)), Fr.Term.free(FT.Cells.len(cs))):
+def cx_free(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs), h: Room(cx)) -> St.Is(c, w, S.Ref.free(Ch.Cx.l(cx)), FT.free.len(cs)):
   match cx p:
     case Ch.Cx{+l, _, _} B.CxOf{nl, _, _, _}:
-      free_is(c, w, l, FT.Cells.len(cs), nl, h)
+      %nl : St.Is(c, w, S.Ref.free(l), Fr.Term.free(_))
+      Sl.is_free(c, w, l, h)
 
 def cx_let(
   -c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs), h: Room(cx), +x: U32, +X: Bk.Term, +px: St.Is(c, w, x, X), +tx: Sl.Tight(X),
@@ -100,16 +72,16 @@ def cx_let(
 ) -> B.CxIs(c, w, Ch.Cx.let(cx, x, d, e), Con{FT.Cell{X, D}, cs}, Con{X, xs}):
   match cx p:
     case Ch.Cx{+l, _, _} B.CxOf{nl, pv, pr, pt}:
-      B.CxOf{Equal.trans(Nat, U32.to_nat(U32.inc(l)), 1n+U32.to_nat(l), 1n+FT.Cells.len(cs), inc_nat(l, h), Equal.cong(Nat, Nat, n => 1n+n, U32.to_nat(l), FT.Cells.len(cs), nl)),
+      B.CxOf{Equal.trans(Nat, U32.to_nat(U32.inc(l)), 1n+U32.to_nat(l), 1n+FT.Cells.len(cs), Nn.inc.to(l, 16777216, h), (%nl : {1n+U32.to_nat(l) == 1n+_ : Nat}; {==})),
         Su.Both{Su.Both{px, tx}, pv}, Su.Both{{==}, pr}, Su.Both{B.TyOf{px, tx, pd}, pt}}
 
 def cx_bind(
   -c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, +cs: FT.Cells(), -xs: List<&2, Bk.Term>, +p: B.CxIs(c, w, cx, cs, xs), +h: Room(cx),
   +d: U32, +e: List<&2, U32>, +D: Bk.Term, pd: B.Valued<c, w, d, e, D>
-) -> B.CxIs(c, w, Ch.Cx.bind(cx, d, e), Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, Con{Fr.Term.free(FT.Cells.len(cs)), xs}):
+) -> B.CxIs(c, w, Ch.Cx.bind(cx, d, e), Con{FT.Cell{FT.free.len(cs), D}, cs}, Con{FT.free.len(cs), xs}):
   match cx:
     case Ch.Cx{+l, +vs, +ts}:
-      cx_let(c, w, cx, cs, xs, p, h, S.Ref.free(l), Fr.Term.free(FT.Cells.len(cs)), cx_free(c, w, cx, cs, xs, p, h), {==}, d, e, D, pd)
+      cx_let(c, w, cx, cs, xs, p, h, S.Ref.free(l), FT.free.len(cs), cx_free(c, w, cx, cs, xs, p, h), {==}, d, e, D, pd)
 
 # The type of a variable
 # ----------------------
@@ -142,15 +114,16 @@ def tys_get(
     case Con{_, _} Nil{} p _:
       Empty.absurd(Had<c, w, Ch.Types.get.go(ts, z, i), cs, U32.to_nat(i)>, p)
     case Con{y, _} Con{x, more} Su.Both{p, _} True{}:
-      %Equal.sym(U32, i, 0, U.zero.eq(i, ez)) : Had<c, w, y, cs, U32.to_nat(_)>
+      %Equal.sym(U32, i, 0, Q.eq.of(i, 0, ez)) : Had<c, w, y, cs, U32.to_nat(_)>
       had_here(c, w, y, x, more, p)
     case Con{_, +rest} Con{x, more} Su.Both{_, r} False{}:
-      %Equal.sym(Nat, U32.to_nat(i), 1n+U32.to_nat(U32.sub(i, 1)), pred(i, ez)) : Had<c, w, Ch.Types.get.go(rest, U32.is_zero(U32.sub(i, 1)), U32.sub(i, 1)), cs, _>
-      had_more(c, w, Ch.Types.get.go(rest, U32.is_zero(U32.sub(i, 1)), U32.sub(i, 1)), x, more, U32.to_nat(U32.sub(i, 1)),
+      -t1 = Ch.Types.get.go(rest, U32.is_zero(U32.sub(i, 1)), U32.sub(i, 1))
+      %Equal.sym(Nat, U32.to_nat(i), 1n+U32.to_nat(U32.sub(i, 1)), Sto.pred(i, ez)) : Had<c, w, t1, cs, _>
+      had_more(c, w, t1, x, more, U32.to_nat(U32.sub(i, 1)),
         tys_get(c, w, rest, more, r, U32.is_zero(U32.sub(i, 1)), U32.sub(i, 1), {==}))
 
 # the value of the index n is the term of the cell n
-def vals_get(xs: List<&2, Bk.Term>, cs: FT.Cells(), n: Nat, p: B.Vals(xs, cs), h: {Nat.is_le(1n+n, List.length(&2, Bk.Term, xs)) == True{} : Bool}, -X: Bk.Term, -T: Bk.Term, e: {FT.Cells.get(cs, n) == Some{FT.Cell{X, T}} : Maybe<FT.Cell>}) -> {Ev.Env.sub(xs, n) == X : Bk.Term}:
+def vals_get(xs: List<&2, Bk.Term>, cs: FT.Cells(), n: Nat, p: B.Vals(xs, cs), h: K.Yes(Nat.is_le(1n+n, List.length(&2, Bk.Term, xs))), -X: Bk.Term, -T: Bk.Term, e: {FT.Cells.get(cs, n) == Some{FT.Cell{X, T}} : Maybe<FT.Cell>}) -> {Ev.Env.sub(xs, n) == X : Bk.Term}:
   match xs cs n p:
     case Nil{} _ _ _:
       K.ff({Ev.Env.sub(xs, n) == X : Bk.Term}, h)
@@ -162,24 +135,17 @@ def vals_get(xs: List<&2, Bk.Term>, cs: FT.Cells(), n: Nat, p: B.Vals(xs, cs), h
     case Con{_, rest} Con{_, more} 1n+j Su.Both{_, r}:
       vals_get(rest, more, j, r, h, X, T, e)
 
-def Is.some(m: Maybe<FT.Cell>) -> Bool:
-  match m:
-    case None{}:
-      False{}
-    case Some{_}:
-      True{}
-
-def some_none(-G: Type, -y: FT.Cell, e: {Some{y} == None{} : Maybe<FT.Cell>}) -> G:
-  K.ft(G, (%e : {True{} == Is.some(_) : Bool}; {==}))
-
 # an index that has a value has a cell
-def vals_in(xs: List<&2, Bk.Term>, cs: FT.Cells(), n: Nat, p: B.Vals(xs, cs), h: {Nat.is_le(1n+n, List.length(&2, Bk.Term, xs)) == True{} : Bool}, e: {FT.Cells.get(cs, n) == None{} : Maybe<FT.Cell>}) -> Empty:
+def vals_in(xs: List<&2, Bk.Term>, cs: FT.Cells(), n: Nat, p: B.Vals(xs, cs), h: K.Yes(Nat.is_le(1n+n, List.length(&2, Bk.Term, xs))), e: {FT.Cells.get(cs, n) == None{} : Maybe<FT.Cell>}) -> Empty:
   match xs cs n p:
     case Nil{} _ _ _:
       K.ff(Empty, h)
     case Con{_, _} Nil{} _ p:
       p
     case Con{_, _} Con{y, _} 0n _:
-      some_none(Empty, y, e)
+      K.ft(Empty, (%e : {True{} == {\{None: False{}; \{Some: _ => True{}; \{}}} : @m2: Maybe<FT.Cell> -> Bool}(_) : Bool}; {==}))
     case Con{_, rest} Con{_, more} 1n+j Su.Both{_, r}:
       vals_in(rest, more, j, r, h, e)
+
+def room_inc(+l: U32, h: K.Yes(U32.is_lt(l, S.LEVELS()))) -> K.Yes(U32.is_lt(U32.inc(l), 16777216)):
+  Q.le.lt.trans(U32.inc(l), S.LEVELS(), 16777216, Nn.inc.le(l, S.LEVELS(), h), {==})

@@ -105,20 +105,11 @@ def n80() -> Nat:
 def n96() -> Nat:
   96n
 
-def n103() -> Nat:
-  103n
-
 def n107() -> Nat:
   107n
 
-def n112() -> Nat:
-  112n
-
 def n114() -> Nat:
   114n
-
-def n118() -> Nat:
-  118n
 
 def n123() -> Nat:
   123n
@@ -143,9 +134,6 @@ def n176() -> Nat:
 
 def n192() -> Nat:
   192n
-
-def n232() -> Nat:
-  232n
 
 def n238() -> Nat:
   238n
@@ -173,9 +161,6 @@ def n300() -> Nat:
 
 def n320() -> Nat:
   320n
-
-def n326() -> Nat:
-  326n
 
 def n336() -> Nat:
   336n
@@ -209,9 +194,6 @@ def n448() -> Nat:
 
 def n453() -> Nat:
   453n
-
-def n458() -> Nat:
-  458n
 
 def n494() -> Nat:
   494n

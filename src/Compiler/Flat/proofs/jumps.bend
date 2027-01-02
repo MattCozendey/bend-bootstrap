@@ -16,6 +16,7 @@ import ./spec.bend as Sp
 import ./good.bend as G
 import ./calm.bend as C
 import ./sides.bend as S
+import ../../../Shared/proofs/bools.bend as Bo
 
 def Sigs() -> Data:
   Nm.Trie<Nv.Sig>
@@ -27,7 +28,7 @@ def Infos() -> Data:
 # ------------------------
 
 # a jump that is known without the def's own blocks is known with them
-def up.rt(u: Nat, -n: Nat, -cs: List<&2, Fl.Block>, -sg: Sigs(), -ns: Infos(), h: G.Ok(Pl.Jump.is_known(Pl.Jump{Nt.Fn.rt{u}, n}, Nil{}, sg, ns))) -> G.Ok(Pl.Jump.is_known(Pl.Jump{Nt.Fn.rt{u}, n}, cs, sg, ns)):
+def up.rt(u: Nat, -n: Nat, -cs: List<&2, Fl.Block>, -sg: Sigs(), -ns: Infos(), h: K.Yes(Pl.Jump.is_known(Pl.Jump{Nt.Fn.rt{u}, n}, Nil{}, sg, ns))) -> K.Yes(Pl.Jump.is_known(Pl.Jump{Nt.Fn.rt{u}, n}, cs, sg, ns)):
   match u:
     case 0n:
       h
@@ -168,23 +169,23 @@ def up.rt(u: Nat, -n: Nat, -cs: List<&2, Fl.Block>, -sg: Sigs(), -ns: Infos(), h
     case 68n+_:
       h
 
-def up(f: Nt.Fn, +n: Nat, +cs: List<&2, Fl.Block>, -sg: Sigs(), -ns: Infos(), h: G.Ok(Pl.Jump.is_known(Pl.Jump{f, n}, Nil{}, sg, ns))) -> G.Ok(Pl.Jump.is_known(Pl.Jump{f, n}, cs, sg, ns)):
+def up(f: Nt.Fn, +n: Nat, +cs: List<&2, Fl.Block>, -sg: Sigs(), -ns: Infos(), h: K.Yes(Pl.Jump.is_known(Pl.Jump{f, n}, Nil{}, sg, ns))) -> K.Yes(Pl.Jump.is_known(Pl.Jump{f, n}, cs, sg, ns)):
   match f:
     case Nt.Fn.def{Nt.Side.call{}, +k, 0n}:
-      G.or.r(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.call(k)), n), Bool.or(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n) && Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)), Nat.is_eq(n, 0n) && Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg))), h)
+      Bo.or.r(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.call(k)), n), Bool.or(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n) && Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)), Nat.is_eq(n, 0n) && Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg))), h)
     case Nt.Fn.def{Nt.Side.call{}, +k, 1n+(+u)}:
-      K.ff(G.Ok(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.def{Nt.Side.call{}, k, 1n+u}), n)), h)
+      K.ff(K.Yes(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.def{Nt.Side.call{}, k, 1n+u}), n)), h)
     case Nt.Fn.def{Nt.Side.tree{}, _, 0n}:
       h
     case Nt.Fn.def{Nt.Side.tree{}, +k, 1n+(+u)}:
-      K.ff(G.Ok(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.def{Nt.Side.tree{}, k, 1n+u}), n)), h)
+      K.ff(K.Yes(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.def{Nt.Side.tree{}, k, 1n+u}), n)), h)
     case Nt.Fn.def{Nt.Side.value{}, _, _}:
-      K.ff(G.Ok(Fs.Block.takes(Fl.Block.find(cs, f), n)), h)
+      K.ff(K.Yes(Fs.Block.takes(Fl.Block.find(cs, f), n)), h)
     case Nt.Fn.rt{+u}:
       up.rt(u, n, cs, sg, ns, h)
 
 # the jumps of good code, before the known ones js
-def code.known(c: Fl.Code, +js: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +sg: Sigs(), +ns: Infos(), h: G.Good(c, G.Sigs{False{}, sg}, ns), g: G.Ok(Pl.Jumps.are_known(js, cs, sg, ns))) -> G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)):
+def code.known(c: Fl.Code, +js: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +sg: Sigs(), +ns: Infos(), h: G.Good(c, G.Sigs{False{}, sg}, ns), g: K.Yes(Pl.Jumps.are_known(js, cs, sg, ns))) -> K.Yes(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)):
   match c:
     case Fl.Code.op{_, +d}:
       (_, i) = h
@@ -227,15 +228,15 @@ def code.known(c: Fl.Code, +js: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +sg:
       (j, k) = h3
       code.known(x, Pl.Code.jumps(o, Pl.Code.jumps(y, js)), cs, sg, ns, i, code.known(o, Pl.Code.jumps(y, js), cs, sg, ns, j, code.known(y, js, cs, sg, ns, k, g)))
     case Fl.Code.num{_, _, _, _}:
-      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
+      K.ff(K.Yes(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
     case Fl.Code.test{_, _, _, _, _}:
-      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
+      K.ff(K.Yes(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
     case Fl.Code.len{_, _, _}:
-      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
+      K.ff(K.Yes(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
     case Fl.Code.at{_, _, _, _, _}:
-      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
+      K.ff(K.Yes(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
     case Fl.Code.put{_, _, _, _, _, _}:
-      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
+      K.ff(K.Yes(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
     case Fl.Code.jump{+f, +as}:
       (_, k) = h
       +n = List.length(&2, Fl.Atom, as)
@@ -253,7 +254,7 @@ def code.known(c: Fl.Code, +js: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +sg:
     case Fl.Code.stuck{}:
       g
 
-def blocks.known(bs: List<&2, Fl.Block>, +cs: List<&2, Fl.Block>, +sg: Sigs(), +ns: Infos(), h: G.Goods(bs, G.Sigs{False{}, sg}, ns)) -> G.Ok(Pl.Jumps.are_known(Pl.Blocks.jumps(bs), cs, sg, ns)):
+def blocks.known(bs: List<&2, Fl.Block>, +cs: List<&2, Fl.Block>, +sg: Sigs(), +ns: Infos(), h: G.Goods(bs, G.Sigs{False{}, sg}, ns)) -> K.Yes(Pl.Jumps.are_known(Pl.Blocks.jumps(bs), cs, sg, ns)):
   match bs:
     case Nil{}:
       {==}
@@ -269,13 +270,13 @@ def blocks.known(bs: List<&2, Fl.Block>, +cs: List<&2, Fl.Block>, +sg: Sigs(), +
 def self.known(g: Nv.Sig, -sg: Sigs(), +k: List<&2, Word(8n)>, -v: Bk.Term, +e: {Nm.Trie.get(Nv.Sig, k, sg) == Some{g} : Maybe<&2, Nv.Sig>}) -> S.Self(Nv.Def.code.of(g, sg, k, v), G.Sigs{False{}, sg}):
   match g:
     case Nv.Sig.fun{+n}:
-      %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Some{g}, e) : G.Ok(Pl.Sig.is_fun(_))
+      %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Some{g}, e) : K.Yes(Pl.Sig.is_fun(_))
       {==}
     case Nv.Sig.run{}:
       {==}
 
 # its values call it with the arguments ds, as many as its calls take
-def last.fun(s: Nt.Side, ds: List<&2, Bool>, +n: Nat, +sg: Sigs(), +ns: Infos(), +k: List<&2, Word(8n)>, -v: Bk.Term, f: G.Fun(k, G.Sigs{False{}, sg}), h: G.Ok(Pl.Own.takes(s, Nm.Trie.get(Fc.Info, k, ns), List.length(&2, Bool, ds)))) ->
+def last.fun(s: Nt.Side, ds: List<&2, Bool>, +n: Nat, +sg: Sigs(), +ns: Infos(), +k: List<&2, Word(8n)>, -v: Bk.Term, f: G.Fun(k, G.Sigs{False{}, sg}), h: K.Yes(Pl.Own.takes(s, Nm.Trie.get(Fc.Info, k, ns), List.length(&2, Bool, ds)))) ->
   S.Last(s, ds, Nv.Def.code.of(Nv.Sig.fun{n}, sg, k, v), G.Sigs{False{}, sg}, ns):
   match s ds:
     case Nt.Side.value{} Con{_, +rest}:
@@ -288,7 +289,7 @@ def last.fun(s: Nt.Side, ds: List<&2, Bool>, +n: Nat, +sg: Sigs(), +ns: Infos(),
       {==}
 
 def last.known(takes: Bool, n: Maybe<&2, Nat>, +s: Nt.Side, +sg: Sigs(), +ns: Infos(), +k: List<&2, Word(8n)>, +v: Bk.Term, +e: {Nm.Trie.get(Nv.Sig, k, sg) == Some{Nv.Sig.of(takes, n)} : Maybe<&2, Nv.Sig>},
-  h: G.Ok(Pl.Own.takes(s, Nm.Trie.get(Fc.Info, k, ns), List.length(&2, Bool, Fc.Def.args(takes, v))))) -> S.Last(s, Fc.Def.args(takes, v), Nv.Def.code.of(Nv.Sig.of(takes, n), sg, k, v), G.Sigs{False{}, sg}, ns):
+  h: K.Yes(Pl.Own.takes(s, Nm.Trie.get(Fc.Info, k, ns), List.length(&2, Bool, Fc.Def.args(takes, v))))) -> S.Last(s, Fc.Def.args(takes, v), Nv.Def.code.of(Nv.Sig.of(takes, n), sg, k, v), G.Sigs{False{}, sg}, ns):
   match takes n:
     case True{} Some{1n+(+m)}:
       +i = Nat.min(1n+m, Nv.Sig.limit())

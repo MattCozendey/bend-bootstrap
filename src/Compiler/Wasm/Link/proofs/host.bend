@@ -24,6 +24,7 @@ import ../../shared/proofs/funs.bend as Fu
 import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./slots.bend as Sl
+import ../../shared/proofs/terms.bend as Te
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -47,28 +48,9 @@ def fns.at(ss: Ss(), i: Nat, +n: Nu.Nums, +s: Sl.Slot, e: {Sl.At(ss, i) == Some{
 def Fx(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), lim: Word(64n), bits: List<&2, Bool>) -> Ex.Wasm.Fixed:
   In.Fx(Mp.Mod(w, fs, a, r, ns), lim, bits)
 
-def func(+w: Nat, +ss: Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), -bits: List<&2, Bool>, +i: Nat, +s: Sl.Slot, +hi: {N.fits(32n, i) == True{} : Bool}, +e: {Sl.At(ss, i) == Some{s} : Maybe<&2, Sl.Slot>}) ->
+def func(+w: Nat, +ss: Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), -bits: List<&2, Bool>, +i: Nat, +s: Sl.Slot, +hi: K.Yes(N.fits(32n, i)), +e: {Sl.At(ss, i) == Some{s} : Maybe<&2, Sl.Slot>}) ->
   {Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(Fx(w, Sl.Slots.fns(ss, n), a, r, ns, lim, bits)), U32.from_nat(i)) == Some{F.Fn.func(Lo.Low.fn(Sl.Slot.body(s), n))} : Maybe<&2, Sx.Wasm.Func>}:
-  Fu.func(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), lim, bits, i, Lo.Low.fn(Sl.Slot.body(s), n), hi, fns.at(ss, i, n, s, e))
-
-def type0(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), -bits: List<&2, Bool>) ->
-  {Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(Fx(w, fs, a, r, ns, lim, bits)), 0) == Some{It.Ty.type(It.Ty{1n, False{}})} : Maybe<&2, Sx.Wasm.Functype>}:
-  {==}
-
-def type1(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), -bits: List<&2, Bool>) ->
-  {Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(Fx(w, fs, a, r, ns, lim, bits)), 1) == Some{It.Ty.type(It.Ty{2n, False{}})} : Maybe<&2, Sx.Wasm.Functype>}:
-  {==}
-
-# Exports
-# -------
-
-def export.alloc(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), -bits: List<&2, Bool>) ->
-  {Wm.Wasm.export(Wm.Wasm.fixed.exports(Fx(w, fs, a, r, ns, lim, bits)), Wm.Wasm.name.alloc()) == Some{Sx.Wasm.Externidx.func{U32.from_nat(a)}} : Maybe<&2, Sx.Wasm.Externidx>}:
-  {==}
-
-def export.run(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), -bits: List<&2, Bool>) ->
-  {Wm.Wasm.export(Wm.Wasm.fixed.exports(Fx(w, fs, a, r, ns, lim, bits)), Wm.Wasm.name.run()) == Some{Sx.Wasm.Externidx.func{U32.from_nat(r)}} : Maybe<&2, Sx.Wasm.Externidx>}:
-  {==}
+  Fu.func(Sl.Mod.fns(w, ss, n, a, r, ns), lim, bits, i, Lo.Low.fn(Sl.Slot.body(s), n), hi, fns.at(ss, i, n, s, e))
 
 # the code of alloc and of run
 def Alloc.xs() -> List<&2, C.As>:
@@ -77,22 +59,6 @@ def Alloc.xs() -> List<&2, C.As>:
 def Run.xs() -> List<&2, C.As>:
   [C.As.get{0}, C.As.op{C.Op.extend{False{}}}, C.As.get{1}, C.As.op{C.Op.extend{False{}}}, C.As.call{U32.from_nat(Rt.Rt.run())}, C.As.op{C.Op.wrap{}}]
 
-def alloc.func(+n: Nu.Nums) -> {F.Fn.func(Lo.Low.fn(Md.Export.alloc(), n)) == Sx.Wasm.Func{0, Nil{}, C.As.code(Alloc.xs(), Nil{})} : Sx.Wasm.Func}:
-  {==}
-
-def run.func(+n: Nu.Nums) -> {F.Fn.func(Lo.Low.fn(Md.Export.run(), n)) == Sx.Wasm.Func{1, Nil{}, C.As.code(Run.xs(), Nil{})} : Sx.Wasm.Func}:
-  {==}
-
-def alloc.at(+w: Nat, +ss: Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), -bits: List<&2, Bool>, +hi: {N.fits(32n, a) == True{} : Bool}, +e: {Sl.At(ss, a) == Some{Sl.Slot.alloc{}} : Maybe<&2, Sl.Slot>}) ->
-  {Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(Fx(w, Sl.Slots.fns(ss, n), a, r, ns, lim, bits)), U32.from_nat(a)) == Some{Sx.Wasm.Func{0, Nil{}, C.As.code(Alloc.xs(), Nil{})}} : Maybe<&2, Sx.Wasm.Func>}:
-  %alloc.func(n) : {Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(Fx(w, Sl.Slots.fns(ss, n), a, r, ns, lim, bits)), U32.from_nat(a)) == Some{_} : Maybe<&2, Sx.Wasm.Func>}
-  func(w, ss, n, a, r, ns, lim, bits, a, Sl.Slot.alloc{}, hi, e)
-
-def run.at(+w: Nat, +ss: Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), -lim: Word(64n), -bits: List<&2, Bool>, +hi: {N.fits(32n, r) == True{} : Bool}, +e: {Sl.At(ss, r) == Some{Sl.Slot.run{}} : Maybe<&2, Sl.Slot>}) ->
-  {Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(Fx(w, Sl.Slots.fns(ss, n), a, r, ns, lim, bits)), U32.from_nat(r)) == Some{Sx.Wasm.Func{1, Nil{}, C.As.code(Run.xs(), Nil{})}} : Maybe<&2, Sx.Wasm.Func>}:
-  %run.func(n) : {Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(Fx(w, Sl.Slots.fns(ss, n), a, r, ns, lim, bits)), U32.from_nat(r)) == Some{_} : Maybe<&2, Sx.Wasm.Func>}
-  func(w, ss, n, a, r, ns, lim, bits, r, Sl.Slot.run{}, hi, e)
-
 # What the host finds
 # -------------------
 
@@ -100,37 +66,41 @@ def run.at(+w: Nat, +ss: Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), -lim: W
 # index of its type
 def Found(-fx: Ex.Wasm.Fixed, -nm: Bs(), -x: U32, -t: U32, -ps: List<&2, Sx.Wasm.Valtype>, -xs: List<&2, C.As>) -> Data:
   K.P2({Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), nm) == Some{Sx.Wasm.Externidx.func{x}} : Maybe<&2, Sx.Wasm.Externidx>},
-    K.P2({Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), x) == Some{Sx.Wasm.Func{t, Nil{}, C.As.code(xs, Nil{})}} : Maybe<&2, Sx.Wasm.Func>},
-      {Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t) == Some{Sx.Wasm.Functype{ps, [It.Width.type(False{})]}} : Maybe<&2, Sx.Wasm.Functype>}))
+    K.P2({Te.at.funcs(fx, x) == Some{Sx.Wasm.Func{t, Nil{}, C.As.code(xs, Nil{})}} : Maybe<&2, Sx.Wasm.Func>},
+      {Te.at.types(fx, t) == Some{Sx.Wasm.Functype{ps, [It.Width.type(False{})]}} : Maybe<&2, Sx.Wasm.Functype>}))
 
 # the exports of fx are its memory, alloc as the function a, and run as the function r
 def Host(-fx: Ex.Wasm.Fixed, -a: U32, -r: U32) -> Data:
+  -t1 = It.Width.type(False{})
   K.P2({Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), Wm.Wasm.name.memory()) == Some{Sx.Wasm.Externidx.memory{0}} : Maybe<&2, Sx.Wasm.Externidx>},
-    K.P2(Found(fx, Wm.Wasm.name.alloc(), a, 0, [It.Width.type(False{})], Alloc.xs()), Found(fx, Wm.Wasm.name.run(), r, 1, [It.Width.type(False{}), It.Width.type(False{})], Run.xs())))
+    K.P2(Found(fx, Wm.Wasm.name.alloc(), a, 0, [t1], Alloc.xs()), Found(fx, Wm.Wasm.name.run(), r, 1, [t1, t1], Run.xs())))
 
-def host(+w: Nat, +ss: Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), +lim: Word(64n), +bits: List<&2, Bool>, +ha: {N.fits(32n, a) == True{} : Bool}, +hr: {N.fits(32n, r) == True{} : Bool},
+def host(+w: Nat, +ss: Ss(), +n: Nu.Nums, +a: Nat, +r: Nat, +ns: Bs(), +lim: Word(64n), +bits: List<&2, Bool>, +ha: K.Yes(N.fits(32n, a)), +hr: K.Yes(N.fits(32n, r)),
   +ea: {Sl.At(ss, a) == Some{Sl.Slot.alloc{}} : Maybe<&2, Sl.Slot>}, +er: {Sl.At(ss, r) == Some{Sl.Slot.run{}} : Maybe<&2, Sl.Slot>}) -> Host(Fx(w, Sl.Slots.fns(ss, n), a, r, ns, lim, bits), U32.from_nat(a), U32.from_nat(r)):
+  -t1 = Ex.Wasm.Fixed.funcs(Fx(w, Sl.Slots.fns(ss, n), a, r, ns, lim, bits))
   +fs = Sl.Slots.fns(ss, n)
-  ({==}, ((export.alloc(w, fs, a, r, ns, lim, bits), (alloc.at(w, ss, n, a, r, ns, lim, bits, ha, ea), type0(w, fs, a, r, ns, lim, bits))),
-    (export.run(w, fs, a, r, ns, lim, bits), (run.at(w, ss, n, a, r, ns, lim, bits, hr, er), type1(w, fs, a, r, ns, lim, bits)))))
+  ({==}, (({==}, ((%{{==} : {F.Fn.func(Lo.Low.fn(Md.Export.alloc(), n)) == Sx.Wasm.Func{0, Nil{}, C.As.code(Alloc.xs(), Nil{})} : Sx.Wasm.Func}} : {Ex.Wasm.at(Sx.Wasm.Func, t1, U32.from_nat(a)) == Some{_} : Maybe<&2, Sx.Wasm.Func>}; func(w, ss, n, a, r, ns, lim, bits, a, Sl.Slot.alloc{}, ha, ea)), {==})),
+    ({==}, ((%{{==} : {F.Fn.func(Lo.Low.fn(Md.Export.run(), n)) == Sx.Wasm.Func{1, Nil{}, C.As.code(Run.xs(), Nil{})} : Sx.Wasm.Func}} : {Ex.Wasm.at(Sx.Wasm.Func, t1, U32.from_nat(r)) == Some{_} : Maybe<&2, Sx.Wasm.Func>}; func(w, ss, n, a, r, ns, lim, bits, r, Sl.Slot.run{}, hr, er)), {==}))))
 
-def func.found(+fx: Ex.Wasm.Fixed, +nm: Bs(), +x: U32, +t: U32, +xs: List<&2, C.As>, +ps: List<&2, Sx.Wasm.Valtype>, +p: Nat, h: Found(fx, nm, x, t, ps, xs), +e: {Wm.Wasm.is_i32s(ps, p) == True{} : Bool}) -> {Wm.Wasm.host.func(fx, Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), nm), p, 1n) == True{} : Bool}:
+def func.found(+fx: Ex.Wasm.Fixed, +nm: Bs(), +x: U32, +t: U32, +xs: List<&2, C.As>, +ps: List<&2, Sx.Wasm.Valtype>, +p: Nat, h: Found(fx, nm, x, t, ps, xs), +e: K.Yes(Wm.Wasm.is_i32s(ps, p))) -> K.Yes(Wm.Wasm.host.func(fx, Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), nm), p, 1n)):
   (h1, h2) = h
   (h3, h4) = h2
-  %Equal.sym(Maybe<&2, Sx.Wasm.Externidx>, Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), nm), Some{Sx.Wasm.Externidx.func{x}}, h1) : {Wm.Wasm.host.func(fx, _, p, 1n) == True{} : Bool}
-  %Equal.sym(Maybe<&2, Sx.Wasm.Func>, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), x), Some{Sx.Wasm.Func{t, Nil{}, C.As.code(xs, Nil{})}}, h3) : {Wm.Wasm.host.type(_, fx, p, 1n) == True{} : Bool}
-  %Equal.sym(Maybe<&2, Sx.Wasm.Functype>, Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t), Some{Sx.Wasm.Functype{ps, [It.Width.type(False{})]}}, h4) : {Wm.Wasm.host.functype(_, p, 1n) == True{} : Bool}
-  %Equal.sym(Bool, Wm.Wasm.is_i32s(ps, p), True{}, e) : {Bool.and(_, True{}) == True{} : Bool}
+  %Equal.sym(Maybe<&2, Sx.Wasm.Externidx>, Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), nm), Some{Sx.Wasm.Externidx.func{x}}, h1) : K.Yes(Wm.Wasm.host.func(fx, _, p, 1n))
+  %Equal.sym(Maybe<&2, Sx.Wasm.Func>, Te.at.funcs(fx, x), Some{Sx.Wasm.Func{t, Nil{}, C.As.code(xs, Nil{})}}, h3) : K.Yes(Wm.Wasm.host.type(_, fx, p, 1n))
+  %Equal.sym(Maybe<&2, Sx.Wasm.Functype>, Te.at.types(fx, t), Some{Sx.Wasm.Functype{ps, [It.Width.type(False{})]}}, h4) : K.Yes(Wm.Wasm.host.functype(_, p, 1n))
+  %Equal.sym(Bool, Wm.Wasm.is_i32s(ps, p), True{}, e) : K.Yes(Bool.and(_, True{}))
   {==}
 
-def is_host(+fx: Ex.Wasm.Fixed, +a: U32, +r: U32, h: Host(fx, a, r), -s: Ex.Wasm.Store, -cs: List<&2, Nat>) -> {Wm.Wasm.run.is_host(Wm.Wasm.Instance{fx, s, cs}) == True{} : Bool}:
+def is_host(+fx: Ex.Wasm.Fixed, +a: U32, +r: U32, h: Host(fx, a, r), -s: Ex.Wasm.Store, -cs: List<&2, Nat>) -> K.Yes(Wm.Wasm.run.is_host(Wm.Wasm.Instance{fx, s, cs})):
   (h1, h2) = h
   (ha, hr) = h2
-  +fa = Wm.Wasm.host.func(fx, Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), Wm.Wasm.name.alloc()), 1n, 1n)
-  +fr = Wm.Wasm.host.func(fx, Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), Wm.Wasm.name.run()), 2n, 1n)
-  %Equal.sym(Maybe<&2, Sx.Wasm.Externidx>, Wm.Wasm.export(Wm.Wasm.fixed.exports(fx), Wm.Wasm.name.memory()), Some{Sx.Wasm.Externidx.memory{0}}, h1) :
-    {(Maybe.is_some(&2, U32, Wm.Wasm.host.memory(_)) && fa && fr) == True{} : Bool}
-  K.and.i(fa, fr, func.found(fx, Wm.Wasm.name.alloc(), a, 0, Alloc.xs(), [It.Width.type(False{})], 1n, ha, {==}), func.found(fx, Wm.Wasm.name.run(), r, 1, Run.xs(), [It.Width.type(False{}), It.Width.type(False{})], 2n, hr, {==}))
+  +t2 = It.Width.type(False{})
+  +t1 = Wm.Wasm.fixed.exports(fx)
+  +fa = Wm.Wasm.host.func(fx, Wm.Wasm.export(t1, Wm.Wasm.name.alloc()), 1n, 1n)
+  +fr = Wm.Wasm.host.func(fx, Wm.Wasm.export(t1, Wm.Wasm.name.run()), 2n, 1n)
+  %Equal.sym(Maybe<&2, Sx.Wasm.Externidx>, Wm.Wasm.export(t1, Wm.Wasm.name.memory()), Some{Sx.Wasm.Externidx.memory{0}}, h1) :
+    K.Yes((Maybe.is_some(&2, U32, Wm.Wasm.host.memory(_)) && fa && fr))
+  K.and.i(fa, fr, func.found(fx, Wm.Wasm.name.alloc(), a, 0, Alloc.xs(), [t2], 1n, ha, {==}), func.found(fx, Wm.Wasm.name.run(), r, 1, Run.xs(), [t2, t2], 2n, hr, {==}))
 
 # Calls by the host
 # -----------------
@@ -153,4 +123,5 @@ def run(-fuel: Nat, +fx: Ex.Wasm.Fixed, +a: U32, +r: U32, h: Host(fx, a, r), -s:
   (_, hr) = h2
   (h1, h3) = hr
   (h4, h5) = h3
-  Fu.invoked(fuel, fx, s, cs, Wm.Wasm.name.run(), r, 1, [It.Width.type(False{}), It.Width.type(False{})], It.Width.type(False{}), Nil{}, C.As.code(Run.xs(), Nil{}), [Sx.Wasm.Value.i32{x}, Sx.Wasm.Value.i32{k}], h1, h4, h5, {==})
+  -t1 = It.Width.type(False{})
+  Fu.invoked(fuel, fx, s, cs, Wm.Wasm.name.run(), r, 1, [t1, t1], t1, Nil{}, C.As.code(Run.xs(), Nil{}), [Sx.Wasm.Value.i32{x}, Sx.Wasm.Value.i32{k}], h1, h4, h5, {==})

@@ -69,7 +69,9 @@ def sub.at(t: Tab(), u: Tab(), p: Ob.Place, +k: Key(), s: Sub(t, u), e: {at(t, p
       K.none.some(Key(), {at(u0, p0) == Some{k} : Maybe<&2, Key()>}, k, e)
     case Nm.Trie.node{_, +i, _, _, _} Nm.Trie.node{_, +j, _, _, _} Ob.Place.here{}:
       (a, _) = s
-      Equal.trans(Maybe<&2, Key()>, Some{j}, Some{i}, Some{k}, Equal.cong(Key(), Maybe<&2, Key()>, x => Some{x}, j, i, Equal.sym(Key(), i, j, a)), e)
+      %e : {Some{j} == _ : Maybe<&2, Key()>}
+      %Equal.sym(Key(), i, j, a) : {Some{j} == Some{_} : Maybe<&2, Key()>}
+      {==}
     case Nm.Trie.node{_, _, _, lo, _} Nm.Trie.node{_, _, _, lo2, _} Ob.Place.lo{q}:
       (_, r) = s
       (sl, _) = r
@@ -81,24 +83,13 @@ def sub.at(t: Tab(), u: Tab(), p: Ob.Place, +k: Key(), s: Sub(t, u), e: {at(t, p
     case Nm.Trie.node{_, _, _, _, _} Nm.Trie.empty{} _:
       Empty.absurd({None{} == Some{k} : Maybe<&2, Key()>}, s)
 
-def sub.put.if(has: Bool, zero: Bool, -h: U32, -j: Key(), -u: Maybe<&2, Ob.Place>, -v: Maybe<&2, Ob.Place>, +lo: Tab(), +hi: Tab(), -lo2: Tab(), -hi2: Tab(), sl: Sub(lo, lo2), sh: Sub(hi, hi2)) ->
-  Sub(Nm.Trie.node{h, j, u, lo, hi}, Nm.Put.if(Ob.Place, has, zero, x => Nm.Trie.node{h, j, v, lo, hi}, x => Nm.Trie.node{h, j, u, lo2, hi}, x => Nm.Trie.node{h, j, u, lo, hi2})):
-  match has zero:
-    case True{} _:
-      ({==}, (sub.refl(lo), sub.refl(hi)))
-    case False{} True{}:
-      ({==}, (sl, sub.refl(hi)))
-    case False{} False{}:
-      ({==}, (sub.refl(lo), sh))
-
 # a table with one more name
 def sub.put(t: Tab(), +b: U32, +h: U32, +k: Key(), +v: Maybe<&2, Ob.Place>) -> Sub(t, Nm.Trie.put(Ob.Place, t, b, h, k, v)):
   match t:
     case Nm.Trie.empty{}:
       Unit{}
     case Nm.Trie.node{+i, +j, +u, +lo, +hi}:
-      sub.put.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), i, j, u, v, lo, hi, Nm.Trie.put(Ob.Place, lo, U32.shr(b), h, k, v), Nm.Trie.put(Ob.Place, hi, U32.shr(b), h, k, v),
-        sub.put(lo, U32.shr(b), h, k, v), sub.put(hi, U32.shr(b), h, k, v))
+      {\{True: _ => ({==}, (sub.refl(lo), sub.refl(hi))); \{False: \{True: ({==}, (sub.put(lo, U32.shr(b), h, k, v), sub.refl(hi))); \{False: ({==}, (sub.refl(lo), sub.put(hi, U32.shr(b), h, k, v))); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> Sub(Nm.Trie.node{i, j, u, lo, hi}, Nm.Put.if(Ob.Place, has2, zero2, x => Nm.Trie.node{i, j, v, lo, hi}, x => Nm.Trie.node{i, j, u, Nm.Trie.put(Ob.Place, lo, U32.shr(b), h, k, v), hi}, x => Nm.Trie.node{i, j, u, lo, Nm.Trie.put(Ob.Place, hi, U32.shr(b), h, k, v)}))}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b))
 
 # Places
 # ------
@@ -116,26 +107,6 @@ def Own(t: Tab(), -f: Ob.Place -> Ob.Place) -> Data:
 def Found(-t: Tab(), -f: Ob.Place -> Ob.Place, -p: Ob.Place, -k: Key()) -> Data:
   Sigma<&2, &2, Ob.Place, q => K.P2({f(q) == p : Ob.Place}, {at(t, q) == Some{k} : Maybe<&2, Key()>})>
 
-def found.lo(-h: U32, -j: Key(), -u: Maybe<&2, Ob.Place>, -lo: Tab(), -hi: Tab(), -f: Ob.Place -> Ob.Place, -p: Ob.Place, -k: Key(), r: Found(lo, q => f(Ob.Place.lo{q}), p, k)) -> Found(Nm.Trie.node{h, j, u, lo, hi}, f, p, k):
-  (q, s) = r
-  (Ob.Place.lo{q}, s)
-
-def found.hi(-h: U32, -j: Key(), -u: Maybe<&2, Ob.Place>, -lo: Tab(), -hi: Tab(), -f: Ob.Place -> Ob.Place, -p: Ob.Place, -k: Key(), r: Found(hi, q => f(Ob.Place.hi{q}), p, k)) -> Found(Nm.Trie.node{h, j, u, lo, hi}, f, p, k):
-  (q, s) = r
-  (Ob.Place.hi{q}, s)
-
-def found.if(has: Bool, zero: Bool, -h: U32, +j: Key(), -u: Maybe<&2, Ob.Place>, -lo: Tab(), -hi: Tab(), -f: Ob.Place -> Ob.Place, -a: Maybe<&2, Ob.Place>, -b: Maybe<&2, Ob.Place>, +p: Ob.Place, +k: Key(),
-  ej: {has == True{} : Bool} -> {j == k : Key()}, eu: {u == Some{f(Ob.Place.here{})} : Maybe<&2, Ob.Place>}, e: {Nm.Find.if(Ob.Place, has, zero, u, x => a, x => b) == Some{p} : Maybe<&2, Ob.Place>},
-  il: {a == Some{p} : Maybe<&2, Ob.Place>} -> Found(lo, q => f(Ob.Place.lo{q}), p, k), ih: {b == Some{p} : Maybe<&2, Ob.Place>} -> Found(hi, q => f(Ob.Place.hi{q}), p, k)) -> Found(Nm.Trie.node{h, j, u, lo, hi}, f, p, k):
-  match has zero:
-    case True{} _:
-      (Ob.Place.here{}, (Equal.sym(Ob.Place, p, f(Ob.Place.here{}), K.some.inj(Ob.Place, p, f(Ob.Place.here{}), Equal.trans(Maybe<&2, Ob.Place>, Some{p}, u, Some{f(Ob.Place.here{})}, Equal.sym(Maybe<&2, Ob.Place>, u, Some{p}, e), eu))),
-        Equal.cong(Key(), Maybe<&2, Key()>, x => Some{x}, j, k, ej({==}))))
-    case False{} True{}:
-      found.lo(h, j, u, lo, hi, f, p, k, il(e))
-    case False{} False{}:
-      found.hi(h, j, u, lo, hi, f, p, k, ih(e))
-
 # the value of the name k is the place of k
 def found(t: Tab(), -f: Ob.Place -> Ob.Place, +b: U32, +h: U32, +k: Key(), +p: Ob.Place, o: Own(t, f), e: {Nm.Trie.find(Ob.Place, t, b, h, k) == Some{p} : Maybe<&2, Ob.Place>}) -> Found(t, f, p, k):
   match t:
@@ -145,23 +116,13 @@ def found(t: Tab(), -f: Ob.Place -> Ob.Place, +b: U32, +h: U32, +k: Key(), +p: O
       (eu, r) = o
       (_, s) = r
       (ol, oh) = s
-      found.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), i, j, u, lo, hi, f, Nm.Trie.find(Ob.Place, lo, U32.shr(b), h, k), Nm.Trie.find(Ob.Place, hi, U32.shr(b), h, k), p, k,
-        x => Np.name.eq(j, k, Np.same.t(U32.is_eq(i, h), j, k, x)), eu, e, x => found(lo, q => f(Ob.Place.lo{q}), U32.shr(b), h, k, p, ol, x), x => found(hi, q => f(Ob.Place.hi{q}), U32.shr(b), h, k, p, oh, x))
+      -t1 = Found(Nm.Trie.node{i, j, u, lo, hi}, f, p, k)
+      {\{True: _ => ej2 => e2 => (Ob.Place.here{}, (Equal.sym(Ob.Place, p, f(Ob.Place.here{}), K.some.inj(Ob.Place, p, f(Ob.Place.here{}), (%e2 : {_ == Some{f(Ob.Place.here{})} : Maybe<&2, Ob.Place>}; eu))), (%ej2({==}) : {Some{j} == Some{_} : Maybe<&2, Key()>}; {==}))); \{False: \{True: ej2 => e2 => {\{Tuple: q2 => s3 => (Ob.Place.lo{q2}, s3); \{}} : @r2: Found(lo, q3 => f(Ob.Place.lo{q3}), p, k) -> t1}(found(lo, q => f(Ob.Place.lo{q}), U32.shr(b), h, k, p, ol, e2)); \{False: ej2 => e2 => {\{Tuple: q4 => s2 => (Ob.Place.hi{q4}, s2); \{}} : @r3: Found(hi, q5 => f(Ob.Place.hi{q5}), p, k) -> t1}(found(hi, q => f(Ob.Place.hi{q}), U32.shr(b), h, k, p, oh, e2)); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> @ej2: (K.Yes(has2) -> {j == k : Key()}) -> @e2: {Nm.Find.if(Ob.Place, has2, zero2, u, x3 => Nm.Trie.find(Ob.Place, lo, U32.shr(b), h, k), x3 => Nm.Trie.find(Ob.Place, hi, U32.shr(b), h, k)) == Some{p} : Maybe<&2, Ob.Place>} -> t1}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), x => Np.name.eq(j, k, Np.same.t(U32.is_eq(i, h), j, k, x)), e)
 
 # a new name k with the place that Table.free gives: the node at this place has it, and
 # each node still has its place
 def Put(-t: Tab(), -f: Ob.Place -> Ob.Place, -q: Ob.Place, -k: Key()) -> Data:
   K.P2(Own(t, f), {at(t, q) == Some{k} : Maybe<&2, Key()>})
-
-def free.lo(-h: U32, -j: Key(), -u: Maybe<&2, Ob.Place>, -lo2: Tab(), -hi: Tab(), -f: Ob.Place -> Ob.Place, -x: Ob.Place, -k: Key(),
-  eu: {u == Some{f(Ob.Place.here{})} : Maybe<&2, Ob.Place>}, eh: {h == Nm.Name.hash(j) : U32}, oh: Own(hi, q => f(Ob.Place.hi{q})), r: Put(lo2, q => f(Ob.Place.lo{q}), x, k)) -> Put(Nm.Trie.node{h, j, u, lo2, hi}, f, Ob.Place.lo{x}, k):
-  (ol, e) = r
-  ((eu, (eh, (ol, oh))), e)
-
-def free.hi(-h: U32, -j: Key(), -u: Maybe<&2, Ob.Place>, -lo: Tab(), -hi2: Tab(), -f: Ob.Place -> Ob.Place, -y: Ob.Place, -k: Key(),
-  eu: {u == Some{f(Ob.Place.here{})} : Maybe<&2, Ob.Place>}, eh: {h == Nm.Name.hash(j) : U32}, ol: Own(lo, q => f(Ob.Place.lo{q})), r: Put(hi2, q => f(Ob.Place.hi{q}), y, k)) -> Put(Nm.Trie.node{h, j, u, lo, hi2}, f, Ob.Place.hi{y}, k):
-  (oh, e) = r
-  ((eu, (eh, (ol, oh))), e)
 
 def free.if(has: Bool, zero: Bool, -h: U32, -j: Key(), +u: Maybe<&2, Ob.Place>, -v: Maybe<&2, Ob.Place>, -lo: Tab(), -hi: Tab(), -lo2: Tab(), -hi2: Tab(), -f: Ob.Place -> Ob.Place, -x: Ob.Place, -y: Ob.Place, -k: Key(), -p: Ob.Place,
   -a: Maybe<&2, Ob.Place>, -b: Maybe<&2, Ob.Place>, eu: {u == Some{f(Ob.Place.here{})} : Maybe<&2, Ob.Place>}, eh: {h == Nm.Name.hash(j) : U32}, ol: Own(lo, q => f(Ob.Place.lo{q})), oh: Own(hi, q => f(Ob.Place.hi{q})),
@@ -171,11 +132,11 @@ def free.if(has: Bool, zero: Bool, -h: U32, -j: Key(), +u: Maybe<&2, Ob.Place>, 
   Put(Nm.Put.if(Ob.Place, has, zero, x => Nm.Trie.node{h, j, v, lo, hi}, x => Nm.Trie.node{h, j, u, lo2, hi}, x => Nm.Trie.node{h, j, u, lo, hi2}), f, Ob.Place.if(zero, u => x, u => y), k):
   match has zero:
     case True{} +z:
-      K.none.some(Ob.Place, Put(Nm.Trie.node{h, j, v, lo, hi}, f, Ob.Place.if(z, u => x, u => y), k), f(Ob.Place.here{}), Equal.trans(Maybe<&2, Ob.Place>, None{}, u, Some{f(Ob.Place.here{})}, Equal.sym(Maybe<&2, Ob.Place>, u, None{}, e), eu))
+      K.none.some(Ob.Place, Put(Nm.Trie.node{h, j, v, lo, hi}, f, Ob.Place.if(z, u => x, u => y), k), f(Ob.Place.here{}), (%e : {_ == Some{f(Ob.Place.here{})} : Maybe<&2, Ob.Place>}; eu))
     case False{} True{}:
-      free.lo(h, j, u, lo2, hi, f, x, k, eu, eh, oh, il(ol, e, hp))
+      {\{Tuple: ol2 => e2 => ((eu, (eh, (ol2, oh))), e2); \{}} : @r2: Put(lo2, q2 => f(Ob.Place.lo{q2}), x, k) -> Put(Nm.Trie.node{h, j, u, lo2, hi}, f, Ob.Place.lo{x}, k)}(il(ol, e, hp))
     case False{} False{}:
-      free.hi(h, j, u, lo, hi2, f, y, k, eu, eh, ol, ih(oh, e, hp))
+      {\{Tuple: oh2 => e3 => ((eu, (eh, (ol, oh2))), e3); \{}} : @r3: Put(hi2, q3 => f(Ob.Place.hi{q3}), y, k) -> Put(Nm.Trie.node{h, j, u, lo, hi2}, f, Ob.Place.hi{y}, k)}(ih(oh, e, hp))
 
 def free(t: Tab(), -f: Ob.Place -> Ob.Place, +b: U32, +h: U32, +k: Key(), +p: Ob.Place, +hp: {p == f(Ob.Table.free(t, b)) : Ob.Place}, +hh: {h == Nm.Name.hash(k) : U32}, o: Own(t, f), e: {Nm.Trie.find(Ob.Place, t, b, h, k) == None{} : Maybe<&2, Ob.Place>}) ->
   Put(Nm.Trie.put(Ob.Place, t, b, h, k, Some{p}), f, Ob.Table.free(t, b), k):
@@ -202,24 +163,7 @@ def Added(-t: Tab(), -k: Key(), a: Ob.Added) -> Data:
     case Ob.Added{u, p}:
       K.P2(Fine(u), K.P2(Sub(t, u), {at(u, p) == Some{k} : Maybe<&2, Key()>}))
 
-def add.found(+t: Tab(), +k: Key(), -p: Ob.Place, o: Fine(t), r: Found(t, q => q, p, k)) -> Added(t, k, Ob.Added{t, p}):
-  (q, s) = r
-  (e, a) = s
-  (o, (sub.refl(t), (%e : {at(t, _) == Some{k} : Maybe<&2, Key()>}; a : {at(t, p) == Some{k} : Maybe<&2, Key()>})))
-
-def add.free(+t: Tab(), +k: Key(), -q: Ob.Place, r: Put(Nm.Trie.set(Ob.Place, k, Some{q}, t), p => p, q, k), s: Sub(t, Nm.Trie.set(Ob.Place, k, Some{q}, t))) -> Added(t, k, Ob.Added{Nm.Trie.set(Ob.Place, k, Some{q}, t), q}):
-  (o, a) = r
-  (o, (s, a))
-
-def add.if(m: Maybe<&2, Ob.Place>, +t: Tab(), +k: Key(), +o: Fine(t), e: {Nm.Trie.get(Ob.Place, k, t) == m : Maybe<&2, Ob.Place>}) -> Added(t, k, Ob.Table.add.if(m, Nm.Name.hash(k), k, t)):
-  match m:
-    case Some{+p}:
-      add.found(t, k, p, o, found(t, q => q, Nm.Name.hash(k), Nm.Name.hash(k), k, p, o, Np.to.find(Ob.Place, m => {m == Some{p} : Maybe<&2, Ob.Place>}, k, t, e)))
-    case None{}:
-      +h = Nm.Name.hash(k)
-      +q = Ob.Table.free(t, h)
-      add.free(t, k, q, free(t, p => p, h, h, k, q, {==}, {==}, o, Np.to.find(Ob.Place, m => {m == None{} : Maybe<&2, Ob.Place>}, k, t, e)), sub.put(t, h, h, k, Some{q}))
-
 def add(+t: Tab(), +k: Key(), +o: Fine(t)) -> Added(t, k, Ob.Table.add(k, t)):
-  %Np.get.find(Ob.Place, k, t) : Added(t, k, Ob.Table.add.if(_, Nm.Name.hash(k), k, t))
-  add.if(Nm.Trie.get(Ob.Place, k, t), t, k, o, {==})
+  +t1 = Nm.Name.hash(k)
+  %Np.get.find(Ob.Place, k, t) : Added(t, k, Ob.Table.add.if(_, t1, k, t))
+  {\{Some: +p => e3 => {\{Tuple: q2 => \{Tuple: e2 => a => (o, (sub.refl(t), (%e2 : {at(t, _) == Some{k} : Maybe<&2, Key()>}; a : {at(t, p) == Some{k} : Maybe<&2, Key()>}))); \{}}; \{}} : @r2: Found(t, q3 => q3, p, k) -> Added(t, k, Ob.Added{t, p})}(found(t, q => q, t1, t1, k, p, o, Np.to.find(Ob.Place, m2 => {m2 == Some{p} : Maybe<&2, Ob.Place>}, k, t, e3))); \{None: e3 => (+h = t1; +q = Ob.Table.free(t, h); {\{Tuple: o2 => a2 => (o2, (sub.put(t, h, h, k, Some{q}), a2)); \{}} : @r3: Put(Nm.Trie.set(Ob.Place, k, Some{q}, t), p2 => p2, q, k) -> Added(t, k, Ob.Added{Nm.Trie.set(Ob.Place, k, Some{q}, t), q})}(free(t, p => p, h, h, k, q, {==}, {==}, o, Np.to.find(Ob.Place, m2 => {m2 == None{} : Maybe<&2, Ob.Place>}, k, t, e3)))); \{}}} : @m3: Maybe<&2, Ob.Place> -> @e3: {Nm.Trie.get(Ob.Place, k, t) == m3 : Maybe<&2, Ob.Place>} -> Added(t, k, Ob.Table.add.if(m3, t1, k, t))}(Nm.Trie.get(Ob.Place, k, t), {==})

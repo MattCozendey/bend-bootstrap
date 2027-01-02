@@ -1,5 +1,16 @@
 import Base
 
+# Booleans
+# ========
+
+# a and b, where b is run only when a holds
+def Bool.then(a: Bool, b: Unit -> Bool) -> Bool:
+  match a:
+    case True{}:
+      b(Unit{})
+    case False{}:
+      a
+
 # Words
 # =====
 #
@@ -220,6 +231,14 @@ def Byte.from_u32(x: U32) -> Word(8n):
 def Byte.to_u32(b: Word(8n)) -> U32:
   U32{Word.pad(8n, 24n, b)}
 
+# the low byte of x, then r
+def Byte.put(x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Con{Byte.from_u32(x), r}
+
+# the 4 bytes of x, the lowest first, then r
+def Byte.put4(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  Byte.put(x, Byte.put(U32.shrn(x, 8n), Byte.put(U32.shrn(x, 16n), Byte.put(U32.shrn(x, 24n), r))))
+
 def Byte.is_eq(a: Word(8n), b: Word(8n)) -> Bool:
   Cmp.is_eq(Word.cmp(8n, a, b))
 
@@ -229,5 +248,155 @@ def Name.is_eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Bool:
       True{}
     case Con{x, xs} Con{y, ys}:
       Byte.is_eq(x, y) && Name.is_eq(xs, ys)
+    case _ _:
+      False{}
+
+def Name() -> Data:
+  List<&2, Word(8n)>
+
+def Names() -> Data:
+  List<&2, List<&2, Word(8n)>>
+
+def Name.len(a: List<&2, Word(8n)>) -> Nat:
+  List.length(&2, Word(8n), a)
+
+def Names.has(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
+  match ks:
+    case Nil{}:
+      False{}
+    case Con{j, rest}:
+      Name.is_eq(j, k) || Names.has(rest, k)
+
+# each of ks is in js
+def Names.within(ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>) -> Bool:
+  match ks:
+    case Nil{}:
+      True{}
+    case Con{k, rest}:
+      Names.has(js, k) && Names.within(rest, js)
+
+# k before ks if b
+def Names.put_if(b: Bool, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
+  match b:
+    case True{}:
+      Con{k, ks}
+    case False{}:
+      ks
+
+def Names.len(ks: List<&2, List<&2, Word(8n)>>) -> Nat:
+  List.length(&2, List<&2, Word(8n)>, ks)
+
+# a turned round, before acc
+def Name.rev(a: List<&2, Word(8n)>, acc: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match a:
+    case Nil{}:
+      acc
+    case Con{x, r}:
+      Name.rev(r, Con{x, acc})
+
+def Name.tail(a: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  match a:
+    case Nil{}:
+      a
+    case Con{_, r}:
+      r
+
+# Choices
+# =======
+
+# b is read only if a does not hold
+def Bool.or_else(a: Bool, b: Unit -> Bool) -> Bool:
+  match a:
+    case True{}:
+      True{}
+    case False{}:
+      b(Unit{})
+
+def Bool.is_eq(a: Bool, b: Bool) -> Bool:
+  match a b:
+    case True{} True{}:
+      a
+    case False{} False{}:
+      True{}
+    case _ _:
+      False{}
+
+def U32.or_else(a: Bool, i: U32, rest: Unit -> U32) -> U32:
+  match a:
+    case True{}:
+      i
+    case False{}:
+      rest(Unit{})
+
+# one more than n if b
+def Nat.inc_if(b: Bool, n: Nat) -> Nat:
+  match b:
+    case True{}:
+      1n+n
+    case False{}:
+      n
+
+def Nat.if(b: Bool, x: Nat, y: Nat) -> Nat:
+  match b:
+    case True{}:
+      x
+    case False{}:
+      y
+
+# n if b, or 0
+def Nat.only_if(b: Bool, n: Nat) -> Nat:
+  match b:
+    case True{}:
+      n
+    case False{}:
+      0n
+
+def Nat.is_zero(n: Nat) -> Bool:
+  match n:
+    case 0n:
+      True{}
+    case 1n+_:
+      False{}
+
+def Maybe.nat(m: Maybe<&2, Nat>) -> Nat:
+  match m:
+    case Some{n}:
+      n
+    case None{}:
+      0n
+
+def Maybe.holds(m: Maybe<&2, Bool>) -> Bool:
+  match m:
+    case Some{b}:
+      b
+    case None{}:
+      False{}
+
+def Bools() -> Data:
+  List<&2, Bool>
+
+# Lists of numbers
+# ================
+
+def U32s.has(xs: List<&2, U32>, +x: U32) -> Bool:
+  match xs:
+    case Nil{}:
+      False{}
+    case Con{y, r}:
+      Bool.or(U32.is_eq(y, x), U32s.has(r, x))
+
+def U32s.any_in(xs: List<&2, U32>, +ys: List<&2, U32>) -> Bool:
+  match xs:
+    case Nil{}:
+      False{}
+    case Con{x, r}:
+      Bool.or(U32s.has(ys, x), U32s.any_in(r, ys))
+
+def U32s.is_eq(xs: List<&2, U32>, ys: List<&2, U32>) -> Bool:
+  match xs ys:
+    case Nil{} Nil{}:
+      True{}
+    case Con{x, r} Con{y, s}:
+      Bool.and(U32.is_eq(x, y), U32s.is_eq(r, s))
     case _ _:
       False{}

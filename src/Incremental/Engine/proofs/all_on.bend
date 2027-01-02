@@ -42,4 +42,4 @@ def New(+deep: Nat, +g: G.Reg(), +rt: Ob.Obj, +l: Lk.Linked) -> Data:
 
 # the program l after the edits es of the program o, whose homes are g
 def Way(+deep: Nat, +o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: Edits(), +l: Lk.Linked) -> Data:
-  Either<&2, &2, K.P2({Mk.Starts(o, rt, es) == True{} : Bool}, {l == On(o, rt, es, deep) : Lk.Linked}), New(deep, G.Reg.edits(es, g), rt, l)>
+  Either<&2, &2, K.P2(K.Yes(Mk.Starts(o, rt, es)), {l == On(o, rt, es, deep) : Lk.Linked}), New(deep, G.Reg.edits(es, g), rt, l)>

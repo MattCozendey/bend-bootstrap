@@ -19,10 +19,11 @@ import ../../../Flat/impl.bend as Fa
 import ../../../Flat/proofs/plain_each.bend as Pe
 import ./plain.bend as Pla
 import ./spec.bend as prs
+import ../../../Spirv/Build/proofs/terms.bend as Te
 
 # Nv.Book.start, with what the book says of main
 def Start.code(g: Maybe<&2, Nv.Sig>) -> Cd.Code:
-  Cd.Code.push{Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Cd.Atom.loc{0n}], Cd.Code.cut{[Cd.Atom.nil{}], Nv.Out.code(Nv.Ref.out(Pg.Program.name.main(), g))}}
+  Te.push.app(g)
 
 def start.of(+ns: Nm.Trie<Fc.Info>, g: Maybe<&2, Nv.Sig>) -> {Pla.Start.is_light(Ob.Obj.of(Sl.Blocks.each(Fa.Start.flat(Rt.Rt.start(), ns, Start.code(g))))) == True{} : Bool}:
   match g:
