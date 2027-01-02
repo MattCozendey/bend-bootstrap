@@ -189,12 +189,11 @@ def count(+gs: Funs(), +rt: Ob.Obj, +er: {rt == Hm.Obj(Hm.Funs(gs, Hm.Exports())
 # compares their bytes, and computes each part of them many times
 def mod.is(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns(), +k: Nat) ->
   {Mp.Mod(k, Sl.Slots.fns(La.Slots.of(nb, Fd.All(rs, ss, ps)), Nu.Nums{rt, qs, l}), List.length(&2, Nt.Fun, Gs(rs, ss)), 1n+List.length(&2, Nt.Fun, Gs(rs, ss)), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))) == Sl.Linked.mod(Mod(rs, ss, ps, rt, qs, l, nb, k)) : M.Mod}:
-  %{{==} : {Sl.Linked{La.Slots.of(nb, Fd.All(rs, ss, ps)), Nu.Nums{rt, qs, l}, k, List.length(&2, Nt.Fun, Gs(rs, ss)), 1n+List.length(&2, Nt.Fun, Gs(rs, ss)), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))} == Mod(rs, ss, ps, rt, qs, l, nb, k) : Sl.Linked}} : {Mp.Mod(k, Sl.Slots.fns(La.Slots.of(nb, Fd.All(rs, ss, ps)), Nu.Nums{rt, qs, l}), List.length(&2, Nt.Fun, Gs(rs, ss)), 1n+List.length(&2, Nt.Fun, Gs(rs, ss)), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))) == Sl.Linked.mod(_) : M.Mod}
-  Sl.mod.is(La.Slots.of(nb, Fd.All(rs, ss, ps)), Nu.Nums{rt, qs, l}, k, List.length(&2, Nt.Fun, Gs(rs, ss)), 1n+List.length(&2, Nt.Fun, Gs(rs, ss)), By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l)))
+  {==}
 
 def module.is(+rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked, +nb: La.Ns()) ->
   {Md.Module.bytes(U32.to_nat(Nb.Slots.top(nb, 0)), List.length(&2, Nb.Slot, nb), Nb.Slots.types(nb), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nb.Slots.size(nb), Nb.Slots.code(nb, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))))) == Nb.Slots.module(nb, rt, qs, l) : List<&2, Word(8n)>}:
-  K.heads.eq(Word(8n), Md.Module.bytes(U32.to_nat(Nb.Slots.top(nb, 0)), List.length(&2, Nb.Slot, nb), Nb.Slots.types(nb), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nb.Slots.size(nb), Nb.Slots.code(nb, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(nb), Nb.Slots.named(nb, l))))), Nb.Slots.module(nb, rt, qs, l), {==})
+  {==}
 
 # the law's name of the type
 def byte.list(-a: Mp.Bs(), -b: Mp.Bs(), h: {a == b : Mp.Bs()}) -> {a == b : List<&2, Word(8n)>}:

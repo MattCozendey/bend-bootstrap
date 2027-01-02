@@ -228,51 +228,7 @@ def fits.ctor(+u: List<&2, Word(8n)>, +r: Nat, +n: Nat, w: List<&2, Nt.Wd>) -> {
       {==}
 
 def data.ctor(+u: List<&2, Word(8n)>, +r: Nat, w: List<&2, Nt.Wd>) -> {Nt.Cell.is_data(Nt.Cell.ctor{u, r}, w) == Nt.Wd.all_data(w) : Bool}:
-  match w:
-    case Nil{}:
-      {==}
-    case Con{Nt.Wd.ptr{_, _, _, _}, _}:
-      {==}
-    case Con{Nt.Wd.ctor{_}, _}:
-      {==}
-    case Con{Nt.Wd.odd{_}, _}:
-      {==}
-    case Con{Nt.Wd.lab{_}, _}:
-      {==}
-    case Con{Nt.Wd.rfl{}, _}:
-      {==}
-    case Con{Nt.Wd.opq{}, _}:
-      {==}
-    case Con{Nt.Wd.nil{}, _}:
-      {==}
-    case Con{Nt.Wd.nat{_}, _}:
-      {==}
-    case Con{Nt.Wd.word{_, _}, _}:
-      {==}
-    case Con{Nt.Wd.u32{_}, _}:
-      {==}
-    case Con{Nt.Wd.fun{_}, _}:
-      {==}
-    case Con{Nt.Wd.exp{_}, _}:
-      {==}
-    case Con{Nt.Wd.none{}, _}:
-      {==}
-    case Con{Nt.Wd.hdr{_, _}, _}:
-      {==}
-    case Con{Nt.Wd.fwd{_}, _}:
-      {==}
-    case Con{Nt.Wd.adr{_}, _}:
-      {==}
-    case Con{Nt.Wd.num{_}, _}:
-      {==}
-    case Con{Nt.Wd.arr{_, _, _, _}, _}:
-      {==}
-    case Con{Nt.Wd.flat{_, _}, _}:
-      {==}
-    case Con{Nt.Wd.slot{_, _}, _}:
-      {==}
-    case Con{Nt.Wd.raw{_}, _}:
-      {==}
+  {==}
 
 # the cell that the program would make of the same words
 def cell.made(+u: List<&2, Word(8n)>, +w: List<&2, Nt.Wd>, +r: Nat, +h: Nat, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +len: {List.length(&2, Nt.Wd, w) == r : Nat}, +all: All(w), +one: Sp.Le(1n, r), +most: Sp.Le(r, Sl.Row.most()), +lo: Sp.Le(2n, h), +room: Sp.Le(Nat.add(r, h), Words(pages))) ->

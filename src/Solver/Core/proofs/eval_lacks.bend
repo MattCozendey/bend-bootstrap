@@ -235,14 +235,12 @@ def and3(o: Bool, x: Bool, -y: Bool, h: {Bool.and(Bool.and(o, x), y) == True{} :
 
 def and4(o: Bool, x: Bool, y: Bool, -z: Bool, h: {Bool.and(Bool.and(Bool.and(o, x), y), z) == True{} : Bool}) -> {Bool.and(o, Bool.and(x, Bool.and(y, z))) == True{} : Bool}:
   match o x y:
-    case True{} True{} True{}:
+    case True{} True{} y:
       h
-    case True{} True{} False{}:
-      K.ff({Bool.and(o, Bool.and(o, Bool.and(y, z))) == o : Bool}, h)
     case True{} False{} _:
-      K.ff({Bool.and(o, Bool.and(x, Bool.and(y, z))) == o : Bool}, h)
+      h
     case False{} _ _:
-      K.ff({Bool.and(o, Bool.and(x, Bool.and(y, z))) == True{} : Bool}, h)
+      h
 
 def le0(i: Nat) -> {Nat.is_le(0n, i) == True{} : Bool}:
   match i:

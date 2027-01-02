@@ -63,9 +63,9 @@ def words.spare(t: Bk.Term) -> {Nat.is_le(Nat.add(C.Lam.spare(t), C.Term.words(t
     case Bk.Term.Typ{+x}:
       L.le([Pg.Form.size.term(x)], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{4n}, L.V{0n}}}, {==})
     case Bk.Term.All{_, +a, +b}:
-      L.le([Pg.Form.size.term(a), Pg.Form.size.term(b)], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{6n}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}}}, {==})
+      {==}
     case Bk.Term.Sig{_, +a, +b}:
-      L.le([Pg.Form.size.term(a), Pg.Form.size.term(b)], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{6n}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}}}, {==})
+      {==}
     case Bk.Term.Enu{+ks}:
       L.le([Pg.Form.size.names(ks)], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{4n}, L.V{0n}}}, {==})
     case Bk.Term.Lab{+k}:

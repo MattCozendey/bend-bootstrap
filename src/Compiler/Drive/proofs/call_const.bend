@@ -656,39 +656,39 @@ def val.whole(v: Bk.Term, +hc: {is_const(v) == True{} : Bool}) -> {Cd.Val.whole(
     case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
       K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
     case Bk.Term.Var{_}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Ref{_}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Ann{_, _}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Let{_, _, _}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Typ{_}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Min{_, _}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.All{_, _, _}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Lam{_, _}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.App{_, _, _}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Sig{_, _, _}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Prj{_}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Enu{_}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Mat{_, _, _}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Efq{}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Rfl{}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
     case Bk.Term.Rwt{_, _, _}:
-      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+      {==}
 
 def rcode.whole(v: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +hc: {is_const(v) == True{} : Bool}) -> {Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}:
   match v:
@@ -706,7 +706,7 @@ def rcode.whole(v: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +hc: {
     case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
       K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
     case Bk.Term.Var{_}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+      {==}
     case Bk.Term.Ref{_}:
       K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
     case Bk.Term.Ann{_, _}:
@@ -714,29 +714,29 @@ def rcode.whole(v: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +hc: {
     case Bk.Term.Let{_, _, _}:
       K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
     case Bk.Term.Typ{_}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+      {==}
     case Bk.Term.Min{_, _}:
       K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
     case Bk.Term.All{_, _, _}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+      {==}
     case Bk.Term.Lam{_, _}:
       K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
     case Bk.Term.App{_, _, _}:
       K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
     case Bk.Term.Sig{_, _, _}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+      {==}
     case Bk.Term.Prj{_}:
       K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
     case Bk.Term.Enu{_}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+      {==}
     case Bk.Term.Mat{_, _, _}:
       K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
     case Bk.Term.Efq{}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+      {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+      {==}
     case Bk.Term.Rfl{}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+      {==}
     case Bk.Term.Rwt{_, _, _}:
       K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
 

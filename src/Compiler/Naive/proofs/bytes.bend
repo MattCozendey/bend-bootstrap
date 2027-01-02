@@ -901,22 +901,12 @@ type GD<-t: Bk.Term, -sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>> is Data:
 
 def or.t(d: Bool, b: Bool, c: Bool, h: {b == True{} : Bool}, g: {c == True{} : Bool}) -> {Bool.and(Bool.or(d, b), c) == True{} : Bool}:
   match d b c:
-    case True{} True{} True{}:
-      {==}
-    case True{} True{} False{}:
-      K.ff({c == d : Bool}, g)
-    case True{} False{} True{}:
-      {==}
-    case True{} False{} False{}:
-      K.ff({b == d : Bool}, g)
-    case False{} True{} True{}:
-      {==}
-    case False{} True{} False{}:
-      K.ff({d == b : Bool}, g)
-    case False{} False{} True{}:
-      K.ff({d == c : Bool}, h)
-    case False{} False{} False{}:
-      K.ff({d == True{} : Bool}, h)
+    case True{} b c:
+      g
+    case False{} True{} c:
+      g
+    case False{} False{} c:
+      h
 
 def gd.tup(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, x: GD<a, sg, ds>, y: GD<b, sg, ds>) -> GD<Bk.Term.Tup{q, a, b}, sg, ds>:
   match x y:

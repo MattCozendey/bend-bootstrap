@@ -702,7 +702,7 @@ def first.not(c: Bool, w: Nt.Wd, value: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.S
     case True{} Nt.Wd.arr{_, _, _, _}:
       {==}
     case True{} Nt.Wd.flat{+ws1, +p1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case True{} Nt.Wd.ctor{_}:
       {==}
     case True{} Nt.Wd.odd{_}:
@@ -726,19 +726,19 @@ def first.not(c: Bool, w: Nt.Wd, value: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.S
     case True{} Nt.Wd.exp{_}:
       {==}
     case True{} Nt.Wd.none{}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, w) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      {==}
     case True{} Nt.Wd.hdr{+n1, +f1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case True{} Nt.Wd.fwd{+a1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case True{} Nt.Wd.adr{+a1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case True{} Nt.Wd.num{+n1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case True{} Nt.Wd.slot{+a1, +n1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case True{} Nt.Wd.raw{+bs1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case False{} Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, _}:
       {==}
     case False{} Nt.Wd.ptr{Nt.Cell.pair{+q1}, +d1, +a1, _}:
@@ -754,7 +754,7 @@ def first.not(c: Bool, w: Nt.Wd, value: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.S
     case False{} Nt.Wd.arr{_, _, _, _}:
       {==}
     case False{} Nt.Wd.flat{+ws1, +p1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case False{} Nt.Wd.ctor{_}:
       {==}
     case False{} Nt.Wd.odd{_}:
@@ -778,19 +778,19 @@ def first.not(c: Bool, w: Nt.Wd, value: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.S
     case False{} Nt.Wd.exp{_}:
       {==}
     case False{} Nt.Wd.none{}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, w) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      {==}
     case False{} Nt.Wd.hdr{+n1, +f1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case False{} Nt.Wd.fwd{+a1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case False{} Nt.Wd.adr{+a1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case False{} Nt.Wd.num{+n1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case False{} Nt.Wd.slot{+a1, +n1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
     case False{} Nt.Wd.raw{+bs1}:
-      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+      no
 
 def pair.no(+x: Ss.Fix, +n: Nat, +c: Bool, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +v: Fl.Val, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v)), no: {Ss.Is.pair(v) == False{} : Bool}) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.stuck{}, Nt.Ins.run(n, Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}, Nt.Wds.snoc(ls, Sv.Val.word(v, a)), Ss.Here.state(h), Ss.Fix.fs(x))):
   +w = Sv.Val.word(v, a)

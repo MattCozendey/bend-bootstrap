@@ -267,19 +267,13 @@ def other.tf(v: Fl.Val, h: {Is.other(v) == True{} : Bool}) -> {None{} == List.at
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+    case Fl.Val.tup{_, _, _}:
       {==}
     case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.nat{0n}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.nat{1n+(_)}:
-      {==}
-    case Fl.Val.u32{U32{_}}:
+    case Fl.Val.u32{_}:
       {==}
     case Fl.Val.word{0n, _}:
       {==}
@@ -292,83 +286,15 @@ def other.tf(v: Fl.Val, h: {Is.other(v) == True{} : Bool}) -> {None{} == List.at
     case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
-      K.ff({None{} == List.at(True{}, False{}, v) : Maybe<&2, List<&2, Word(8n)>>}, h)
+      {==}
     case Fl.Val.con{+c0, +c1}:
       rest.tf(c0, c1, h)
 
 def last.ft(+a: Fl.Val, +b: Fl.Val, v: Fl.Val, h: {Is.last(v) == True{} : Bool}) -> {None{} == List.at(False{}, True{}, Fl.Val.con{a, Fl.Val.con{b, v}}) : Maybe<&2, List<&2, Word(8n)>>}:
-  match v:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(_)}:
-      {==}
-    case Fl.Val.u32{U32{_}}:
-      {==}
-    case Fl.Val.word{0n, _}:
-      {==}
-    case Fl.Val.word{1n+(_), WCon{_, _}}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      K.ff({None{} == List.at(False{}, True{}, Fl.Val.con{a, Fl.Val.con{b, v}}) : Maybe<&2, List<&2, Word(8n)>>}, h)
-    case Fl.Val.con{_, _}:
-      {==}
+  {==}
 
 def rest.ft(+a: Fl.Val, v: Fl.Val, h: {Is.rest(v) == True{} : Bool}) -> {None{} == List.at(False{}, True{}, Fl.Val.con{a, v}) : Maybe<&2, List<&2, Word(8n)>>}:
-  match v:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(_)}:
-      {==}
-    case Fl.Val.u32{U32{_}}:
-      {==}
-    case Fl.Val.word{0n, _}:
-      {==}
-    case Fl.Val.word{1n+(_), WCon{_, _}}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+c0, +c1}:
-      last.ft(a, c0, c1, h)
+  {==}
 
 def other.ft(v: Fl.Val, h: {Is.other(v) == True{} : Bool}) -> {None{} == List.at(False{}, True{}, v) : Maybe<&2, List<&2, Word(8n)>>}:
   match v:
@@ -408,115 +334,13 @@ def other.ft(v: Fl.Val, h: {Is.other(v) == True{} : Bool}) -> {None{} == List.at
       rest.ft(c0, c1, h)
 
 def last.ff(+a: Fl.Val, +b: Fl.Val, v: Fl.Val, h: {Is.last(v) == True{} : Bool}) -> {None{} == List.at(False{}, False{}, Fl.Val.con{a, Fl.Val.con{b, v}}) : Maybe<&2, List<&2, Word(8n)>>}:
-  match v:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(_)}:
-      {==}
-    case Fl.Val.u32{U32{_}}:
-      {==}
-    case Fl.Val.word{0n, _}:
-      {==}
-    case Fl.Val.word{1n+(_), WCon{_, _}}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      K.ff({None{} == List.at(False{}, False{}, Fl.Val.con{a, Fl.Val.con{b, v}}) : Maybe<&2, List<&2, Word(8n)>>}, h)
-    case Fl.Val.con{_, _}:
-      {==}
+  {==}
 
 def rest.ff(+a: Fl.Val, v: Fl.Val, h: {Is.rest(v) == True{} : Bool}) -> {None{} == List.at(False{}, False{}, Fl.Val.con{a, v}) : Maybe<&2, List<&2, Word(8n)>>}:
-  match v:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(_)}:
-      {==}
-    case Fl.Val.u32{U32{_}}:
-      {==}
-    case Fl.Val.word{0n, _}:
-      {==}
-    case Fl.Val.word{1n+(_), WCon{_, _}}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+c0, +c1}:
-      last.ff(a, c0, c1, h)
+  {==}
 
 def other.ff(v: Fl.Val, h: {Is.other(v) == True{} : Bool}) -> {None{} == List.at(False{}, False{}, v) : Maybe<&2, List<&2, Word(8n)>>}:
-  match v:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
-      {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{0n}:
-      {==}
-    case Fl.Val.nat{1n+(_)}:
-      {==}
-    case Fl.Val.u32{U32{_}}:
-      {==}
-    case Fl.Val.word{0n, _}:
-      {==}
-    case Fl.Val.word{1n+(_), WCon{_, _}}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      K.ff({None{} == List.at(False{}, False{}, v) : Maybe<&2, List<&2, Word(8n)>>}, h)
-    case Fl.Val.con{+c0, +c1}:
-      rest.ff(c0, c1, h)
+  {==}
 
 def other(c: Bool, z: Bool, +vs: Fl.Val, h: {Is.other(vs) == True{} : Bool}) -> {None{} == List.at(c, z, vs) : Maybe<&2, List<&2, Word(8n)>>}:
   match c z:

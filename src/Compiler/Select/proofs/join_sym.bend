@@ -205,53 +205,31 @@ def level.at(env: Syms(), e: Fl.Val, i: Nat, +g: Fl.Val, h: Envs(env, g, e)) -> 
       Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
     case Con{_, _} Fl.Val.nil{} +j:
       Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Nil{} Fl.Val.lab{_} 0n:
+    case Nil{} Fl.Val.lab{_} i:
       {==}
-    case Nil{} Fl.Val.rfl{} 0n:
+    case Nil{} Fl.Val.rfl{} i:
       {==}
-    case Nil{} Fl.Val.opq{} 0n:
+    case Nil{} Fl.Val.opq{} i:
       {==}
-    case Nil{} Fl.Val.tup{_, _, _} 0n:
+    case Nil{} Fl.Val.tup{_, _, _} i:
       {==}
-    case Nil{} Fl.Val.ctor{_, _} 0n:
+    case Nil{} Fl.Val.ctor{_, _} i:
       {==}
-    case Nil{} Fl.Val.nat{_} 0n:
+    case Nil{} Fl.Val.nat{_} i:
       {==}
-    case Nil{} Fl.Val.u32{_} 0n:
+    case Nil{} Fl.Val.u32{_} i:
       {==}
     case Nil{} Fl.Val.word{_, _} 0n:
       {==}
-    case Nil{} Fl.Val.odd{_} 0n:
+    case Nil{} Fl.Val.odd{_} i:
       {==}
-    case Nil{} Fl.Val.fun{_, _} 0n:
+    case Nil{} Fl.Val.fun{_, _} i:
       {==}
-    case Nil{} Fl.Val.exp{_, _} 0n:
+    case Nil{} Fl.Val.exp{_, _} i:
       {==}
-    case Nil{} Fl.Val.nil{} 0n:
-      {==}
-    case Nil{} Fl.Val.lab{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.rfl{} 1n+_:
-      {==}
-    case Nil{} Fl.Val.opq{} 1n+_:
-      {==}
-    case Nil{} Fl.Val.tup{_, _, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.ctor{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.nat{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.u32{_} 1n+_:
+    case Nil{} Fl.Val.nil{} i:
       {==}
     case Nil{} Fl.Val.word{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.odd{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.fun{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.exp{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.nil{} 1n+_:
       {==}
 
 def level(a: Fl.Atom, +env: Syms(), +e: Fl.Val, +g: Fl.Val, h: Envs(env, g, e)) -> May(Fl.Atom.val(e, a), Sl.Env.sym(env, a), g):

@@ -167,9 +167,7 @@ def bare.some(+s: Lk.Step, +rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>, +es: Lis
 
 # the program that ends at once, as a first turn
 def ends.linked(+rt: Ob.Obj, +s: Nt.Wd) -> {Bui.Status.linked(rt, s) == Tn.Turns.linked(Con{Se.First(Bui.Status.runtime(rt, s), Nil{}), Nil{}}) : Lk.Linked}:
-  %Equal.sym(Lk.Linked, Tn.Turns.linked(Con{Se.First(Bui.Status.runtime(rt, s), Nil{}), Nil{}}), Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), Bui.Status.runtime(rt, s), Nil{})), Se.first.linked(Bui.Status.runtime(rt, s), Nil{})) : {Bui.Status.linked(rt, s) == _ : Lk.Linked}
-  %status.step(rt, s) : {Bui.Status.linked(rt, s) == Lk.Step.linked(_) : Lk.Linked}
-  status.linked(rt, s)
+  {==}
 
 # what it has when not even that one fits. rt: the runtime of the engine
 def bare.none(+s: Lk.Step, +rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>, +es: List<&2, Lk.Edit>, +ps: Se.Pieces(), +e: {s == Lk.Linked.step(Lk.Linked.empty(), La.Start(rt, 0n, ds), es) : Lk.Step}, +bs: Bares(rt, ds, es), eb: {Lk.Linked.fits(Lk.Step.linked(s)) == False{} : Bool}, no: {Bui.Book.module(rt, Bd.Defs.of(ds), Op.Fresh(f, ds)) == None{} : Se.Mod()},

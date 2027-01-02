@@ -480,35 +480,35 @@ def app.len(r: Maybe<&2, List<&2, Bool>>, +n: Nat, +m: Nat, h: {Nat.is_le(Some.l
 def flags(t: Bk.Term) -> {Nat.is_le(Some.len(Fc.Term.flags(t)), 1n+Arms(t)) == True{} : Bool}:
   match t:
     case Bk.Term.Var{_}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Ref{_}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Ann{_, _}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Let{_, _, _}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Min{_, _}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Tup{_, _, _}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Rfl{}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Lab{_}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Rwt{_, _, _}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Efq{}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Typ{_}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.All{_, _, _}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Sig{_, _, _}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Enu{_}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Eql{_, _, _}:
-      K.le.of_zero(1n+0n)
+      {==}
     case Bk.Term.Lam{+q, +b}:
       lam.len(Cd.Quan.is_dead(q), Fc.Term.flags(b), Arms(b), flags(b))
     case Bk.Term.Prj{+b}:
@@ -518,41 +518,41 @@ def flags(t: Bk.Term) -> {Nat.is_le(Some.len(Fc.Term.flags(t)), 1n+Arms(t)) == T
     case Bk.Term.App{_, +f, Bk.Term.Var{_}}:
       app.len(Fc.Term.flags(f), Arms(f), 0n, flags(f))
     case Bk.Term.App{_, +f, Bk.Term.Ref{+a}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Ref{a}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Ann{+a, +b}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Ann{a, b}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Let{+a, +b, +c}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Let{a, b, c}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Typ{+a}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Typ{a}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Min{+a, +b}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Min{a, b}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.All{+a, +b, +c}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.All{a, b, c}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Lam{+a, +b}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Lam{a, b}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.App{+a, +b, +c}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.App{a, b, c}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Sig{+a, +b, +c}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Sig{a, b, c}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Tup{+a, +b, +c}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Tup{a, b, c}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Prj{+a}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Prj{a}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Enu{+a}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Enu{a}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Lab{+a}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Lab{a}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Mat{+a, +b, +c}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Mat{a, b, c}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Efq{}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Efq{}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Eql{+a, +b, +c}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Eql{a, b, c}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Rfl{}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Rfl{}}))
+      {==}
     case Bk.Term.App{_, +f, Bk.Term.Rwt{+a, +b, +c}}:
-      K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Rwt{a, b, c}}))
+      {==}
 
 def take.len(n: Nat, ds: List<&2, Bool>) -> {Nat.is_le(List.length(&2, Bool, Fc.Flags.take(n, ds)), List.length(&2, Bool, ds)) == True{} : Bool}:
   match n ds:

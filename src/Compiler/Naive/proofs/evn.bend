@@ -388,45 +388,7 @@ def mat.no(tree: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Ter
 # ---
 
 def efq.rn(x: Bk.Term, -ds: List<&2, Bk.Def>, -q: Bk.Quan) -> {El.Eval.redex(ds, q, Bk.Term.Efq{}, x) == None{} : Maybe<Bk.Term>}:
-  match x:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  {==}
 
 def efq.no(tree: Bool, +ds: List<&2, Bk.Def>, -e: List<&2, Bk.Term>, +q: Bk.Quan, +x: Bk.Term, +ys: List<&2, El.Arg>, hv: Vx(tree, ds, q, x)) ->
   EN(tree, ds, El.Term.spine(Con{El.Arg{q, x}, ys}, El.Term.subst(Bk.Term.Efq{}, e, 0n)), W.WP(Bk.Term.Efq{}, e, Con{El.Arg{q, x}, ys})):

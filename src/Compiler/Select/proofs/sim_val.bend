@@ -1246,13 +1246,13 @@ def test.exact(v: Fl.Val, +j: List<&2, Word(8n)>, +m: Nat, +a: Nat, +uc: Bool, t
     case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
     case Fl.Val.odd{_}:
-      K.ff({Nt.Test.run(Nt.Test.exact{j, m}, Val.cell(v, a, uc), Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(View.label(Fl.Val.view(v)), j), Nat.is_eq(m, View.count(Fl.Val.view(v))))} : Maybe<&2, Bool>}, term)
+      {==}
     case Fl.Val.fun{+f, +vs}:
       test.exact.fun(Fl.Val.length(vs), j, m, f, Re.Val.tree(vs, True{}), a, uc)
     case Fl.Val.exp{+f, +vs}:
       test.exact.exp(Fl.Val.length(vs), j, m, f, Re.Val.tree(vs, True{}), a, uc)
     case Fl.Val.nil{}:
-      K.ff({Nt.Test.run(Nt.Test.exact{j, m}, Val.cell(v, a, uc), Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(View.label(Fl.Val.view(v)), j), Nat.is_eq(m, View.count(Fl.Val.view(v))))} : Maybe<&2, Bool>}, term)
+      {==}
     case Fl.Val.con{_, _}:
       K.ff({Nt.Test.run(Nt.Test.exact{j, m}, Val.cell(v, a, uc), Nt.Wd.none{}) == Some{Bool.and(Nt.Label.is(View.label(Fl.Val.view(v)), j), Nat.is_eq(m, View.count(Fl.Val.view(v))))} : Maybe<&2, Bool>}, term)
 
@@ -1353,9 +1353,9 @@ def fields.end(vs: Fl.Val, +k: List<&2, Word(8n)>, +a: Ad, good: Ss.T(Re.Val.is_
     case Fl.Val.con{+x, +z}:
       cell.data(Nt.Cell.ctor{k, Fl.Val.length(vs)}, Fl.Val.is_data(Fl.Val.ctor{k, vs}), a)
     case Fl.Val.lab{+k}:
-      K.ff({Nt.Wd.is_data(Tree.word(Re.Ctor.tree(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{})), a)) == Fl.Val.is_data(Fl.Val.ctor{k, vs}) : Bool}, good)
+      {==}
     case Fl.Val.rfl{}:
-      K.ff({Nt.Wd.is_data(Tree.word(Re.Ctor.tree(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{})), a)) == Fl.Val.is_data(Fl.Val.ctor{k, vs}) : Bool}, good)
+      {==}
     case Fl.Val.opq{}:
       K.ff({Nt.Wd.is_data(Tree.word(Re.Ctor.tree(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{})), a)) == Fl.Val.is_data(Fl.Val.ctor{k, vs}) : Bool}, good)
     case Fl.Val.tup{_, _, _}:
@@ -1365,7 +1365,7 @@ def fields.end(vs: Fl.Val, +k: List<&2, Word(8n)>, +a: Ad, good: Ss.T(Re.Val.is_
     case Fl.Val.nat{_}:
       K.ff({Nt.Wd.is_data(Tree.word(Re.Ctor.tree(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{})), a)) == Fl.Val.is_data(Fl.Val.ctor{k, vs}) : Bool}, good)
     case Fl.Val.u32{_}:
-      K.ff({Nt.Wd.is_data(Tree.word(Re.Ctor.tree(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{})), a)) == Fl.Val.is_data(Fl.Val.ctor{k, vs}) : Bool}, good)
+      {==}
     case Fl.Val.word{_, _}:
       K.ff({Nt.Wd.is_data(Tree.word(Re.Ctor.tree(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{})), a)) == Fl.Val.is_data(Fl.Val.ctor{k, vs}) : Bool}, good)
     case Fl.Val.odd{_}:

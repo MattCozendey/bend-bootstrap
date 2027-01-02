@@ -85,11 +85,11 @@ def dsz.b(v: Cd.Val) -> Li.Le(Nat.add(Nat.mul(2n, Wd.w(v)), 5n), Nat.mul(5n, dsz
     case Cd.Val.tup{_, +a, +b}:
       Li.le([Wd.w(a), Wd.w(b), dsz(a), dsz(b)], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, (dsz.b(a), dsz.b(b), {==}))
     case Cd.Val.lab{+y0}:
-      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      {==}
     case Cd.Val.rfl{}:
-      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      {==}
     case Cd.Val.opq{}:
-      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      {==}
     case Cd.Val.fun{+y0, +y1, +y2}:
       Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
     case Cd.Val.exp{+y0, +y1}:
@@ -97,7 +97,7 @@ def dsz.b(v: Cd.Val) -> Li.Le(Nat.add(Nat.mul(2n, Wd.w(v)), 5n), Nat.mul(5n, dsz
     case Cd.Val.pap{+y0, +y1, +y2}:
       Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
     case Cd.Val.nil{}:
-      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      {==}
     case Cd.Val.con{+y0, +y1}:
       Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
 

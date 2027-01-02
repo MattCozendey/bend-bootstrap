@@ -162,7 +162,7 @@ def tree(t: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +
     case Bk.Term.Mat{+k, +h, +m} Con{Some{Lv.Piece{+pj, +pp}}, +rest}:
       Hl.and_same(Lv.Term.tree(h, Lv.Guard{ds, i, cols, tags, Con{Lv.Hit{pj, pp, k}, hits}}, rest), Lv.Term.tree(h, Lv.Guard{D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), cols, tags, Con{Lv.Hit{pj, pp, k}, hits}}, rest), Lv.Term.tree(m, Lv.Guard{ds, i, cols, tags, hits}, ps), Lv.Term.tree(m, Lv.Guard{D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), cols, tags, hits}, ps), tree(h, ds, i, ks, ek, K.and.l(Sl.Term.within(h, ks), Sl.Term.within(m, ks), hw), cols, tags, Con{Lv.Hit{pj, pp, k}, hits}, rest), tree(m, ds, i, ks, ek, K.and.r(Sl.Term.within(h, ks), Sl.Term.within(m, ks), hw), cols, tags, hits, ps))
     case Bk.Term.Var{+i1} +ps:
-      live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
+      {==}
     case Bk.Term.Ref{+k1} +ps:
       live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
     case Bk.Term.Ann{+x1, +T1} +ps:
@@ -170,11 +170,11 @@ def tree(t: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +
     case Bk.Term.Let{+q1, +v1, +f1} +ps:
       live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
     case Bk.Term.Typ{+q1} +ps:
-      live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
+      {==}
     case Bk.Term.Min{+a1, +b1} +ps:
       live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
     case Bk.Term.All{+q1, +A1, +B1} +ps:
-      live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
+      {==}
     case Bk.Term.App{+q, +f, Bk.Term.Var{+i1}} +ps:
       Hl.tree_app(Lv.Term.node(t), u => Lv.Term.tree(f, Lv.Guard{ds, i, cols, tags, hits}, Con{Lv.Tags.at(tags, i1), ps}), u => Lv.Term.tree(f, Lv.Guard{D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), cols, tags, hits}, Con{Lv.Tags.at(tags, i1), ps}), u => Lv.Term.live(t, Lv.Guard{ds, i, cols, tags, hits}, True{}), u => Lv.Term.live(t, Lv.Guard{D.Defs.keep(ds, ks), Pb.rank(ds, i, ks), cols, tags, hits}, True{}), tree(f, ds, i, ks, ek, K.and.l(Sl.Term.within(f, ks), True{}, hw), cols, tags, hits, Con{Lv.Tags.at(tags, i1), ps}), live(t, ds, i, ks, ek, hw, cols, tags, hits, True{}))
     case Bk.Term.App{+q, +f, Bk.Term.Ref{+k1}} +ps:
@@ -214,19 +214,19 @@ def tree(t: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>, +
     case Bk.Term.App{+q, +f, Bk.Term.Rwt{+e1, +P1, +f1}} +ps:
       live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
     case Bk.Term.Sig{+q1, +A1, +B1} +ps:
-      live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
+      {==}
     case Bk.Term.Tup{+q1, +a1, +b1} +ps:
       live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
     case Bk.Term.Enu{+ks1} +ps:
-      live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
+      {==}
     case Bk.Term.Lab{+k1} +ps:
-      live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
+      {==}
     case Bk.Term.Efq{} +ps:
       {==}
     case Bk.Term.Eql{+a1, +b1, +T1} +ps:
-      live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
+      {==}
     case Bk.Term.Rfl{} +ps:
-      live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
+      {==}
     case Bk.Term.Rwt{+e1, +P1, +f1} +ps:
       live(t, ds, i, ks, ek, hw, cols, tags, hits, True{})
 

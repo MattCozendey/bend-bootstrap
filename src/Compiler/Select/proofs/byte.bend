@@ -419,30 +419,30 @@ def made.good(u: Fl.Val, c: Ss.Here, +j: Nat, m: Co.Made(u, c, j)) -> Ss.T(Sg.Fi
   match u c m:
     case Fl.Val.ctor{_, _} Ss.Here{_, _, _, _, _} Tuple{good, _}:
       good
-    case Fl.Val.odd{_} Ss.Here{_, _, _, _, _} _:
+    case Fl.Val.odd{_} c _:
       {==}
-    case Fl.Val.lab{_} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
-    case Fl.Val.rfl{} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
-    case Fl.Val.opq{} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
-    case Fl.Val.tup{_, _, _} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
+    case Fl.Val.lab{_} c no:
+      {==}
+    case Fl.Val.rfl{} c no:
+      {==}
+    case Fl.Val.opq{} c no:
+      {==}
+    case Fl.Val.tup{_, _, _} c no:
+      {==}
     case Fl.Val.nat{_} Ss.Here{_, _, _, _, _} no:
       Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
     case Fl.Val.u32{_} Ss.Here{_, _, _, _, _} no:
       Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
     case Fl.Val.word{_, _} Ss.Here{_, _, _, _, _} no:
       Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
-    case Fl.Val.fun{_, _} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
-    case Fl.Val.exp{_, _} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
-    case Fl.Val.nil{} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
-    case Fl.Val.con{_, _} Ss.Here{_, _, _, _, _} no:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), no)
+    case Fl.Val.fun{_, _} c no:
+      {==}
+    case Fl.Val.exp{_, _} c no:
+      {==}
+    case Fl.Val.nil{} c no:
+      {==}
+    case Fl.Val.con{_, _} c no:
+      {==}
 
 # the fields of a constructor in a local are good
 def opened.good(+u: Fl.Val, +c: Ss.Here, +w: Nt.Wd, o: Co.Opened(c, u, w)) -> Ss.T(Sg.Fields.good(Fl.Val.view(u))):

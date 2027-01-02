@@ -363,29 +363,29 @@ def not_12(n: Nat, h: {Nat.is_le(13n, n) == True{} : Bool}) -> {Nat.is_eq(n, 12n
     case 13n+p:
       {==}
     case 0n:
-      K.ff({Nat.is_eq(0n, 12n) == False{} : Bool}, h)
+      {==}
     case 1n:
-      K.ff({Nat.is_eq(1n, 12n) == False{} : Bool}, h)
+      {==}
     case 2n:
-      K.ff({Nat.is_eq(2n, 12n) == False{} : Bool}, h)
+      {==}
     case 3n:
-      K.ff({Nat.is_eq(3n, 12n) == False{} : Bool}, h)
+      {==}
     case 4n:
-      K.ff({Nat.is_eq(4n, 12n) == False{} : Bool}, h)
+      {==}
     case 5n:
-      K.ff({Nat.is_eq(5n, 12n) == False{} : Bool}, h)
+      {==}
     case 6n:
-      K.ff({Nat.is_eq(6n, 12n) == False{} : Bool}, h)
+      {==}
     case 7n:
-      K.ff({Nat.is_eq(7n, 12n) == False{} : Bool}, h)
+      {==}
     case 8n:
-      K.ff({Nat.is_eq(8n, 12n) == False{} : Bool}, h)
+      {==}
     case 9n:
-      K.ff({Nat.is_eq(9n, 12n) == False{} : Bool}, h)
+      {==}
     case 10n:
-      K.ff({Nat.is_eq(10n, 12n) == False{} : Bool}, h)
+      {==}
     case 11n:
-      K.ff({Nat.is_eq(11n, 12n) == False{} : Bool}, h)
+      {==}
     case 12n:
       K.ff({Nat.is_eq(12n, 12n) == False{} : Bool}, h)
 

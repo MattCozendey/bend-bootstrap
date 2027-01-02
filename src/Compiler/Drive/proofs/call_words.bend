@@ -253,11 +253,11 @@ def all.zip(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs)) -> Ki.Le(all(vs)
     case Nil{} Cd.Val.tup{_, _, _}:
       Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
     case Nil{} Cd.Val.lab{_}:
-      Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
+      {==}
     case Nil{} Cd.Val.rfl{}:
-      Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
+      {==}
     case Nil{} Cd.Val.opq{}:
-      Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
+      {==}
     case Nil{} Cd.Val.fun{_, _, _}:
       Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
     case Nil{} Cd.Val.exp{_, _}:
@@ -269,11 +269,11 @@ def all.zip(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs)) -> Ki.Le(all(vs)
     case Con{_, _} Cd.Val.tup{_, _, _}:
       Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
     case Con{_, _} Cd.Val.lab{_}:
-      Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
+      {==}
     case Con{_, _} Cd.Val.rfl{}:
-      Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
+      {==}
     case Con{_, _} Cd.Val.opq{}:
-      Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
+      {==}
     case Con{_, _} Cd.Val.fun{_, _, _}:
       Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
     case Con{_, _} Cd.Val.exp{_, _}:
@@ -281,4 +281,4 @@ def all.zip(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs)) -> Ki.Le(all(vs)
     case Con{_, _} Cd.Val.pap{_, _, _}:
       Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
     case Con{_, _} Cd.Val.nil{}:
-      Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
+      {==}

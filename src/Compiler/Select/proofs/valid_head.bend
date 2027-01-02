@@ -23,8 +23,7 @@ def exp.ok(+w: Nt.Wd, +n: Nat, h: V.T(Nt.Wd.is_const(w))) -> V.Exp.ok(Nt.Exp.imm
 
 def hold.eq(+a: Fl.Atom, +rest: List<&2, Fl.Atom>, +i: Nat) ->
   {Fl.Atoms.hold(Con{a, rest}, i) == Bool.and(Fl.Atom.fits(a) && Fl.Atoms.fit(rest), Nat.is_le(Nat.add(i, 1n+List.length(&2, Fl.Atom, rest)), Nt.Cell.limit())) : Bool}:
-  +b = Bool.and(Fl.Atom.fits(a) && Fl.Atoms.fit(rest), Nat.is_le(Nat.add(i, 1n+List.length(&2, Fl.Atom, rest)), Nt.Cell.limit()))
-  K.unfold.eq(Fl.Atoms.hold(Con{a, rest}, i), b, e => %e : K.Unfold(Bool.not(False{}), _); K.unfold.refl(Bool.not(False{}), b))
+  {==}
 
 # a cell holds i words and the values a and rest
 def hold.con(+a: Fl.Atom, +rest: List<&2, Fl.Atom>, +i: Nat, h: V.T(Fl.Atoms.hold(Con{a, rest}, i))) ->

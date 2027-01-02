@@ -76,8 +76,7 @@ def source.parts(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>)
   {==}
 
 def low.parts(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Rup.Source.program(So.Source.of(y, st, ps)) == Nt.Program{Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st))}, Raw.Parts.sel(ps)}, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}:
-  %Equal.sym(Rup.Source, So.Source.of(y, st, ps), Rup.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)}, source.parts(y, st, ps)) : {Rup.Source.program(_) == Nt.Program{Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st))}, Raw.Parts.sel(ps)}, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}
-  program.parts(Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps))
+  {==}
 
 # the memory that a module starts with must be there
 def Run.if(b: Bool, e: Nt.End) -> Nt.End:
@@ -114,9 +113,7 @@ def pages.main() -> {Rt.Start.pages() == Rt.Layout.pages(Rt.Layout.main()) : Nat
   {==}
 
 def state.main(+max: Nat, +oks: List<&2, Bool>) -> {Nt.State{Nil{}, Rup.Start.regs(), Rt.Start.pages(), max, oks} == Gc.Start.state(Rt.Layout.main(), max, oks) : Nt.State}:
-  %Equal.sym(List<&2, Nt.Wd>, Rup.Start.regs(), Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), St.regs.main()) : {Nt.State{Nil{}, _, Rt.Start.pages(), max, oks} == Gc.Start.state(Rt.Layout.main(), max, oks) : Nt.State}
-  %Equal.sym(Nat, Rt.Start.pages(), Rt.Layout.pages(Rt.Layout.main()), pages.main()) : {Nt.State{Nil{}, Gc.Regs.words(Gc.Start.regs(Rt.Layout.main())), _, max, oks} == Gc.Start.state(Rt.Layout.main(), max, oks) : Nt.State}
-  state.parts(Rt.Layout.main(), max, oks)
+  {==}
 
 # LAW: the run of the program of a module is a session from its first state, when the engine
 # gives the memory that it starts with

@@ -517,11 +517,11 @@ def two.own(vs: Fl.Val, +h: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Two.
 def ctor.le(vs: Fl.Val, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))):
   match vs:
     case Fl.Val.lab{_}:
-      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+      {==}
     case Fl.Val.rfl{}:
-      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+      {==}
     case Fl.Val.opq{}:
-      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+      {==}
     case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
     case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
@@ -530,18 +530,16 @@ def ctor.le(vs: Fl.Val, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is_good(vs, R
       K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
     case Fl.Val.ctor{_, _}:
       K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
-    case Fl.Val.nat{0n}:
-      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
-    case Fl.Val.nat{1n+(+c0)}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.nat{1n+c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.nat{1n+c0}}))), good)
-    case Fl.Val.u32{U32{_}}:
-      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+    case Fl.Val.nat{_}:
+      {==}
+    case Fl.Val.u32{_}:
+      {==}
     case Fl.Val.word{0n, _}:
       K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       K.ff(Gc.Le(Fields.words(Fl.Val.word{1n+c0, WCon{c1, c2}}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.word{1n+c0, WCon{c1, c2}}}))), good)
     case Fl.Val.odd{_}:
-      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+      {==}
     case Fl.Val.fun{_, _}:
       K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
     case Fl.Val.exp{_, _}:

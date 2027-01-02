@@ -76,7 +76,7 @@ def mod.ns(+deep: Nat, +l: Lk.Linked) -> {M.Slots(W.All(deep, l)) == W.Ns(deep, 
 
 def module.is(+ns: L.Ns(), +rt: Ob.Obj, +qs: List<&2, Nb.Part>, +l: Lk.Linked) ->
   {Md.Module.bytes(U32.to_nat(Nb.Slots.top(ns, 0)), List.length(&2, Nb.Slot, ns), Nb.Slots.types(ns), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nb.Slots.size(ns), Nb.Slots.code(ns, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(ns), Nb.Slots.named(ns, l))))) == Nb.Slots.module(ns, rt, qs, l) : List<&2, Word(8n)>}:
-  K.heads.eq(Word(8n), Md.Module.bytes(U32.to_nat(Nb.Slots.top(ns, 0)), List.length(&2, Nb.Slot, ns), Nb.Slots.types(ns), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nb.Slots.size(ns), Nb.Slots.code(ns, rt, qs, l, Md.Names.section(By.Uleb.nat(Nb.Slots.count(ns), Nb.Slots.named(ns, l))))), Nb.Slots.module(ns, rt, qs, l), {==})
+  {==}
 
 def alloc.is(+l: Lk.Linked, +rt: Ob.Obj, run: {Lk.Linked.runtime(l) == rt : Ob.Obj}) -> {Lk.Linked.alloc(l) == Nat.sub(Lk.Obj.count(rt), 4n) : Nat}:
   Equal.cong(Ob.Obj, Nat, u => Nat.sub(Lk.Obj.count(u), 4n), Lk.Linked.runtime(l), rt, run)

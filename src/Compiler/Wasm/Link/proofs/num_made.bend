@@ -121,8 +121,4 @@ def parts.same(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Step.linked(Lk.Linked
 
 # FACT: the program of the homes ps is one step from nothing
 def parts(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Nb.Parts.linked(rt, ps) == Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth())) : Lk.Linked}:
-  Equal.trans(Lk.Linked, Nb.Parts.linked(rt, ps), Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(ps))),
-    Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth())),
-    Equal.sym(Lk.Linked, Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(ps))), Nb.Parts.linked(rt, ps), parts.same(rt, ps)),
-    Equal.cong(Lk.Step, Lk.Linked, s => Lk.Step.linked(s), Lk.Linked.step(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()),
-      step.on(Lk.Linked.empty(), rt, Nb.Parts.edits(ps), empty.starts(rt, Nb.Parts.edits(ps)), empty.keeps(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()))))
+  {==}

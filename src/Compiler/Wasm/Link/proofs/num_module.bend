@@ -133,16 +133,7 @@ def byte.list(-a: B.Bs(), -b: B.Bs(), h: {a == b : List<&2, Word(8n)>}) -> {a ==
 def of.is(+size: Nat, +tz: Nat, +es: Nat, +m0: U32, +top: U32, +x0: U32, +o0: Nat, +z: Nat, +n: Nat, +a: Nat, +k: Nat, +ps: P.Ps(), +names: Lk.Naming, +ts: Lk.Homes<Ob.Rows>, +t0: Ob.Rows) ->
   {B.Then(Lk.Head.start(top, n, tz), Lk.Parts.types(ps, B.Then(Lk.Head.table(n, a, es), Lk.Parts.entries(ps, B.Then(Lk.Head.code(n, size), Lk.Parts.code(ps, ts, t0, B.Then(Lk.Head.names(k, z), Lk.Parts.names(ps, names, Nil{})))))))) ==
     Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, z}, n, a, k, ps, names, ts, t0) : B.Bs()}:
-  +m = Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, z}, n, a, k, ps, names, ts, t0)
-  +y1 = Lk.Parts.names(ps, names, Nil{})
-  +y2 = Lk.Parts.code(ps, ts, t0, List.append(&2, Word(8n), Lk.Head.names(k, z), y1))
-  +y3 = Lk.Parts.entries(ps, List.append(&2, Word(8n), Lk.Head.code(n, size), y2))
-  +y4 = Lk.Parts.types(ps, List.append(&2, Word(8n), Lk.Head.table(n, a, es), y3))
-  %B.then.is(Lk.Head.names(k, z), y1) : {B.Then(Lk.Head.start(top, n, tz), Lk.Parts.types(ps, B.Then(Lk.Head.table(n, a, es), Lk.Parts.entries(ps, B.Then(Lk.Head.code(n, size), Lk.Parts.code(ps, ts, t0, _)))))) == m : B.Bs()}
-  %B.then.is(Lk.Head.code(n, size), y2) : {B.Then(Lk.Head.start(top, n, tz), Lk.Parts.types(ps, B.Then(Lk.Head.table(n, a, es), Lk.Parts.entries(ps, _)))) == m : B.Bs()}
-  %B.then.is(Lk.Head.table(n, a, es), y3) : {B.Then(Lk.Head.start(top, n, tz), Lk.Parts.types(ps, _)) == m : B.Bs()}
-  %B.then.is(Lk.Head.start(top, n, tz), y4) : {_ == m : B.Bs()}
-  byte.list(List.append(&2, Word(8n), Lk.Head.start(top, n, tz), y4), m, K.heads.eq(Word(8n), List.append(&2, Word(8n), Lk.Head.start(top, n, tz), y4), m, {==}))
+  {==}
 
 def Names(t: Lk.Total) -> Nat:
   match t:

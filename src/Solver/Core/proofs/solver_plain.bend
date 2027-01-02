@@ -164,47 +164,7 @@ def covers(xs: Fi.Names(), +a: Fi.Names(), +b: Fi.Names(), +h: In(xs, Join(a, b)
 # -------------------------------
 
 def within_in(t: Bk.Term, +a: Fi.Names(), +b: Fi.Names(), +h: In(a, b), +w: {Sl.Term.within(t, a) == True{} : Bool}) -> {Sl.Term.within(t, b) == True{} : Bool}:
-  match t:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{+k}:
-      Pk.within_has(a, b, k, h, w)
-    case Bk.Term.Ann{+x, +T}:
-      K.and.i(Sl.Term.within(x, b), Sl.Term.within(T, b), within_in(x, a, b, h, K.and.l(Sl.Term.within(x, a), Sl.Term.within(T, a), w)), within_in(T, a, b, h, K.and.r(Sl.Term.within(x, a), Sl.Term.within(T, a), w)))
-    case Bk.Term.Let{_, +v, +f}:
-      K.and.i(Sl.Term.within(v, b), Sl.Term.within(f, b), within_in(v, a, b, h, K.and.l(Sl.Term.within(v, a), Sl.Term.within(f, a), w)), within_in(f, a, b, h, K.and.r(Sl.Term.within(v, a), Sl.Term.within(f, a), w)))
-    case Bk.Term.Typ{+q}:
-      within_in(q, a, b, h, w)
-    case Bk.Term.Min{+x1, +x2}:
-      K.and.i(Sl.Term.within(x1, b), Sl.Term.within(x2, b), within_in(x1, a, b, h, K.and.l(Sl.Term.within(x1, a), Sl.Term.within(x2, a), w)), within_in(x2, a, b, h, K.and.r(Sl.Term.within(x1, a), Sl.Term.within(x2, a), w)))
-    case Bk.Term.All{_, +A, +B}:
-      K.and.i(Sl.Term.within(A, b), Sl.Term.within(B, b), within_in(A, a, b, h, K.and.l(Sl.Term.within(A, a), Sl.Term.within(B, a), w)), within_in(B, a, b, h, K.and.r(Sl.Term.within(A, a), Sl.Term.within(B, a), w)))
-    case Bk.Term.Lam{_, +f}:
-      within_in(f, a, b, h, w)
-    case Bk.Term.App{_, +f, +x}:
-      K.and.i(Sl.Term.within(f, b), Sl.Term.within(x, b), within_in(f, a, b, h, K.and.l(Sl.Term.within(f, a), Sl.Term.within(x, a), w)), within_in(x, a, b, h, K.and.r(Sl.Term.within(f, a), Sl.Term.within(x, a), w)))
-    case Bk.Term.Sig{_, +A, +B}:
-      K.and.i(Sl.Term.within(A, b), Sl.Term.within(B, b), within_in(A, a, b, h, K.and.l(Sl.Term.within(A, a), Sl.Term.within(B, a), w)), within_in(B, a, b, h, K.and.r(Sl.Term.within(A, a), Sl.Term.within(B, a), w)))
-    case Bk.Term.Tup{_, +x1, +x2}:
-      K.and.i(Sl.Term.within(x1, b), Sl.Term.within(x2, b), within_in(x1, a, b, h, K.and.l(Sl.Term.within(x1, a), Sl.Term.within(x2, a), w)), within_in(x2, a, b, h, K.and.r(Sl.Term.within(x1, a), Sl.Term.within(x2, a), w)))
-    case Bk.Term.Prj{+h0}:
-      within_in(h0, a, b, h, w)
-    case Bk.Term.Mat{_, +h0, +m}:
-      K.and.i(Sl.Term.within(h0, b), Sl.Term.within(m, b), within_in(h0, a, b, h, K.and.l(Sl.Term.within(h0, a), Sl.Term.within(m, a), w)), within_in(m, a, b, h, K.and.r(Sl.Term.within(h0, a), Sl.Term.within(m, a), w)))
-    case Bk.Term.Eql{+x1, +x2, +T}:
-      +l = K.and.l(Bool.and(Sl.Term.within(x1, a), Sl.Term.within(x2, a)), Sl.Term.within(T, a), w)
-      K.and.i(Bool.and(Sl.Term.within(x1, b), Sl.Term.within(x2, b)), Sl.Term.within(T, b), K.and.i(Sl.Term.within(x1, b), Sl.Term.within(x2, b), within_in(x1, a, b, h, K.and.l(Sl.Term.within(x1, a), Sl.Term.within(x2, a), l)), within_in(x2, a, b, h, K.and.r(Sl.Term.within(x1, a), Sl.Term.within(x2, a), l))), within_in(T, a, b, h, K.and.r(Bool.and(Sl.Term.within(x1, a), Sl.Term.within(x2, a)), Sl.Term.within(T, a), w)))
-    case Bk.Term.Rwt{+e, +P, +f}:
-      +l = K.and.l(Bool.and(Sl.Term.within(e, a), Sl.Term.within(P, a)), Sl.Term.within(f, a), w)
-      K.and.i(Bool.and(Sl.Term.within(e, b), Sl.Term.within(P, b)), Sl.Term.within(f, b), K.and.i(Sl.Term.within(e, b), Sl.Term.within(P, b), within_in(e, a, b, h, K.and.l(Sl.Term.within(e, a), Sl.Term.within(P, a), l)), within_in(P, a, b, h, K.and.r(Sl.Term.within(e, a), Sl.Term.within(P, a), l))), within_in(f, a, b, h, K.and.r(Bool.and(Sl.Term.within(e, a), Sl.Term.within(P, a)), Sl.Term.within(f, a), w)))
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
+  Sb.term_more(t, a, b, h, w)
 
 def Z(+ms: Fi.Names(), +u: Fi.Names(), +c: Fi.Names()) -> Fi.Names():
   Pk.Meet(ms, Pk.Meet(u, c))

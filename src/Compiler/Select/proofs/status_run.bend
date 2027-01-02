@@ -397,9 +397,7 @@ def parts.one(+h: Nt.Home, +fs: List<&2, Nt.Fun>) -> {List.append(&2, Nt.Fun, fs
   {==}
 
 def parts.eq(+y: Rt.Layout, +none: Bool) -> {Nt.Parts.funs(Parts(y, none)) == Sv.Status.funs(y, none) : List<&2, Nt.Fun>}:
-  %K.heads.eq(Nt.Part, [Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])}], Parts(y, none), {==}) : {Nt.Parts.funs(_) == Sv.Status.funs(y, none) : List<&2, Nt.Fun>}
-  %parts.one(Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)])) : {_ == Sv.Status.funs(y, none) : List<&2, Nt.Fun>}
-  K.heads.eq(Nt.Fun, List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), [Sv.Status.fun(none)]), Nil{}), Sv.Status.funs(y, none), {==})
+  {==}
 
 def parts.found(+y: Rt.Layout, +none: Bool) -> Found(none, Nt.Parts.funs(Parts(y, none))):
   %Equal.sym(List<&2, Nt.Fun>, Nt.Parts.funs(Parts(y, none)), Sv.Status.funs(y, none), parts.eq(y, none)) : Found(none, _)

@@ -316,21 +316,21 @@ def sims.count(xs: Sp.Tree, ys: Sp.Tree, +ds: List<&2, A.Blk>, +es: List<&2, A.B
     case Sp.Tree.cell{_, _, _} Sp.Tree.cell{_, _, _} _:
       {==}
     case Sp.Tree.leaf{_} Sp.Tree.cell{_, _, _} h0:
-      Empty.absurd({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, h0)
+      {==}
     case Sp.Tree.leaf{_} Sp.Tree.nil{} h0:
-      Empty.absurd({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, h0)
+      {==}
     case Sp.Tree.leaf{_} Sp.Tree.con{_, _} h0:
       Empty.absurd({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, h0)
     case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{_} h0:
-      Empty.absurd({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, h0)
+      {==}
     case Sp.Tree.cell{_, _, _} Sp.Tree.nil{} h0:
-      Empty.absurd({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, h0)
+      {==}
     case Sp.Tree.cell{_, _, _} Sp.Tree.con{_, _} h0:
       Empty.absurd({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, h0)
     case Sp.Tree.nil{} Sp.Tree.leaf{_} h0:
-      Empty.absurd({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, h0)
+      {==}
     case Sp.Tree.nil{} Sp.Tree.cell{_, _, _} h0:
-      Empty.absurd({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, h0)
+      {==}
     case Sp.Tree.nil{} Sp.Tree.con{_, _} h0:
       Empty.absurd({Sp.Tree.count(ys) == Sp.Tree.count(xs) : Nat}, h0)
     case Sp.Tree.con{_, _} Sp.Tree.leaf{_} h0:

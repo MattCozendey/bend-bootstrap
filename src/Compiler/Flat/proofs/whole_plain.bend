@@ -144,18 +144,12 @@ def last.with(fd: Bool, s: Nt.Side, ds: List<&2, Bool>, d: Cd.Def, -sg: G.Sigs, 
       h
     case True{} Nt.Side.value{} Con{_, _} Cd.Def.run{_, _}:
       h
-    case True{} Nt.Side.value{} Nil{} Cd.Def.fun{_, _, _}:
-      h
-    case True{} Nt.Side.value{} Nil{} Cd.Def.run{_, _}:
-      h
-    case True{} Nt.Side.call{} _ Cd.Def.fun{_, _, _}:
-      h
-    case True{} Nt.Side.call{} _ Cd.Def.run{_, _}:
-      h
-    case True{} Nt.Side.tree{} _ Cd.Def.fun{_, _, _}:
-      h
-    case True{} Nt.Side.tree{} _ Cd.Def.run{_, _}:
-      h
+    case True{} Nt.Side.value{} Nil{} d:
+      {==}
+    case True{} Nt.Side.call{} _ d:
+      {==}
+    case True{} Nt.Side.tree{} _ d:
+      {==}
 
 def name.with(fd: Bool, d: Cd.Def) -> {Cd.Def.name(Def.with(fd, d)) == Cd.Def.name(d) : List<&2, Word(8n)>}:
   match fd d:
@@ -453,21 +447,21 @@ def cost.open.cut(+near: Bool, c: Cd.Code, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom
     case Cd.Code.cut{Con{_, Con{_, Con{_, Con{_, _}}}}, +d}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, le.drop(Code.depth(d), p, hd)))
     case Cd.Code.ret{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.lit{+x}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.eval{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.app{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.apply{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.min{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.call{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.jump{+x0}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.push{+x0, +x1, +x2}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.clo{+x0, +x1, +x2, +x3}:
@@ -508,21 +502,21 @@ def cost.open.c3(+near: Bool, c: Cd.Code, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom,
     case Cd.Code.con{+a5, +c5, +d}:
       cost.open.cut(near, d, a1, qd, a3, c1, c2, c3, c4, a5, c5, p, le.drop(Code.depth(d), p, hd), ih)
     case Cd.Code.ret{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.lit{+x}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.eval{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.app{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.apply{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.min{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.call{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.jump{+x0}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.push{+x0, +x1, +x2}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.clo{+x0, +x1, +x2, +x3}:
@@ -563,21 +557,21 @@ def cost.open.c2(+near: Bool, c: Cd.Code, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom,
     case Cd.Code.con{+c3, +c4, +d}:
       cost.open.c3(near, d, a1, qd, a3, c1, c2, c3, c4, p, le.drop(Code.depth(d), p, hd), ih)
     case Cd.Code.ret{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.lit{+x}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.eval{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.app{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.apply{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.min{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.call{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.jump{+x0}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.push{+x0, +x1, +x2}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.clo{+x0, +x1, +x2, +x3}:
@@ -618,21 +612,21 @@ def cost.open.c1(+near: Bool, c: Cd.Code, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom,
     case Cd.Code.con{+c1, +c2, +d}:
       cost.open.c2(near, d, a1, qd, a3, c1, c2, p, le.drop(Code.depth(d), p, hd), ih)
     case Cd.Code.ret{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.lit{+x}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.eval{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.app{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.apply{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.min{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.call{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.jump{+x0}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
+      {==}
     case Cd.Code.push{+x0, +x1, +x2}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.clo{+x0, +x1, +x2, +x3}:

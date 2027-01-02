@@ -256,7 +256,7 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
     case C.As.op{_}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.i32{+x}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.i32{x}], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.i64{_, _}:
       {==}
     case C.As.ten{_, _}:
@@ -268,11 +268,11 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
     case C.As.mask{_}:
       {==}
     case C.As.get{_}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.set{_}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.tee{_}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.flo{_, _}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.reg{_}:
@@ -280,15 +280,15 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
     case C.As.reg_set{_}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.load{_}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.store{_}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.load8{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.store8{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.grow{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.far_load{}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.far_store{}:
@@ -296,19 +296,19 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
     case C.As.far_grow{}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.call{_}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.tail{_, _}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.goto{_}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.if{_, _}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.when{_}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.loop{_}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
     case C.As.br{_}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+      h
 
 def globals(gs: List<&2, List<&2, C.As>>, +c: Vd.Wasm.Ctx, +hs: List<&2, Sx.Wasm.Globaltype>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.is_globals(It.Gls.globals(gs), c, hs) == True{} : Bool}:
   match gs:

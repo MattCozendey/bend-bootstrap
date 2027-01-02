@@ -55,13 +55,10 @@ def five.bytes(+b: Bs(), +c: Bs(), +d: Bs(), +e: Bs(), +f: Bs(), +s: Bs()) -> {U
 def mid.text(+n: Nat, +a: Nat, +r: Nat) -> {[Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))},
   Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))},
   Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}] == Mid(n, a, r) : List<&2, Sc.Sec>}:
-  Kt.heads.eq(Sc.Sec, [Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))}, Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))}, Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}], Mid(n, a, r), {==})
+  {==}
 
 def mid.bytes(+n: Nat, +a: Nat, +r: Nat, +s: Bs()) -> {Mp.Tables(n, a, r, s) == Sc.Secs.bytes(Mid(n, a, r), s) : Bs()}:
-  %mid.text(n, a, r) : {Mp.Tables(n, a, r, s) == Sc.Secs.bytes(_, s) : Bs()}
-  %Mp.tables.is(n, a, r, s) : {_ == Sc.Secs.bytes([Sc.Sec{4, Sc.Table.bytes(U32.from_nat(n))}, Sc.Sec{5, Sc.Mem.bytes(U32.from_nat(Rt.Start.pages()))}, Sc.Sec{6, Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{}))}, Sc.Sec{7, Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{}))}, Sc.Sec{9, Sc.Elem.bytes(M.Upto(n, 0n))}], s) : Bs()}
-  five.bytes(Sc.Table.bytes(U32.from_nat(n)), Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())), Sc.List.of(List.length(&2, List<&2, C.As>, Mp.Regs(Md.Regs.start(Rt.Layout.main()))), It.Gls.bytes(Mp.Regs(Md.Regs.start(Rt.Layout.main())), Nil{})),
-    Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})), Sc.Elem.bytes(M.Upto(n, 0n)), s)
+  {==}
 
 def secs.app(xs: List<&2, Sc.Sec>, +ys: List<&2, Sc.Sec>, +r: Bs()) -> {Sc.Secs.bytes(List.append(&2, Sc.Sec, xs, ys), r) == Sc.Secs.bytes(xs, Sc.Secs.bytes(ys, r)) : Bs()}:
   match xs:

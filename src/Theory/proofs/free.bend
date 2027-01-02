@@ -834,78 +834,9 @@ def lift_tail(+x: Bk.Term, +e: List<&2, Bk.Term>, +k: Nat, +j: Nat, +h: {False{}
   %S.sub_succ(1n+j, k, h) : {Ev.Term.shift(Ev.Env.sub(Con{x, e}, _), k, 0n) == Ev.Term.shift(Ev.Env.sub(e, Nat.sub(j, k)), k, 0n) : Bk.Term}
   {==}
 
-def two_inst.high(+j: Nat, +k: Nat, +ka: Mg.Name, +kb: Mg.Name, +h: {False{} == Nat.is_lt(j, k) : Bool}, w: MS.Tri<j, k>) -> {Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, j) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+j), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}:
-  match w:
-    case MS.Tri.lt{h2}:
-      K.ft({Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, j) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+j), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}, Equal.trans(Bool, True{}, Nat.is_lt(j, k), False{}, h2, Equal.sym(Bool, False{}, Nat.is_lt(j, k), h)))
-    case MS.Tri.eq{e}:
-      %e : {Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+_), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %MS.lift_self(Bk.Term.Ref{kb}, Nil{}, k) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %MS.lift_self(Bk.Term.Ref{kb}, Nil{}, 1n+k) : {Bk.Term.Ref{kb} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      {==}
-    case MS.Tri.gt{+m, e, +h3}:
-      %e : {Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+_), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %S.lift_gt(Bk.Term.Ref{kb}, k, m, h3) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 2n+m), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %S.lift_gt(Bk.Term.Ref{kb}, 1n+k, 1n+m, h3) : {Bk.Term.Var{m} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      S.lift_gt(Bk.Term.Ref{ka}, k, m, h3)
-
-def two_inst.var(+i: Nat, +k: Nat, +ka: Mg.Name, +kb: Mg.Name, w: MS.Tri<i, k>) -> {Ev.Term.subst(Bk.Term.Var{i}, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k) == Ev.Term.subst(Ev.Term.subst(Bk.Term.Var{i}, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}:
-  match w:
-    case MS.Tri.lt{+h}:
-      %S.lift_lt(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, i, h) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, i), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %S.lift_lt(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, i, MS.lt_succ(i, k, h)) : {Bk.Term.Var{i} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      S.lift_lt(Con{Bk.Term.Ref{ka}, Nil{}}, k, i, h)
-    case MS.Tri.eq{e}:
-      %e : {Ev.Term.lift(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, _), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %MS.lift_self(Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}, k) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %S.lift_lt(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, k, MS.lt_self(k)) : {Bk.Term.Ref{ka} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      MS.lift_self(Bk.Term.Ref{ka}, Nil{}, k)
-    case MS.Tri.gt{+j, e, +h}:
-      %e : {Ev.Term.lift(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, _), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %Equal.sym(Bk.Term, Ev.Term.lift(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, 1n+j), Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, j), lift_tail(Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}, k, j, h)) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+j), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      two_inst.high(j, k, ka, kb, h, MS.Tri.of(j, k))
-
 # two variables put in at once, or one after the other, the outer one first
 def two_inst(+t: Bk.Term, +ka: Mg.Name, +kb: Mg.Name, +k: Nat) -> {Ev.Term.subst(t, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k) == Ev.Term.subst(Ev.Term.subst(t, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}:
-  match t:
-    case Bk.Term.Var{+p0}:
-      two_inst.var(p0, k, ka, kb, MS.Tri.of(p0, k))
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{+p0, +p1}:
-      MS.Cg.Ann(Ev.Term.subst(p0, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p0, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p0, ka, kb, k), two_inst(p1, ka, kb, k))
-    case Bk.Term.Let{+p0, +p1, +p2}:
-      MS.Cg.Let(p0, Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p2, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, 1n+k), Ev.Term.subst(Ev.Term.subst(p2, Con{Bk.Term.Ref{kb}, Nil{}}, 2n+k), Con{Bk.Term.Ref{ka}, Nil{}}, 1n+k), two_inst(p1, ka, kb, k), two_inst(p2, ka, kb, 1n+k))
-    case Bk.Term.Typ{+p0}:
-      MS.Cg.Typ(Ev.Term.subst(p0, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p0, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p0, ka, kb, k))
-    case Bk.Term.Min{+p0, +p1}:
-      MS.Cg.Min(Ev.Term.subst(p0, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p0, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p0, ka, kb, k), two_inst(p1, ka, kb, k))
-    case Bk.Term.All{+p0, +p1, +p2}:
-      MS.Cg.All(p0, Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p2, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, 1n+k), Ev.Term.subst(Ev.Term.subst(p2, Con{Bk.Term.Ref{kb}, Nil{}}, 2n+k), Con{Bk.Term.Ref{ka}, Nil{}}, 1n+k), two_inst(p1, ka, kb, k), two_inst(p2, ka, kb, 1n+k))
-    case Bk.Term.Lam{+p0, +p1}:
-      MS.Cg.Lam(p0, Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, 1n+k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 2n+k), Con{Bk.Term.Ref{ka}, Nil{}}, 1n+k), two_inst(p1, ka, kb, 1n+k))
-    case Bk.Term.App{+p0, +p1, +p2}:
-      MS.Cg.App(p0, Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p2, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p2, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p1, ka, kb, k), two_inst(p2, ka, kb, k))
-    case Bk.Term.Sig{+p0, +p1, +p2}:
-      MS.Cg.Sig(p0, Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p2, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, 1n+k), Ev.Term.subst(Ev.Term.subst(p2, Con{Bk.Term.Ref{kb}, Nil{}}, 2n+k), Con{Bk.Term.Ref{ka}, Nil{}}, 1n+k), two_inst(p1, ka, kb, k), two_inst(p2, ka, kb, 1n+k))
-    case Bk.Term.Tup{+p0, +p1, +p2}:
-      MS.Cg.Tup(p0, Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p2, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p2, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p1, ka, kb, k), two_inst(p2, ka, kb, k))
-    case Bk.Term.Prj{+p0}:
-      MS.Cg.Prj(Ev.Term.subst(p0, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p0, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p0, ka, kb, k))
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{+p0, +p1, +p2}:
-      MS.Cg.Mat(p0, Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p2, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p2, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p1, ka, kb, k), two_inst(p2, ka, kb, k))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+p0, +p1, +p2}:
-      MS.Cg.Eql(Ev.Term.subst(p0, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p0, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p2, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p2, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p0, ka, kb, k), two_inst(p1, ka, kb, k), two_inst(p2, ka, kb, k))
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+p0, +p1, +p2}:
-      MS.Cg.Rwt(Ev.Term.subst(p0, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p0, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, 2n+k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 3n+k), Con{Bk.Term.Ref{ka}, Nil{}}, 2n+k), Ev.Term.subst(p2, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p2, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p0, ka, kb, k), two_inst(p1, ka, kb, 2n+k), two_inst(p2, ka, kb, k))
+  S.subst_inst.at(t, Con{Bk.Term.Ref{kb}, Nil{}}, Bk.Term.Ref{ka}, k)
 
 # the same as bound_open and undo, for a term under two binders, the inner one with the higher level
 def bound_open2(+f: Bk.Term, +lo: Nat, +n: Nat, +h: {Mg.Term.below(f, Nat.add(lo, n)) == True{} : Bool}) -> {Term.bound(Ev.Term.subst(f, Con{Term.free(1n+Nat.add(lo, n)), Con{Term.free(Nat.add(lo, n)), Nil{}}}, 0n), lo, 2n+n, 0n) == Term.bound(f, lo, n, 2n) : Bk.Term}:

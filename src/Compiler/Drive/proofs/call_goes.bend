@@ -193,29 +193,13 @@ def past.at(gs: D.Rho(), i: Nat, -v: Maybe<&2, Cd.Val>, -q: D.Rho(), +e: {past(g
 def list.den(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs), +kd: List<&2, Cd.Def>, +gs: D.Rho(), +i: Nat, +e: {past(gs, i) == D.Rho.of(vs) : D.Rho()}) ->
   R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)):
   match ds vs:
-    case Nil{} Cd.Val.nil{}:
+    case Nil{} vs:
       {==}
     case Con{+d, +ds2} Cd.Val.con{+v, +ys}:
       Ki.p2.use({D.Rho.at(gs, i) == Some{v} : Maybe<&2, Cd.Val>}, {past(gs, 1n+i) == D.Rho.of(ys) : D.Rho()}, R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(1n+F.len(ds2), i))), Ta.zip(ds, vs)),
         past.at(gs, i, Some{v}, D.Rho.of(ys), e),
         a => b => Sy.con.mk(Some{Cd.Val.lab{Cd.Name.quan(d)}}, D.Sym.den(kd, gs, Dr.Sym.con{Dr.Sym.nam{i}, Dr.Args.zip(ds2, Dr.Sym.nams(F.len(ds2), 1n+i))}), Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Ta.zip(ds2, ys)}, {==},
           Sy.con.mk(D.Rho.at(gs, i), D.Sym.den(kd, gs, Dr.Args.zip(ds2, Dr.Sym.nams(F.len(ds2), 1n+i))), v, Ta.zip(ds2, ys), a, list.den(ds2, ys, s, kd, gs, 1n+i, b))))
-    case Nil{} Cd.Val.tup{_, _, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.lab{_}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.rfl{}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.opq{}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.fun{_, _, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.exp{_, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.pap{_, _, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.con{_, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
     case Con{_, _} Cd.Val.tup{_, _, _}:
       Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
     case Con{_, _} Cd.Val.lab{_}:
@@ -240,19 +224,19 @@ def same.length(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs)) -> {D.Rho.le
     case Con{_, +ds2} Cd.Val.con{_, +ys}:
       Equal.cong(Nat, Nat, z => 1n+z, D.Rho.length(D.Rho.of(ys)), F.len(ds2), same.length(ds2, ys, s))
     case Nil{} Cd.Val.tup{_, _, _}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.lab{_}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.rfl{}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.opq{}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.fun{_, _, _}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.exp{_, _}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.pap{_, _, _}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.con{_, _}:
       Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
     case Con{_, _} Cd.Val.tup{_, _, _}:
@@ -279,19 +263,19 @@ def k.length(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs)) -> {Vf.Val.leng
     case Con{_, +ds2} Cd.Val.con{_, +ys}:
       Equal.cong(Nat, Nat, z => 1n+z, Vf.Val.length(ys), F.len(ds2), k.length(ds2, ys, s))
     case Nil{} Cd.Val.tup{_, _, _}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.lab{_}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.rfl{}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.opq{}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.fun{_, _, _}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.exp{_, _}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.pap{_, _, _}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
+      {==}
     case Nil{} Cd.Val.con{_, _}:
       Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
     case Con{_, _} Cd.Val.tup{_, _, _}:

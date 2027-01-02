@@ -50,9 +50,7 @@ def topped.is(+u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode) -> {Dr.
 # with its first frames
 def top.is(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode) ->
   {Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})) == Dr.Go.tpl(t, Fl.Way.run{}, T.Way.abs(Fl.Way.run{}), c, e, Dr.Frs.top(fs), Dr.Mode.is_slow(o)) : Dr.Made}:
-  %tpl.is(Fl.Way.run{}, T.Way.abs(Fl.Way.run{}), c, e, Dr.Frs.top(fs), t, o) : {Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})) == _ : Dr.Made}
-  %topped.is(Dr.Run.code{c, e}, fs, t, o) : {Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})) == Dr.St.tpl(_, Fl.Way.run{}, T.Way.abs(Fl.Way.run{})) : Dr.Made}
-  made.is(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o}))
+  {==}
 
 # a state as the block of a frame, with its first i frames
 def box.is(+s: Dr.St, +g: Dr.Tpl, +as: List<&2, Fl.Atom>) ->

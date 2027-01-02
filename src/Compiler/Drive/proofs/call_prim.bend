@@ -62,37 +62,37 @@ def q1.whole(t: Bk.Term, +h: Nu.Dat(t)) -> Wp.Whole(Sp.Val.of(t)):
     case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
       K.ff(Wp.Whole(Sp.Val.of(t)), h)
     case Bk.Term.Var{_}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Ref{_}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Ann{_, _}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Let{_, _, _}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Typ{_}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Min{_, _}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.All{_, _, _}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Lam{_, _}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.App{_, _, _}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Sig{_, _, _}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Prj{_}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Enu{_}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Mat{_, _, _}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Efq{}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
     case Bk.Term.Rwt{_, _, _}:
-      K.ff(Wp.Whole(Sp.Val.of(t)), h)
+      {==}
 
 def is.q1(xs: List<&2, El.Arg>) -> Bool:
   match xs:

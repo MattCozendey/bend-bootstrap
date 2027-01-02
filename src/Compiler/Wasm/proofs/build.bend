@@ -100,10 +100,6 @@ def form.none(+o: Bd.Own, +n: Nat) -> {Bui.Status.module(Ob.Obj.of(Bd.Own.funs(o
 def form.book(+o: Bd.Own, +n: Nat, +ds: List<&2, Bk.Def>) ->
   {Bd.Module.first(Bui.Book.module(Ob.Obj.of(Bd.Own.funs(o)), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(Ob.Obj.of(Bd.Own.funs(o)), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bui.Status.module(Ob.Obj.of(Bd.Own.funs(o)), Nt.Status.memory()))) ==
     Bui.Bytes.build.of(o, True{}, n, Some{ds}) : List<&2, Word(8n)>}:
-  %form.rt(o) :
-    {Bd.Module.first(Bui.Book.module(_, Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(_, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bui.Status.module(_, Nt.Status.memory()))) == Bui.Bytes.build.of(o, True{}, n, Some{ds}) : List<&2, Word(8n)>}
-  %form.plain(n, ds) :
-    {Bd.Module.first(Bui.Book.module(Bui.Own.runtime(o), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(Bui.Own.runtime(o), Bd.Defs.of(ds), _), v => Bui.Status.module(Bui.Own.runtime(o), Nt.Status.memory()))) == Bui.Bytes.build.of(o, True{}, n, Some{ds}) : List<&2, Word(8n)>}
   {==}
 
 # The runtime

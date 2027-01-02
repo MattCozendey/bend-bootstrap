@@ -280,7 +280,6 @@ def none_old(c: Names(), +p: V.Part, +old: V.Part, +step: Nat, +x: Sh.Shelf, +ds
       %Equal.sym(Defs(), D.Defs.keep(ds, c), c, keep_nil(ds)) : {V.Heard{c, True{}} == V.Core.heard(V.Sizes.of(step, _), _) : V.Heard}
       {==}
     case Con{+k, +rest}:
-      %Equal.sym(Bool, Y.Marks.has(k, Nm.Trie.empty{}), False{}, Ck.marks_empty(k)) : {V.Job.heard.if(Bool.and(_, Y.Names.in(rest, Nm.Trie.empty{})), p, V.Part{Nil{}, Nm.Trie.empty{}}, step, x) == V.Core.heard(V.Sizes.of(step, V.Part.book(p, x)), V.Part.book(p, x)) : V.Heard}
       {==}
 
 # The last run, written out

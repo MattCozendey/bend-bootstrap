@@ -156,6 +156,4 @@ def keeps.is(+o: Lk.Linked, +l: Lk.Linked, -es: List<&2, Lk.Edit>, -ps: List<&2,
   h
 
 def keeps.of(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, h: {Lk.Step.keeps(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)) == True{} : Bool}) -> Keeps(o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
-  +l = Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), T.Cs(o, rt, es, deep), deep), T.Ps(o, rt, es, deep))
-  %T.on.linked(o, rt, es, deep) : Keeps(o, _)
-  keeps.is(o, l, es, T.Ps(o, rt, es, deep), T.Cs(o, rt, es, deep), (%Equal.sym(Lk.Step, Lk.Step{o, l, es, T.Ps(o, rt, es, deep), T.Cs(o, rt, es, deep)}, Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), T.on.is(o, rt, es, deep)) : {Lk.Step.keeps(_) == True{} : Bool}; h))
+  h

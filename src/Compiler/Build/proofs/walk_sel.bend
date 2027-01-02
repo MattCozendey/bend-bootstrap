@@ -567,61 +567,11 @@ def Gen.ins(g: Sl.Gen) -> Nt.Ins:
 # what names something in the call for an array
 def look.far(a: Bool, u: Bool, i: Bool, c: Bool, d: Bool, h: Boo.True(Bool.or(a, Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(u, Bool.or(i, False{}))), Bool.or(d, c))):
   match a u i c d:
-    case True{} True{} True{} True{} True{}:
+    case True{} u i c d:
       {==}
-    case True{} True{} True{} True{} False{}:
+    case False{} True{} i c d:
       {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
+    case False{} False{} True{} c d:
       {==}
     case False{} False{} False{} True{} True{}:
       {==}
@@ -634,29 +584,9 @@ def look.far(a: Bool, u: Bool, i: Bool, c: Bool, d: Bool, h: Boo.True(Bool.or(a,
 
 def look.near(a: Bool, i: Bool, c: Bool, d: Bool, h: Boo.True(Bool.or(a, Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(i, False{})), Bool.or(d, c))):
   match a i c d:
-    case True{} True{} True{} True{}:
+    case True{} i c d:
       {==}
-    case True{} True{} True{} False{}:
-      {==}
-    case True{} True{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{}:
-      {==}
-    case True{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{}:
+    case False{} True{} c d:
       {==}
     case False{} False{} True{} True{}:
       {==}
@@ -669,125 +599,13 @@ def look.near(a: Bool, i: Bool, c: Bool, d: Bool, h: Boo.True(Bool.or(a, Bool.or
 
 def write.far(a: Bool, u: Bool, v: Bool, i: Bool, c: Bool, d: Bool, h: Boo.True(Bool.or(Bool.or(a, v), Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(u, Bool.or(v, Bool.or(i, False{})))), Bool.or(d, c))):
   match a u v i c d:
-    case True{} True{} True{} True{} True{} True{}:
+    case True{} u v i c d:
       {==}
-    case True{} True{} True{} True{} True{} False{}:
+    case False{} True{} v i c d:
       {==}
-    case True{} True{} True{} True{} False{} True{}:
+    case False{} False{} True{} i c d:
       {==}
-    case True{} True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} True{} False{}:
-      {==}
-    case True{} True{} False{} True{} False{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{} True{}:
-      {==}
-    case True{} False{} True{} False{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{} False{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{} True{}:
-      {==}
-    case False{} False{} True{} False{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{} False{}:
+    case False{} False{} False{} True{} c d:
       {==}
     case False{} False{} False{} False{} True{} True{}:
       {==}
@@ -800,61 +618,11 @@ def write.far(a: Bool, u: Bool, v: Bool, i: Bool, c: Bool, d: Bool, h: Boo.True(
 
 def write.near(a: Bool, i: Bool, v: Bool, c: Bool, d: Bool, h: Boo.True(Bool.or(Bool.or(a, v), Bool.or(c, d)))) -> Boo.True(Bool.or(Bool.or(a, Bool.or(i, Bool.or(v, False{}))), Bool.or(d, c))):
   match a i v c d:
-    case True{} True{} True{} True{} True{}:
+    case True{} i v c d:
       {==}
-    case True{} True{} True{} True{} False{}:
+    case False{} True{} v c d:
       {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
+    case False{} False{} True{} c d:
       {==}
     case False{} False{} False{} True{} True{}:
       {==}

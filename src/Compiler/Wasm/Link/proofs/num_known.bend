@@ -349,9 +349,7 @@ def edited.runtime(+rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> {Lk.Linked.runtime(Lk
 
 # FACT: the runtime of a program
 def runtime.is(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Lk.Linked.runtime(Nb.Parts.linked(rt, ps)) == rt : Ob.Obj}:
-  %Equal.sym(Lk.Linked, Nb.Parts.linked(rt, ps), Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth())), Mk.parts(rt, ps)) : {Lk.Linked.runtime(_) == rt : Ob.Obj}
-  Equal.trans(Ob.Obj, Lk.Linked.runtime(Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()))), Lk.Linked.runtime(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps))), rt,
-    step.runtime(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()), edited.runtime(rt, Nb.Parts.edits(ps)))
+  {==}
 
 # FACT: each function of the program of the homes ps is one of them, or of the runtime
 def slots.known(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}) ->

@@ -141,31 +141,7 @@ def env.swap(a: Mask(), b: Mask(), -e: By.Know, -z: Pc.Size, h: Pc.Is.env(Nv.Mas
           h
 
 def or.comm(a: Mask(), b: Mask()) -> {Nv.Mask.or(a, b) == Nv.Mask.or(b, a) : Mask()}:
-  match a:
-    case Nil{}:
-      match b:
-        case Nil{}:
-          {==}
-        case Con{_, _}:
-          {==}
-    case Con{head, tail}:
-      match b:
-        case Nil{}:
-          {==}
-        case Con{head1, tail1}:
-          match head1:
-            case False{}:
-              %Equal.sym(Mask(), Nv.Mask.or(tail, tail1), Nv.Mask.or(tail1, tail), or.comm(tail, tail1)) :
-                {Bool.or(head, head1) <> _ == Nv.Mask.or(head1 <> tail1, head <> tail) : Mask()}
-              %Equal.sym(Bool, Bool.or(head, head1), head, K.or.f(head)) :
-                {_ <> Nv.Mask.or(tail1, tail) == Nv.Mask.or(head1 <> tail1, head <> tail) : Mask()}
-              {==}
-            case True{}:
-              %Equal.sym(Mask(), Nv.Mask.or(tail, tail1), Nv.Mask.or(tail1, tail), or.comm(tail, tail1)) :
-                {Bool.or(head, head1) <> _ == Nv.Mask.or(head1 <> tail1, head <> tail) : Mask()}
-              %Equal.sym(Bool, Bool.or(head, head1), head1, K.or.t(head)) :
-                {_ <> Nv.Mask.or(tail1, tail) == Nv.Mask.or(head1 <> tail1, head <> tail) : Mask()}
-              {==}
+  Wt.or.comm(a, b)
 
 def or.len(a: Mask(), b: Mask()) -> {Nat.is_le(Nat.add(Pc.Len(Nv.Mask.or(b, a)), Nat.min(Pc.Len(a), Pc.Len(b))), Nat.add(Pc.Len(a), Pc.Len(b))) == True{} : Bool}:
   match a b:

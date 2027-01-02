@@ -135,11 +135,7 @@ def lives_nq(p: Bk.Quan, q: Bk.Quan) -> {Ev.Quan.lives_as(p, q) == Ev.Quan.lives
 
 def fld_nq(r: Bk.Quan, q: Bk.Quan) -> {nq(Ev.Quan.fld(r, q)) == nq(Ev.Quan.fld(r, nq(q))) : Bk.Quan}:
   match r q:
-    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q0{} Bk.Quan.Q2{}:
+    case Bk.Quan.Q0{} q:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
       {==}
@@ -147,11 +143,7 @@ def fld_nq(r: Bk.Quan, q: Bk.Quan) -> {nq(Ev.Quan.fld(r, q)) == nq(Ev.Quan.fld(r
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
       {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
+    case Bk.Quan.Q2{} q:
       {==}
 
 # nrm twice is nrm
@@ -997,7 +989,7 @@ def redex_same(+ds: List<&2, Bk.Def>, +q: Bk.Quan, f: Bk.Term, +x: Bk.Term) -> {
     case Bk.Term.Sig{+z0, +z1, +z2}:
       call_same(ds, Bk.Term.App{q, f, x})
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      call_same(ds, Bk.Term.App{q, f, x})
+      {==}
     case Bk.Term.Prj{+z0}:
       match x:
         case Bk.Term.Var{+w0}:
@@ -1031,11 +1023,11 @@ def redex_same(+ds: List<&2, Bk.Def>, +q: Bk.Quan, f: Bk.Term, +x: Bk.Term) -> {
         case Bk.Term.Mat{+w0, +w1, +w2}:
           call_same(ds, Bk.Term.App{q, f, x})
         case Bk.Term.Efq{}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Eql{+w0, +w1, +w2}:
           call_same(ds, Bk.Term.App{q, f, x})
         case Bk.Term.Rfl{}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Rwt{+w0, +w1, +w2}:
           call_same(ds, Bk.Term.App{q, f, x})
     case Bk.Term.Enu{+z0}:
@@ -1045,49 +1037,49 @@ def redex_same(+ds: List<&2, Bk.Def>, +q: Bk.Quan, f: Bk.Term, +x: Bk.Term) -> {
     case Bk.Term.Mat{+z0, +z1, +z2}:
       match x:
         case Bk.Term.Var{+w0}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Ref{+w0}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Ann{+w0, +w1}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Let{+w0, +w1, +w2}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Typ{+w0}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Min{+w0, +w1}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.All{+w0, +w1, +w2}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Lam{+w0, +w1}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.App{+w0, +w1, +w2}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Sig{+w0, +w1, +w2}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Tup{+w0, +w1, +w2}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Prj{+w0}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Enu{+w0}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Lab{+w0}:
           redex_if(Ev.Quan.live(q), Ev.Quan.live(nq(q)), Ev.Eval.redex.pick(Sd.Name.is_eq(w0, z0), z1, Bk.Term.App{q, z2, x}), Ev.Eval.redex.pick(Sd.Name.is_eq(w0, z0), nrm(z1), Bk.Term.App{nq(q), nrm(z2), x}), live_nq(q), pick_nrm(Sd.Name.is_eq(w0, z0), z1, q, z2, w0))
         case Bk.Term.Mat{+w0, +w1, +w2}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Efq{}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Eql{+w0, +w1, +w2}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Rfl{}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Rwt{+w0, +w1, +w2}:
-          call_same(ds, Bk.Term.App{q, f, x})
+          {==}
     case Bk.Term.Efq{}:
-      call_same(ds, Bk.Term.App{q, f, x})
+      {==}
     case Bk.Term.Eql{+z0, +z1, +z2}:
       call_same(ds, Bk.Term.App{q, f, x})
     case Bk.Term.Rfl{}:
-      call_same(ds, Bk.Term.App{q, f, x})
+      {==}
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       call_same(ds, Bk.Term.App{q, f, x})
 

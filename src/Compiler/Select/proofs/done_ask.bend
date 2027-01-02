@@ -302,13 +302,13 @@ def pairs.two(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +y: Fl.Val) -> {Fs.
       %Dr.open.ctor(Ds.View.leaf(Some{Fl.View{c0, c1}}), Nat.is_lt(Fl.Val.length(c1), 13n), Fl.Val.con{Fl.Val.lab{c0}, c1}) : {Fs.Turn.none{} == Got(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{y, vs}, _))) : Fs.Turn}
       more.ctor(Bool.and(Bool.not(Ds.View.leaf(Some{Fl.View{c0, c1}})), Nat.is_lt(Fl.Val.length(c1), 13n)), k, x, y, c0, c1)
     case Fl.Val.nat{0n}:
-      more.ctor(True{}, k, x, y, Nt.Name.zero(), Fl.Val.nil{})
+      {==}
     case Fl.Val.nat{1n+(+c0)}:
-      more.ctor(True{}, k, x, y, Nt.Name.succ(), Fl.Val.con{Fl.Val.nat{c0}, Fl.Val.nil{}})
+      {==}
     case Fl.Val.u32{U32{+c0}}:
-      more.ctor(True{}, k, x, y, Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, c0}, Fl.Val.nil{}})
+      {==}
     case Fl.Val.word{0n, _}:
-      more.ctor(True{}, k, x, y, Pg.Program.name.wnil(), Fl.Val.nil{})
+      {==}
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       more.ctor(True{}, k, x, y, Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(c1), Fl.Val.con{Fl.Val.word{c0, c2}, Fl.Val.nil{}}})
     case Fl.Val.odd{_}:
@@ -380,13 +380,13 @@ def pairs.one(b: Fl.Val, +k: List<&2, Word(8n)>, +x: Fl.Val, +good: Ss.T(Re.Val.
     case Fl.Val.nat{0n}:
       ctor.one(Fl.Val.nil{}, k, x, Nt.Name.zero(), {==})
     case Fl.Val.nat{1n+(+c0)}:
-      ctor.one(Fl.Val.con{Fl.Val.nat{c0}, Fl.Val.nil{}}, k, x, Nt.Name.succ(), {==})
+      {==}
     case Fl.Val.u32{U32{+c0}}:
-      ctor.one(Fl.Val.con{Fl.Val.word{32n, c0}, Fl.Val.nil{}}, k, x, Nt.Name.u32(), {==})
+      {==}
     case Fl.Val.word{0n, _}:
       ctor.one(Fl.Val.nil{}, k, x, Pg.Program.name.wnil(), {==})
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
-      ctor.one(Fl.Val.con{Fl.Val.bool(c1), Fl.Val.con{Fl.Val.word{c0, c2}, Fl.Val.nil{}}}, k, x, Pg.Program.name.wcon(), {==})
+      {==}
     case Fl.Val.odd{_}:
       {==}
     case Fl.Val.fun{_, _}:

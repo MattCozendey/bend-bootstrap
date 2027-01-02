@@ -126,19 +126,19 @@ def app.size(u: Cd.Val, +kd: List<&2, Cd.Def>, +d: Bool, +v: Cd.Val, +kf: List<&
     case Cd.Val.pap{+k, +e, +us}:
       size.pap(Cd.Bool.is_eq(d, e), kd, k, e, d, us, v, kf)
     case Cd.Val.lab{+k0}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
+      {==}
     case Cd.Val.rfl{}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
+      {==}
     case Cd.Val.opq{}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
+      {==}
     case Cd.Val.tup{+k0, +k1, +k2}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
+      {==}
     case Cd.Val.exp{+k0, +k1}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
+      {==}
     case Cd.Val.nil{}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
+      {==}
     case Cd.Val.con{+k0, +k1}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
+      {==}
 
 # a function's block starts where K held the state that it is in
 def called.fun(-w: Fl.Way, -d: Bool, -f: Nt.Fn, +x: R.Cx, -m: Nat, +kd: List<&2, Cd.Def>, +e: Bool, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, way: {w == Fl.Way.fun{d} : Fl.Way}, at: {R.Cx.at(x, m) == Cd.Step.app(kd, e, u, v, kf) : Cd.Step},

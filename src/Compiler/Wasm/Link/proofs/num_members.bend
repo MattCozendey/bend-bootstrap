@@ -430,7 +430,7 @@ def from.is(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +deep: Nat) -> {Lk.Step.linked(
   {==}
 
 def linked.from(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Nb.Parts.linked(rt, ps) == From(rt, ps, Lk.Pages.depth()) : Lk.Linked}:
-  Equal.trans(Lk.Linked, Nb.Parts.linked(rt, ps), Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth())), From(rt, ps, Lk.Pages.depth()), Mk.parts(rt, ps), from.is(rt, ps, Lk.Pages.depth()))
+  {==}
 
 def Fresh(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> Data:
   {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)))) == True{} : Bool}

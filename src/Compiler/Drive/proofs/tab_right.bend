@@ -294,35 +294,7 @@ def look.any(s: Dr.Sym, -es: Dr.Ix, -m: Nat, -n: Nat, -n2: Nat) -> {Dr.Tab.look(
       {==}
 
 def sort.any(s: Nt.Special, as: List<&2, Dr.Sym>, +es: Dr.Ix, +m: Nat, +n: Nat, +n2: Nat) -> {Dr.Ctor.sort(s, as, Dr.Tab{es, m, n}) == Dr.Ctor.sort(s, as, Dr.Tab{es, m, n2}) : Dr.Sort}:
-  match s as:
-    case Nt.Special.succ{} Con{+p, Nil{}}:
-      Equal.cong(Dr.Look, Dr.Sort, l => Dr.Ctor.sort.succ(l), Dr.Tab.look(Dr.Tab{es, m, n}, p), Dr.Tab.look(Dr.Tab{es, m, n2}, p), look.any(p, es, m, n, n2))
-    case Nt.Special.u32{} Con{+p, Nil{}}:
-      Equal.cong(Dr.Look, Dr.Sort, l => Dr.Ctor.sort.u32(Dr.Look.sort(l)), Dr.Tab.look(Dr.Tab{es, m, n}, p), Dr.Tab.look(Dr.Tab{es, m, n2}, p), look.any(p, es, m, n, n2))
-    case Nt.Special.wcon{} Con{+b, Con{+p, Nil{}}}:
-      %look.any(b, es, m, n, n2) : {Dr.Ctor.sort.word(Dr.Look.is_bool(Dr.Tab.look(Dr.Tab{es, m, n}, b)), Dr.Look.sort(Dr.Tab.look(Dr.Tab{es, m, n}, p))) == Dr.Ctor.sort.word(Dr.Look.is_bool(_), Dr.Look.sort(Dr.Tab.look(Dr.Tab{es, m, n2}, p))) : Dr.Sort}
-      %look.any(p, es, m, n, n2) : {Dr.Ctor.sort.word(Dr.Look.is_bool(Dr.Tab.look(Dr.Tab{es, m, n}, b)), Dr.Look.sort(Dr.Tab.look(Dr.Tab{es, m, n}, p))) == Dr.Ctor.sort.word(Dr.Look.is_bool(Dr.Tab.look(Dr.Tab{es, m, n}, b)), Dr.Look.sort(_)) : Dr.Sort}
-      {==}
-    case Nt.Special.succ{} Nil{}:
-      {==}
-    case Nt.Special.succ{} Con{_, Con{_, _}}:
-      {==}
-    case Nt.Special.u32{} Nil{}:
-      {==}
-    case Nt.Special.u32{} Con{_, Con{_, _}}:
-      {==}
-    case Nt.Special.wcon{} Nil{}:
-      {==}
-    case Nt.Special.wcon{} Con{_, Nil{}}:
-      {==}
-    case Nt.Special.wcon{} Con{_, Con{_, Con{_, _}}}:
-      {==}
-    case Nt.Special.zero{} _:
-      {==}
-    case Nt.Special.wnil{} _:
-      {==}
-    case Nt.Special.none{} _:
-      {==}
+  Tv.ctor.same(s, as, es, es, m, n, n2, {==})
 
 # the sort so of a name that is not built, whose node nd makes v of the names of a right table
 def Sorts(so: Dr.Sort, -x: R.Cx, -i: Nat, -env: Fl.Val, -v: Cd.Val) -> Data:

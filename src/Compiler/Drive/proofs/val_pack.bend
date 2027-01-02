@@ -530,31 +530,7 @@ def pack.has(s: Nt.Special, vs: Fl.Val, +k: List<&2, Word(8n)>, e: Named(s, k)) 
       {==}
     case Nt.Special.u32{} Fl.Val.nil{}:
       {==}
-    case Nt.Special.none{} Fl.Val.lab{_}:
-      {==}
-    case Nt.Special.none{} Fl.Val.rfl{}:
-      {==}
-    case Nt.Special.none{} Fl.Val.opq{}:
-      {==}
-    case Nt.Special.none{} Fl.Val.tup{_, _, _}:
-      {==}
-    case Nt.Special.none{} Fl.Val.ctor{_, _}:
-      {==}
-    case Nt.Special.none{} Fl.Val.nat{_}:
-      {==}
-    case Nt.Special.none{} Fl.Val.u32{_}:
-      {==}
-    case Nt.Special.none{} Fl.Val.word{_, _}:
-      {==}
-    case Nt.Special.none{} Fl.Val.odd{_}:
-      {==}
-    case Nt.Special.none{} Fl.Val.fun{_, _}:
-      {==}
-    case Nt.Special.none{} Fl.Val.exp{_, _}:
-      {==}
-    case Nt.Special.none{} Fl.Val.nil{}:
-      {==}
-    case Nt.Special.none{} Fl.Val.con{_, _}:
+    case Nt.Special.none{} vs:
       {==}
 
 # the constructor k of the fields vs, as Flow's Val.pack makes it

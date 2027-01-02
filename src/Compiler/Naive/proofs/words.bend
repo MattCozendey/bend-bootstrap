@@ -37,11 +37,11 @@ def ew.one(v: Cd.Val) -> Li.Le(ew(P.en1(v)), 1n+w(v)):
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{+y0}:
-      Li.le([w(v)], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
+      {==}
     case Cd.Val.rfl{}:
-      Li.le([w(v)], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
+      {==}
     case Cd.Val.opq{}:
-      Li.le([w(v)], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
+      {==}
     case Cd.Val.tup{+y0, +y1, +y2}:
       Li.le([w(v)], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
     case Cd.Val.fun{+y0, +y1, +y2}:

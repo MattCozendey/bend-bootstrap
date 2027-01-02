@@ -33,25 +33,21 @@ def shape.fst(-vs: Fl.Val, h: Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))
 def shape.good(u: Fl.Val, h: Co.Shape(u)) -> Ss.T(Sg.Fields.good(Fl.Val.view(u))):
   match u:
     case Fl.Val.lab{_}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+      {==}
     case Fl.Val.rfl{}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+      {==}
     case Fl.Val.opq{}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
-    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
-    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
-    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+      {==}
+    case Fl.Val.tup{_, _, _}:
+      {==}
     case Fl.Val.ctor{_, +c1}:
       shape.fst(c1, h)
     case Fl.Val.nat{0n}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+      {==}
     case Fl.Val.nat{1n+(+c0)}:
       Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.nat{1n+c0}))), h)
     case Fl.Val.u32{U32{_}}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+      {==}
     case Fl.Val.word{0n, _}:
       Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
@@ -59,13 +55,13 @@ def shape.good(u: Fl.Val, h: Co.Shape(u)) -> Ss.T(Sg.Fields.good(Fl.Val.view(u))
     case Fl.Val.odd{_}:
       {==}
     case Fl.Val.fun{_, _}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+      {==}
     case Fl.Val.exp{_, _}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+      {==}
     case Fl.Val.nil{}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+      {==}
     case Fl.Val.con{_, _}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+      {==}
 
 # LEMMA: so are those of the constructor that v is read as
 def read.good(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(Sg.Fields.good(Dr.Read(v))):

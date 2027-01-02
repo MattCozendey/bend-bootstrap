@@ -329,39 +329,39 @@ def Three(k: Nat) -> Bool:
 def subst1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -es: List<&2, Bk.Term>, -d: Nat, f: {One(k) == True{} : Bool}) -> {Ev.Term.subst(Mg.Made1(N, k, m, a, X), es, d) == Mg.Made1(N, k, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(k), d))) : Bk.Term}:
   match k:
     case 0n:
-      no({Ev.Term.subst(Mg.Made1(N, 0n, m, a, X), es, d) == Mg.Made1(N, 0n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(0n), d))) : Bk.Term}, f)
+      {==}
     case 1n:
-      no({Ev.Term.subst(Mg.Made1(N, 1n, m, a, X), es, d) == Mg.Made1(N, 1n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(1n), d))) : Bk.Term}, f)
+      {==}
     case 2n:
-      no({Ev.Term.subst(Mg.Made1(N, 2n, m, a, X), es, d) == Mg.Made1(N, 2n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(2n), d))) : Bk.Term}, f)
+      {==}
     case 3n:
-      no({Ev.Term.subst(Mg.Made1(N, 3n, m, a, X), es, d) == Mg.Made1(N, 3n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(3n), d))) : Bk.Term}, f)
+      {==}
     case 4n:
-      no({Ev.Term.subst(Mg.Made1(N, 4n, m, a, X), es, d) == Mg.Made1(N, 4n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(4n), d))) : Bk.Term}, f)
+      {==}
     case 5n:
-      no({Ev.Term.subst(Mg.Made1(N, 5n, m, a, X), es, d) == Mg.Made1(N, 5n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(5n), d))) : Bk.Term}, f)
+      {==}
     case 6n:
       no({Ev.Term.subst(Mg.Made1(N, 6n, m, a, X), es, d) == Mg.Made1(N, 6n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(6n), d))) : Bk.Term}, f)
     case 7n:
       no({Ev.Term.subst(Mg.Made1(N, 7n, m, a, X), es, d) == Mg.Made1(N, 7n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(7n), d))) : Bk.Term}, f)
     case 8n:
-      no({Ev.Term.subst(Mg.Made1(N, 8n, m, a, X), es, d) == Mg.Made1(N, 8n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(8n), d))) : Bk.Term}, f)
+      {==}
     case 9n:
       {==}
     case 10n:
       {==}
     case 11n:
-      no({Ev.Term.subst(Mg.Made1(N, 11n, m, a, X), es, d) == Mg.Made1(N, 11n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(11n), d))) : Bk.Term}, f)
+      {==}
     case 12n:
-      no({Ev.Term.subst(Mg.Made1(N, 12n, m, a, X), es, d) == Mg.Made1(N, 12n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(12n), d))) : Bk.Term}, f)
+      {==}
     case 13n:
-      no({Ev.Term.subst(Mg.Made1(N, 13n, m, a, X), es, d) == Mg.Made1(N, 13n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(13n), d))) : Bk.Term}, f)
+      {==}
     case 14n:
       no({Ev.Term.subst(Mg.Made1(N, 14n, m, a, X), es, d) == Mg.Made1(N, 14n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(14n), d))) : Bk.Term}, f)
     case 15n:
-      no({Ev.Term.subst(Mg.Made1(N, 15n, m, a, X), es, d) == Mg.Made1(N, 15n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(15n), d))) : Bk.Term}, f)
+      {==}
     case 16n:
-      no({Ev.Term.subst(Mg.Made1(N, 16n, m, a, X), es, d) == Mg.Made1(N, 16n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(16n), d))) : Bk.Term}, f)
+      {==}
     case 17n:
       no({Ev.Term.subst(Mg.Made1(N, 17n, m, a, X), es, d) == Mg.Made1(N, 17n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(17n), d))) : Bk.Term}, f)
     case 18n:
@@ -369,15 +369,15 @@ def subst1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -es: List<&2, Bk
     case 19n:
       {==}
     case 20n:
-      no({Ev.Term.subst(Mg.Made1(N, 20n, m, a, X), es, d) == Mg.Made1(N, 20n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(20n), d))) : Bk.Term}, f)
+      {==}
     case 21n:
-      no({Ev.Term.subst(Mg.Made1(N, 21n, m, a, X), es, d) == Mg.Made1(N, 21n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(21n), d))) : Bk.Term}, f)
+      {==}
     case 22n:
-      no({Ev.Term.subst(Mg.Made1(N, 22n, m, a, X), es, d) == Mg.Made1(N, 22n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(22n), d))) : Bk.Term}, f)
+      {==}
     case 23n:
-      no({Ev.Term.subst(Mg.Made1(N, 23n, m, a, X), es, d) == Mg.Made1(N, 23n, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(23n), d))) : Bk.Term}, f)
+      {==}
     case 24n+j:
-      no({Ev.Term.subst(Mg.Made1(N, 24n+j, m, a, X), es, d) == Mg.Made1(N, 24n+j, m, a, Ev.Term.subst(X, es, Nat.add(Sl.Dep(24n+j), d))) : Bk.Term}, f)
+      {==}
 
 def loose1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, +X: Bk.Term, f: {One(k) == True{} : Bool}) -> {Mg.Term.loose(Mg.Made1(N, k, m, a, X)) == Nat.sub(Mg.Term.loose(X), Sl.Dep(k)) : Nat}:
   match k:
@@ -435,39 +435,39 @@ def loose1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, +X: Bk.Term, f: {One(k) == Tr
 def lacks1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -i: Nat, f: {One(k) == True{} : Bool}) -> {Mg.Term.lacks(Mg.Made1(N, k, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(k), i)) : Bool}:
   match k:
     case 0n:
-      no({Mg.Term.lacks(Mg.Made1(N, 0n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(0n), i)) : Bool}, f)
+      {==}
     case 1n:
-      no({Mg.Term.lacks(Mg.Made1(N, 1n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(1n), i)) : Bool}, f)
+      {==}
     case 2n:
-      no({Mg.Term.lacks(Mg.Made1(N, 2n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(2n), i)) : Bool}, f)
+      {==}
     case 3n:
-      no({Mg.Term.lacks(Mg.Made1(N, 3n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(3n), i)) : Bool}, f)
+      {==}
     case 4n:
-      no({Mg.Term.lacks(Mg.Made1(N, 4n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(4n), i)) : Bool}, f)
+      {==}
     case 5n:
-      no({Mg.Term.lacks(Mg.Made1(N, 5n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(5n), i)) : Bool}, f)
+      {==}
     case 6n:
       no({Mg.Term.lacks(Mg.Made1(N, 6n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(6n), i)) : Bool}, f)
     case 7n:
       no({Mg.Term.lacks(Mg.Made1(N, 7n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(7n), i)) : Bool}, f)
     case 8n:
-      no({Mg.Term.lacks(Mg.Made1(N, 8n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(8n), i)) : Bool}, f)
+      {==}
     case 9n:
       {==}
     case 10n:
       {==}
     case 11n:
-      no({Mg.Term.lacks(Mg.Made1(N, 11n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(11n), i)) : Bool}, f)
+      {==}
     case 12n:
-      no({Mg.Term.lacks(Mg.Made1(N, 12n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(12n), i)) : Bool}, f)
+      {==}
     case 13n:
-      no({Mg.Term.lacks(Mg.Made1(N, 13n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(13n), i)) : Bool}, f)
+      {==}
     case 14n:
       no({Mg.Term.lacks(Mg.Made1(N, 14n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(14n), i)) : Bool}, f)
     case 15n:
-      no({Mg.Term.lacks(Mg.Made1(N, 15n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(15n), i)) : Bool}, f)
+      {==}
     case 16n:
-      no({Mg.Term.lacks(Mg.Made1(N, 16n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(16n), i)) : Bool}, f)
+      {==}
     case 17n:
       no({Mg.Term.lacks(Mg.Made1(N, 17n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(17n), i)) : Bool}, f)
     case 18n:
@@ -475,68 +475,68 @@ def lacks1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -i: Nat, f: {One
     case 19n:
       {==}
     case 20n:
-      no({Mg.Term.lacks(Mg.Made1(N, 20n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(20n), i)) : Bool}, f)
+      {==}
     case 21n:
-      no({Mg.Term.lacks(Mg.Made1(N, 21n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(21n), i)) : Bool}, f)
+      {==}
     case 22n:
-      no({Mg.Term.lacks(Mg.Made1(N, 22n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(22n), i)) : Bool}, f)
+      {==}
     case 23n:
-      no({Mg.Term.lacks(Mg.Made1(N, 23n, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(23n), i)) : Bool}, f)
+      {==}
     case 24n+j:
-      no({Mg.Term.lacks(Mg.Made1(N, 24n+j, m, a, X), i) == Mg.Term.lacks(X, Nat.add(Sl.Dep(24n+j), i)) : Bool}, f)
+      {==}
 
 def below1(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -l: Nat, f: {One(k) == True{} : Bool}) -> {Mg.Term.below(Mg.Made1(N, k, m, a, X), l) == Mg.Term.below(X, l) : Bool}:
   match k:
     case 0n:
-      no({Mg.Term.below(Mg.Made1(N, 0n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 1n:
-      no({Mg.Term.below(Mg.Made1(N, 1n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 2n:
-      no({Mg.Term.below(Mg.Made1(N, 2n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 3n:
-      no({Mg.Term.below(Mg.Made1(N, 3n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 4n:
-      no({Mg.Term.below(Mg.Made1(N, 4n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 5n:
-      no({Mg.Term.below(Mg.Made1(N, 5n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 6n:
-      no({Mg.Term.below(Mg.Made1(N, 6n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 7n:
-      no({Mg.Term.below(Mg.Made1(N, 7n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 8n:
-      no({Mg.Term.below(Mg.Made1(N, 8n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 9n:
       {==}
     case 10n:
       {==}
     case 11n:
-      no({Mg.Term.below(Mg.Made1(N, 11n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 12n:
-      no({Mg.Term.below(Mg.Made1(N, 12n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 13n:
-      no({Mg.Term.below(Mg.Made1(N, 13n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 14n:
       no({Mg.Term.below(Mg.Made1(N, 14n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
     case 15n:
-      no({Mg.Term.below(Mg.Made1(N, 15n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 16n:
-      no({Mg.Term.below(Mg.Made1(N, 16n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 17n:
-      no({Mg.Term.below(Mg.Made1(N, 17n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 18n:
-      no({Mg.Term.below(Mg.Made1(N, 18n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 19n:
       {==}
     case 20n:
-      no({Mg.Term.below(Mg.Made1(N, 20n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 21n:
-      no({Mg.Term.below(Mg.Made1(N, 21n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 22n:
-      no({Mg.Term.below(Mg.Made1(N, 22n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 23n:
-      no({Mg.Term.below(Mg.Made1(N, 23n, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
     case 24n+j:
-      no({Mg.Term.below(Mg.Made1(N, 24n+j, m, a, X), l) == Mg.Term.below(X, l) : Bool}, f)
+      {==}
 
 def subst2(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, -es: List<&2, Bk.Term>, -d: Nat, f: {Two(k) == True{} : Bool}) -> {Ev.Term.subst(Mg.Made2(N, k, m, a, X, Y), es, d) == Mg.Made2(N, k, m, a, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(k), d))) : Bk.Term}:
   match k:
@@ -700,108 +700,108 @@ def lacks2(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, -i:
 def below2(k: Nat, -N: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, -Y: Bk.Term, -l: Nat, f: {Two(k) == True{} : Bool}) -> {Mg.Term.below(Mg.Made2(N, k, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}:
   match k:
     case 0n:
-      no({Mg.Term.below(Mg.Made2(N, 0n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 1n:
       {==}
     case 2n:
       {==}
     case 3n:
-      no({Mg.Term.below(Mg.Made2(N, 3n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 4n:
-      no({Mg.Term.below(Mg.Made2(N, 4n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 5n:
       {==}
     case 6n:
       {==}
     case 7n:
-      no({Mg.Term.below(Mg.Made2(N, 7n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 8n:
       {==}
     case 9n:
-      no({Mg.Term.below(Mg.Made2(N, 9n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 10n:
-      no({Mg.Term.below(Mg.Made2(N, 10n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 11n:
       {==}
     case 12n:
-      no({Mg.Term.below(Mg.Made2(N, 12n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 13n:
       {==}
     case 14n:
-      no({Mg.Term.below(Mg.Made2(N, 14n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 15n:
-      no({Mg.Term.below(Mg.Made2(N, 15n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 16n:
-      no({Mg.Term.below(Mg.Made2(N, 16n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 17n:
       {==}
     case 18n:
       {==}
     case 19n:
-      no({Mg.Term.below(Mg.Made2(N, 19n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 20n:
-      no({Mg.Term.below(Mg.Made2(N, 20n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 21n:
-      no({Mg.Term.below(Mg.Made2(N, 21n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 22n:
-      no({Mg.Term.below(Mg.Made2(N, 22n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 23n:
-      no({Mg.Term.below(Mg.Made2(N, 23n, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
     case 24n+j:
-      no({Mg.Term.below(Mg.Made2(N, 24n+j, m, a, X, Y), l) == Bool.and(Mg.Term.below(X, l), Mg.Term.below(Y, l)) : Bool}, f)
+      {==}
 
 def subst3(k: Nat, -X: Bk.Term, -Y: Bk.Term, -Z: Bk.Term, -es: List<&2, Bk.Term>, -d: Nat, f: {Three(k) == True{} : Bool}) -> {Ev.Term.subst(Mg.Made3(k, X, Y, Z), es, d) == Mg.Made3(k, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(k), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}:
   match k:
     case 0n:
-      no({Ev.Term.subst(Mg.Made3(0n, X, Y, Z), es, d) == Mg.Made3(0n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(0n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 1n:
-      no({Ev.Term.subst(Mg.Made3(1n, X, Y, Z), es, d) == Mg.Made3(1n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(1n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 2n:
-      no({Ev.Term.subst(Mg.Made3(2n, X, Y, Z), es, d) == Mg.Made3(2n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(2n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 3n:
-      no({Ev.Term.subst(Mg.Made3(3n, X, Y, Z), es, d) == Mg.Made3(3n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(3n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 4n:
-      no({Ev.Term.subst(Mg.Made3(4n, X, Y, Z), es, d) == Mg.Made3(4n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(4n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 5n:
-      no({Ev.Term.subst(Mg.Made3(5n, X, Y, Z), es, d) == Mg.Made3(5n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(5n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 6n:
       no({Ev.Term.subst(Mg.Made3(6n, X, Y, Z), es, d) == Mg.Made3(6n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(6n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
     case 7n:
       {==}
     case 8n:
-      no({Ev.Term.subst(Mg.Made3(8n, X, Y, Z), es, d) == Mg.Made3(8n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(8n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 9n:
       no({Ev.Term.subst(Mg.Made3(9n, X, Y, Z), es, d) == Mg.Made3(9n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(9n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
     case 10n:
-      no({Ev.Term.subst(Mg.Made3(10n, X, Y, Z), es, d) == Mg.Made3(10n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(10n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 11n:
-      no({Ev.Term.subst(Mg.Made3(11n, X, Y, Z), es, d) == Mg.Made3(11n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(11n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 12n:
-      no({Ev.Term.subst(Mg.Made3(12n, X, Y, Z), es, d) == Mg.Made3(12n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(12n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 13n:
-      no({Ev.Term.subst(Mg.Made3(13n, X, Y, Z), es, d) == Mg.Made3(13n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(13n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 14n:
-      no({Ev.Term.subst(Mg.Made3(14n, X, Y, Z), es, d) == Mg.Made3(14n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(14n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 15n:
-      no({Ev.Term.subst(Mg.Made3(15n, X, Y, Z), es, d) == Mg.Made3(15n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(15n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 16n:
-      no({Ev.Term.subst(Mg.Made3(16n, X, Y, Z), es, d) == Mg.Made3(16n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(16n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 17n:
       no({Ev.Term.subst(Mg.Made3(17n, X, Y, Z), es, d) == Mg.Made3(17n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(17n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
     case 18n:
       no({Ev.Term.subst(Mg.Made3(18n, X, Y, Z), es, d) == Mg.Made3(18n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(18n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
     case 19n:
-      no({Ev.Term.subst(Mg.Made3(19n, X, Y, Z), es, d) == Mg.Made3(19n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(19n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 20n:
-      no({Ev.Term.subst(Mg.Made3(20n, X, Y, Z), es, d) == Mg.Made3(20n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(20n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 21n:
       {==}
     case 22n:
-      no({Ev.Term.subst(Mg.Made3(22n, X, Y, Z), es, d) == Mg.Made3(22n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(22n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 23n:
-      no({Ev.Term.subst(Mg.Made3(23n, X, Y, Z), es, d) == Mg.Made3(23n, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(23n), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
     case 24n+j:
-      no({Ev.Term.subst(Mg.Made3(24n+j, X, Y, Z), es, d) == Mg.Made3(24n+j, Ev.Term.subst(X, es, d), Ev.Term.subst(Y, es, Nat.add(Sl.Dep(24n+j), d)), Ev.Term.subst(Z, es, d)) : Bk.Term}, f)
+      {==}
 
 def loose3(k: Nat, -X: Bk.Term, +Y: Bk.Term, -Z: Bk.Term, f: {Three(k) == True{} : Bool}) -> {Mg.Term.loose(Mg.Made3(k, X, Y, Z)) == Mg.Most(Mg.Most(Mg.Term.loose(X), Nat.sub(Mg.Term.loose(Y), Sl.Dep(k))), Mg.Term.loose(Z)) : Nat}:
   match k:
@@ -859,105 +859,105 @@ def loose3(k: Nat, -X: Bk.Term, +Y: Bk.Term, -Z: Bk.Term, f: {Three(k) == True{}
 def lacks3(k: Nat, -X: Bk.Term, -Y: Bk.Term, -Z: Bk.Term, -i: Nat, f: {Three(k) == True{} : Bool}) -> {Mg.Term.lacks(Mg.Made3(k, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(k), i)), Mg.Term.lacks(Z, i))) : Bool}:
   match k:
     case 0n:
-      no({Mg.Term.lacks(Mg.Made3(0n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(0n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 1n:
-      no({Mg.Term.lacks(Mg.Made3(1n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(1n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 2n:
-      no({Mg.Term.lacks(Mg.Made3(2n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(2n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 3n:
-      no({Mg.Term.lacks(Mg.Made3(3n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(3n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 4n:
-      no({Mg.Term.lacks(Mg.Made3(4n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(4n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 5n:
-      no({Mg.Term.lacks(Mg.Made3(5n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(5n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 6n:
       no({Mg.Term.lacks(Mg.Made3(6n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(6n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
     case 7n:
       {==}
     case 8n:
-      no({Mg.Term.lacks(Mg.Made3(8n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(8n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 9n:
       no({Mg.Term.lacks(Mg.Made3(9n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(9n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
     case 10n:
-      no({Mg.Term.lacks(Mg.Made3(10n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(10n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 11n:
-      no({Mg.Term.lacks(Mg.Made3(11n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(11n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 12n:
-      no({Mg.Term.lacks(Mg.Made3(12n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(12n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 13n:
-      no({Mg.Term.lacks(Mg.Made3(13n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(13n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 14n:
-      no({Mg.Term.lacks(Mg.Made3(14n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(14n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 15n:
-      no({Mg.Term.lacks(Mg.Made3(15n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(15n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 16n:
-      no({Mg.Term.lacks(Mg.Made3(16n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(16n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 17n:
       no({Mg.Term.lacks(Mg.Made3(17n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(17n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
     case 18n:
       no({Mg.Term.lacks(Mg.Made3(18n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(18n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
     case 19n:
-      no({Mg.Term.lacks(Mg.Made3(19n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(19n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 20n:
-      no({Mg.Term.lacks(Mg.Made3(20n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(20n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 21n:
       {==}
     case 22n:
-      no({Mg.Term.lacks(Mg.Made3(22n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(22n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 23n:
-      no({Mg.Term.lacks(Mg.Made3(23n, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(23n), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
     case 24n+j:
-      no({Mg.Term.lacks(Mg.Made3(24n+j, X, Y, Z), i) == Bool.and(Mg.Term.lacks(X, i), Bool.and(Mg.Term.lacks(Y, Nat.add(Sl.Dep(24n+j), i)), Mg.Term.lacks(Z, i))) : Bool}, f)
+      {==}
 
 def below3(k: Nat, -X: Bk.Term, -Y: Bk.Term, -Z: Bk.Term, -l: Nat, f: {Three(k) == True{} : Bool}) -> {Mg.Term.below(Mg.Made3(k, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}:
   match k:
     case 0n:
-      no({Mg.Term.below(Mg.Made3(0n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 1n:
-      no({Mg.Term.below(Mg.Made3(1n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 2n:
-      no({Mg.Term.below(Mg.Made3(2n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 3n:
-      no({Mg.Term.below(Mg.Made3(3n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 4n:
-      no({Mg.Term.below(Mg.Made3(4n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 5n:
-      no({Mg.Term.below(Mg.Made3(5n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 6n:
-      no({Mg.Term.below(Mg.Made3(6n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 7n:
       {==}
     case 8n:
-      no({Mg.Term.below(Mg.Made3(8n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 9n:
-      no({Mg.Term.below(Mg.Made3(9n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 10n:
-      no({Mg.Term.below(Mg.Made3(10n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 11n:
-      no({Mg.Term.below(Mg.Made3(11n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 12n:
-      no({Mg.Term.below(Mg.Made3(12n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 13n:
-      no({Mg.Term.below(Mg.Made3(13n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 14n:
-      no({Mg.Term.below(Mg.Made3(14n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 15n:
-      no({Mg.Term.below(Mg.Made3(15n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 16n:
-      no({Mg.Term.below(Mg.Made3(16n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 17n:
-      no({Mg.Term.below(Mg.Made3(17n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 18n:
-      no({Mg.Term.below(Mg.Made3(18n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 19n:
-      no({Mg.Term.below(Mg.Made3(19n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 20n:
-      no({Mg.Term.below(Mg.Made3(20n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 21n:
       {==}
     case 22n:
-      no({Mg.Term.below(Mg.Made3(22n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 23n:
-      no({Mg.Term.below(Mg.Made3(23n, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
     case 24n+j:
-      no({Mg.Term.below(Mg.Made3(24n+j, X, Y, Z), l) == Bool.and(Mg.Term.below(X, l), Bool.and(Mg.Term.below(Y, l), Mg.Term.below(Z, l))) : Bool}, f)
+      {==}
