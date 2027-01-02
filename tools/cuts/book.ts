@@ -18,6 +18,7 @@ export type Defs = {
   readonly has: (name: Name) => boolean;
   readonly get: (name: Name) => Def;
   readonly read: (names: readonly Name[]) => readonly Def[];
+  readonly text: Buffer;
 };
 
 export type Book = Defs & {
@@ -82,7 +83,7 @@ export const getDefsOf = (file: string): Defs => {
     kept.set(name, def);
     return def;
   };
-  return { names: [...places.keys()], read, get, has: (name) => places.has(name) };
+  return { names: [...places.keys()], read, get, has: (name) => places.has(name), text };
 };
 
 // running: the names that a program runs. see: each def is given to it once

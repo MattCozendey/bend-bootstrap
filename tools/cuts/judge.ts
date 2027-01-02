@@ -6,7 +6,7 @@
 // a question cheap, and no question can use that a stub is false: it would have to say so in its own body. A body that needs a
 // lemma to compute is refused, although it may be right. A search would say so, so for a shorter proof the lemmas are whole.
 //
-// This file has mutation for the order in which the threads end.
+// This file has mutation for one batch after the other.
 
 // imports
 
@@ -16,15 +16,16 @@ import { isMainThread, parentPort } from "node:worker_threads";
 import { getSession, getTurn } from "../../src/Session/host.ts";
 import { REPO } from "../../src/Shared/shared.ts";
 import { type Effort, EFFORT, getAnswers, MOST_FUEL, sendBook } from "../../src/Solver/scripts/ask.ts";
+import { getBook, getDefs } from "../../src/Solver/scripts/bytes.ts";
 import { getCompact } from "../../src/Solver/scripts/compact.ts";
 import { type Def, getBookBytes, getEdit, getShorten, type Name, type Term } from "../../src/Solver/scripts/protocol.ts";
-import { type Book, getClosure } from "./book.ts";
+import type { Book } from "./book.ts";
 import { getUses, mapParts } from "./terms.ts";
 
 // types
 
-// a book, and the names in it that are asked for
-type Batch = { readonly kind: "judge" | "shorten"; readonly defs: readonly Def[]; readonly names: readonly Name[] };
+// a book of defs and the names in it to judge, or the text of a book and the defs of it to make shorter
+type Batch = { readonly defs: readonly Def[]; readonly names: readonly Name[] } | { readonly text: Uint8Array; readonly asked: readonly Def[] };
 
 // constants
 
@@ -33,12 +34,10 @@ const EMPTY: Term = ["Enu", []];
 const STUB: Term = ["Lam", 2, ["App", 1, ["Efq"], ["Var", 0]]];
 // the questions that one book has, so that a session stays small
 const BATCH = 60;
-// how many sessions there are at once. One that judges can have 4 GB, for a body that computes a lot without its lemmas
-const THREADS = { judge: 1, shorten: 2 } as const;
 // what src/Session/host.ts says of a session that is out of it
 const NO_MEMORY = "out of memory";
-// one page is enough: what the search for a shorter proof does not find at once, it does not find
-const SHORTEN: Effort = { fuel: MOST_FUEL, passes: 1 };
+// a pass proposes a body and the next one has it. What the search for a shorter proof does not find at once, it does not find
+const SHORTEN: Effort = { fuel: MOST_FUEL, passes: 2 };
 
 // functions
 
@@ -71,31 +70,23 @@ const getJudging = (book: Book, asked: readonly Def[]): Batch => {
       isOpaque: false,
     })),
   ];
-  return { kind: "judge", defs, names: asked.map((_, i) => getAsked(i)) };
-};
-
-// the defs with all that they rest on
-const getShortening = (book: Book, asked: readonly Def[]): Batch => {
-  const names = asked.map(({ name }) => name);
-  const closure = getClosure(names, book.getUsed);
-  return { kind: "shorten", defs: book.names.filter((name) => closure.has(name)).map(book.get), names };
+  return { defs, names: asked.map((_, i) => getAsked(i)) };
 };
 
 // the answers for a batch, by a session of its own: a stub for a body that is right, or the body that is shorter. This is what a
 // worker runs
-const getAnswered = ({ kind, defs, names }: Batch): readonly (Term | undefined)[] => {
-  const bytes = getCompact(Buffer.from(getBookBytes(defs), "latin1"));
+const getAnswered = (batch: Batch): readonly (Term | undefined)[] => {
+  const bytes = getCompact("text" in batch ? getBook(getDefs(Buffer.from(batch.text.buffer))) : Buffer.from(getBookBytes(batch.defs), "latin1"));
   const session = getSession(new WebAssembly.Module(readFileSync(SOLVER)));
   const turn = (command: Uint8Array) => getTurn(session, command);
   sendBook(turn, (at, size) => bytes.subarray(at, at + size), []);
-  const ask = (some: readonly Name[], holes: readonly Name[], effort: Effort) => getAnswers(turn, { defs, holes }, some, (from, to) => from === to, effort);
-  if (kind === "judge") return ask(names, [], EFFORT).map(({ verdict }) => (verdict === "found" ? STUB : undefined));
-  const own = new Map(defs.map((def) => [def.name, def]));
-  return names.map((name) => {
-    const def = own.get(name)!;
+  const ask = (names: readonly Name[], holes: readonly Name[], effort: Effort) =>
+    getAnswers(turn, { defs: names.map((name) => ({ name })), holes }, names, (from, to) => from === to, effort);
+  if ("names" in batch) return ask(batch.names, [], EFFORT).map(({ verdict }) => (verdict === "found" ? STUB : undefined));
+  return batch.asked.map((def) => {
     const [old, hole] = getShorten(def);
     [old, hole].forEach((change) => turn(getEdit(change)));
-    const [row] = ask([name], [name], SHORTEN);
+    const [row] = ask([def.name], [def.name], SHORTEN);
     [{ kind: "drop", name: old.def.name } as const, { kind: "put", def, isHole: false } as const].forEach((change) => turn(getEdit(change)));
     return row?.verdict === "found" ? row.worlds[0]?.[0] : undefined;
   });
@@ -115,35 +106,27 @@ const tryBatch = async (batch: Batch): Promise<readonly (Term | undefined)[] | u
   }
 };
 
-// the answers for these names. getDef: what is asked for a name. It is read when its batch begins, since all of them are too many
-// for the memory
-const getAll = async (kind: Batch["kind"], book: Book, asked: readonly Name[], getDef: (name: Name) => Def): Promise<readonly (Term | undefined)[]> => {
-  const getBatch = kind === "judge" ? getJudging : getShortening;
-  // a batch that is too much is asked again in halves, and a def that is too much alone has no answer
-  const getSome = async (names: readonly Name[]): Promise<readonly (Term | undefined)[]> => {
-    const answers = await tryBatch(getBatch(book, names.map(getDef)));
-    if (answers !== undefined) return answers;
-    if (names.length === 1) return [undefined];
-    const half = Math.ceil(names.length / 2);
-    return [...(await getSome(names.slice(0, half))), ...(await getSome(names.slice(half)))];
+// whether the body that each name gets is right. It is read when its batch begins, since all of them are too many for the memory
+export const getJudged = async (book: Book, names: readonly Name[], getBody: (name: Name) => Term): Promise<readonly boolean[]> => {
+  // a batch that is too much is asked again in halves, and a def that is too much alone is not right
+  const getSome = async (some: readonly Name[]): Promise<readonly boolean[]> => {
+    const answers = await tryBatch(getJudging(book, some.map((name) => ({ ...book.get(name), body: getBody(name) }))));
+    if (answers !== undefined) return answers.map((body) => body !== undefined);
+    if (some.length === 1) return [false];
+    const half = Math.ceil(some.length / 2);
+    return [...(await getSome(some.slice(0, half))), ...(await getSome(some.slice(half)))];
   };
-  const batches = Array.from({ length: Math.ceil(asked.length / BATCH) }, (_, i) => asked.slice(i * BATCH, (i + 1) * BATCH));
-  const answers: (readonly (Term | undefined)[])[] = [];
-  const todo = batches.keys();
-  await Promise.all(
-    Array.from({ length: THREADS[kind] }, async () => {
-      for (const i of todo) answers[i] = await getSome(batches[i]!);
-    }),
-  );
-  return answers.flat();
+  const judged: boolean[] = [];
+  for (let i = 0; i < names.length; i += BATCH) judged.push(...(await getSome(names.slice(i, i + BATCH))));
+  return judged;
 };
 
-// whether the body that each name gets is right
-export const getJudged = async (book: Book, names: readonly Name[], getBody: (name: Name) => Term): Promise<readonly boolean[]> =>
-  (await getAll("judge", book, names, (name) => ({ ...book.get(name), body: getBody(name) }))).map((body) => body !== undefined);
-
-// a shorter body for each name, where the solver finds one
-export const getShorter = (book: Book, names: readonly Name[]): Promise<readonly (Term | undefined)[]> => getAll("shorten", book, names, book.get);
+// a shorter body for each name, where the solver finds one. It has the whole book, so it can use a lemma that the old proof does not
+export const getShorter = async (book: Book, names: readonly Name[]): Promise<readonly (Term | undefined)[]> => {
+  const answers = await tryBatch({ text: book.text, asked: names.map(book.get) });
+  if (answers === undefined) throw Error(NO_MEMORY);
+  return answers;
+};
 
 // side effects
 
