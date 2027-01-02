@@ -6,6 +6,7 @@ import ../../../Shader/proofs/meaning.bend as Me
 import ../../impl.bend as Ma
 import ../run.bend as R
 import ../words.bend as Wo
+import ../operand.bend as O
 
 # The variables of the operations on floats
 # =========================================
@@ -168,3 +169,19 @@ def after(-P: R.End() -> Data, +o: Frame, +m: Mm.Buffers, +r: U32, +e: R.End(), 
   (+fm, h8) = h7
   %Equal.sym(R.End(), e, At(o, m, xl, xh, yl, yh, r, u, w, fs, fe, fm), h8) : P(_)
   go(xl)(xh)(yl)(yh)(u)(w)(fs)(fe)(fm)
+
+def after.end(+o: Frame, +m: Mm.Buffers, +r: U32, a: R.End(), h: Ends(o, m, r, a)) -> Ends(o, m, r, R.Then(a, Ma.End(), 0, 0)):
+  match a:
+    case None{}:
+      h
+    case Some{Me.St{_, _}}:
+      h
+
+# The solver runs each step but this one: a shift by less than 32
+# ---------------------------------------------------------------
+
+def shift(-P: R.End() -> Data, +i: U32, +a: Sh.Exp, +n: Sh.Exp, +c: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +x: U32, +y: U32, ha: R.Is(a, vs, m, x), hn: R.Is(n, vs, m, y),
+  next: P(R.Run(c, 0, 0, Me.With(U32, vs, i, 0, O.Left(x, Wo.Bits(y))), m))) -> P(R.Run(Ma.Let(i, Ma.Shift(Sh.Bin.shl{}, a, n), c), 0, 0, vs, m)):
+  R.set(P, i, Ma.Shift(Sh.Bin.shl{}, a, n), c, 0, 0, vs, m, O.Left(x, Wo.Bits(y)),
+    R.bin(Sh.Bin.shl{}, a, Ma.And(n, Ma.K(31)), vs, m, x, U32.and(y, 31), O.Left(x, Wo.Bits(y)), ha,
+      R.bin(Sh.Bin.and{}, n, Ma.K(31), vs, m, y, 31, U32.and(y, 31), hn, {==}, {==}), Wo.shl(x, y)), next)

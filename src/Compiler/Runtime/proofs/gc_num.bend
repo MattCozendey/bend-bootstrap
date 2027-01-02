@@ -5,6 +5,7 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/lin.bend as L
 import ../../../Shared/proofs/half.bend as H
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
@@ -20,6 +21,13 @@ def lit.cmp(a: U32, b: U32) -> {U32.cmp(a, b) == Nat.cmp(U32.to_nat(a), U32.to_n
 def lit.le(+a: U32, +b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> Sp.Le(U32.to_nat(a), U32.to_nat(b)):
   %lit.cmp(a, b) : {Cmp.is_le(_) == True{} : Bool}
   h
+
+# the lemmas of Shared with the type folded as Sp.Le: `bend -o` writes out a great number in a type that is not
+def le.trans(+a: Nat, +b: Nat, +c: Nat, h: Sp.Le(a, b), g: Sp.Le(b, c)) -> Sp.Le(a, c):
+  K.le.trans(a, b, c, h, g)
+
+def le.mul(+a: Nat, +b: Nat, +c: Nat, h: Sp.Le(a, b)) -> Sp.Le(Nat.mul(a, c), Nat.mul(b, c)):
+  L.le.mul(a, b, c, h)
 
 def lit.lt(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> Sp.Lt(U32.to_nat(a), U32.to_nat(b)):
   %lit.cmp(a, b) : {Cmp.is_lt(_) == True{} : Bool}

@@ -415,7 +415,7 @@ def Major.arg(+n: Nat, +t: Nat, +b: Nat) -> Nat:
   Nat.add(Nat.sub(t, b), Nat.add(n, t))
 
 def ask.few(+n: Nat, +few: Sp.Le(n, 40n)) -> Sp.Le(n, U32.to_nat(Sp.Ask.most())):
-  K.le.trans(n, U32.to_nat(40), U32.to_nat(Sp.Ask.most()), few, Nm.lit.le(40, Sp.Ask.most(), {==}))
+  Nm.le.trans(n, U32.to_nat(40), U32.to_nat(Sp.Ask.most()), few, Nm.lit.le(40, Sp.Ask.most(), {==}))
 
 def roots.fit(+n: Nat, +t: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +few: Sp.Le(n, 40n), +te: Sp.Le(t, end)) -> {Nt.Nat.fits(Nat.add(n, t)) == True{} : Bool}:
   Ft.near(Nat.add(n, t), end, c, Rm.room.two(n, t, end, U32.to_nat(Sp.Ask.most()), ask.few(n, few), te))

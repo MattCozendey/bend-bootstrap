@@ -1,4 +1,5 @@
 import Base
+import ../../Book/Same/impl.bend as Smi
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Program/impl.bend as Pg
@@ -1768,34 +1769,6 @@ def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
     case _ _:
       False{}
 
-# whether a is the term b, which has no other forms than these
-def Term.is_eq(a: Bk.Term, b: Bk.Term) -> Bool:
-  match a b:
-    case Bk.Term.Var{i} Bk.Term.Var{j}:
-      Nat.is_eq(i, j)
-    case Bk.Term.Ref{k} Bk.Term.Ref{l}:
-      Sd.Name.is_eq(k, l)
-    case Bk.Term.Ann{x, T} Bk.Term.Ann{y, U}:
-      Bool.all(Term.is_eq(x, y), u => Term.is_eq(T, U))
-    case Bk.Term.Let{p, v, f} Bk.Term.Let{q, w, g}:
-      Bool.all(Quan.is_eq(p, q), u => Bool.all(Term.is_eq(v, w), u => Term.is_eq(f, g)))
-    case Bk.Term.Lam{p, f} Bk.Term.Lam{q, g}:
-      Bool.all(Quan.is_eq(p, q), u => Term.is_eq(f, g))
-    case Bk.Term.App{p, f, x} Bk.Term.App{q, g, y}:
-      Bool.all(Quan.is_eq(p, q), u => Bool.all(Term.is_eq(f, g), u => Term.is_eq(x, y)))
-    case Bk.Term.Tup{p, x, y} Bk.Term.Tup{q, v, w}:
-      Bool.all(Quan.is_eq(p, q), u => Bool.all(Term.is_eq(x, v), u => Term.is_eq(y, w)))
-    case Bk.Term.Prj{h} Bk.Term.Prj{g}:
-      Term.is_eq(h, g)
-    case Bk.Term.Lab{k} Bk.Term.Lab{l}:
-      Sd.Name.is_eq(k, l)
-    case Bk.Term.Mat{k, h, m} Bk.Term.Mat{l, g, n}:
-      Bool.all(Sd.Name.is_eq(k, l), u => Bool.all(Term.is_eq(h, g), u => Term.is_eq(m, n)))
-    case Bk.Term.Efq{} Bk.Term.Efq{}:
-      True{}
-    case _ _:
-      False{}
-
 # the names in the parts of the term t that run, in the order in which they come,
 # then ns
 def Term.names(t: Bk.Term, ns: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
@@ -2069,7 +2042,7 @@ def Fit.if(ok: Bool, p: Prim, us: List<&2, Prim>, ns: List<&2, List<&2, Word(8n)
 def Row.fit(r: Row, p: Prim, +ns: List<&2, List<&2, Word(8n)>>, b: Bk.Term) -> Maybe<&2, Fit>:
   match r:
     case Row{us, v}:
-      Fit.if(Term.is_eq(b, Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns)
+      Fit.if(Smi.Term.same(b, Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns)
 
 def Fit.when(ok: Bool, f: Fit) -> Maybe<&2, Fit>:
   match ok:

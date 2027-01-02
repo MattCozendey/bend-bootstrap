@@ -127,9 +127,13 @@ def Ids.var(ids: Ids, i: U32) -> U32:
 # Words
 # -----
 
-# the next id, and the words so far, the last one first
+# an instruction: its number, and its operands
+type Ins is Data:
+  Ins{op: U32, xs: List<&2, U32>}
+
+# the next id, and the instructions so far, the last one first
 type Out is Data:
-  Out{n: U32, ws: List<&2, U32>}
+  Out{n: U32, ins: List<&2, Ins>}
 
 type Val is Data:
   Val{id: U32, o: Out}
@@ -144,23 +148,24 @@ def Val.out(v: Val, f: U32 -> Out -> Out) -> Out:
     case Val{id, o}:
       f(id)(o)
 
-def Words.push(xs: List<&2, U32>, ws: List<&2, U32>) -> List<&2, U32>:
-  match xs:
+# the words of the instructions, the last one first, before the words ws
+def Ins.words(ins: List<&2, Ins>, ws: List<&2, U32>) -> List<&2, U32>:
+  match ins:
     case Nil{}:
       ws
-    case Con{x, rest}:
-      Words.push(rest, Con{x, ws})
+    case Con{Ins{op, +xs}, rest}:
+      Ins.words(rest, Con{U32.or(U32.shln(U32.inc(U32.from_nat(List.length(&2, U32, xs))), 16n), op), List.append(&2, U32, xs, ws)})
 
 # the instruction op with these words
-def Out.ins(o: Out, op: U32, +xs: List<&2, U32>) -> Out:
+def Out.ins(o: Out, op: U32, xs: List<&2, U32>) -> Out:
   match o:
-    case Out{n, ws}:
-      Out{n, Words.push(xs, Con{U32.or(U32.shln(U32.inc(U32.from_nat(List.length(&2, U32, xs))), 16n), op), ws})}
+    case Out{n, ins}:
+      Out{n, Con{Ins{op, xs}, ins}}
 
 def Out.new(o: Out) -> Val:
   match o:
-    case Out{+n, ws}:
-      Val{n, Out{U32.inc(n), ws}}
+    case Out{+n, ins}:
+      Val{n, Out{U32.inc(n), ins}}
 
 # an instruction that gives a value of the type t
 def Out.val(o: Out, op: U32, t: U32, xs: List<&2, U32>) -> Val:
@@ -269,8 +274,8 @@ def Cases.words(cs: Code, +i: U32, +m: U32) -> List<&2, U32>:
 
 def Out.skip(o: Out, k: U32) -> Out:
   match o:
-    case Out{n, ws}:
-      Out{U32.add(n, k), ws}
+    case Out{n, ins}:
+      Out{U32.add(n, k), ins}
 
 # go on with the block a, or b, and then with c, by the word t; the labels are m, m + 1 and m + 2
 def If.put(+m: U32, t: U32, ids: Ids, o: Out) -> Out:
@@ -347,15 +352,18 @@ def Main.put(+n: U32, a: Code, t: Exp, b: Code, c: Code, +ids: Ids, o: Out) -> O
 
 def Out.words(o: Out) -> List<&2, U32>:
   match o:
-    case Out{n, ws}:
-      Con{119734787, Con{66816, Con{0, Con{n, Con{0, List.reverse(&2, U32, ws)}}}}}
+    case Out{n, ins}:
+      Con{119734787, Con{66816, Con{0, Con{n, Con{0, Ins.words(ins, Nil{})}}}}}
 
-def Shader.put(+n: U32, a: Code, t: Exp, b: Code, c: Code, +ks: List<&2, U32>) -> List<&2, U32>:
+def Shader.put(+n: U32, a: Code, t: Exp, b: Code, c: Code, +ks: List<&2, U32>) -> Out:
   +vars = U32.add(Id.consts(), U32.from_nat(List.length(&2, U32, ks)))
-  Out.words(Main.put(n, a, t, b, c, Ids{ks, vars}, Globals.put(Consts.put(ks, Id.consts(), Head.put(Out{U32.add(vars, n), Nil{}})))))
+  Main.put(n, a, t, b, c, Ids{ks, vars}, Globals.put(Consts.put(ks, Id.consts(), Head.put(Out{U32.add(vars, n), Nil{}}))))
 
-# the module of a shader
-def Shader.words(s: Shader) -> List<&2, U32>:
+def Shader.out(s: Shader) -> Out:
   match s:
     case Shader{n, +a, +t, +b, +c}:
       Shader.put(n, a, t, b, c, Code.ks(c, Code.ks(b, Exp.ks(t, Code.ks(a, [0, 1])))))
+
+# the module of a shader
+def Shader.words(s: Shader) -> List<&2, U32>:
+  Out.words(Shader.out(s))

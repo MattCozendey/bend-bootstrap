@@ -2,6 +2,8 @@
 # ========================
 
 import Base
+import ../../../Book/Same/proof.bend as Smp
+import ../../../Book/Same/impl.bend as Smi
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
@@ -59,7 +61,7 @@ def OkR(-r: Pm.Row, -p: Pm.Prim, -b: Bk.Term, -k: List<&2, Word(8n)>, m: Maybe<&
       K.P2({p == q : Pm.Prim}, K.P2({us == G.Row.us(r) : List<&2, Pm.Prim>}, {b == Pm.Pat.term(G.Row.v(r), Con{k, cs}, Pg.Program.name.unit()) : Bk.Term}))
 
 def if.ok(ok: Bool, -p: Pm.Prim, -us: List<&2, Pm.Prim>, +v: Pm.Pat, ns: List<&2, List<&2, Word(8n)>>, +b: Bk.Term, +k: List<&2, Word(8n)>,
-  hk: {hd(ns) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}, hb: {Pm.Term.is_eq(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())) == ok : Bool}) -> OkR(Pm.Row{us, v}, p, b, k, Pm.Fit.if(ok, p, us, ns)):
+  hk: {hd(ns) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}, hb: {Smi.Term.same(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())) == ok : Bool}) -> OkR(Pm.Row{us, v}, p, b, k, Pm.Fit.if(ok, p, us, ns)):
   match ok ns:
     case False{} Nil{}:
       Unit{}
@@ -69,12 +71,12 @@ def if.ok(ok: Bool, -p: Pm.Prim, -us: List<&2, Pm.Prim>, +v: Pm.Pat, ns: List<&2
       Unit{}
     case True{} Con{+n, +cs}:
       ({==}, ({==},
-        (%K.inj2(List<&2, Word(8n)>, n, k, hk) : {b == Pm.Pat.term(v, Con{_, cs}, Pg.Program.name.unit()) : Bk.Term}; S.term.eq(b, Pm.Pat.term(v, Con{n, cs}, Pg.Program.name.unit()), hb))))
+        (%K.inj2(List<&2, Word(8n)>, n, k, hk) : {b == Pm.Pat.term(v, Con{_, cs}, Pg.Program.name.unit()) : Bk.Term}; Smp.term.eq(b, Pm.Pat.term(v, Con{n, cs}, Pg.Program.name.unit()), hb))))
 
 def row.ok(r: Pm.Row, -p: Pm.Prim, +ns: List<&2, List<&2, Word(8n)>>, +b: Bk.Term, +k: List<&2, Word(8n)>, hk: {hd(ns) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}) -> OkR(r, p, b, k, Pm.Row.fit(r, p, ns, b)):
   match r:
     case Pm.Row{+us, +v}:
-      if.ok(Pm.Term.is_eq(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())), p, us, v, ns, b, k, hk, {==})
+      if.ok(Smi.Term.same(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())), p, us, v, ns, b, k, hk, {==})
 
 # m is right for a def of the name k with the body o, read through r
 def OkV(-r: Pm.Ren, -o: Maybe<Bk.Term>, -k: List<&2, Word(8n)>, m: Maybe<&2, Pm.Fit>) -> Data:

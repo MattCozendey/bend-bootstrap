@@ -1,4 +1,5 @@
 import Base
+import ../Book/Same/impl.bend as Smi
 import ../Shared/shared.bend as Sd
 import ../Book/impl.bend as Bk
 import ../Eval/impl.bend as Ev
@@ -124,54 +125,11 @@ def Names.are_eq(ks: List<&2, List<&2, Word(8n)>>, js: List<&2, List<&2, Word(8n
     case _ _:
       False{}
 
-def Term.is_eq(t: Bk.Term, u: Bk.Term) -> Bool:
-  match t u:
-    case Bk.Term.Var{i} Bk.Term.Var{j}:
-      Nat.is_eq(i, j)
-    case Bk.Term.Ref{k} Bk.Term.Ref{j}:
-      Sd.Name.is_eq(k, j)
-    case Bk.Term.Ann{x, a} Bk.Term.Ann{y, b}:
-      Term.is_eq(x, y) && Term.is_eq(a, b)
-    case Bk.Term.Let{p, v, f} Bk.Term.Let{q, w, g}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(v, w) && Term.is_eq(f, g)
-    case Bk.Term.Typ{x} Bk.Term.Typ{y}:
-      Term.is_eq(x, y)
-    case Bk.Term.Min{a, b} Bk.Term.Min{c, d}:
-      Term.is_eq(a, c) && Term.is_eq(b, d)
-    case Bk.Term.All{p, a, b} Bk.Term.All{q, c, d}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(a, c) && Term.is_eq(b, d)
-    case Bk.Term.Lam{p, f} Bk.Term.Lam{q, g}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(f, g)
-    case Bk.Term.App{p, f, x} Bk.Term.App{q, g, y}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(f, g) && Term.is_eq(x, y)
-    case Bk.Term.Sig{p, a, b} Bk.Term.Sig{q, c, d}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(a, c) && Term.is_eq(b, d)
-    case Bk.Term.Tup{p, a, b} Bk.Term.Tup{q, c, d}:
-      Th.Quan.is_eq(p, q) && Term.is_eq(a, c) && Term.is_eq(b, d)
-    case Bk.Term.Prj{h} Bk.Term.Prj{i}:
-      Term.is_eq(h, i)
-    case Bk.Term.Enu{ks} Bk.Term.Enu{js}:
-      Names.are_eq(ks, js)
-    case Bk.Term.Lab{k} Bk.Term.Lab{j}:
-      Sd.Name.is_eq(k, j)
-    case Bk.Term.Mat{k, h, m} Bk.Term.Mat{j, i, n}:
-      Sd.Name.is_eq(k, j) && Term.is_eq(h, i) && Term.is_eq(m, n)
-    case Bk.Term.Efq{} Bk.Term.Efq{}:
-      True{}
-    case Bk.Term.Eql{a, b, t2} Bk.Term.Eql{c, d, u2}:
-      Term.is_eq(a, c) && Term.is_eq(b, d) && Term.is_eq(t2, u2)
-    case Bk.Term.Rfl{} Bk.Term.Rfl{}:
-      True{}
-    case Bk.Term.Rwt{e, p, f} Bk.Term.Rwt{d, q, g}:
-      Term.is_eq(e, d) && Term.is_eq(p, q) && Term.is_eq(f, g)
-    case _ _:
-      False{}
-
 # the def d has the type T
 def Def.is_of(d: Maybe<Bk.Def>, T: Bk.Term) -> Bool:
   match d:
     case Some{Bk.Def{_, U, _, _}}:
-      Term.is_eq(U, T)
+      Smi.Term.same(U, T)
     case None{}:
       False{}
 
@@ -180,7 +138,7 @@ def Rule.is_held(+ds: List<&2, Bk.Def>, r: Rule) -> Bool:
     case Rule{+first, +k, +n, +bs, +b, +A, +R}:
       Def.is_of(Ev.Book.get(ds, k), Binds.fun(bs, R))
       && Def.is_of(Ev.Book.get(ds, n), Binds.law(bs, Rule.equation(first, Ev.Term.spine(Binds.args(bs), Bk.Term.Ref{k}), b, A)))
-      && Term.is_eq(A, R)
+      && Smi.Term.same(A, R)
       && Binds.fit(bs)
       && Cl.Term.is_live(ds, Binds.lam(bs, b))
 
@@ -608,7 +566,7 @@ def Word.is_type(n: Nat, +bk: List<&2, Bk.Def>, +T: Bk.Term) -> Bool:
 def Bytes.con(+bk: List<&2, Bk.Def>, x: Maybe<&2, Two>, +D: Bk.Term) -> Bool:
   match x:
     case Some{Two{+F, +G}}:
-      Word.is_type(8n, bk, Type.form(bk, F)) && Term.is_eq(Type.form(bk, G), D)
+      Word.is_type(8n, bk, Type.form(bk, F)) && Smi.Term.same(Type.form(bk, G), D)
     case None{}:
       False{}
 
@@ -620,7 +578,7 @@ def Bytes.is_type(+bk: List<&2, Bk.Def>, +D: Bk.Term) -> Bool:
 def Turn.next(+bk: List<&2, Bk.Def>, +D: Bk.Term, +T: Bk.Term, K: Bk.Term) -> Bool:
   match K:
     case Bk.Term.All{p, +X, +U}:
-      Ev.Quan.live(p) && Th.Term.is_closed(X, 0n) && Th.Term.is_closed(U, 0n) && Term.is_eq(Type.form(bk, X), D) && Term.is_eq(Type.form(bk, U), T)
+      Ev.Quan.live(p) && Th.Term.is_closed(X, 0n) && Th.Term.is_closed(U, 0n) && Smi.Term.same(Type.form(bk, X), D) && Smi.Term.same(Type.form(bk, U), T)
     case _:
       False{}
 

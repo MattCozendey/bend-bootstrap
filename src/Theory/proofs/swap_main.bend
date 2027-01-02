@@ -1,4 +1,6 @@
 import Base
+import ../../Book/Same/proof.bend as Smp
+import ../../Book/Same/impl.bend as Smi
 import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
@@ -575,8 +577,8 @@ def bytes_con(x: Maybe<&2, Sw.Two>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_li
       K.ff(TD.TypedD<ds, Nil{}, Pg.Program.ctor(Pg.Program.name.con(), Con{Pg.Program.word(8n, w), Con{t, Nil{}}}), D>, h)
     case Some{Sw.Two{+F, +G}}:
       two_typed(ds, D, Pg.Program.name.con(), F, G, Pg.Program.word(8n, w), t, pair2(ds, live, bk, sub, D, Pg.Program.name.con(), F, G, e),
-        back_to(ds, live, bk, sub, Pg.Program.word(8n, w), F, word_typed(8n, w, ds, live, bk, sub, Sw.Type.form(bk, F), K.and.l(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Sw.Term.is_eq(Sw.Type.form(bk, G), D), h))),
-        back_to(ds, live, bk, sub, t, G, (%Equal.sym(Bk.Term, Sw.Type.form(bk, G), D, ST.term.eq(Sw.Type.form(bk, G), D, K.and.r(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Sw.Term.is_eq(Sw.Type.form(bk, G), D), h))) : TD.TypedD<ds, Nil{}, t, _>; p)))
+        back_to(ds, live, bk, sub, Pg.Program.word(8n, w), F, word_typed(8n, w, ds, live, bk, sub, Sw.Type.form(bk, F), K.and.l(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Smi.Term.same(Sw.Type.form(bk, G), D), h))),
+        back_to(ds, live, bk, sub, t, G, (%Equal.sym(Bk.Term, Sw.Type.form(bk, G), D, Smp.term.eq(Sw.Type.form(bk, G), D, K.and.r(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Smi.Term.same(Sw.Type.form(bk, G), D), h))) : TD.TypedD<ds, Nil{}, t, _>; p)))
 
 # the bytes i are typed at a type that passes the test
 def bytes_typed(i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +h: {Sw.Bytes.is_type(bk, D) == True{} : Bool}) -> TD.TypedD<ds, Nil{}, Pg.Program.bytes(i), D>:
@@ -593,14 +595,14 @@ def bytes_typed(i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is
 def Nexts(-ds: List<&2, Bk.Def>, -T1: Bk.Term, -r: List<&2, Word(8n)>, -T: Bk.Term) -> Data:
   Sigma<&2, &2, Bk.Term, U => Sigma<&2, &2, Sw.Turn<ds, T1, r, U>, _ => TD.ConvD<ds, U, T>>>
 
-def turn.all(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, +F: Bk.Term, +G: Bk.Term, +p: Bk.Quan, +X: Bk.Term, +U: Bk.Term, cG: TD.ConvD<ds, G, Bk.Term.All{p, X, U}>, x: Pair2<ds, T, Ss.Session.name.do(), F, G>, +h: {Bool.and(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D)), Sw.Term.is_eq(Sw.Type.form(bk, U), T)) == True{} : Bool}) -> Nexts(ds, T1, r, T):
+def turn.all(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: Sub(bk, ds), +D: Bk.Term, +T: Bk.Term, +T1: Bk.Term, +c: TD.ConvD<ds, T1, T>, +r: List<&2, Word(8n)>, +pr: TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), D>, +F: Bk.Term, +G: Bk.Term, +p: Bk.Quan, +X: Bk.Term, +U: Bk.Term, cG: TD.ConvD<ds, G, Bk.Term.All{p, X, U}>, x: Pair2<ds, T, Ss.Session.name.do(), F, G>, +h: {Bool.and(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Smi.Term.same(Sw.Type.form(bk, X), D)), Smi.Term.same(Sw.Type.form(bk, U), T)) == True{} : Bool}) -> Nexts(ds, T1, r, T):
   match x:
     case Pair2{+A, +B, +C, +E, +eT, a, cB, cC, kF, kG, e}:
-      +h1 = {K.and.l(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D)), Sw.Term.is_eq(Sw.Type.form(bk, U), T), h) : {Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D)) == True{} : Bool}}
-      +h2 = {K.and.l(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D), h1) : {Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)) == True{} : Bool}}
+      +h1 = {K.and.l(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Smi.Term.same(Sw.Type.form(bk, X), D)), Smi.Term.same(Sw.Type.form(bk, U), T), h) : {Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Smi.Term.same(Sw.Type.form(bk, X), D)) == True{} : Bool}}
+      +h2 = {K.and.l(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Smi.Term.same(Sw.Type.form(bk, X), D), h1) : {Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)) == True{} : Bool}}
       +h3 = {K.and.l(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n), h2) : {Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)) == True{} : Bool}}
-      +eD = {ST.term.eq(Sw.Type.form(bk, X), D, K.and.r(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D), h1)) : {Sw.Type.form(bk, X) == D : Bk.Term}}
-      +eU = {ST.term.eq(Sw.Type.form(bk, U), T, K.and.r(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Sw.Term.is_eq(Sw.Type.form(bk, X), D)), Sw.Term.is_eq(Sw.Type.form(bk, U), T), h)) : {Sw.Type.form(bk, U) == T : Bk.Term}}
+      +eD = {Smp.term.eq(Sw.Type.form(bk, X), D, K.and.r(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Smi.Term.same(Sw.Type.form(bk, X), D), h1)) : {Sw.Type.form(bk, X) == D : Bk.Term}}
+      +eU = {Smp.term.eq(Sw.Type.form(bk, U), T, K.and.r(Bool.and(Bool.and(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n)), Smi.Term.same(Sw.Type.form(bk, X), D)), Smi.Term.same(Sw.Type.form(bk, U), T), h)) : {Sw.Type.form(bk, U) == T : Bk.Term}}
       (U, (Sw.Turn.asks{A, B, F, C, p, X, E, (%eT : TD.ConvD<ds, T1, _>; c), cB, RC.conv(ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.All{p, X, U}, E}, cC, TD.ConvD.of(ds, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.All{p, X, U}, E}, MC.conv_sig(ds, Bk.Quan.Q1{}, G, E, Bk.Term.All{p, X, U}, E, TD.ConvD.th(ds, G, Bk.Term.All{p, X, U}, cG), P.conv_refl(ds, E)))),
         K.and.l(Ev.Quan.live(p), Th.Term.is_closed(X, 0n), h3), K.and.r(Ev.Quan.live(p), Th.Term.is_closed(X, 0n), h3), K.and.r(Bool.and(Ev.Quan.live(p), Th.Term.is_closed(X, 0n)), Th.Term.is_closed(U, 0n), h2),
         back_to(ds, live, bk, sub, Pg.Program.bytes(r), X, (%Equal.sym(Bk.Term, Sw.Type.form(bk, X), D, eD) : TD.TypedD<ds, Nil{}, Pg.Program.bytes(r), _>; pr))}, (%eU : TD.ConvD<ds, U, _>; form(ds, live, bk, sub, U))))
