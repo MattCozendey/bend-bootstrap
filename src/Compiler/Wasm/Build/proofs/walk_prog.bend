@@ -88,10 +88,10 @@ def part.same(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +kn: Bd
   {Objs(Bp.Part.con(m, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}:
   match m:
     case Some{+d}:
-      %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), obj.blocks(kn, s, d, o, e)) : {Objs(Bp.Part.con(Some{d}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, _}, Objs(ps)} : List<&2, Nu.Part>}
+      %Equal.sym(Ob.Obj, o, Ob.Obj.of(Sl.Home.funs(Bp.Def.blocks(kn, s, d))), obj.blocks(kn, s, d, o, e)) : {Objs(Bp.Part.con(m, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, _}, Objs(ps)} : List<&2, Nu.Part>}
       {==}
     case None{}:
-      none.some({Objs(Bp.Part.con(None{}, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}, o, e)
+      none.some({Objs(Bp.Part.con(m, Nt.Home.def{s, k}, s, kn, ps)) == Con{Nu.Part{Nt.Home.def{s, k}, o}, Objs(ps)} : List<&2, Nu.Part>}, o, e)
 
 # the parts of the homes are the parts that the walk links
 def parts.same(qs: List<&2, H.Item>, +r: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known, -ss: List<&2, Nt.Home>, h: S.Items.ok(qs, ss, g => Wb.Obj(Bd.Book{t, kn}, g))) ->
@@ -146,7 +146,7 @@ def once.old(qs: List<&2, H.Item>, +r: List<&2, Nt.Home>, o: E.Once(qs), d: Apar
   match qs:
     case Nil{}:
       a
-    case Con{H.Item{+s, +k, +v}, +rest}:
+    case Con{H.Item{+s, +k, _}, +rest}:
       (n, o2) = o
       (x, d2) = d
       once.old(rest, Con{Nt.Home.def{s, k}, r}, o2, apart.con(rest, Nt.Home.def{s, k}, r, n, d2), (%Equal.sym(Bool, Bp.Homes.has(r, Nt.Home.def{s, k}), False{}, x) : Boo.True(Bool.and(Bool.not(_), Bp.Homes.are_once(r))); a))
@@ -281,7 +281,7 @@ def in.app(xs: List<&2, Fl.Block>, +ys: List<&2, Fl.Block>, +t: Nm.Trie<Bk.Def>,
   match xs:
     case Nil{}:
       b
-    case Con{Fl.Block{+f, +w, +n, +c}, +rest}:
+    case Con{Fl.Block{_, _, _, +c}, +rest}:
       Boo.and.i(Hm.Code.in(c, t, ps), Hm.Blocks.in(List.append(&2, Fl.Block, rest, ys), t, ps), K.and.l(Hm.Code.in(c, t, ps), Hm.Blocks.in(rest, t, ps), a), in.app(rest, ys, t, ps, K.and.r(Hm.Code.in(c, t, ps), Hm.Blocks.in(rest, t, ps), a), b))
 
 # the items ms are some of qs
@@ -364,7 +364,7 @@ def homes.ok(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +qs: List<&2, H.Item>,
 def start.same(kn: Bd.Known) -> {Bd.Start.funs(kn) == Sl.Home.funs(Bp.Start.blocks(kn)) : List<&2, Nt.Fun>}:
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
-      Sf.funs.is(Bd.Known{n, sg, ifs, fd}, Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], ifs)))
+      Sf.funs.is(kn, Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], ifs)))
 
 # the program that Build links for the book ds
 def linked.prog(+rt: Ob.Obj, +n: Nat, +ds: List<&2, Bk.Def>, +qs: List<&2, H.Item>, +w: Bui.Walk<Bd.Book>, h: O.Ended(Bd.Book, w, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g), y => q => {y == Bd.Book{Bd.Defs.of(ds), Bd.Known.of(n, ds)} : Bd.Book}, qs), io: S.Items.ok(qs, Start.homes(rt, Bd.Known.of(n, ds)), g => The.obj(n, ds, g))) ->

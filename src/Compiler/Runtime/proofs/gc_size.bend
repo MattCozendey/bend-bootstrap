@@ -248,11 +248,11 @@ def leaf.plain(-v: Nt.Wd, -w: Nt.Wd, h: Sp.And({v == w : Nt.Wd}, {Sp.Wd.is_plain
 def held.flagged(x: Sp.Tree, -m: List<&2, Nt.Wd>, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, w: Nt.Wd, h: Sp.Holds(x, m, new, old, w)) -> {Nt.Wd.is_flagged(w) == True{} : Bool}:
   match x w:
     case Sp.Tree.leaf{+v} Nt.Wd.none{}:
-      K.ff({False{} == True{} : Bool}, leaf.plain(v, Nt.Wd.none{}, h))
+      K.ff({False{} == True{} : Bool}, leaf.plain(v, w, h))
     case Sp.Tree.leaf{+v} Nt.Wd.slot{+a, +n}:
-      K.ff({False{} == True{} : Bool}, leaf.plain(v, Nt.Wd.slot{a, n}, h))
+      K.ff({False{} == True{} : Bool}, leaf.plain(v, w, h))
     case Sp.Tree.leaf{+v} Nt.Wd.raw{+b}:
-      K.ff({False{} == True{} : Bool}, leaf.plain(v, Nt.Wd.raw{b}, h))
+      K.ff({False{} == True{} : Bool}, leaf.plain(v, w, h))
     case Sp.Tree.cell{_, _, _} Nt.Wd.none{}:
       match h:
     case Sp.Tree.cell{_, _, _} Nt.Wd.slot{_, _}:
@@ -298,7 +298,7 @@ def held.flagged(x: Sp.Tree, -m: List<&2, Nt.Wd>, -new: List<&2, Sp.Spot>, -old:
     case Sp.Tree.cell{_, _, _} Nt.Wd.flat{_, _}:
       match h:
     case Sp.Tree.leaf{+v} Nt.Wd.flat{+ws, +pg}:
-      K.ff({False{} == True{} : Bool}, leaf.plain(v, Nt.Wd.flat{ws, pg}, h))
+      K.ff({False{} == True{} : Bool}, leaf.plain(v, w, h))
     case _ Nt.Wd.arr{_, _, _, _}:
       {==}
 
@@ -535,15 +535,15 @@ def shape.size(t: Nt.Cell, +ws: List<&2, Nt.Wd>, h: Hp.Cell.shape(t, ws)) -> Siz
       (le, (%e : {Nt.Op.size.of(Nt.Cell.ctor{k, m}, first(ws)) == Some{Nt.Wd.num{_}} : Maybe<&2, Nt.Wd>}; size.ctor(k, m, first(ws))
         : {Nt.Op.size.of(Nt.Cell.ctor{k, m}, first(ws)) == Some{Nt.Wd.num{len(ws)}} : Maybe<&2, Nt.Wd>}))
     case Nt.Cell.pair{+q}:
-      two.size(Nt.Cell.pair{q}, len(ws), first(ws), h, size.pair(q, first(ws)))
+      two.size(t, len(ws), first(ws), h, size.pair(q, first(ws)))
     case Nt.Cell.con{}:
-      two.size(Nt.Cell.con{}, len(ws), first(ws), h, size.con(first(ws)))
+      two.size(t, len(ws), first(ws), h, size.con(first(ws)))
     case Nt.Cell.fun{}:
-      head.size(Nt.Cell.fun{}, ws, +m => +f => {==}, head.inv(ws, h))
+      head.size(t, ws, +m => +f => {==}, head.inv(ws, h))
     case Nt.Cell.exp{}:
-      head.size(Nt.Cell.exp{}, ws, +m => +f => {==}, head.inv(ws, h))
+      head.size(t, ws, +m => +f => {==}, head.inv(ws, h))
     case Nt.Cell.frame{}:
-      head.size(Nt.Cell.frame{}, ws, +m => +f => {==}, head.inv(ws, h))
+      head.size(t, ws, +m => +f => {==}, head.inv(ws, h))
 
 # Native's test
 # -------------
@@ -575,15 +575,15 @@ def shape.pair(q: Bk.Quan, +w: Nt.Wd, +rest: List<&2, Nt.Wd>, +h: {Nt.Wd.all_fla
   match q:
     case Bk.Quan.Q0{}:
       +n = len(Con{w, rest})
-      %Equal.sym(Bool, Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, n, Con{w, rest}), Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest)), test.pair0(n, w, rest)) : {_ == True{} : Bool}
+      %Equal.sym(Bool, Nt.Cell.fits(Nt.Cell.pair{q}, n, Con{w, rest}), Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest)), test.pair0(n, w, rest)) : {_ == True{} : Bool}
       K.and.i(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(rest), eq.bool(n, 2n, e), flags.rest(w, rest, h))
     case Bk.Quan.Q1{}:
       +n = len(Con{w, rest})
-      %Equal.sym(Bool, Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, n, Con{w, rest}), Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w, rest})), test.pair1(n, w, rest)) : {_ == True{} : Bool}
+      %Equal.sym(Bool, Nt.Cell.fits(Nt.Cell.pair{q}, n, Con{w, rest}), Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w, rest})), test.pair1(n, w, rest)) : {_ == True{} : Bool}
       K.and.i(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w, rest}), eq.bool(n, 2n, e), h)
     case Bk.Quan.Q2{}:
       +n = len(Con{w, rest})
-      %Equal.sym(Bool, Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, n, Con{w, rest}), Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w, rest})), test.pair2(n, w, rest)) : {_ == True{} : Bool}
+      %Equal.sym(Bool, Nt.Cell.fits(Nt.Cell.pair{q}, n, Con{w, rest}), Bool.and(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w, rest})), test.pair2(n, w, rest)) : {_ == True{} : Bool}
       K.and.i(Nat.is_eq(n, 2n), Nt.Wd.all_flagged(Con{w, rest}), eq.bool(n, 2n, e), h)
 
 def shape.ctor(+k: List<&2, Word(8n)>, +m: Nat, +w: Nt.Wd, +rest: List<&2, Nt.Wd>, +h: {Nt.Wd.all_flagged(Con{w, rest}) == True{} : Bool}, e: {m == len(Con{w, rest}) : Nat}, le: Sp.Le(len(Con{w, rest}), 15n)) ->
@@ -605,21 +605,21 @@ def shape.fits(t: Nt.Cell, ws: List<&2, Nt.Wd>, h: {Nt.Wd.all_flagged(ws) == Tru
   match t ws:
     case Nt.Cell.ctor{+k, +m} Nil{}:
       (_, (le, _)) = s
-      K.ff({Nt.Cell.fits(Nt.Cell.ctor{k, m}, 0n, Nil{}) == True{} : Bool}, le)
+      K.ff({Nt.Cell.fits(Nt.Cell.ctor{k, m}, 0n, ws) == True{} : Bool}, le)
     case Nt.Cell.ctor{+k, +m} Con{+w, +rest}:
       (e, (_, le)) = s
       shape.ctor(k, m, w, rest, h, e, le)
     case Nt.Cell.pair{+q} Nil{}:
-      K.zero.succ({Nt.Cell.fits(Nt.Cell.pair{q}, 0n, Nil{}) == True{} : Bool}, 1n, s)
+      K.zero.succ({Nt.Cell.fits(t, 0n, ws) == True{} : Bool}, 1n, s)
     case Nt.Cell.pair{+q} Con{+w, +rest}:
       shape.pair(q, w, rest, h, s)
     case Nt.Cell.con{} Nil{}:
-      K.zero.succ({Nt.Cell.fits(Nt.Cell.con{}, 0n, Nil{}) == True{} : Bool}, 1n, s)
+      K.zero.succ({Nt.Cell.fits(t, 0n, ws) == True{} : Bool}, 1n, s)
     case Nt.Cell.con{} Con{+w, +rest}:
       shape.con(w, rest, s)
     case Nt.Cell.fun{} +ws0:
-      head.test(Nt.Cell.fun{}, ws0, +m => +f => +rest => Hd.test.fun(m, f, rest), head.inv(ws0, s))
+      head.test(t, ws0, +m => +f => +rest => Hd.test.fun(m, f, rest), head.inv(ws0, s))
     case Nt.Cell.exp{} +ws0:
-      head.test(Nt.Cell.exp{}, ws0, +m => +f => +rest => Hd.test.exp(m, f, rest), head.inv(ws0, s))
+      head.test(t, ws0, +m => +f => +rest => Hd.test.exp(m, f, rest), head.inv(ws0, s))
     case Nt.Cell.frame{} +ws0:
-      head.test(Nt.Cell.frame{}, ws0, +m => +f => +rest => Hd.test.frame(m, f, rest), head.inv(ws0, s))
+      head.test(t, ws0, +m => +f => +rest => Hd.test.frame(m, f, rest), head.inv(ws0, s))

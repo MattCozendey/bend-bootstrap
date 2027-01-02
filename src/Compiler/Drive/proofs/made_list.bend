@@ -74,7 +74,7 @@ def in.next(left: Bool, +b: Fl.Block, +rest: List<&2, Fl.Block>, +r: List<&2, Fl
   h: R.Data.if(left, {at(rest, u) == Some{c} : Maybe<&2, Fl.Block>}, Sigma<&2, &2, Nat, i => R.P2({u == Nat.add(List.length(&2, Fl.Block, rest), i) : Nat}, {List.get(&2, Fl.Block, Con{b, r}, i) == Some{c} : Maybe<&2, Fl.Block>})>)) -> In(Con{b, rest}, r, u, c):
   match left:
     case True{}:
-      (True{}, at.skip(b, rest, u, c, h))
+      (left, at.skip(b, rest, u, c, h))
     case False{}:
       (+i, q) = h
       (e, g) = q

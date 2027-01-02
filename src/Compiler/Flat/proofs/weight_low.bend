@@ -46,15 +46,15 @@ def fun.up(+b: Nat, +n: Nat, +x: Nat, +y: Nat, +z: Nat, h: {Nat.is_le(b, Nat.add
 def block.fun(c: Cd.Code, +env: List<&2, By.Know>, +n: Nat, +k: Nat, +y: Nat, +z: Nat) -> {Nat.is_le(By.Block.cost(c, env, n, k, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z), By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z)) == True{} : Bool}:
   match c:
     case Cd.Code.ret{+a}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.ret{a}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.lit{+a}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.lit{a}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.eval{+a}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.eval{a}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.call{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.call{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.jump{+a}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.jump{a}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.push{+a, +b, +c}:
       K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.push{a, b, c}, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.tup{+a, +b, +c, +d}:
@@ -66,173 +66,173 @@ def block.fun(c: Cd.Code, +env: List<&2, By.Know>, +n: Nat, +k: Nat, +y: Nat, +z
     case Cd.Code.pap{+a, +b, +c, +d}:
       K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.pap{a, b, c, d}, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.open{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.open{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.split{+a, +b, +c}:
       K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.split{a, b, c}, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.unpair{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.unpair{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.data{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.data{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.mat{+a, +b, +c, +d}:
       K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.mat{a, b, c, d}, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.case{+a, +b, +c, +d, +e}:
       K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.case{a, b, c, d, e}, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.rfl{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.rfl{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.cut{+a, +b}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.cut{a, b}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.more{+a, +b, +c}:
       K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.more{a, b, c}, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.stuck{}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.stuck{}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.apply{+a, +b, +c}:
       fun.up(Nat.add(13n, Nat.add(k, Nat.add(By.Atom.price(b, env, 1n), By.Atom.price(c, env, 1n)))), n, Pc.Cost(Cd.Code.apply{a, b, c}, Pc.Size.small{}, env, k, False{}), y, z, L.le([k, By.Atom.price(b, env, 1n), By.Atom.price(c, env, 1n), Nat.mul(2n, n)], Nil{}, L.P{L.C{13n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.C{Nu.n42()}, L.P{L.V{3n}, L.P{L.C{2n}, L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}}}}, {==}))
     case Cd.Code.min{+a, +b}:
-      fun.up(Nat.add(36n, Nat.add(Nat.mul(2n, k), Nat.add(By.Atom.price(a, env, 1n), By.Atom.price(b, env, 1n)))), n, Pc.Cost(Cd.Code.min{a, b}, Pc.Size.small{}, env, k, False{}), y, z, L.le([k, By.Atom.price(a, env, 1n), By.Atom.price(b, env, 1n), Nat.mul(2n, n)], Nil{}, L.P{L.C{Nu.n36()}, L.P{L.M{2n, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.C{Nu.n42()}, L.P{L.V{3n}, L.P{L.C{Nu.n29()}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}}}}}, {==}))
+      fun.up(Nat.add(36n, Nat.add(Nat.mul(2n, k), Nat.add(By.Atom.price(a, env, 1n), By.Atom.price(b, env, 1n)))), n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z, L.le([k, By.Atom.price(a, env, 1n), By.Atom.price(b, env, 1n), Nat.mul(2n, n)], Nil{}, L.P{L.C{Nu.n36()}, L.P{L.M{2n, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.C{Nu.n42()}, L.P{L.V{3n}, L.P{L.C{Nu.n29()}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}}}}}, {==}))
     case Cd.Code.app{False{}, +b, +c}:
       fun.up(Nat.add(42n, Nat.add(k, Nat.add(Nat.mul(5n, By.Atom.price(b, env, 1n)), By.Atom.price(c, env, 1n)))), n, Pc.Cost(Cd.Code.app{False{}, b, c}, Pc.Size.small{}, env, k, False{}), y, z, L.le([k, By.Atom.price(b, env, 1n), By.Atom.price(c, env, 1n), Nat.mul(2n, n)], Nil{}, L.P{L.C{Nu.n42()}, L.P{L.V{0n}, L.P{L.M{5n, L.V{1n}}, L.V{2n}}}}, L.P{L.C{Nu.n42()}, L.P{L.V{3n}, L.P{L.C{Nu.n31()}, L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.M{5n, L.V{1n}}, L.V{2n}}}}}}}, {==}))
     case Cd.Code.app{True{}, +b, +c}:
       fun.up(Nat.add(50n, Nat.add(k, Nat.add(Nat.mul(5n, By.Atom.price(b, env, 1n)), By.Atom.price(c, env, 1n)))), n, Pc.Cost(Cd.Code.app{True{}, b, c}, Pc.Size.small{}, env, k, False{}), y, z, L.le([k, By.Atom.price(b, env, 1n), By.Atom.price(c, env, 1n), Nat.mul(2n, n)], Nil{}, L.P{L.C{50n}, L.P{L.V{0n}, L.P{L.M{5n, L.V{1n}}, L.V{2n}}}}, L.P{L.C{Nu.n42()}, L.P{L.V{3n}, L.P{L.C{39n}, L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.M{5n, L.V{1n}}, L.V{2n}}}}}}}, {==}))
     case Cd.Code.con{+a, +b, Cd.Code.ret{+da}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.ret{da}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.lit{+da}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.lit{da}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.eval{+da}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.eval{da}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.app{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.app{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.apply{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.apply{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.call{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.call{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.jump{+da}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.jump{da}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.push{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.push{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.tup{+da, +db, +dc, +dd}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.tup{da, db, dc, dd}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.clo{+da, +db, +dc, +dd}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.clo{da, db, dc, dd}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.exp{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.exp{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.pap{+da, +db, +dc, +dd}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.pap{da, db, dc, dd}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.open{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.open{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.split{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.split{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.unpair{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.unpair{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.data{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.data{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.mat{+da, +db, +dc, +dd}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.mat{da, db, dc, dd}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.case{+da, +db, +dc, +dd, +de}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.case{da, db, dc, dd, de}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.rfl{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.rfl{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.min{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.min{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.cut{+da, +db}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.cut{da, db}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.more{+da, +db, +dc}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.more{da, db, dc}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.stuck{}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.stuck{}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.ret{+da}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.ret{da}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.lit{+da}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.lit{da}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.eval{+da}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.eval{da}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.app{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.app{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.apply{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.apply{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.call{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.call{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.jump{+da}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.jump{da}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.push{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.push{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.tup{+da, +db, +dc, +dd}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.tup{da, db, dc, dd}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.con{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.con{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.clo{+da, +db, +dc, +dd}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.clo{da, db, dc, dd}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.exp{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.exp{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.pap{+da, +db, +dc, +dd}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.pap{da, db, dc, dd}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.open{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.open{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.split{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.split{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.unpair{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.unpair{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.data{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.data{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.mat{+da, +db, +dc, +dd}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.mat{da, db, dc, dd}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.case{+da, +db, +dc, +dd, +de}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.case{da, db, dc, dd, de}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.rfl{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.rfl{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.min{+da, +db}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.min{da, db}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.more{+da, +db, +dc}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.more{da, db, dc}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.stuck{}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.stuck{}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.ret{+da}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.ret{da}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.lit{+da}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.lit{da}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.eval{+da}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.eval{da}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.app{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.app{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.apply{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.apply{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.call{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.call{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.jump{+da}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.jump{da}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.push{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.push{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.tup{+da, +db, +dc, +dd}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.tup{da, db, dc, dd}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.con{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.con{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.clo{+da, +db, +dc, +dd}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.clo{da, db, dc, dd}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.exp{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.exp{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.pap{+da, +db, +dc, +dd}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.pap{da, db, dc, dd}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.open{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.open{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.split{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.split{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.unpair{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.unpair{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.data{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.data{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.mat{+da, +db, +dc, +dd}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.mat{da, db, dc, dd}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.case{+da, +db, +dc, +dd, +de}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.case{da, db, dc, dd, de}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.rfl{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.rfl{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.min{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.min{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.cut{+da, +db}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.cut{da, db}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.more{+da, +db, +dc}}}}:
-      K.le.refl(By.Fun.cost(n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.more{da, db, dc}}}}, Pc.Size.small{}, env, k, False{}), y, z))
+      K.le.refl(By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z))
     case Cd.Code.con{+a, +b, Cd.Code.con{+a2, +b2, Cd.Code.cut{+as, Cd.Code.stuck{}}}}:
-      fun.up(13n, n, Pc.Cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.stuck{}}}}, Pc.Size.small{}, env, k, False{}), y, z, {==})
+      fun.up(13n, n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z, {==})
 
 def above(n: Nat, +m: Nat) -> {Nat.is_le(m, Nat.add(n, m)) == True{} : Bool}:
   match n:
@@ -355,16 +355,16 @@ def thunk.block(s: Mask(), +c: Cd.Code, +w: Nat, +e: By.Know, -z: Pc.Size, lows:
       (g1, g2) = lows
       (g3, g4) = g2
       +y = Kept(e)
-      block.near(Nat.add(114n, Pc.Charge(Nil{})), c, [y], 2n, 2n, w, L.le([Pc.Cost(c, Pc.Size.small{}, [y], 2n, False{}), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n160()}}}], L.P{L.C{Nu.n114()}, L.P{L.C{Nu.n42()}, L.P{L.C{4n}, L.V{0n}}}}, L.V{1n}, (g1(y, 2n, False{}, env.kept(Nil{}, e, z, Pc.Size.small{}, he), {==}), {==})),
-        L.le([Pc.Cost(c, Pc.Size.mid{}, [y], 2n, False{}), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n164()}}}], L.P{L.C{Nu.n114()}, L.P{L.C{Nu.n47()}, L.P{L.C{4n}, L.V{0n}}}}, L.P{L.C{Nu.n123()}, L.V{1n}}, (g3(y, 2n, False{}, env.kept(Nil{}, e, z, Pc.Size.mid{}, he), {==}), {==})),
-        L.le([Pc.Cost(c, Pc.Size.large{}, [y], 2n, False{}), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n176()}}}], L.P{L.C{Nu.n114()}, L.P{L.C{Nu.n61()}, L.P{L.C{4n}, L.V{0n}}}}, L.P{L.C{Nu.n300()}, L.V{1n}}, (g4(y, 2n, False{}, env.kept(Nil{}, e, z, Pc.Size.large{}, he), {==}), {==})))
+      block.near(Nat.add(114n, Pc.Charge(s)), c, [y], 2n, 2n, w, L.le([Pc.Cost(c, Pc.Size.small{}, [y], 2n, False{}), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n160()}}}], L.P{L.C{Nu.n114()}, L.P{L.C{Nu.n42()}, L.P{L.C{4n}, L.V{0n}}}}, L.V{1n}, (g1(y, 2n, False{}, env.kept(s, e, z, Pc.Size.small{}, he), {==}), {==})),
+        L.le([Pc.Cost(c, Pc.Size.mid{}, [y], 2n, False{}), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n164()}}}], L.P{L.C{Nu.n114()}, L.P{L.C{Nu.n47()}, L.P{L.C{4n}, L.V{0n}}}}, L.P{L.C{Nu.n123()}, L.V{1n}}, (g3(y, 2n, False{}, env.kept(s, e, z, Pc.Size.mid{}, he), {==}), {==})),
+        L.le([Pc.Cost(c, Pc.Size.large{}, [y], 2n, False{}), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n176()}}}], L.P{L.C{Nu.n114()}, L.P{L.C{Nu.n61()}, L.P{L.C{4n}, L.V{0n}}}}, L.P{L.C{Nu.n300()}, L.V{1n}}, (g4(y, 2n, False{}, env.kept(s, e, z, Pc.Size.large{}, he), {==}), {==})))
     case Con{+b, +rest}:
       (g1, g2) = lows
       (g3, g4) = g2
       +y = Kept(e)
-      block.near(Nat.add(249n, Pc.Charge(Con{b, rest})), c, [y], 2n, 2n, w, L.le([Pc.Cost(c, Pc.Size.small{}, [y], 2n, False{}), Pc.Len(rest), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}, L.P{L.V{2n}, L.C{25n}}}], L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{1n}}}, L.P{L.C{Nu.n42()}, L.P{L.C{4n}, L.V{0n}}}}, L.V{2n}, (g1(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.small{}, he), {==}), {==})),
-        L.le([Pc.Cost(c, Pc.Size.mid{}, [y], 2n, False{}), Pc.Len(rest), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}, L.P{L.V{2n}, L.C{76n}}}], L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{1n}}}, L.P{L.C{Nu.n47()}, L.P{L.C{4n}, L.V{0n}}}}, L.P{L.C{Nu.n123()}, L.V{2n}}, (g3(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.mid{}, he), {==}), {==})),
-        L.le([Pc.Cost(c, Pc.Size.large{}, [y], 2n, False{}), Pc.Len(rest), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}, L.P{L.V{2n}, L.C{190n}}}], L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{1n}}}, L.P{L.C{Nu.n61()}, L.P{L.C{4n}, L.V{0n}}}}, L.P{L.C{Nu.n300()}, L.V{2n}}, (g4(y, 2n, False{}, env.kept(Con{b, rest}, e, z, Pc.Size.large{}, he), {==}), {==})))
+      block.near(Nat.add(249n, Pc.Charge(s)), c, [y], 2n, 2n, w, L.le([Pc.Cost(c, Pc.Size.small{}, [y], 2n, False{}), Pc.Len(rest), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}, L.P{L.V{2n}, L.C{25n}}}], L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{1n}}}, L.P{L.C{Nu.n42()}, L.P{L.C{4n}, L.V{0n}}}}, L.V{2n}, (g1(y, 2n, False{}, env.kept(s, e, z, Pc.Size.small{}, he), {==}), {==})),
+        L.le([Pc.Cost(c, Pc.Size.mid{}, [y], 2n, False{}), Pc.Len(rest), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}, L.P{L.V{2n}, L.C{76n}}}], L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{1n}}}, L.P{L.C{Nu.n47()}, L.P{L.C{4n}, L.V{0n}}}}, L.P{L.C{Nu.n123()}, L.V{2n}}, (g3(y, 2n, False{}, env.kept(s, e, z, Pc.Size.mid{}, he), {==}), {==})),
+        L.le([Pc.Cost(c, Pc.Size.large{}, [y], 2n, False{}), Pc.Len(rest), w], [L.F{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}, L.P{L.V{2n}, L.C{190n}}}], L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{1n}}}, L.P{L.C{Nu.n61()}, L.P{L.C{4n}, L.V{0n}}}}, L.P{L.C{Nu.n300()}, L.V{2n}}, (g4(y, 2n, False{}, env.kept(s, e, z, Pc.Size.large{}, he), {==}), {==})))
 
 def Exp(c: Cd.Code) -> Cd.Code:
   Cd.Code.exp{c, [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}
@@ -372,53 +372,53 @@ def Exp(c: Cd.Code) -> Cd.Code:
 def thunk.at(e: By.Know, s: Mask(), z: Pc.Size, late: Bool, +c: Cd.Code, +w: Nat, +k: Nat, lows: Lows(s, c, w), +he: Pc.Is.env(s, e, z), hk: Pc.State(k, late, z)) -> {Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z, [e], k, late), Pc.Charge(s))), Nat.add(w, Pc.Low.pot(True{}, s, z))) == True{} : Bool}:
   match e s z late:
     case By.Know.nil{} Nil{} Pc.Size.small{} False{}:
-      L.le([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n264()}}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, False{}, Pc.Size.small{}, hk), {==})))
+      L.le([Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n264()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Nil{} Pc.Size.small{} True{}:
-      L.le([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n264()}}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, True{}, Pc.Size.small{}, hk), {==})))
+      L.le([Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n264()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Nil{} Pc.Size.mid{} False{}:
-      L.le([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n320()}}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, False{}, Pc.Size.mid{}, hk), {==})))
+      L.le([Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n320()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Nil{} Pc.Size.mid{} True{}:
-      L.le([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n320()}}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, True{}, Pc.Size.mid{}, hk), {==})))
+      L.le([Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n320()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Nil{} Pc.Size.large{} False{}:
-      L.le([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n280()}}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, False{}, Pc.Size.large{}, hk), {==})))
+      L.le([Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n280()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Nil{} Pc.Size.large{} True{}:
-      L.le([Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n280()}}, (thunk.block(Nil{}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, True{}, Pc.Size.large{}, hk), {==})))
+      L.le([Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.C{Nu.n114()}, L.V{0n}}, L.V{1n}}, L.W{2n, L.V{2n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{2n}}, L.C{8n}}}}}}, L.C{0n}}}, L.P{L.V{1n}, L.C{Nu.n280()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.small{} False{}:
-      L.le([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n170()}}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, False{}, Pc.Size.small{}, hk), {==})))
+      L.le([Pc.Len(rest), Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n170()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.small{} True{}:
-      L.le([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n170()}}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.small{}, lows, he), (state.le(k, True{}, Pc.Size.small{}, hk), {==})))
+      L.le([Pc.Len(rest), Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n170()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.mid{} False{}:
-      L.le([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n192()}}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, False{}, Pc.Size.mid{}, hk), {==})))
+      L.le([Pc.Len(rest), Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n192()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.mid{} True{}:
-      L.le([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n192()}}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.mid{}, lows, he), (state.le(k, True{}, Pc.Size.mid{}, hk), {==})))
+      L.le([Pc.Len(rest), Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n192()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.large{} False{}:
-      L.le([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n238()}}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, False{}, Pc.Size.large{}, hk), {==})))
+      L.le([Pc.Len(rest), Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n238()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.nil{} Con{+b, +rest} Pc.Size.large{} True{}:
-      L.le([Pc.Len(rest), Block(c, [By.Know.nil{}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n238()}}, (thunk.block(Con{b, rest}, c, w, By.Know.nil{}, Pc.Size.large{}, lows, he), (state.le(k, True{}, Pc.Size.large{}, hk), {==})))
+      L.le([Pc.Len(rest), Block(c, [e], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{0n}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{3n}}, L.C{8n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n238()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late, z, hk), {==})))
     case By.Know.at{+x} Con{+b, +rest} Pc.Size.small{} +late0:
-      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}, L.F{L.V{4n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.P{L.C{Nu.n28()}, L.P{L.C{7n}, L.P{L.V{4n}, L.C{0n}}}}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{3n}}, L.C{2n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n170()}}, (thunk.block(Con{b, rest}, c, w, By.Know.at{x}, Pc.Size.small{}, lows, he), (state.le(k, late0, Pc.Size.small{}, hk), (he, {==}))))
+      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}, L.F{L.V{4n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.P{L.C{Nu.n28()}, L.P{L.C{7n}, L.P{L.V{4n}, L.C{0n}}}}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{3n}}, L.C{2n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n170()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late0, z, hk), (he, {==}))))
     case By.Know.list{+x1, +x2} Con{+b, +rest} Pc.Size.small{} +late0:
-      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n37()}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{3n}}, L.C{2n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n170()}}, (thunk.block(Con{b, rest}, c, w, By.Know.list{x1, x2}, Pc.Size.small{}, lows, he), (state.le(k, late0, Pc.Size.small{}, hk), {==})))
+      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n37()}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{3n}}, L.C{2n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n170()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late0, z, hk), {==})))
     case By.Know.at{+x} Con{+b, +rest} Pc.Size.mid{} +late0:
-      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}, L.F{L.V{4n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.P{L.C{Nu.n32()}, L.P{L.C{9n}, L.P{L.V{4n}, L.C{0n}}}}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{3n}}, L.C{3n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n192()}}, (thunk.block(Con{b, rest}, c, w, By.Know.at{x}, Pc.Size.mid{}, lows, he), (state.le(k, late0, Pc.Size.mid{}, hk), (he, {==}))))
+      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}, L.F{L.V{4n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.P{L.C{Nu.n32()}, L.P{L.C{9n}, L.P{L.V{4n}, L.C{0n}}}}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{3n}}, L.C{3n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n192()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late0, z, hk), (he, {==}))))
     case By.Know.list{+x1, +x2} Con{+b, +rest} Pc.Size.mid{} +late0:
-      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n44()}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{3n}}, L.C{3n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n192()}}, (thunk.block(Con{b, rest}, c, w, By.Know.list{x1, x2}, Pc.Size.mid{}, lows, he), (state.le(k, late0, Pc.Size.mid{}, hk), {==})))
+      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n44()}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{3n}}, L.C{3n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n192()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late0, z, hk), {==})))
     case By.Know.at{+x} Con{+b, +rest} Pc.Size.large{} +late0:
-      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}, L.F{L.V{4n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.P{L.C{Nu.n43()}, L.P{L.C{14n}, L.P{L.V{4n}, L.C{0n}}}}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{3n}}, L.C{6n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n238()}}, (thunk.block(Con{b, rest}, c, w, By.Know.at{x}, Pc.Size.large{}, lows, he), (state.le(k, late0, Pc.Size.large{}, hk), (he, {==}))))
+      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k, x], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}, L.F{L.V{4n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.P{L.C{Nu.n43()}, L.P{L.C{14n}, L.P{L.V{4n}, L.C{0n}}}}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{3n}}, L.C{6n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n238()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late0, z, hk), (he, {==}))))
     case By.Know.list{+x1, +x2} Con{+b, +rest} Pc.Size.large{} +late0:
-      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n63()}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{3n}}, L.C{6n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n238()}}, (thunk.block(Con{b, rest}, c, w, By.Know.list{x1, x2}, Pc.Size.large{}, lows, he), (state.le(k, late0, Pc.Size.large{}, hk), {==})))
+      L.le([Pc.Len(rest), Block(c, [By.Know.at{6n}], 2n, 2n), w, k], [L.F{L.P{L.P{L.C{249n}, L.B{Nu.n256(), L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n63()}, L.P{L.V{1n}, L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{3n}}, L.C{6n}}}}}}, L.B{Nu.n256(), L.V{0n}}}}, L.P{L.V{2n}, L.C{Nu.n238()}}, (thunk.block(s, c, w, e, z, lows, he), (state.le(k, late0, z, hk), {==})))
     case By.Know.at{+x} Nil{} +z0 +l0:
-      not.nil({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [By.Know.at{x}], k, l0), Pc.Charge(Nil{}))), Nat.add(w, Pc.Low.pot(True{}, Nil{}, z0))) == True{} : Bool}, By.Know.at{x}, he, {==})
+      not.nil({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [e], k, l0), Pc.Charge(s))), Nat.add(w, Pc.Low.pot(True{}, s, z0))) == True{} : Bool}, e, he, {==})
     case By.Know.list{+x1, +x2} Nil{} +z0 +l0:
-      not.nil({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [By.Know.list{x1, x2}], k, l0), Pc.Charge(Nil{}))), Nat.add(w, Pc.Low.pot(True{}, Nil{}, z0))) == True{} : Bool}, By.Know.list{x1, x2}, he, {==})
+      not.nil({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [e], k, l0), Pc.Charge(s))), Nat.add(w, Pc.Low.pot(True{}, s, z0))) == True{} : Bool}, e, he, {==})
     case By.Know.lab{} Nil{} +z0 +l0:
-      not.nil({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [By.Know.lab{}], k, l0), Pc.Charge(Nil{}))), Nat.add(w, Pc.Low.pot(True{}, Nil{}, z0))) == True{} : Bool}, By.Know.lab{}, he, {==})
+      not.nil({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [e], k, l0), Pc.Charge(s))), Nat.add(w, Pc.Low.pot(True{}, s, z0))) == True{} : Bool}, e, he, {==})
     case By.Know.imm{} Nil{} +z0 +l0:
-      not.nil({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [By.Know.imm{}], k, l0), Pc.Charge(Nil{}))), Nat.add(w, Pc.Low.pot(True{}, Nil{}, z0))) == True{} : Bool}, By.Know.imm{}, he, {==})
-    case By.Know.lab{} Con{+b, +rest} +z0 +l0:
-      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [By.Know.lab{}], k, l0), Pc.Charge(Con{b, rest}))), Nat.add(w, Pc.Low.pot(True{}, Con{b, rest}, z0))) == True{} : Bool}, he)
-    case By.Know.imm{} Con{+b, +rest} +z0 +l0:
-      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [By.Know.imm{}], k, l0), Pc.Charge(Con{b, rest}))), Nat.add(w, Pc.Low.pot(True{}, Con{b, rest}, z0))) == True{} : Bool}, he)
+      not.nil({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [e], k, l0), Pc.Charge(s))), Nat.add(w, Pc.Low.pot(True{}, s, z0))) == True{} : Bool}, e, he, {==})
+    case By.Know.lab{} Con{_, _} +z0 +l0:
+      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [e], k, l0), Pc.Charge(s))), Nat.add(w, Pc.Low.pot(True{}, s, z0))) == True{} : Bool}, he)
+    case By.Know.imm{} Con{_, _} +z0 +l0:
+      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Exp(c), z0, [e], k, l0), Pc.Charge(s))), Nat.add(w, Pc.Low.pot(True{}, s, z0))) == True{} : Bool}, he)
 
 # FACT: a term that runs, as a value or as a thunk
 def runs(raw: Bool, z: Pc.Size, +s: Mask(), +c: Cd.Code, +w: Nat, lows: Lows(s, c, w)) -> Pc.Low(raw, s, Pc.Out.of(raw, Nv.Out.run(s, c)), w, z):
@@ -474,11 +474,11 @@ def claim.le(s: Mask(), z: Pc.Size, +x: Nat, +w: Nat, +j: Nat, h: {Nat.is_le(Nat
       L.le([x, w, j], [L.F{L.P{L.C{Nu.n320()}, L.P{L.C{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.V{1n}, L.C{Nu.n320()}}}, L.F{L.C{Nu.n156()}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.P{L.V{2n}, L.V{1n}}, L.C{Nu.n164()}}, (h, (g, {==})))
     case Nil{} Pc.Size.large{}:
       L.le([x, w, j], [L.F{L.P{L.C{Nu.n320()}, L.P{L.C{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.V{1n}, L.C{Nu.n280()}}}, L.F{L.C{Nu.n156()}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.P{L.V{2n}, L.V{1n}}, L.C{Nu.n176()}}, (h, (g, {==})))
-    case Con{+b, +rest} Pc.Size.small{}:
+    case Con{_, +rest} Pc.Size.small{}:
       L.le([x, Pc.Len(rest), w, j], [L.F{L.P{L.C{Nu.n320()}, L.P{L.C{0n}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}}, L.P{L.V{2n}, L.C{Nu.n170()}}}, L.F{L.C{Nu.n156()}, L.V{3n}}], L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}, L.P{L.P{L.V{3n}, L.V{2n}}, L.C{25n}}, (h, (g, {==})))
-    case Con{+b, +rest} Pc.Size.mid{}:
+    case Con{_, +rest} Pc.Size.mid{}:
       L.le([x, Pc.Len(rest), w, j], [L.F{L.P{L.C{Nu.n320()}, L.P{L.C{0n}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}}, L.P{L.V{2n}, L.C{Nu.n192()}}}, L.F{L.C{Nu.n156()}, L.V{3n}}], L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}, L.P{L.P{L.V{3n}, L.V{2n}}, L.C{76n}}, (h, (g, {==})))
-    case Con{+b, +rest} Pc.Size.large{}:
+    case Con{_, +rest} Pc.Size.large{}:
       L.le([x, Pc.Len(rest), w, j], [L.F{L.P{L.C{Nu.n320()}, L.P{L.C{0n}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}}, L.P{L.V{2n}, L.C{Nu.n238()}}}, L.F{L.C{Nu.n156()}, L.V{3n}}], L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}, L.P{L.P{L.V{3n}, L.V{2n}}, L.C{190n}}, (h, (g, {==})))
 
 # a term that can wait for arguments, but has none here

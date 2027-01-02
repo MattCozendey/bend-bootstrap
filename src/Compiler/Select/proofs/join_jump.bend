@@ -99,49 +99,49 @@ def set.if(b: Bool, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(
 def is.size(bs: Y.Atms(), +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +ok: En.Ok(p), +f: Nt.Fn, +l: Y.Atms(), +u: Nat, +k: Nt.Fn, +v: E.Vals(l, e, bs, g), +fd1: Fa.Found(p, f, Fl.Way.run{}, 2n, Sl.Code.size(f, Nt.Home.fn(h, u))), +fd2: Fa.Found(p, Nt.Home.fn(h, u), Fl.Way.frame{}, 3n, Sl.Code.sized(k)), ih: Ba.Ih(p, z, Fl.Code.ret{Sl.Loc(0n)}, h, all, G)) -> Rn.Seg(p, Fl.Step.next{Af.Jump(f, l, e, F)}, Ba.At(Sl.Next.code(Sl.Next.of(Sl.Walk.size{u, k}, bs, ks), n, Sl.Helds.code(ws, Fl.Code.jump{f, bs}), js => s => +i0 => Sl.Code.join(z, Fl.Code.ret{Sl.Loc(0n)}, i0, [s], List.append(&2, Sl.Known, js, ks), ws, h, all)), g, G)):
   match bs:
     case Nil{}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Nil{}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Nil{}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Nil{}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Con{+b1, Nil{}}}:
       size(p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, f, l, u, k, b0, b1, v, fd1, fd2, ih)
     case Con{+b0, Con{+b1, Con{+c, +rest}}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Con{b1, Con{c, rest}}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
 
 def is.get(bs: Y.Atms(), +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +ok: En.Ok(p), +f: Nt.Fn, +l: Y.Atms(), +u: Nat, +u2: Nat, +v: E.Vals(l, e, bs, g), +fd1: Fa.Found(p, f, Fl.Way.run{}, 5n, Sl.Code.get(f, Nt.Home.fn(h, u), Nt.Home.fn(h, u2))), +fd2: Fa.Found(p, Nt.Home.fn(h, u), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), +fd3: Fa.Found(p, Nt.Home.fn(h, u2), Fl.Way.frame{}, 3n, Sl.Code.back(False{})), ih: Ba.Ih(p, z, Fl.Code.ret{Sl.Loc(0n)}, h, all, G)) -> Rn.Seg(p, Fl.Step.next{Af.Jump(f, l, e, F)}, Ba.At(Sl.Next.code(Sl.Next.of(Sl.Walk.get{u, u2}, bs, ks), n, Sl.Helds.code(ws, Fl.Code.jump{f, bs}), js => s => +i0 => Sl.Code.join(z, Fl.Code.ret{Sl.Loc(0n)}, i0, [s], List.append(&2, Sl.Known, js, ks), ws, h, all)), g, G)):
   match bs:
     case Nil{}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Nil{}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Nil{}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Nil{}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Con{+b1, Nil{}}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Con{b1, Nil{}}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Con{+b1, Con{+b2, Nil{}}}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Con{b1, Con{b2, Nil{}}}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Con{+b1, Con{+b2, Con{+b3, Nil{}}}}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Con{b1, Con{b2, Con{b3, Nil{}}}}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Con{+b1, Con{+b2, Con{+b3, Con{+b4, Nil{}}}}}}:
       get.if(Sl.Args.are_fine(b2, b3, b4, ks), p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, f, l, u, u2, b0, b1, b2, b3, b4, v, fd1, fd2, fd3, {==}, ih)
     case Con{+b0, Con{+b1, Con{+b2, Con{+b3, Con{+b4, Con{+c, +rest}}}}}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{c, rest}}}}}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
 
 def is.set(bs: Y.Atms(), +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +ok: En.Ok(p), +f: Nt.Fn, +l: Y.Atms(), +u: Nat, +u2: Nat, +v: E.Vals(l, e, bs, g), +fd1: Fa.Found(p, f, Fl.Way.run{}, 6n, Sl.Code.set(f, Nt.Home.fn(h, u), Nt.Home.fn(h, u2))), +fd2: Fa.Found(p, Nt.Home.fn(h, u), Fl.Way.frame{}, 3n, Sl.Code.back(True{})), +fd3: Fa.Found(p, Nt.Home.fn(h, u2), Fl.Way.frame{}, 3n, Sl.Code.back(False{})), ih: Ba.Ih(p, z, Fl.Code.ret{Sl.Loc(0n)}, h, all, G)) -> Rn.Seg(p, Fl.Step.next{Af.Jump(f, l, e, F)}, Ba.At(Sl.Next.code(Sl.Next.of(Sl.Walk.set{u, u2}, bs, ks), n, Sl.Helds.code(ws, Fl.Code.jump{f, bs}), js => s => +i0 => Sl.Code.join(z, Fl.Code.ret{Sl.Loc(0n)}, i0, [s], List.append(&2, Sl.Known, js, ks), ws, h, all)), g, G)):
   match bs:
     case Nil{}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Nil{}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Nil{}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Nil{}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Con{+b1, Nil{}}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Con{b1, Nil{}}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Con{+b1, Con{+b2, Nil{}}}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Con{b1, Con{b2, Nil{}}}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Con{+b1, Con{+b2, Con{+b3, Nil{}}}}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Con{b1, Con{b2, Con{b3, Nil{}}}}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Con{+b1, Con{+b2, Con{+b3, Con{+b4, Nil{}}}}}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Nil{}}}}}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
     case Con{+b0, Con{+b1, Con{+b2, Con{+b3, Con{+b4, Con{+b5, Nil{}}}}}}}:
       set.if(Sl.Args.are_fine(b2, b3, b5, ks), p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, f, l, u, u2, b0, b1, b2, b3, b4, b5, v, fd1, fd2, fd3, {==}, ih)
     case Con{+b0, Con{+b1, Con{+b2, Con{+b3, Con{+b4, Con{+b5, Con{+c, +rest}}}}}}}:
-      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, Con{b0, Con{b1, Con{b2, Con{b3, Con{b4, Con{b5, Con{c, rest}}}}}}}, v)
+      Ne.old(p, G, n, env, ks, ws, e, g, F, i, ok, f, l, bs, v)
 
 def walk(x: Sl.Walk, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +ok: En.Ok(p), +f: Nt.Fn, +l: Y.Atms(), +fa: Fa.Facts(x, p, h, f), +bs: Y.Atms(), +v: E.Vals(l, e, bs, g), ih: Ba.Ih(p, z, Fl.Code.ret{Sl.Loc(0n)}, h, all, G)) -> Rn.Seg(p, Fl.Step.next{Af.Jump(f, l, e, F)}, Ba.At(Sl.Next.code(Sl.Next.of(x, bs, ks), n, Sl.Helds.code(ws, Fl.Code.jump{f, bs}), js => s => +i0 => Sl.Code.join(z, Fl.Code.ret{Sl.Loc(0n)}, i0, [s], List.append(&2, Sl.Known, js, ks), ws, h, all)), g, G)):
   match x:

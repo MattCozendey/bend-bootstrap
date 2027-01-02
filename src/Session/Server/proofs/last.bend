@@ -88,16 +88,16 @@ def step.on(sv: Sv.Server, c: Sv.Cmd, no: {Sp.Cmd.is_halt(c) == False{} : Bool})
       {==}
     case Sv.Server{_, _, _} Sv.Cmd.work{}:
       {==}
-    case Sv.Server{+st, +rev, +ps} Sv.Cmd.halt{}:
-      K.ft(Yes(Goes.on(Sv.Server.step(Sv.Server{st, rev, ps}, Sv.Cmd.halt{}))), no)
+    case Sv.Server{_, _, _} Sv.Cmd.halt{}:
+      K.ft(Yes(Goes.on(Sv.Server.step(sv, c))), no)
     case Sv.Server{_, _, _} Sv.Cmd.bad{}:
       {==}
 
 # the replies after a turn that goes on
 def rest.on(t: Sv.Turn, +qs: A.List.of(), +m: Nat, +sv: Sv.Server, on: Yes(Goes.on(t))) -> {A.Turn.rest(t, qs, m) == A.Answers(qs, m, Turn.server(t, sv)) : A.List.of()}:
   match t:
-    case Sv.Turn.halt{+r}:
-      K.ff({A.Turn.rest(Sv.Turn.halt{r}, qs, m) == A.Answers(qs, m, Turn.server(Sv.Turn.halt{r}, sv)) : A.List.of()}, on)
+    case Sv.Turn.halt{_}:
+      K.ff({A.Turn.rest(t, qs, m) == A.Answers(qs, m, Turn.server(t, sv)) : A.List.of()}, on)
     case Sv.Turn.do{_, _}:
       {==}
 
@@ -110,11 +110,11 @@ def done.con(qs: A.List.of(), t: Nat, +sv: Sv.Server, +l: Sp.Bytes(), h: {A.some
     case Nil{} _:
       K.ff(Yes(Sp.Reply.is_last(l)), h)
     case Con{+q, +rest} 0n:
-      %Equal.sym(A.List.of(), A.Answers(Con{q, rest}, 0n, sv), Con{Nil{}, A.Empties(rest)}, A.answers.none(q, rest, sv)) : Yes(Sp.Replies.are_done(Con{l, _}))
+      %Equal.sym(A.List.of(), A.Answers(qs, 0n, sv), Con{Nil{}, A.Empties(rest)}, A.answers.none(q, rest, sv)) : Yes(Sp.Replies.are_done(Con{l, _}))
       (%A.answers.none(q, rest, sv) : Yes(Sp.Replies.are_done(_)); d)
     case Con{+q, +rest} 1n++m:
       +tn = Sv.Server.step(sv, Sv.Cmd.read(q))
-      %Equal.sym(A.List.of(), A.Answers(Con{q, rest}, 1n+m, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, m)}, A.answers.step(q, rest, m, sv)) : Yes(Sp.Replies.are_done(Con{l, _}))
+      %Equal.sym(A.List.of(), A.Answers(qs, 1n+m, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, m)}, A.answers.step(q, rest, m, sv)) : Yes(Sp.Replies.are_done(Con{l, _}))
       (%A.answers.step(q, rest, m, sv) : Yes(Sp.Replies.are_done(_)); d)
 
 def some.app(xs: A.List.of(), +qs: A.List.of(), h: {A.some(qs) == True{} : Bool}) -> {A.some(List.append(&2, Sp.Bytes(), xs, qs)) == True{} : Bool}:
@@ -155,8 +155,8 @@ def more.same(qs: A.List.of(), +t: Nat, +u: Nat, +sv: Sv.Server) -> {A.Answers(q
       +tn = Sv.Server.step(sv, Sv.Cmd.read(q))
       +a = Nat.add(Len(rest), t)
       +b = Nat.add(Len(rest), u)
-      %Equal.sym(A.List.of(), A.Answers(Con{q, rest}, 1n+a, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, a)}, A.answers.step(q, rest, a, sv)) : {_ == A.Answers(Con{q, rest}, 1n+b, sv) : A.List.of()}
-      %Equal.sym(A.List.of(), A.Answers(Con{q, rest}, 1n+b, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, b)}, A.answers.step(q, rest, b, sv)) : {Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, a)} == _ : A.List.of()}
+      %Equal.sym(A.List.of(), A.Answers(qs, 1n+a, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, a)}, A.answers.step(q, rest, a, sv)) : {_ == A.Answers(qs, 1n+b, sv) : A.List.of()}
+      %Equal.sym(A.List.of(), A.Answers(qs, 1n+b, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, b)}, A.answers.step(q, rest, b, sv)) : {Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, a)} == _ : A.List.of()}
       Equal.cong(A.List.of(), A.List.of(), x => Con{C.Turn.bytes(tn), x}, A.Turn.rest(tn, rest, a), A.Turn.rest(tn, rest, b), more.if(tn, rest, a, b, sw => more.same(rest, t, u, sw)))
 
 # Parts
@@ -174,7 +174,7 @@ def cut.le(ps: P.Patches(), room: Nat, +r: P.Patches()) -> Yes(Nat.is_le(Count(C
   match ps room:
     case Nil{} _:
       {==}
-    case Con{+p, +rest} 0n:
+    case Con{_, +rest} 0n:
       K.le.refl(1n+Count(rest))
     case Con{+p, +rest} 1n++m:
       K.le.succ(Count(Cut.rest(Sv.Patches.cut(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r}))), Count(rest), cut.le(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r}))
@@ -184,7 +184,7 @@ def cut.less(ps: P.Patches(), room: Nat, +k: Nat, pos: Yes(Nat.is_lt(0n, room)),
   match ps room:
     case Nil{} _:
       K.le.of_zero(k)
-    case Con{+p, +rest} 0n:
+    case Con{_, +rest} 0n:
       K.ff(Yes(Nat.is_le(1n+Count(rest), k)), pos)
     case Con{+p, +rest} 1n++m:
       K.le.trans(Count(Cut.rest(Sv.Patches.cut(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, Nil{}}))), Count(rest), k, cut.le(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, Nil{}}), h)
@@ -259,7 +259,7 @@ def whole.done(sv: Sv.Server, +t: Nat) -> Yes(Sp.Replies.are_done(A.Answers(Con{
       +c = En.Engine.compile(st)
       +m = Count(Behind(ps, c))
       +n = Nat.add(Len(Nexts(m)), t)
-      %Equal.sym(A.List.of(), A.Answers(Con{Sp.Compile(), Nexts(m)}, 1n+n, Sv.Server{st, rev, ps}), Con{C.Turn.bytes(Sv.Server.compiled(c, ps, rev)), A.Turn.rest(Sv.Server.compiled(c, ps, rev), Nexts(m), n)}, A.compile.step(Nexts(m), n, st, rev, ps)) : Yes(Sp.Replies.are_done(_))
+      %Equal.sym(A.List.of(), A.Answers(Con{Sp.Compile(), Nexts(m)}, 1n+n, sv), Con{C.Turn.bytes(Sv.Server.compiled(c, ps, rev)), A.Turn.rest(Sv.Server.compiled(c, ps, rev), Nexts(m), n)}, A.compile.step(Nexts(m), n, st, rev, ps)) : Yes(Sp.Replies.are_done(_))
       compiled.done(c, ps, rev, t)
 
 # FACT: any requests but a halt, then C and so many N

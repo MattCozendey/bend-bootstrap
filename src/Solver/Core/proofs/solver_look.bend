@@ -65,7 +65,7 @@ def told_same(told: Bool, -clear: Bool, -ks: Names(), hs: List<&2, Sl.Hint>, -l:
     case True{} Con{_, _}:
       {==}
     case False{} hs:
-      K.ff({V.Glance.if(clear, ks, u => V.Fuel.if(False{}, hs, l, a)) == V.Glance.if(clear, ks, u => V.Fuel.if(False{}, hs, l, b)) : V.Glance}, h)
+      K.ff({V.Glance.if(clear, ks, u => V.Fuel.if(told, hs, l, a)) == V.Glance.if(clear, ks, u => V.Fuel.if(told, hs, l, b)) : V.Glance}, h)
 
 def Bare(+x: Sh.Shelf, +fs: List<&2, V.Failed>) -> V.Tried:
   V.Tried{Nil{}, x, Nil{}, Nm.Trie.empty{}, fs, Nil{}, Nm.Trie.empty{}}
@@ -94,8 +94,8 @@ def put(told: Bool, +i: S.Instance, t: V.Tried, +ks: Names(), et: {V.Fails.told(
     case True{} V.Tried{+w, +x, +ps, +os, +fs, +runs, +gs} Sp.Tried.Of{en, ex, okp, oko, okf, okr, okg}:
       +c = V.Names.part(ks, x)
       +et = et
-      Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, Sp.Tried.Of{en, ex, okp, oko, okf, okr, E.set(V.Glance, V.Names.key(ks), Look(i, V.Tried{w, x, ps, os, fs, runs, gs}, ks), gs, g => Sp.Glance.Ok(i, x, fs, g),
-        kept_ok(Look(i, V.Tried{w, x, ps, os, fs, runs, gs}, ks), i, x, fs, ks, names_if(V.Fails.clear(fs, ks, c), ks, u => V.Tried.hints(V.Tried{w, x, ps, os, fs, runs, gs}, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, c)), et,
+      Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, Sp.Tried.Of{en, ex, okp, oko, okf, okr, E.set(V.Glance, V.Names.key(ks), Look(i, t, ks), gs, g => Sp.Glance.Ok(i, x, fs, g),
+        kept_ok(Look(i, t, ks), i, x, fs, ks, names_if(V.Fails.clear(fs, ks, c), ks, u => V.Tried.hints(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, c)), et,
           told_same(V.Fails.told(fs, ks, c, Sl.Instance.open(i)), V.Fails.clear(fs, ks, c), ks, V.Names.hints(ks, Sp.Names.marked(i), Co.Bad(i), fs, c, Sl.Instance.open(i)), u => V.Limit.hints(V.Part.book(c, x), Sl.Instance.open(i)),
             u => Sl.Hint.fuel{V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, Sl.Instance.open(i), U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, os, c)))))},
             u => Sl.Hint.fuel{V.Name.first(ks), V.Left.units(V.Runs.least(Nil{}, 0n, ks, c, Sl.Instance.open(i), U32.to_nat(V.Part.units(c, V.Part.known(0n, Nil{}, Nm.Trie.empty{}, c)))))}, et)), okg)}}
@@ -114,7 +114,7 @@ def new(seen: Bool, +i: S.Instance, +t: V.Tried, +near: Ln.Near(), +ks: Names(),
       Sp.And{Looks{{==}, {==}, {==}, {==}, {==}}, ok}
     case False{}:
       +told = V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i))
-      %Equal.sym(V.Tried, V.Tried.glance.new(False{}, t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), near, ks), V.Tried.glance.put(told, u => Look(i, t, ks), t, ks),
+      %Equal.sym(V.Tried, V.Tried.glance.new(seen, t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), near, ks), V.Tried.glance.put(told, u => Look(i, t, ks), t, ks),
         Ln.new_is(near, t, S.Instance.fill(i, V.Tried.world(t)), shelf_for(i, t, ok), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, g)) : Next(i, t, _)
       put(told, i, t, ks, {==}, ok)
 

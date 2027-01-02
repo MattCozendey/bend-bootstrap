@@ -43,7 +43,7 @@ def loc.eq(+l: Ss.Here, +i: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +y: Nt.Wd, ew:
 
 def new.get(+x: Ss.Fix, -a: Nat, p0: Sp.Pt, at: Sp.At(x, p0, a), +w: Nt.Wd) -> {Nt.Wds.get(Nt.Wds.snoc(Sp.Pt.ls(p0), w), Sp.Pt.n(p0)) == Some{w} : Maybe<&2, Nt.Wd>}:
   match p0 at:
-    case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs} Tuple{_, Tuple{_, Tuple{len, _}}}:
+    case Sp.Pt{_, _, _, +ls, _, _, _} Tuple{_, Tuple{_, Tuple{len, _}}}:
       %len : {Nt.Wds.get(Nt.Wds.snoc(ls, w), _) == Some{w} : Maybe<&2, Nt.Wd>}
       Se.get.last(ls, w)
 
@@ -115,6 +115,6 @@ def sim.min(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +b: Fl.Atom
   match p0:
     case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
       +s = {Fl.State{Fl.Code.min{a, b}, e, fs} : Fl.State}
-      Tl.tail.two(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, fs}, room, at, a, b, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), s, v => w => Fl.Val.is_term(v) && Fl.Val.is_term(w), v => w => Fl.Step.min(v, w, Ss.Fix.bs(x), fs), Nt.Ins.run(n, Nt.Ins.call{Sl.Rt.min(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{m}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{m}, k)}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
+      Tl.tail.two(x, fine, Sn.Code.steps(x), 1n, n, p0, room, at, a, b, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), fits), s, v => w => Fl.Val.is_term(v) && Fl.Val.is_term(w), v => w => Fl.Step.min(v, w, Ss.Fix.bs(x), fs), Nt.Ins.run(n, Nt.Ins.call{Sl.Rt.min(), [Sl.Atom.exp(env, a), Sl.Atom.exp(env, b)], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{m}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{m}, k)}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
         Sw.two.step(Fl.Atom.val(e, a), Fl.Atom.val(e, b), Ss.Fix.bs(x), s, v => w => Fl.Val.is_term(v) && Fl.Val.is_term(w), v => w => Fl.Step.min(v, w, Ss.Fix.bs(x), fs), {==}, {==}),
         +u => +v => +i => +j => eu => ev => +terms => p1 => p2 => step => min.go(n, x, fine, a, b, room, env, k, m, ls, h, e, fs, at, u, v, i, j, eu, ev, K.and.l(Fl.Val.is_term(u), Fl.Val.is_term(v), terms), K.and.r(Fl.Val.is_term(u), Fl.Val.is_term(v), terms), p1, p2, step))

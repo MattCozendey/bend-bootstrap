@@ -36,10 +36,10 @@ def ends.step(-x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -s: Fl.State, -r: Nt.Res, h
       Inl{(1n+i, e)}
     case Inr{Inl{((+i, e), g)}}:
       Inr{Inl{((1n+i, e), g)}}
-    case Inr{Inr{Inl{g}}}:
-      Inr{Inr{Inl{g}}}
-    case Inr{Inr{Inr{Inl{(g, Inl{l})}}}}:
-      Inr{Inr{Inr{Inl{(g, Inl{l})}}}}
+    case Inr{Inr{Inl{_}}}:
+      h
+    case Inr{Inr{Inr{Inl{(_, Inl{_})}}}}:
+      h
     case Inr{Inr{Inr{Inl{(g, Inr{(+i, (+u, (e, l)))})}}}}:
       Inr{Inr{Inr{Inl{(g, Inr{(1n+i, (u, (e, l)))})}}}}
     case Inr{Inr{Inr{Inr{(+i, (+u, (+c, (+p, (e, g)))))}}}}:
@@ -100,9 +100,9 @@ def any.step(m: Maybe<&2, Fl.Val>, +bs: List<&2, Fl.Block>, +s: Fl.State, -f: Fl
 def atom.holds(b: Fl.Atom, p: Sp.Pt, -x: Ss.Fix, -a: Nat, at: Sp.At(x, p, a), fits: Ss.T(Fl.Atom.fits(b)), +v: Fl.Val, +e: {Fl.Atom.val(Sp.Pt.e(p), b) == Some{v} : Maybe<&2, Fl.Val>}) ->
   Gc.And(Se.Exp.holds(Sl.Atom.exp(Sp.Pt.env(p), b), Re.Tree.of(v), Sp.Pt.ls(p), Sp.Pt.h(p)), Ss.T(Re.Val.is_good(v, Re.Place.value{}))):
   match b p at:
-    case Fl.Atom.loc{+i} Sp.Pt{+env, +k, +n, +ls, +h, +y, +fs} Tuple{_, Tuple{_, Tuple{_, Tuple{rel, Tuple{_, Tuple{ge, _}}}}}}:
+    case Fl.Atom.loc{+i} Sp.Pt{+env, _, _, +ls, +h, +y, _} Tuple{_, Tuple{_, Tuple{_, Tuple{rel, Tuple{_, Tuple{ge, _}}}}}}:
       ((%K.add.zero(i) : Se.Exp.holds(Sl.Env.at(env, _), Re.Tree.of(v), ls, h); Se.rel.at(y, i, env, 0n, ls, h, v, rel, e)), Sp.good.at(y, i, v, ge, e))
-    case Fl.Atom.imm{+u} Sp.Pt{+env, +k, +n, +ls, +h, +y, +fs} _:
+    case Fl.Atom.imm{+u} Sp.Pt{_, _, _, _, +h, _, _} _:
       +f = fits
       %K.some.inj(Fl.Val, u, v, e) : Gc.And(Ss.Here.holds(h, Re.Tree.of(_), Sl.Wd.of(u)), Ss.T(Re.Val.is_good(_, Re.Place.value{})))
       (Sp.flat.holds(u, h, f), Sp.flat.good(u, f))
@@ -116,7 +116,7 @@ def Atom.word(p: Sp.Pt, +b: Fl.Atom, +v: Fl.Val) -> Data:
 def atom.word.of(p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat, at: Sp.At(x, p, a), +b: Fl.Atom, +v: Fl.Val,
   h: Gc.And(Se.Exp.holds(Sl.Atom.exp(Sp.Pt.env(p), b), Re.Tree.of(v), Sp.Pt.ls(p), Sp.Pt.h(p)), Ss.T(Re.Val.is_good(v, Re.Place.value{})))) -> Atom.word(p, b, v):
   match p at h:
-    case Sp.Pt{+env, +k, +n, +ls, +h, +y, +fs} Tuple{live, _} Tuple{holds, good}:
+    case Sp.Pt{+env, _, _, +ls, +h, _, _} Tuple{live, _} Tuple{holds, good}:
       (Se.exp.eval(Sl.Atom.exp(env, b), x, fine, h, live, Re.Tree.of(v), Sp.tree.value(v), ls, holds), good)
 
 def atom.word(+b: Fl.Atom, +p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat, +at: Sp.At(x, p, a), fits: Ss.T(Fl.Atom.fits(b)), +v: Fl.Val, e: {Fl.Atom.val(Sp.Pt.e(p), b) == Some{v} : Maybe<&2, Fl.Val>}) -> Atom.word(p, b, v):
@@ -125,7 +125,7 @@ def atom.word(+b: Fl.Atom, +p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat
 # the word of the frames
 def frame.word(p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat, at: Sp.At(x, p, a)) -> Se.Evals(Sp.Pt.k(p), Re.Frames.tree(Sp.Pt.fs(p)), Sp.Pt.ls(p), Sp.Pt.h(p)):
   match p at:
-    case Sp.Pt{+env, +k, +n, +ls, +h, +y, +fs} Tuple{live, Tuple{_, Tuple{_, Tuple{_, Tuple{top, _}}}}}:
+    case Sp.Pt{_, +k, _, +ls, +h, _, +fs} Tuple{live, Tuple{_, Tuple{_, Tuple{_, Tuple{top, _}}}}}:
       Se.exp.eval(k, x, fine, h, live, Re.Frames.tree(fs), Sp.frames.value(fs), ls, top)
 
 # Tests
@@ -135,7 +135,7 @@ def frame.word(p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat, at: Sp.At(x
 def test.one(h: Ss.Here, +o: Nt.Test, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +b: Bool, g: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
   t: {Nt.Test.run(o, w, Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>}) -> {Nt.State.test(Ss.Here.state(h), o, e, Sl.Exp.any(), ls) == Some{b} : Maybe<&2, Bool>}:
   match h:
-    case Ss.Here{+m, +r, +g0, +new, +old}:
+    case Ss.Here{+m, +r, +g0, _, _}:
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{w}, g) : {Nt.Exp.test.run(o, _, Some{Nt.Wd.none{}}) == Some{b} : Maybe<&2, Bool>}
       t
 

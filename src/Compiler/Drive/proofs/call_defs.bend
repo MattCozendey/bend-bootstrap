@@ -35,7 +35,7 @@ def core.of(m: Maybe<Bk.Term>, k: List<&2, Word(8n)>) -> Maybe<&2, Bk.Def>:
     case Some{v}:
       Some{core(k, v)}
     case None{}:
-      None{}
+      m
 
 def get.if(b: Bool, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, +k: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>, r: Maybe<Bk.Def>, +e: {Sd.Name.is_eq(n, k) == b : Bool}, h: {Nm.Trie.get(Bk.Def, k, t) == core.of(Gh.bod(r), k) : Maybe<&2, Bk.Def>}) ->
   {Nm.Trie.get(Bk.Def, k, Nm.Trie.set(Bk.Def, n, Some{core(n, v)}, t)) == core.of(Gh.bod(El.Book.get.if(b, Bk.Def{n, T, v, o}, r)), k) : Maybe<&2, Bk.Def>}:
@@ -76,7 +76,7 @@ def found.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +
   +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == core.of(m, k) : Maybe<&2, Bk.Def>}) -> Found<ds, k>:
   match m:
     case None{}:
-      Found.none{f, Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, z => D.Info.made(z, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), None{}, g)}
+      Found.none{f, Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, z => D.Info.made(z, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), m, g)}
     case Some{+v}:
       +w = {Bw.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), core(k, v))) : Cd.Def}
       +f2 = {Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(Bw.Book.made(ds), k), Some{w}, Some{code(ds, k, v)}, f,
@@ -148,7 +148,7 @@ def body.code(m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r: Unit -> Bool, +c: C
       of.code(copy, c, z, d, h)
     case None{} False{}:
       +q = r(Unit{})
-      K.ff({c == d : Cd.Def}, Equal.trans(Bool, False{}, is_def(Fc.Body.rec.if(q, y => c)), True{}, Equal.sym(Bool, is_def(Fc.Body.rec.if(q, y => c)), False{}, rec.not_def(q, c)),
+      K.ff({c == d : Cd.Def}, Equal.trans(Bool, b, is_def(Fc.Body.rec.if(q, y => c)), True{}, Equal.sym(Bool, is_def(Fc.Body.rec.if(q, y => c)), b, rec.not_def(q, c)),
         Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_def(m0), Fc.Body.rec.if(q, y => c), Some{Fc.Body{z, d}}, h)))
 
 # The bodies of defs that call themselves
@@ -201,7 +201,7 @@ def body.rec(m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r: Unit -> Bool, +c: Cd
     case Some{+x} _:
       K.ff({c == d : Cd.Def}, Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_rec(m0), Some{Fc.Body.val{x}}, Some{Fc.Body.rec{z, d}}, h))
     case None{} True{}:
-      K.ff({c == d : Cd.Def}, Equal.trans(Bool, False{}, is_rec(Fc.Body.of(copy, c)), True{}, Equal.sym(Bool, is_rec(Fc.Body.of(copy, c)), False{}, of.not_rec(copy, c)),
+      K.ff({c == d : Cd.Def}, Equal.trans(Bool, False{}, is_rec(Fc.Body.of(copy, c)), b, Equal.sym(Bool, is_rec(Fc.Body.of(copy, c)), False{}, of.not_rec(copy, c)),
         Equal.cong(Maybe<&2, Fc.Body>, Bool, m0 => is_rec(m0), Fc.Body.of(copy, c), Some{Fc.Body.rec{z, d}}, h)))
     case None{} False{}:
       rec.if.code(r(Unit{}), c, z, d, h)
@@ -319,11 +319,11 @@ def flags.of(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term
   match b:
     case True{}:
       +x = {Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Gh.dcode(Nv.Sigs.of(ds), k, v)} : Cd.Def}
-      +e = {Equal.trans(Cd.Def, x, Nv.Def.code.of(Nv.Sig.of(True{}, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), Cd.Def.fun{j, d, c}, Equal.sym(Cd.Def, Nv.Def.code.of(Nv.Sig.of(True{}, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), x, Sg.of.fun(Nv.Term.arity(v), Nv.Sigs.of(ds), k, v)), h) : {x == Cd.Def.fun{j, d, c} : Cd.Def}}
+      +e = {Equal.trans(Cd.Def, x, Nv.Def.code.of(Nv.Sig.of(b, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), Cd.Def.fun{j, d, c}, Equal.sym(Cd.Def, Nv.Def.code.of(Nv.Sig.of(b, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), x, Sg.of.fun(Nv.Term.arity(v), Nv.Sigs.of(ds), k, v)), h) : {x == Cd.Def.fun{j, d, c} : Cd.Def}}
       (Equal.sym(List<&2, Word(8n)>, k, j, Equal.cong(Cd.Def, List<&2, Word(8n)>, z => Cd.Def.name(z), x, Cd.Def.fun{j, d, c}, e)),
-        (%Equal.cong(Cd.Def, Bool, z => dead(z, d), x, Cd.Def.fun{j, d, c}, e) : Starts(Fc.Def.args(True{}, v), _); first.starts(Nv.Term.is_dead_fun(v), Fc.Term.flags(v)) : Starts(Fc.Def.args(True{}, v), d)))
+        (%Equal.cong(Cd.Def, Bool, z => dead(z, d), x, Cd.Def.fun{j, d, c}, e) : Starts(Fc.Def.args(b, v), _); first.starts(Nv.Term.is_dead_fun(v), Fc.Term.flags(v)) : Starts(Fc.Def.args(b, v), d)))
     case False{}:
-      K.ff(K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Def.args(False{}, v), d)), Equal.cong(Cd.Def, Bool, z => is_fun(z), Nv.Def.code.of(Nv.Sig.of(False{}, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), Cd.Def.fun{j, d, c}, h))
+      K.ff(K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Def.args(b, v), d)), Equal.cong(Cd.Def, Bool, z => is_fun(z), Nv.Def.code.of(Nv.Sig.of(b, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), Cd.Def.fun{j, d, c}, h))
 
 def fun.via(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +j: List<&2, Word(8n)>, +d: Bool,
   p: Sigma<&2, &2, Cd.Code, c0 => {Nv.Def.code(Nv.Sigs.of(ds), core(k, v)) == Cd.Def.fun{j, d, c0} : Cd.Def}>) -> K.P2({j == k : List<&2, Word(8n)>}, Starts(Fc.Def.args(Nv.Term.is_fun(v), v), d)):
@@ -350,9 +350,9 @@ def fun.flags(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +j: List<&2, Word(8
 def run.of(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +j: List<&2, Word(8n)>, +c: Cd.Code, h: {Nv.Def.code.of(Nv.Sig.of(b, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v) == Cd.Def.run{j, c} : Cd.Def}) -> {Fc.Def.args(b, v) == Nil{} : List<&2, Bool>}:
   match b:
     case True{}:
-      K.ft({Fc.Def.args(True{}, v) == Nil{} : List<&2, Bool>}, Equal.trans(Bool, True{}, is_fun(Nv.Def.code.of(Nv.Sig.of(True{}, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v)), False{},
-        Equal.sym(Bool, is_fun(Nv.Def.code.of(Nv.Sig.of(True{}, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v)), True{}, Equal.cong(Cd.Def, Bool, z => is_fun(z), Nv.Def.code.of(Nv.Sig.of(True{}, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Gh.dcode(Nv.Sigs.of(ds), k, v)}, Sg.of.fun(Nv.Term.arity(v), Nv.Sigs.of(ds), k, v))),
-        Equal.cong(Cd.Def, Bool, z => is_fun(z), Nv.Def.code.of(Nv.Sig.of(True{}, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), Cd.Def.run{j, c}, h)))
+      K.ft({Fc.Def.args(b, v) == Nil{} : List<&2, Bool>}, Equal.trans(Bool, b, is_fun(Nv.Def.code.of(Nv.Sig.of(b, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v)), False{},
+        Equal.sym(Bool, is_fun(Nv.Def.code.of(Nv.Sig.of(b, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v)), b, Equal.cong(Cd.Def, Bool, z => is_fun(z), Nv.Def.code.of(Nv.Sig.of(b, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Gh.dcode(Nv.Sigs.of(ds), k, v)}, Sg.of.fun(Nv.Term.arity(v), Nv.Sigs.of(ds), k, v))),
+        Equal.cong(Cd.Def, Bool, z => is_fun(z), Nv.Def.code.of(Nv.Sig.of(b, Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v), Cd.Def.run{j, c}, h)))
     case False{}:
       {==}
 

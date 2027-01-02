@@ -68,7 +68,7 @@ def Met.all(n: Nat, m: Met, +t: Nm.Trie<Bk.Def>) -> Nm.Trie<Bool>:
 def Defs.rest(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Names():
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, _, _, _}, rest}:
       Bool.pick(Names() -> Names(), Y.Marks.has(k, s), r => r, r => Con{k, r})(Defs.rest(rest, s))
 
@@ -83,7 +83,7 @@ def Book.spare(+ds: List<&2, Bk.Def>) -> Names():
 def Defs.out(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, T, v, o}, rest}:
       Bool.pick(List<&2, Bk.Def> -> List<&2, Bk.Def>, Y.Marks.has(k, s), r => r, r => Con{Bk.Def{k, T, v, o}, r})(Defs.out(rest, s))
 

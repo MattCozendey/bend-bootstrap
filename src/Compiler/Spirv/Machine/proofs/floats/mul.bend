@@ -100,7 +100,7 @@ def xor.sign.go(n: Nat, a: Word(n), b: Word(n), +sa: Bool, +sb: Bool) ->
   {Word.and(Nat.add(n, 1n), Word.xor(Nat.add(n, 1n), Sd.Word.cat(n, 1n, a, WCon{sa, WNil{}}), Sd.Word.cat(n, 1n, b, WCon{sb, WNil{}})), Sd.Word.cat(n, 1n, Word.zero(n), WCon{True{}, WNil{}})) == Sd.Word.cat(n, 1n, Word.zero(n), WCon{Bool.xor(sa, sb), WNil{}}) : Word(Nat.add(n, 1n))}:
   match n a b:
     case 0n WNil{} WNil{}:
-      W.con2.eq(0n, Bool.and(Bool.xor(sa, sb), True{}), Bool.xor(sa, sb), WNil{}, WNil{}, K.and.t(Bool.xor(sa, sb)), {==})
+      W.con2.eq(0n, Bool.and(Bool.xor(sa, sb), True{}), Bool.xor(sa, sb), a, a, K.and.t(Bool.xor(sa, sb)), {==})
     case 1n++p WCon{+x, +t} WCon{+y, +u}:
       W.con2.eq(Nat.add(p, 1n), Bool.and(Bool.xor(x, y), False{}), False{},
         Word.and(Nat.add(p, 1n), Word.xor(Nat.add(p, 1n), Sd.Word.cat(p, 1n, t, WCon{sa, WNil{}}), Sd.Word.cat(p, 1n, u, WCon{sb, WNil{}})), Sd.Word.cat(p, 1n, Word.zero(p), WCon{True{}, WNil{}})),
@@ -231,7 +231,7 @@ def is_zero.con(+p: Nat, b: Bool, +t: Word(p)) -> {Sd.Word.is_zero(1n+p, WCon{b,
     case True{}:
       fin.tf(Word.cmp(p, t, Word.zero(p)))
     case False{}:
-      Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp.fin(False{}, False{}, Word.cmp(p, t, Word.zero(p))), Word.cmp(p, t, Word.zero(p)), Q.fin.same(False{}, Word.cmp(p, t, Word.zero(p))))
+      Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp.fin(b, b, Word.cmp(p, t, Word.zero(p))), Word.cmp(p, t, Word.zero(p)), Q.fin.same(b, Word.cmp(p, t, Word.zero(p))))
 
 def bool.zero.or(x: Bool, y: Bool, a: Bool, b: Bool) ->
   {Bool.and(Bool.not(Bool.or(x, y)), Bool.and(a, b)) == Bool.and(Bool.and(Bool.not(x), a), Bool.and(Bool.not(y), b)) : Bool}:
@@ -239,7 +239,7 @@ def bool.zero.or(x: Bool, y: Bool, a: Bool, b: Bool) ->
     case False{} False{}:
       {==}
     case False{} True{}:
-      Equal.sym(Bool, Bool.and(a, False{}), False{}, K.and.f(a))
+      Equal.sym(Bool, Bool.and(a, x), x, K.and.f(a))
     case True{} False{}:
       {==}
     case True{} True{}:
@@ -251,10 +251,10 @@ def is_zero.or(n: Nat, a: Word(n), b: Word(n)) -> {Sd.Word.is_zero(n, Word.or(n,
       {==}
     case 1n++p WCon{+x, +t} WCon{+y, +u}:
       %Equal.sym(Bool, Sd.Word.is_zero(1n+p, WCon{Bool.or(x, y), Word.or(p, t, u)}), Bool.and(Bool.not(Bool.or(x, y)), Sd.Word.is_zero(p, Word.or(p, t, u))), is_zero.con(p, Bool.or(x, y), Word.or(p, t, u))) :
-        {_ == Bool.and(Sd.Word.is_zero(1n+p, WCon{x, t}), Sd.Word.is_zero(1n+p, WCon{y, u})) : Bool}
-      %Equal.sym(Bool, Sd.Word.is_zero(1n+p, WCon{x, t}), Bool.and(Bool.not(x), Sd.Word.is_zero(p, t)), is_zero.con(p, x, t)) :
-        {Bool.and(Bool.not(Bool.or(x, y)), Sd.Word.is_zero(p, Word.or(p, t, u))) == Bool.and(_, Sd.Word.is_zero(1n+p, WCon{y, u})) : Bool}
-      %Equal.sym(Bool, Sd.Word.is_zero(1n+p, WCon{y, u}), Bool.and(Bool.not(y), Sd.Word.is_zero(p, u)), is_zero.con(p, y, u)) :
+        {_ == Bool.and(Sd.Word.is_zero(1n+p, a), Sd.Word.is_zero(1n+p, b)) : Bool}
+      %Equal.sym(Bool, Sd.Word.is_zero(1n+p, a), Bool.and(Bool.not(x), Sd.Word.is_zero(p, t)), is_zero.con(p, x, t)) :
+        {Bool.and(Bool.not(Bool.or(x, y)), Sd.Word.is_zero(p, Word.or(p, t, u))) == Bool.and(_, Sd.Word.is_zero(1n+p, b)) : Bool}
+      %Equal.sym(Bool, Sd.Word.is_zero(1n+p, b), Bool.and(Bool.not(y), Sd.Word.is_zero(p, u)), is_zero.con(p, y, u)) :
         {Bool.and(Bool.not(Bool.or(x, y)), Sd.Word.is_zero(p, Word.or(p, t, u))) == Bool.and(Bool.and(Bool.not(x), Sd.Word.is_zero(p, t)), _) : Bool}
       %Equal.sym(Bool, Sd.Word.is_zero(p, Word.or(p, t, u)), Bool.and(Sd.Word.is_zero(p, t), Sd.Word.is_zero(p, u)), is_zero.or(p, t, u)) :
         {Bool.and(Bool.not(Bool.or(x, y)), _) == Bool.and(Bool.and(Bool.not(x), Sd.Word.is_zero(p, t)), Bool.and(Bool.not(y), Sd.Word.is_zero(p, u))) : Bool}
@@ -887,7 +887,7 @@ def pure.zero.inf(sx: Bool, sy: Bool) ->
 def pure.zero.num(+sx: Bool, +y: U32, +sy: Bool, +ey: Nat, +gy: Nat, +hy: Vi.Number<y, sy, ey, gy>) ->
   {Mul(Ro.Sign(sx), y) == U32{F32.Float32.mul(Me.Word.of(Ro.Sign(sx)), Me.Word.of(y))} : U32}:
   match hy:
-    case Vi.Number{+szy, +cly, +fgy, +mey, +ally, +somey, _, _, _, +lessy}:
+    case Vi.Number{+szy, +cly, _, _, _, _, _, _, _, +lessy}:
       +hs = {(%Equal.sym(U32, y, Vi.X(sy, Cl.Size(ey, gy)), szy) : {Ti.Sign.xor(Ro.Sign(sx), _) == Ro.Sign(Bool.xor(sx, sy)) : U32};
               xor.sign(Word.zero(31n), N.from(31n, Cl.Size(ey, gy)), sx, sy)) : {Ti.Sign.xor(Ro.Sign(sx), y) == Ro.Sign(Bool.xor(sx, sy)) : U32}}
       %Equal.sym(U32, Vi.Abs(Ro.Sign(sx)), 0, zero.abs(sx)) :
@@ -910,7 +910,7 @@ def pure.zero.num(+sx: Bool, +y: U32, +sy: Bool, +ey: Nat, +gy: Nat, +hy: Vi.Num
 def pure.num.zero(+x: U32, +sx: Bool, +ex: Nat, +gx: Nat, +hx: Vi.Number<x, sx, ex, gx>, +sy: Bool) ->
   {Mul(x, Ro.Sign(sy)) == U32{F32.Float32.mul(Me.Word.of(x), Me.Word.of(Ro.Sign(sy)))} : U32}:
   match hx:
-    case Vi.Number{+szx, +clx, +fgx, +mex, +allx, +somex, _, _, _, +lessx}:
+    case Vi.Number{+szx, +clx, _, _, +allx, +somex, _, _, _, +lessx}:
       +hs = {(%Equal.sym(U32, x, Vi.X(sx, Cl.Size(ex, gx)), szx) : {Ti.Sign.xor(_, Ro.Sign(sy)) == Ro.Sign(Bool.xor(sx, sy)) : U32};
               xor.sign(N.from(31n, Cl.Size(ex, gx)), Word.zero(31n), sx, sy)) : {Ti.Sign.xor(x, Ro.Sign(sy)) == Ro.Sign(Bool.xor(sx, sy)) : U32}}
       %Equal.sym(U32, Vi.Abs(Ro.Sign(sy)), 0, zero.abs(sy)) :
@@ -931,7 +931,7 @@ def pure.num.zero(+x: U32, +sx: Bool, +ex: Nat, +gx: Nat, +hx: Vi.Number<x, sx, 
 def pure.inf.num(+sx: Bool, +y: U32, +sy: Bool, +ey: Nat, +gy: Nat, +hy: Vi.Number<y, sy, ey, gy>) ->
   {Mul(U32{Fi.Inf(sx)}, y) == U32{F32.Float32.mul(Me.Word.of(U32{Fi.Inf(sx)}), Me.Word.of(y))} : U32}:
   match hy:
-    case Vi.Number{+szy, +cly, +fgy, +mey, +ally, +somey, _, _, _, +lessy}:
+    case Vi.Number{+szy, +cly, _, _, +ally, +somey, _, _, _, +lessy}:
       +hs = {(%Equal.sym(U32, U32{Fi.Inf(sx)}, U32{Sd.Word.cat(31n, 1n, Sd.Word.cat(23n, 8n, Word.zero(23n), W.ones(8n)), WCon{sx, WNil{}})}, inf.cat(sx)) : {Ti.Sign.xor(_, y) == Ro.Sign(Bool.xor(sx, sy)) : U32};
               %Equal.sym(U32, y, Vi.X(sy, Cl.Size(ey, gy)), szy) : {Ti.Sign.xor(U32{Sd.Word.cat(31n, 1n, Sd.Word.cat(23n, 8n, Word.zero(23n), W.ones(8n)), WCon{sx, WNil{}})}, _) == Ro.Sign(Bool.xor(sx, sy)) : U32};
               xor.sign(Sd.Word.cat(23n, 8n, Word.zero(23n), W.ones(8n)), N.from(31n, Cl.Size(ey, gy)), sx, sy)) : {Ti.Sign.xor(U32{Fi.Inf(sx)}, y) == Ro.Sign(Bool.xor(sx, sy)) : U32}}
@@ -957,7 +957,7 @@ def pure.inf.num(+sx: Bool, +y: U32, +sy: Bool, +ey: Nat, +gy: Nat, +hy: Vi.Numb
 def pure.num.inf(+x: U32, +sx: Bool, +ex: Nat, +gx: Nat, +hx: Vi.Number<x, sx, ex, gx>, +sy: Bool) ->
   {Mul(x, U32{Fi.Inf(sy)}) == U32{F32.Float32.mul(Me.Word.of(x), Me.Word.of(U32{Fi.Inf(sy)}))} : U32}:
   match hx:
-    case Vi.Number{+szx, +clx, +fgx, +mex, +allx, +somex, _, _, _, +lessx}:
+    case Vi.Number{+szx, +clx, _, _, +allx, +somex, _, _, _, +lessx}:
       +hs = {(%Equal.sym(U32, U32{Fi.Inf(sy)}, U32{Sd.Word.cat(31n, 1n, Sd.Word.cat(23n, 8n, Word.zero(23n), W.ones(8n)), WCon{sy, WNil{}})}, inf.cat(sy)) : {Ti.Sign.xor(x, _) == Ro.Sign(Bool.xor(sx, sy)) : U32};
               %Equal.sym(U32, x, Vi.X(sx, Cl.Size(ex, gx)), szx) : {Ti.Sign.xor(_, U32{Sd.Word.cat(31n, 1n, Sd.Word.cat(23n, 8n, Word.zero(23n), W.ones(8n)), WCon{sy, WNil{}})}) == Ro.Sign(Bool.xor(sx, sy)) : U32};
               xor.sign(N.from(31n, Cl.Size(ex, gx)), Sd.Word.cat(23n, 8n, Word.zero(23n), W.ones(8n)), sx, sy)) : {Ti.Sign.xor(x, U32{Fi.Inf(sy)}) == Ro.Sign(Bool.xor(sx, sy)) : U32}}

@@ -135,7 +135,7 @@ def dir.up(d: Fl.Float.Dir, s: Bool, rest: Bool, half: Bool, odd: Bool, no_near:
     case Fl.Float.Dir.trunc{}:
       {==}
     case Fl.Float.Dir.nearest{}:
-      Empty.absurd({Fl.Float.Dir.is_up(Fl.Float.Dir.nearest{}, s, rest, half, odd) == Bool.and(False{}, Bool.or(rest, half)) : Bool}, no_near({==}))
+      Empty.absurd({Fl.Float.Dir.is_up(d, s, rest, half, odd) == Bool.and(False{}, Bool.or(rest, half)) : Bool}, no_near({==}))
 
 def sign.shr.b(s: Bool, lo: Word(31n)) -> {O.Right(U32{W.cat(31n, 1n, lo, WCon{s, WNil{}})}, 31n) == Me.Bit(s) : U32}:
   match s lo:
@@ -163,7 +163,7 @@ def away.eq(d: Fl.Float.Dir, s: Bool, no_near: {d != Fl.Float.Dir.nearest{} : Fl
     case Fl.Float.Dir.trunc{} False{}:
       {==}
     case Fl.Float.Dir.nearest{} _:
-      Empty.absurd({Me.Bit(U32.is_eq(Dir.code(Fl.Float.Dir.nearest{}), U32.sub(77, Me.Bit(s)))) == Me.Bit(Away(Fl.Float.Dir.nearest{}, s)) : U32}, no_near({==}))
+      Empty.absurd({Me.Bit(U32.is_eq(Dir.code(d), U32.sub(77, Me.Bit(s)))) == Me.Bit(Away(d, s)) : U32}, no_near({==}))
 
 # Shifting and losing bits
 # ------------------------
@@ -236,7 +236,7 @@ def not.false(b: Bool, h: {Bool.not(b) == False{} : Bool}) -> {b == True{} : Boo
     case True{}:
       {==}
     case False{}:
-      K.ft({False{} == True{} : Bool}, h)
+      K.ft({b == True{} : Bool}, h)
 
 def lost.all(+d: Nat, +g: Nat, +hz: Dg.Eq(Q.halved(d, g), 0n), +nz: {Nat.is_eq(g, 0n) == False{} : Bool}) -> {Dg.Lost(d, g) == True{} : Bool}:
   not.false(Dg.Lost(d, g),
@@ -386,14 +386,14 @@ def inc.carry.odd(b: Bool, +p: Nat, +i: Nat, +h1: Dg.Top(1n+p, i), +h2: Dg.Eq(Q.
   ih: @+h1: Dg.Top(p, Q.half(i)) -> @+h2: Dg.Eq(Q.halved(p, 1n+Q.half(i)), 2n) -> Dg.Eq(1n+Q.half(i), Q.times2(1n+p, 1n))) -> Dg.Eq(1n+i, Q.times2(2n+p, 1n)):
   match b:
     case False{}:
-      +ei = {(%Q.halves(i) : Dg.Eq(1n+_, Q.bit(True{}, Q.half(i))); %Equal.sym(Bool, Q.odd(i), False{}, e) : Dg.Eq(1n+Q.bit(_, Q.half(i)), Q.bit(True{}, Q.half(i))); {==}) : Dg.Eq(1n+i, Q.bit(True{}, Q.half(i)))}
+      +ei = {(%Q.halves(i) : Dg.Eq(1n+_, Q.bit(True{}, Q.half(i))); %Equal.sym(Bool, Q.odd(i), b, e) : Dg.Eq(1n+Q.bit(_, Q.half(i)), Q.bit(True{}, Q.half(i))); {==}) : Dg.Eq(1n+i, Q.bit(True{}, Q.half(i)))}
       +eh = Equal.trans(Nat, Q.half(1n+i), Q.half(Q.bit(True{}, Q.half(i))), Q.half(i), Equal.cong(Nat, Nat, x => Q.half(x), 1n+i, Q.bit(True{}, Q.half(i)), ei), Q.bit.half(True{}, Q.half(i)))
       K.zero.succ(Dg.Eq(1n+i, Q.times2(2n+p, 1n)), 0n,
         Equal.cong(Nat, Nat, x => K.pred(x), 1n, 2n,
           Equal.trans(Nat, 1n, Q.halved(p, Q.half(i)), 2n, Equal.sym(Nat, Q.halved(p, Q.half(i)), 1n, h1),
             Equal.trans(Nat, Q.halved(p, Q.half(i)), Q.halved(p, Q.half(1n+i)), 2n, Equal.cong(Nat, Nat, x => Q.halved(p, x), Q.half(i), Q.half(1n+i), Equal.sym(Nat, Q.half(1n+i), Q.half(i), eh)), h2))))
     case True{}:
-      +ei = {(%Q.halves(i) : Dg.Eq(1n+_, Nat.double(1n+Q.half(i))); %Equal.sym(Bool, Q.odd(i), True{}, e) : Dg.Eq(1n+Q.bit(_, Q.half(i)), Nat.double(1n+Q.half(i))); {==}) : Dg.Eq(1n+i, Nat.double(1n+Q.half(i)))}
+      +ei = {(%Q.halves(i) : Dg.Eq(1n+_, Nat.double(1n+Q.half(i))); %Equal.sym(Bool, Q.odd(i), b, e) : Dg.Eq(1n+Q.bit(_, Q.half(i)), Nat.double(1n+Q.half(i))); {==}) : Dg.Eq(1n+i, Nat.double(1n+Q.half(i)))}
       +eh = Equal.trans(Nat, Q.half(1n+i), Q.half(Nat.double(1n+Q.half(i))), 1n+Q.half(i), Equal.cong(Nat, Nat, x => Q.half(x), 1n+i, Nat.double(1n+Q.half(i)), ei), Dg.half.double(1n+Q.half(i)))
       %Equal.sym(Nat, 1n+i, Nat.double(1n+Q.half(i)), ei) : Dg.Eq(_, Q.times2(2n+p, 1n))
       %Q.times2.out(1n+p, 1n) : Dg.Eq(Nat.double(1n+Q.half(i)), _)
@@ -543,7 +543,7 @@ def pure.big.eq(+e: Nat, +c: Nat, +hc: {c == U32.to_nat(65410) : Nat}) -> {U32.a
 def pure.big(+d: Fl.Float.Dir, +s: Bool, +e: Nat, +g: Nat, +aw: U32, +h: Vi.Number<Vi.X(s, Cl.Size(e, g)), s, e, g>, +ge: L.Le(149n, e)) ->
   {Whole(aw, Vi.X(s, Cl.Size(e, g))) == Mt.Out(24n, Fl.Float.integral.class(d, 24n, Mt.Num(23n, s, g, Vi.Low(e)))) : U32}:
   match h:
-    case Vi.Number{_, _, +fits, +most, +all, _, +full, _, _, +less}:
+    case Vi.Number{_, _, _, +most, +all, _, +full, _, _, +less}:
       +top = num.eq.high(e, g, full, L.le([e], [L.F{L.C{149n}, L.V{0n}}], L.C{1n}, L.V{0n}, (ge, {==})))
       +sh = size.high(e, g, top)
       +nlt = size.ge(e, g, 150n, all, {==}, (%Equal.sym(Nat, Q.halved(23n, Cl.Size(e, g)), 1n+e, sh) : L.Le(150n, _); L.le([e], [L.F{L.C{149n}, L.V{0n}}], L.C{150n}, L.P{L.C{1n}, L.V{0n}}, (ge, {==}))))
@@ -607,11 +607,11 @@ def min.u32(c: Bool, +a: Nat, +b: Nat, +fa: Nu.Fits(a), +fb: Nu.Fits(b), +e: {Na
   {U32.min(Gr.U(a), Gr.U(b)) == Gr.U(Bool.pick(Nat, c, a, b)) : U32}:
   match c:
     case True{}:
-      %Equal.sym(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), True{}, Equal.trans(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), Nat.is_lt(a, b), True{}, Nu.lt(a, b, fa, fb), e)) :
+      %Equal.sym(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), c, Equal.trans(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), Nat.is_lt(a, b), c, Nu.lt(a, b, fa, fb), e)) :
         {Bool.pick(U32, _, Gr.U(a), Gr.U(b)) == Gr.U(a) : U32}
       {==}
     case False{}:
-      %Equal.sym(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), False{}, Equal.trans(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), Nat.is_lt(a, b), False{}, Nu.lt(a, b, fa, fb), e)) :
+      %Equal.sym(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), c, Equal.trans(Bool, U32.is_lt(Gr.U(a), Gr.U(b)), Nat.is_lt(a, b), c, Nu.lt(a, b, fa, fb), e)) :
         {Bool.pick(U32, _, Gr.U(a), Gr.U(b)) == Gr.U(b) : U32}
       {==}
 
@@ -1067,7 +1067,7 @@ def pure.view(+d: Fl.Float.Dir, +x: U32, v: Vi.View<x>, no_near1: {d != Fl.Float
           %Equal.sym(U32, Me.Bit(U32.is_eq(Dir.code(d), U32.sub(77, Me.Bit(s)))), Me.Bit(Away(d, s)), away.eq(d, s, no_near1)) :
             {Whole(_, Vi.X(s, Cl.Size(e, g))) == Mt.Out(24n, Fl.Float.integral.class(d, 24n, Mt.Num(23n, s, g, Vi.Low(e)))) : U32}
           pure.num.if(Nat.is_lt(e, 149n), Nat.is_lt(e, 126n), d, s, e, g,
-            (%sz : Vi.Number<_, s, e, g>; Vi.Number{sz, cl, fits, most, all, some, full, dig, diga, less}),
+            (%sz : Vi.Number<_, s, e, g>; h),
             {==}, {==}, no_near2)
 
 def pure(+d: Fl.Float.Dir, +x: U32, no_near1: {d != Fl.Float.Dir.nearest{} : Fl.Float.Dir}, no_near2: {d != Fl.Float.Dir.nearest{} : Fl.Float.Dir}) ->

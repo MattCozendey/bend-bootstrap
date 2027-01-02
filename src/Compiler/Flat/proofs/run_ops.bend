@@ -117,7 +117,7 @@ def term.some(s: Maybe<&2, K.Sh>, h: K.True(K.Sh.is_term(s))) -> Sigma<&2, &2, K
     case Some{+x}:
       (x, ({==}, h))
     case None{}:
-      B.ff(Sigma<&2, &2, K.Sh, x => K.P2({None{} == Some{x} : Maybe<&2, K.Sh>}, K.True(K.Sh.is_term(Some{x})))>, h)
+      B.ff(Sigma<&2, &2, K.Sh, x => K.P2({s == Some{x} : Maybe<&2, K.Sh>}, K.True(K.Sh.is_term(Some{x})))>, h)
 
 def got(s: Maybe<&2, K.Sh>) -> K.Sh:
   match s:
@@ -131,7 +131,7 @@ def got.is(s: Maybe<&2, K.Sh>, h: K.True(K.Sh.is_term(s))) -> {s == Some{got(s)}
     case Some{_}:
       {==}
     case None{}:
-      B.ff({None{} == Some{K.Sh.term{}} : Maybe<&2, K.Sh>}, h)
+      B.ff({s == Some{K.Sh.term{}} : Maybe<&2, K.Sh>}, h)
 
 def got.term(s: Maybe<&2, K.Sh>, h: K.True(K.Sh.is_term(s))) -> K.True(K.Sh.is_term(Some{got(s)})):
   match s:
@@ -292,9 +292,9 @@ def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.De
       tr.rebuild(xs, kd, X0, X, Cd.Atom.nil{}, n, ops, K.Sh.nil{}, 0n, he, hn, {==}, {==}, hw)
     case Con{True{}, +a2} Nil{} 1n+(+r2):
       +V = Xo(k)
-      tr.ext(kd, X0, X, V, Nv.Ops.trim.go(a2, Nil{}, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}), K.Sh.list{acc(xs, 1n+M.count(a2))},
-        tr.trim.go(a2, Nil{}, 1n+r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, X0, K.Shs.append(X, V), Ps.Nat.less(k), open.ex(kd, X0, X, e, ops, k, he, hb), len.app(X, V, n, hn),
-          at.new(X, V, 1n, n, K.Sh.list{Ps.Nat.less(k)}, hn, {==}), (%Equal.sym(List<&2, Bool>, Nv.Mask.or(a2, Nil{}), a2, M.or.nil(a2)) : W.Le(M.count(_), Ps.Nat.less(k)); Mo.less.le(1n+M.count(a2), k, hk)),
+      tr.ext(kd, X0, X, V, Nv.Ops.trim.go(a2, b, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}), K.Sh.list{acc(xs, 1n+M.count(a2))},
+        tr.trim.go(a2, b, 1n+r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, X0, K.Shs.append(X, V), Ps.Nat.less(k), open.ex(kd, X0, X, e, ops, k, he, hb), len.app(X, V, n, hn),
+          at.new(X, V, 1n, n, K.Sh.list{Ps.Nat.less(k)}, hn, {==}), (%Equal.sym(List<&2, Bool>, Nv.Mask.or(a2, b), a2, M.or.nil(a2)) : W.Le(M.count(_), Ps.Nat.less(k)); Mo.less.le(1n+M.count(a2), k, hk)),
           B.and.i(K.Sh.is_term(K.Atom.sh(Cd.Atom.loc{n}, kd, K.Shs.append(X, V))), K.Atoms.are_terms(xs, kd, K.Shs.append(X, V)), head.term(kd, X, n, k, hn), terms.app(xs, kd, X, V, hw))))
     case Con{True{}, +a2} Con{_, +b2} 1n+(+r2):
       +V = Xo(k)
@@ -303,7 +303,7 @@ def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.De
           at.new(X, V, 1n, n, K.Sh.list{Ps.Nat.less(k)}, hn, {==}), Mo.less.le(1n+M.count(Nv.Mask.or(a2, b2)), k, hk),
           B.and.i(K.Sh.is_term(K.Atom.sh(Cd.Atom.loc{n}, kd, K.Shs.append(X, V))), K.Atoms.are_terms(xs, kd, K.Shs.append(X, V)), head.term(kd, X, n, k, hn), terms.app(xs, kd, X, V, hw))))
     case Con{False{}, +a2} Nil{} 1n+(+r2):
-      tr.trim.go(a2, Nil{}, 1n+r2, kd, e, n, ops, xs, X0, X, k, he, hn, hb, (%Equal.sym(List<&2, Bool>, Nv.Mask.or(a2, Nil{}), a2, M.or.nil(a2)) : W.Le(M.count(_), k); hk), hw)
+      tr.trim.go(a2, b, 1n+r2, kd, e, n, ops, xs, X0, X, k, he, hn, hb, (%Equal.sym(List<&2, Bool>, Nv.Mask.or(a2, b), a2, M.or.nil(a2)) : W.Le(M.count(_), k); hk), hw)
     case Con{False{}, +a2} Con{True{}, +b2} 1n+(+r2):
       +V = Xo(k)
       tr.ext(kd, X0, X, V, Nv.Ops.trim.go(a2, b2, r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs), K.Sh.list{acc(xs, M.count(a2))},
@@ -321,9 +321,9 @@ def tr.trim(a: List<&2, Bool>, b: List<&2, Bool>, +kd: List<&2, Cd.Def>, +e: Cd.
     case Nil{} Con{_, _}:
       (X, (he, (ext.refl(X), ((K.Sh.nil{}, ({==}, Unit{})), hn))))
     case Con{+x, +a2} Nil{}:
-      tr.trim.go(Con{x, a2}, Nil{}, Nv.Mask.gone(Con{x, a2}, Nil{}), kd, e, n, ops, Nil{}, X0, X, M.count(Con{x, a2}), he, hn, hb, W.le.refl(M.count(Con{x, a2})), {==})
+      tr.trim.go(a, b, Nv.Mask.gone(a, b), kd, e, n, ops, b, X0, X, M.count(a), he, hn, hb, W.le.refl(M.count(a)), {==})
     case Con{+x, +a2} Con{+y, +b2}:
-      tr.trim.go(Con{x, a2}, Con{y, b2}, Nv.Mask.gone(Con{x, a2}, Con{y, b2}), kd, e, n, ops, Nil{}, X0, X, M.count(Nv.Mask.or(Con{x, a2}, Con{y, b2})), he, hn, hb, W.le.refl(M.count(Nv.Mask.or(Con{x, a2}, Con{y, b2}))), {==})
+      tr.trim.go(a, b, Nv.Mask.gone(a, b), kd, e, n, ops, Nil{}, X0, X, M.count(Nv.Mask.or(a, b)), he, hn, hb, W.le.refl(M.count(Nv.Mask.or(a, b))), {==})
 
 # an entry of a list is the value of a term
 def tr.entry(p: Nat, +kd: List<&2, Cd.Def>, +e: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: List<&2, K.Sh>, +X: List<&2, K.Sh>, +k: Nat,

@@ -22,8 +22,8 @@ def has.left(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +a: Nat, +k: Nat, h:
   match ks h:
     case Nil{} g:
       match g:
-    case Con{Sp.Spot{_, _}, _} Inl{e}:
-      Inl{e}
+    case Con{Sp.Spot{_, _}, _} Inl{_}:
+      h
     case Con{Sp.Spot{_, _}, +rest} Inr{t}:
       Inr{has.left(rest, ps, a, k, t)}
 
@@ -73,7 +73,7 @@ def keeps.wide(+ns: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +h: List<&2, Nt.
 
 def scan.end(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +j: Nat, +zs: Sp.Tree, +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, top, j, Sp.Tree.nil{}, Nil{}, zs})) -> Heap.new(z, m, top, ns, zs):
   match z fine inv:
-    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{four, Tuple{fn, Tuple{Tuple{_, fo}, ab}}} Tuple{cells, Tuple{Tuple{keeps, fk}, Tuple{mv, Tuple{_, Tuple{fit, Tuple{left, Tuple{e, Tuple{_, Tuple{all, Tuple{r, Tuple{_, Tuple{hz, Tuple{hx, Tuple{_, pz}}}}}}}}}}}}}}:
+    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, _} Tuple{four, Tuple{fn, Tuple{Tuple{_, fo}, ab}}} Tuple{cells, Tuple{Tuple{keeps, fk}, Tuple{mv, Tuple{_, Tuple{fit, Tuple{left, Tuple{e, Tuple{_, Tuple{all, Tuple{r, Tuple{_, Tuple{hz, Tuple{hx, Tuple{_, pz}}}}}}}}}}}}}}:
       +cs = Kp.app(ns, old)
       +sim = {(four, (fn, (fo, (places.of(new, lo, hi, lo, hi, h, m, at, base, top, j, ns, old, fn, fo, ab, fit, mv, e, cells), keeps.wide(ns, old, h, m, keeps))))) : Sm.Sim(lo, hi, at, m, h, m, new, old, cs)}
       +bt = Wr.fit.le(ns, base, top, fit)

@@ -135,8 +135,8 @@ def chunk.some(+q: Nat, +c: Nat, u: Nt.State, v: Nt.State, +f: Nt.Wd, +fs: List<
   take: {Ak.Take.run(q, c, Rt.Log.chunk(), Chunk.s3(u, f, Rt.Log.chunk(), c), fs) == Nt.Res.ret{Nt.Wd.num{0n}, v} : Nt.Res}) -> D.Does(Chunk.rest(), q, [Nt.Wd.num{c}], u, fs, Nt.Res.ret{Nt.Wd.adr{c}, Chunk.v(v, c)}):
   match u v:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
-      +v0 = {Nt.State{m1, gs1, pages1, max1, oks1} : Nt.State}
+      +s0 = {u : Nt.State}
+      +v0 = {v : Nt.State}
       +z = Rt.Log.chunk()
       +end = A.Flat.end(f)
       +wc = {Nt.Wd.num{c} : Nt.Wd}
@@ -185,10 +185,10 @@ def chunk.done(+q: Nat, +n: Nat, +m: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: N
 def chunk.end(+q: Nat, +n: Nat, +m: Nat, +e: {3n+m == Rt.Log.chunk() : Nat}, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Chunk.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +le: Sp.Le(n, m), h: Arg.Roomed(ds, max, Rt.Log.chunk(), s, Arg.Room.run(1n+q, Rt.Log.chunk(), s, fs))) ->
   Got(ds, max, n, s, Chunk.run(2n+q, s, fs)):
   match h:
-    case Tuple{+x, Tuple{+u, Tuple{ra, Tuple{mv, Tuple{is0, Inl{e0}}}}}}:
+    case Tuple{_, Tuple{+u, Tuple{ra, Tuple{mv, Tuple{is0, Inl{e0}}}}}}:
       +r1 = {(%e0 : {Arg.Room.run(1n+q, Rt.Log.chunk(), s, fs) == Nt.Res.ret{_, u} : Nt.Res}; ra) : {Arg.Room.run(1n+q, Rt.Log.chunk(), s, fs) == Nt.Res.ret{Nt.Wd.none{}, u} : Nt.Res}}
       (u, (mv, Inl{(chunk.head(1n+q, Nt.Wd.none{}, s, u, fs, Nt.Res.ret{Nt.Wd.none{}, u}, K.p2.fst(Chunk.code(fs), Sp.And(Arg.Room.found(fs), Ak.Take.found(fs)), found), r1, chunk.none(1n+q, u, fs)), is0)}))
-    case Tuple{+x, Tuple{+u, Tuple{ra, Tuple{+mv, Tuple{+flat, Inr{Tuple{+c, Tuple{e0, Tuple{place, hi0}}}}}}}}}:
+    case Tuple{_, Tuple{+u, Tuple{ra, Tuple{+mv, Tuple{+flat, Inr{Tuple{+c, Tuple{e0, Tuple{place, hi0}}}}}}}}}:
       +z = Rt.Log.chunk()
       +f = Nt.State.flat(u)
       +hi = {hi0 : Sp.Le(Nat.add(z, c), A.Flat.end(f))}
@@ -221,7 +221,7 @@ def Log.found(+fs: List<&2, Nt.Fun>) -> Data:
 def log.none(s: Nt.State, +q: Nat, +n: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +o: Nt.Res, +found: Log.code(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +in5: Sp.Le(6n, A.Flat.end(f)), +i5: A.Is(Nt.Flat.ws(f), 5n, Nt.Wd.num{0n}), h: {Chunk.run(q, s, fs) == o : Nt.Res}) -> {Log.run(1n+q, n, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       D.fun.run(Rt.Fun.array.log(), q, [Nt.Wd.num{n}], s0, fs, o, found, {==},
         (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{5n}}, 5n, Nt.Wd.num{0n}, hf, {==}, in5, i5), Inl{({==}, (Nil{}, ({==}, h)))})))
 
@@ -245,7 +245,7 @@ def log.some(s: Nt.State, +q: Nat, +n: Nat, +c: Nat, +m: Nat, +e: Nat, +f: Nt.Wd
     Sp.And({Nt.Test.run(Nt.Test.lt{}, Nt.Wd.num{Nat.add(3n+m, c)}, Nt.Wd.num{Nat.add(n, e)}) == Some{False{}} : Maybe<&2, Bool>}, {Nt.Res.ret{Nt.Wd.adr{c}, s} == o : Nt.Res}))) -> {Log.run(1n+q, n, s, fs) == o : Nt.Res}:
   match s h:
     case Nt.State{+mm, +gs, +pages, +max, +oks} +h:
-      +s0 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +end = A.Flat.end(f)
       +in2 = {L.le([c, m, end], [L.F{L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, L.V{2n}}], L.P{L.C{3n}, L.V{0n}}, L.V{2n}, (hi, {==})) : Sp.Le(3n+c, end)}
       +in1 = {K.le.trans(2n+c, 3n+c, end, L.le.up(1n, 2n+c), in2) : Sp.Le(2n+c, end)}

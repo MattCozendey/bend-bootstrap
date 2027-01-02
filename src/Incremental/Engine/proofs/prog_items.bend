@@ -25,7 +25,7 @@ import ../../../Compiler/Wasm/Build/impl.bend as Bui
 def Reg(qs: List<&2, H.Item>) -> G.Reg():
   match qs:
     case Nil{}:
-      Nil{}
+      qs
     case Con{H.Item{+s, +k, +v}, rest}:
       G.Reg.set(Reg(rest), Nt.Home.def{s, k}, S.Seen.obj(v))
 
@@ -93,7 +93,7 @@ def get(qs: List<&2, H.Item>, +h: Nt.Home) -> {G.Get(Reg(qs), h) == Bui.Seen.obj
 def none.hit(hit: Bool, -v: Bui.Seen, -m: Maybe<&2, Bui.Seen>, e: {H.Items.find.if(hit, v, u => m) == None{} : Maybe<&2, Bui.Seen>}) -> {hit == False{} : Bool}:
   match hit:
     case True{}:
-      S.none.some({True{} == False{} : Bool}, v, Equal.sym(Maybe<&2, Bui.Seen>, Some{v}, None{}, e))
+      S.none.some({hit == False{} : Bool}, v, Equal.sym(Maybe<&2, Bui.Seen>, Some{v}, None{}, e))
     case False{}:
       {==}
 
@@ -122,7 +122,7 @@ def apart.none(ms: List<&2, H.Item>) -> Apart(ms, Nil{}):
 def skip.edit(b: Bool, -e: Lk.Edit, -r: E.Edit(), h: {b == False{} : Bool}, x: {r == None{} : E.Edit()}) -> {E.Edited.if(b, e, r) == None{} : E.Edit()}:
   match b:
     case True{}:
-      K.ft({E.Edited.if(True{}, e, r) == None{} : E.Edit()}, h)
+      K.ft({E.Edited.if(b, e, r) == None{} : E.Edit()}, h)
     case False{}:
       x
 
@@ -169,7 +169,7 @@ def find.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lk.Sorted.find(~Nb.Part, ~
     case Nil{}:
       {==}
     case Con{+p, +rest}:
-      %find.key(rest, h, o) : {Lk.Sorted.find(~Nb.Part, ~G.cmp, Con{p, rest}, G.Key(h)) == Lk.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, G.home(p)), p, u => _) : Maybe<&2, Nb.Part>}
+      %find.key(rest, h, o) : {Lk.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) == Lk.Sorted.find.if(Nb.Part, Lk.Home.cmp(h, G.home(p)), p, u => _) : Maybe<&2, Nb.Part>}
       {==}
 
 def gets.of(gs: G.Reg(), +g: G.Reg(), a: Sr.All(Nb.Part, gs, x => Sr.Has(~Nb.Part, ~G.cmp, g, x))) -> Gets(gs, g):

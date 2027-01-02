@@ -93,8 +93,8 @@ def fn.either(+o: Lk.Linked, +l: Lk.Linked, +hs: Fn.Homes(), +h: Nt.Home, +u: Na
   match d:
     case Inl{m}:
       Fn.homes.sent(Con{Nt.Home.rt{}, hs}, o, l, Nil{}, h, u, b, i, m)
-    case Inr{w}:
-      Inr{w}
+    case Inr{_}:
+      d
 
 # FACT: h goes out, or its function stays
 def fn(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.Homes(), +ps: A.Pieces(), +fo: L.Parts(), +vo: L.Parts(), +e: St.Changed(deep, o, l, cs), +old: Old(deep, o, l, fo, vo), +h: Nt.Home, +u: Nat, +b: Ob.Body, i: Fn.Is(l, h, u, b), z: S.NotFree(W.All(deep, l), Fn.Num(l, h, u)),
@@ -111,8 +111,8 @@ def mem.if(b: Bool, +i: Nt.Home, +rest: Fn.Homes(), +h: Nt.Home, eb: {En.Home.is
       Inl{Inl{O.home.eq(i, h, E.is.eq(Lk.Home.cmp(i, h), eb))}}
     case False{} Inl{m}:
       Inl{Inr{m}}
-    case False{} Inr{n}:
-      Inr{n}
+    case False{} Inr{_}:
+      ih
 
 # FACT: h is one of hs, or the engine says that it is not
 def mem(hs: Fn.Homes(), +h: Nt.Home) -> Either<&2, &2, Fn.Mem(hs, h), {En.Homes.are_in(hs, h) == False{} : Bool}>:

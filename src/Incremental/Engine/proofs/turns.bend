@@ -61,7 +61,7 @@ def Turns.linked(ts: Turns()) -> Lk.Linked:
 def Turns.homes(ts: Turns()) -> G.Reg():
   match ts:
     case Nil{}:
-      Nil{}
+      ts
     case Con{t, rest}:
       G.Reg.edits(Turn.edits(t), Turns.homes(rest))
 
@@ -115,7 +115,7 @@ def Chosen(+t: Turn, +ts: Turns()) -> Data:
     case Nil{}:
       Unit
     case Con{+u, +rest}:
-      K.P2(Used(Turns.homes(Con{t, Con{u, rest}}), Turn.users(t)), Odd(Turns.homes(Con{t, Con{u, rest}}), Turn.odd(t)))
+      K.P2(Used(Turns.homes(Con{t, ts}), Turn.users(t)), Odd(Turns.homes(Con{t, ts}), Turn.odd(t)))
 
 # each edit has the object that its home had, each program fits into a module, and the
 # users are right
@@ -124,4 +124,4 @@ def Right(ts: Turns()) -> Data:
     case Nil{}:
       Unit
     case Con{+t, +rest}:
-      K.P2(E.Fair(Turn.edits(t), Turns.homes(rest)), K.P2({Lk.Linked.fits(Turns.linked(Con{t, rest})) == True{} : Bool}, K.P2(Chosen(t, rest), Right(rest))))
+      K.P2(E.Fair(Turn.edits(t), Turns.homes(rest)), K.P2({Lk.Linked.fits(Turns.linked(ts)) == True{} : Bool}, K.P2(Chosen(t, rest), Right(rest))))

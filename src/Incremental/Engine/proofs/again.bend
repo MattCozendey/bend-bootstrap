@@ -73,7 +73,7 @@ def Dropped(+m: Mv.Move, +st: Eg.Engine) -> List<&2, List<&2, Word(8n)>>:
 def not.in(b: Bool, -c: Bool, f: {b == True{} : Bool} -> {c == True{} : Bool}, o: {c == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Df.no.both({True{} == False{} : Bool}, c, f({==}), o)
+      Df.no.both({b == False{} : Bool}, c, f({==}), o)
     case False{}:
       {==}
 

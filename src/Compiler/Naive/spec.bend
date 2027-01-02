@@ -128,9 +128,9 @@ def Val.words(v: Cd.Val, env: Bool) -> Nat:
     case Cd.Val.con{+a, +b}:
       match env:
         case True{}:
-          Entry.words(a, Val.words(a, False{}), Val.words(b, True{}))
+          Entry.words(a, Val.words(a, False{}), Val.words(b, env))
         case False{}:
-          List.words(b, Val.words(a, False{}), Val.words(b, False{}))
+          List.words(b, Val.words(a, env), Val.words(b, env))
     case _:
       0n
 

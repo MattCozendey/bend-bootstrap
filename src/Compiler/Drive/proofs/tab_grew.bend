@@ -318,6 +318,6 @@ def frs.grew(fs: List<&2, Dr.Fr>, +t: Dr.Tab, +mk: Dr.Mark, +b: Dr.Abs, +lo: Nat
     case Nil{}:
       grew.refl(b, lo, hi)
     case Con{Dr.Fr{+f, +vs, +mk0}, +rest}:
-      %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(t, Con{Dr.Fr{f, vs, mk0}, rest}, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(t, f, vs, mk0, rest, mk, b)) : Frs(_, b, lo, hi)
+      %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(t, fs, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(t, f, vs, mk0, rest, mk, b)) : Frs(_, b, lo, hi)
       frs.next(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), f, mk, c => Dr.Abs.frs(t, rest, Dr.Mark.some{}, c), b, lo, hi, h, syms.grew(Dr.Abs.fuel(), t, False{}, vs, b, lo, hi, h),
         c => l => frs.grew(rest, t, Dr.Mark.some{}, c, lo, hi, l))

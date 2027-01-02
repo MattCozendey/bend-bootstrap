@@ -126,7 +126,7 @@ def look.bit(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd
       val.bit(u, R.Cx.defs(x), v, b, h)
     case Dr.Look.con{_, _}:
       K.ff(Bit(v), b)
-    case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.pick{+o, +a, +b0, Dr.Sym.imm{+u}, Dr.Sym.imm{+w}}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pick{+o, +a, +b0, Dr.Sym.imm{+u}, Dr.Sym.imm{+w}}, _, _}}:
       (_, h1) = h
       (_, h2) = h1
       (_, h3) = h2
@@ -232,7 +232,7 @@ def look.kind(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: C
       imm.kind(u, R.Cx.defs(x), v, h)
     case Dr.Look.con{_, _}:
       Unit{}
-    case Dr.Look.nam{+i, Dr.Ent{+at, +nd, +so, +up}}:
+    case Dr.Look.nam{+i, Dr.Ent{+at, _, +so, _}}:
       (_, h1) = h
       (_, h2) = h1
       (_, h3) = h2
@@ -286,7 +286,7 @@ def sort.nat(so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, +i: Nat, +m: Nat, -
       (e, h2) = h1
       (k, h3) = h2
       (_, f) = h3
-      %Equal.sym(Cd.Val, y, D.K.num(z), e) : R.Sorted(Dr.Sort.num{Nt.Num.nat{}}, None{}, x, m, env, D.K.ctor(Nt.Name.succ(), D.K.one(_)))
+      %Equal.sym(Cd.Val, y, D.K.num(z), e) : R.Sorted(so, None{}, x, m, env, D.K.ctor(Nt.Name.succ(), D.K.one(_)))
       succ.of(z, k, x, i, m, env, l)(f)
 
 # the U32 of a Word
@@ -393,7 +393,7 @@ def sort.word(bit: Bool, so: Dr.Sort, -x: R.Cx, -m: Nat, -env: Fl.Val, -y: Cd.Va
     case True{} Dr.Sort.num{Nt.Num.word{+n}}:
       (+z0, h1) = h
       (e, k) = h1
-      %Equal.sym(Cd.Val, z, D.K.num(z0), e) : R.Sorted(Dr.Ctor.sort.word(True{}, Dr.Sort.num{Nt.Num.word{n}}), None{}, x, m, env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y, D.K.one(_)}))
+      %Equal.sym(Cd.Val, z, D.K.num(z0), e) : R.Sorted(Dr.Ctor.sort.word(bit, so), None{}, x, m, env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y, D.K.one(_)}))
       word.if(Nat.is_lt(n, 32n), n, z0, k, x, m, env, y, b({==}))
     case True{} Dr.Sort.any{}:
       Unit{}
@@ -419,7 +419,7 @@ def succ.sort(l: Dr.Look, -p: Dr.Sym, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -y: C
       Unit{}
     case Dr.Look.con{_, _}:
       Unit{}
-    case Dr.Look.nam{+i, Dr.Ent{+at, +nd, +so, +up}}:
+    case Dr.Look.nam{+i, Dr.Ent{+at, _, +so, _}}:
       (_, h1) = h
       (q, h2) = h1
       (_, h3) = h2

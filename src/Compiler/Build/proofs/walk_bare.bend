@@ -344,16 +344,16 @@ def good(c: Fl.Code, +sg: Gd.Sigs, +ns: Nm.Trie<Fc.Info>, h: Gd.Good(c, sg, ns))
     case Fl.Code.arm{+a, _, _, +h1, +o, +m}:
       (a1, (h2, (o1, m1))) = h
       Boo.and.i(Atom.is_bare(a), Bool.and(Code.is_bare(h1), Bool.and(Code.is_bare(o), Code.is_bare(m))), atom.fits(a, a1), Boo.and.i(Code.is_bare(h1), Bool.and(Code.is_bare(o), Code.is_bare(m)), good(h1, sg, ns, h2), Boo.and.i(Code.is_bare(o), Code.is_bare(m), good(o, sg, ns, o1), good(m, sg, ns, m1))))
-    case Fl.Code.num{+t, +a, +h1, +m}:
-      K.ff(Boo.True(Code.is_bare(Fl.Code.num{t, a, h1, m})), h)
-    case Fl.Code.test{+t, +a, +b, +h1, +m}:
-      K.ff(Boo.True(Code.is_bare(Fl.Code.test{t, a, b, h1, m})), h)
-    case Fl.Code.len{+a, +h1, +m}:
-      K.ff(Boo.True(Code.is_bare(Fl.Code.len{a, h1, m})), h)
-    case Fl.Code.at{+a, +n, +i, +h1, +m}:
-      K.ff(Boo.True(Code.is_bare(Fl.Code.at{a, n, i, h1, m})), h)
-    case Fl.Code.put{+a, +n, +i, +v, +h1, +m}:
-      K.ff(Boo.True(Code.is_bare(Fl.Code.put{a, n, i, v, h1, m})), h)
+    case Fl.Code.num{_, _, _, _}:
+      K.ff(Boo.True(Code.is_bare(c)), h)
+    case Fl.Code.test{_, _, _, _, _}:
+      K.ff(Boo.True(Code.is_bare(c)), h)
+    case Fl.Code.len{_, _, _}:
+      K.ff(Boo.True(Code.is_bare(c)), h)
+    case Fl.Code.at{_, _, _, _, _}:
+      K.ff(Boo.True(Code.is_bare(c)), h)
+    case Fl.Code.put{_, _, _, _, _, _}:
+      K.ff(Boo.True(Code.is_bare(c)), h)
     case Fl.Code.ret{+a}:
       atom.fits(a, h)
     case Fl.Code.eval{+a}:
@@ -378,6 +378,6 @@ def goods(bs: List<&2, Fl.Block>, +sg: Gd.Sigs, +ns: Nm.Trie<Fc.Info>, h: Gd.Goo
   match bs:
     case Nil{}:
       {==}
-    case Con{Fl.Block{+f, +w, +n, +c}, +rest}:
+    case Con{Fl.Block{_, +w, +n, +c}, +rest}:
       ((a, b), d) = h
       Boo.and.i(Bool.and(Fl.Way.fits(w, n), Code.is_bare(c)), Blocks.are_bare(rest), Boo.and.i(Fl.Way.fits(w, n), Code.is_bare(c), a, good(c, sg, ns, b)), goods(rest, sg, ns, d))

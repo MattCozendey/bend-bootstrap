@@ -79,9 +79,9 @@ def get.eq(d: Nat, +k: Nat, w: Word(Nat.add(d, k)), m: Mm.Wasm.Bytes) -> {Mm.Was
     case 1n++p:
       match w m:
         case WCon{False{}, +t} Mm.Wasm.Bytes.zero{}:
-          Equal.sym(Word(8n), Tree.get(p, Sd.Word.low(p, k, t), Mm.Wasm.Bytes.zero{}), Word.zero(8n), get.zero(p, Sd.Word.low(p, k, t)))
+          Equal.sym(Word(8n), Tree.get(p, Sd.Word.low(p, k, t), m), Word.zero(8n), get.zero(p, Sd.Word.low(p, k, t)))
         case WCon{True{}, +t} Mm.Wasm.Bytes.zero{}:
-          Equal.sym(Word(8n), Tree.get(p, Sd.Word.low(p, k, t), Mm.Wasm.Bytes.zero{}), Word.zero(8n), get.zero(p, Sd.Word.low(p, k, t)))
+          Equal.sym(Word(8n), Tree.get(p, Sd.Word.low(p, k, t), m), Word.zero(8n), get.zero(p, Sd.Word.low(p, k, t)))
         case WCon{False{}, +t} Mm.Wasm.Bytes.byte{_}:
           Equal.sym(Word(8n), Tree.get(p, Sd.Word.low(p, k, t), Mm.Wasm.Bytes.zero{}), Word.zero(8n), get.zero(p, Sd.Word.low(p, k, t)))
         case WCon{True{}, +t} Mm.Wasm.Bytes.byte{_}:
@@ -104,9 +104,9 @@ def set.eq(d: Nat, +k: Nat, w: Word(Nat.add(d, k)), m: Mm.Wasm.Bytes, +b: Word(8
     case 1n++p:
       match w m:
         case WCon{False{}, +t} Mm.Wasm.Bytes.zero{}:
-          node.eq(Mm.Wasm.Bytes.set.go(p, k, t, Mm.Wasm.Bytes.zero{}, b), Tree.set(p, Sd.Word.low(p, k, t), Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.eq(p, k, t, Mm.Wasm.Bytes.zero{}, b))
+          node.eq(Mm.Wasm.Bytes.set.go(p, k, t, m, b), Tree.set(p, Sd.Word.low(p, k, t), m, b), m, set.eq(p, k, t, m, b))
         case WCon{True{}, +t} Mm.Wasm.Bytes.zero{}:
-          node.eq.r(Mm.Wasm.Bytes.set.go(p, k, t, Mm.Wasm.Bytes.zero{}, b), Tree.set(p, Sd.Word.low(p, k, t), Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.eq(p, k, t, Mm.Wasm.Bytes.zero{}, b))
+          node.eq.r(Mm.Wasm.Bytes.set.go(p, k, t, m, b), Tree.set(p, Sd.Word.low(p, k, t), m, b), m, set.eq(p, k, t, m, b))
         case WCon{False{}, +t} Mm.Wasm.Bytes.byte{_}:
           node.eq(Mm.Wasm.Bytes.set.go(p, k, t, Mm.Wasm.Bytes.zero{}, b), Tree.set(p, Sd.Word.low(p, k, t), Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.eq(p, k, t, Mm.Wasm.Bytes.zero{}, b))
         case WCon{True{}, +t} Mm.Wasm.Bytes.byte{_}:
@@ -144,7 +144,7 @@ def other.next(x: Bool, c: Cmp, h: {Cmp.is_eq(Word.cmp.fin(x, x, c)) == False{} 
 def get.other(n: Nat, w: Word(n), v: Word(n), +m: Mm.Wasm.Bytes, +b: Word(8n), h: Other(n, w, v)) -> {Tree.get(n, v, Tree.set(n, w, m, b)) == Tree.get(n, v, m) : Word(8n)}:
   match n w v:
     case 0n WNil{} WNil{}:
-      K.ft({Tree.get(0n, WNil{}, Tree.set(0n, WNil{}, m, b)) == Tree.get(0n, WNil{}, m) : Word(8n)}, h)
+      K.ft({Tree.get(0n, w, Tree.set(0n, w, m, b)) == Tree.get(0n, w, m) : Word(8n)}, h)
     case 1n+_ WCon{False{}, _} WCon{True{}, _}:
       {==}
     case 1n+_ WCon{True{}, _} WCon{False{}, _}:

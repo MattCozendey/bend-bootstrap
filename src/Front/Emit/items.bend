@@ -39,7 +39,7 @@ def Bytes.tt.if(c: Bool, yes: Unit -> X.Bytes, no: Unit -> X.Bytes) -> X.Bytes:
 def Bytes.tt(k: X.Bytes, first: Bool) -> X.Bytes:
   match k:
     case Nil{}:
-      Nil{}
+      k
     case Con{+b, r}:
       +c = Sd.Byte.to_u32(b)
       +u = Sd.Byte.from_u32(95)
@@ -191,7 +191,7 @@ def Cols.tag(cols: T.Term) -> X.Bytes:
 def Item.suffix(g: Bool, tag: X.Bytes) -> X.Bytes:
   match g tag:
     case False{} Nil{}:
-      Nil{}
+      tag
     case True{} Nil{}:
       X.Bytes.of(".group")
     case False{} t:
@@ -219,7 +219,7 @@ def Item.named(m: Maybe<&2, U32>, +i: S.Item) -> S.C(U32):
       do S.C<U32>:
         +n : U32 <- Name.fresh_tt(k, Item.suffix(g, Cols.tag(cols)))
         m : S.Em <- Em.get
-        Em.set(Em.name_as(m, key, n, Some{S.Item{key, k, g, cols}}))
+        Em.set(Em.name_as(m, key, n, Some{i}))
         S.C.ses(v => Q.Ses.own(n, Q.Own.item{k, g, cols}, v))
         return n
 
@@ -334,7 +334,7 @@ def Em.inside(m: S.Em, i: S.Item) -> S.Em:
 def Em.around(m: S.Em, dead: Bool) -> S.Em:
   match dead:
     case True{}:
-      Em.inside(m, S.Item{X.K.none, X.K.none, True{}, T.End{}})
+      Em.inside(m, S.Item{X.K.none, X.K.none, dead, T.End{}})
     case False{}:
       m
 
@@ -479,8 +479,8 @@ def Call.args(t: T.Term, xs: T.Term, +k: U32) -> Maybe<&2, T.Term>:
       Call.args(x, xs, k)
     case T.Ap{f, x} xs:
       Call.args(f, T.Arg{x, xs}, k)
-    case T.Ref{j} T.Arg{x, r}:
-      Bool.pick(Maybe<&2, T.Term>, U32.is_eq(j, k), Some{T.Arg{x, r}}, None{})
+    case T.Ref{j} T.Arg{_, _}:
+      Bool.pick(Maybe<&2, T.Term>, U32.is_eq(j, k), Some{xs}, None{})
     case _ _:
       None{}
 
@@ -502,7 +502,7 @@ def Calls.of(t: T.Term, +k: U32) -> List<&2, T.Term>:
     case T.At{x, _}:
       Calls.of(x, k)
     case T.Ap{+f, +x}:
-      Calls.or(Call.args(T.Ap{f, x}, T.End{}, k), u => Calls.cat(Calls.of(f, k), Calls.of(x, k)))
+      Calls.or(Call.args(t, T.End{}, k), u => Calls.cat(Calls.of(f, k), Calls.of(x, k)))
     case T.Let{bs, _, f}:
       Calls.cat(Calls.of(bs, k), Calls.of(f, k))
     case T.Bind{_, _, v, r}:
@@ -619,7 +619,7 @@ def Place.of(k: Maybe<&2, U32>) -> S.C(Maybe<&2, U32>):
     case Some{k}:
       S.C.bind(Maybe<&2, T.Tld>, Maybe<&2, U32>, S.C.tld(k), t => S.C.pure(Maybe<&2, U32>, Some{Tld.place(t)}))
     case None{}:
-      S.C.pure(Maybe<&2, U32>, None{})
+      S.C.pure(Maybe<&2, U32>, k)
 
 # the def t has a body before the def that calls it
 def Going.ready(t: Maybe<&2, T.Tld>) -> S.C(Unit):
@@ -636,8 +636,8 @@ def Spots.add(ss: List<&2, Spot>, +s: Spot) -> List<&2, Spot>:
   match ss s:
     case Nil{} s:
       [s]
-    case Con{Spot{+a, +j}, +r} Spot{+b, k}:
-      Bool.pick(List<&2, Spot>, U32.is_lt(b, a), Con{Spot{b, k}, Con{Spot{a, j}, r}}, Con{Spot{a, j}, Spots.add(r, Spot{b, k})})
+    case Con{Spot{+a, +j}, +r} Spot{+b, _}:
+      Bool.pick(List<&2, Spot>, U32.is_lt(b, a), Con{s, ss}, Con{Spot{a, j}, Spots.add(r, s)})
 
 # the defs ks in the order of the book
 def Spots.of(ks: List<&2, U32>, ss: List<&2, Spot>) -> S.C(List<&2, Spot>):
@@ -652,7 +652,7 @@ def Spots.of(ks: List<&2, U32>, ss: List<&2, Spot>) -> S.C(List<&2, Spot>):
 def Spots.names(ss: List<&2, Spot>) -> List<&2, U32>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{Spot{_, k}, r}:
       Con{k, Spots.names(r)}
 
@@ -696,7 +696,7 @@ def Ring.if(last: Bool, i: S.Item, +m: S.Em, rest: Unit -> Ring) -> Ring:
 def Ring.of(st: List<&2, S.Item>, +key: U32, +m: S.Em) -> Ring:
   match st:
     case Nil{}:
-      Ring{Nil{}, Nil{}, 0n}
+      Ring{st, st, 0n}
     case Con{+i, r}:
       Ring.if(U32.is_eq(Item.id(i), key), i, m, u => Ring.of(r, key, m))
 

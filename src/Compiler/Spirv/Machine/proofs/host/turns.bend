@@ -126,7 +126,7 @@ def another(w: Word(32n), +vs: List<&2, U32>, +m: Mm.Buffers, +b: Nat, +r: M.Res
 def is_zero(z: Bool, +w: Word(32n), e: {Sr.Zero(32n, w) == z : Bool}, n: {U32.is_ne(U32{w}, 0) == True{} : Bool}) -> {z == False{} : Bool}:
   match z:
     case True{}:
-      K.ff({True{} == False{} : Bool}, (%Sr.zero.is(32n, w, e) : {U32.is_ne(U32{_}, 0) == True{} : Bool}; n))
+      K.ff({z == False{} : Bool}, (%Sr.zero.is(32n, w, e) : {U32.is_ne(U32{_}, 0) == z : Bool}; n))
     case False{}:
       {==}
 
@@ -169,15 +169,15 @@ def up(+p: Nat, +q: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: 
   match h:
     case Inl{(+j, (+s, (+k, ((a, e), (d, u)))))}:
       Inl{(1n+j, (s, (k, ((a, Equal.trans(Maybe<&2, Me.St>, Tail(1n+j, vs, m), Tail(j, ws, ds), Some{s}, g(j), e)), (Equal.cong(Nat, Nat, x => 1n+x, p, 1n+Nat.add(j, k), d), u)))))}
-    case Inr{(a, o)}:
-      Inr{(a, o)}
+    case Inr{(_, _)}:
+      h
 
 def not.f(a: Bool, h: {Bool.not(a) == False{} : Bool}) -> {a == True{} : Bool}:
   match a:
     case True{}:
       {==}
     case False{}:
-      K.ft({False{} == True{} : Bool}, h)
+      K.ft({a == True{} : Bool}, h)
 
 def over(y: Maybe<&2, Me.St>, +p: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ok: {is_bad(c) == False{} : Bool}, +x: {Me.At(U32, vs, 0, 0) == Some{0} : Maybe<&2, U32>},
   +g: {Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs, m) == y : Maybe<&2, Me.St>}, +e: {M.Steps(p, M.Over(y, r, most), most) == c : M.Cfg}) -> Split(1n+p, b, vs, m, r, most, c):
@@ -187,7 +187,7 @@ def over(y: Maybe<&2, Me.St>, +p: Nat, +b: Nat, +vs: List<&2, U32>, +m: Mm.Buffe
     case Some{+s}:
       Inl{(0n, (s, (p, ((K.le.of_zero(b),
         (%Equal.sym(Maybe<&2, Me.St>, Lo.Loop.run(0n, Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), 0, vs, m), Some{Me.St{vs, m}}, stops(Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), 0, vs, m, x)) :
-          {Me.St.then(_, ws => ds => Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, ws, ds)) == Some{s} : Maybe<&2, Me.St>}; g)), ({==}, e)))))}
+          {Me.St.then(_, ws => ds => Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, ws, ds)) == y : Maybe<&2, Me.St>}; g)), ({==}, e)))))}
 
 def Again(+p: Nat, +r: M.Rest, +most: U32, +c: M.Cfg) -> Type:
   @+b: Nat -> @+vs: List<&2, U32> -> @+m: Mm.Buffers -> @e: {M.Steps(p, M.Cfg.on{vs, m, b, r}, most) == c : M.Cfg} -> Split(p, b, vs, m, r, most, c)

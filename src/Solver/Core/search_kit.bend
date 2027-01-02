@@ -434,8 +434,8 @@ def Q.norm(q: Q, +t: U32) -> Q & U32:
 # how many terms there are
 def Q.used(q: Q) -> Q & U32:
   match q:
-    case Q{S.St{rows, left, S.Stay{heads, mask, weak, +n, g, new, w}}, m}:
-      (Q{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}, m}, n)
+    case Q{S.St{_, _, S.Stay{_, _, _, +n, _, _, _}}, _}:
+      (q, n)
 
 def Q.back.ask(r: Q & U32) -> Q:
   (q, _) = r
@@ -451,7 +451,7 @@ def Q.back(q: Q, n: U32) -> Q:
 # the terms that there are now stay for all checks that come
 def Q.stay(q: Q) -> Q:
   match q:
-    case Q{S.St{rows, left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, _, _, wera, open}}}, m}:
+    case Q{S.St{rows, left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, _, _, _, open}}}, m}:
       Q{S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, n, n, 0, open}}}, m}
 
 # a term outside of the store. old: one of the book, or a leaf

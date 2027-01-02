@@ -142,7 +142,7 @@ def ask.first(+f: L.Files, +roots: List<&2, X.Bytes>, m: Scans(), +e: {L.Files.s
   -> {L.Asked.r(L.Ask.with(m, None{}, f, roots)) == L.Fresh(f, roots) : L.Res}:
   match m:
     case Some{+ss}:
-      Equal.trans(L.Res, L.Asked.r(L.Ask.with(Some{ss}, None{}, f, roots)), L.Load.keep(f, ss, roots), L.Fresh(f, roots),
+      Equal.trans(L.Res, L.Asked.r(L.Ask.with(m, None{}, f, roots)), L.Load.keep(f, ss, roots), L.Fresh(f, roots),
         at.keep(f, ss, R.Reach.with(R.Memo.of(L.Steps.scans(ss)), L.Files.all(f), roots)), keep.same(f, roots, ss, L.Load.first(f, L.Ix.of(f)), e))
     case None{}:
       {==}
@@ -214,7 +214,7 @@ def ask.some(me: Maybe<&2, R.Memo>, +f: L.Files, +ss: List<&2, L.Step>, +roots: 
   -> {L.Asked.r(L.Ask.with(Some{ss}, me, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, me, f, roots))):
   match me:
     case None{}:
-      Mw.unit.then({L.Asked.r(L.Ask.with(Some{ss}, None{}, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, None{}, f, roots))),
+      Mw.unit.then({L.Asked.r(L.Ask.with(Some{ss}, me, f, roots)) == L.Fresh(f, roots) : L.Res} & S.Kept.Good(L.Asked.k(L.Ask.with(Some{ss}, me, f, roots))),
         hm, ask.fresh.ss(f, ss, roots, hscans))
     case Some{+m}:
       ask.memo.some(f, ss, roots, m, hscans, Mw.reach.good(m, ss, L.Files.all(f), roots, hm))
@@ -241,34 +241,34 @@ def term_map_id(t: T.Term) -> {S.Term.map_names(T.Tip{}, t) == t : T.Term}:
     case T.Var{_}: {==}
     case T.Ref{_}: {==}
     case T.Let{+bs, +e, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, bs), bs, term_map_id(bs)) : {T.Let{_, S.Term.map_names(T.Tip{}, e), S.Term.map_names(T.Tip{}, b)} == T.Let{bs, e, b} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Let{bs, _, S.Term.map_names(T.Tip{}, b)} == T.Let{bs, e, b} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Let{bs, e, _} == T.Let{bs, e, b} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, bs), bs, term_map_id(bs)) : {T.Let{_, S.Term.map_names(T.Tip{}, e), S.Term.map_names(T.Tip{}, b)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Let{bs, _, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Let{bs, e, _} == t : T.Term}
       {==}
     case T.Typ{+g}:
       Equal.cong(T.Term, T.Term, z => T.Typ{z}, S.Term.map_names(T.Tip{}, g), g, term_map_id(g))
     case T.Qnt{}: {==}
     case T.Qan{_}: {==}
     case T.Min{+a, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, a), a, term_map_id(a)) : {T.Min{_, S.Term.map_names(T.Tip{}, b)} == T.Min{a, b} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Min{a, _} == T.Min{a, b} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, a), a, term_map_id(a)) : {T.Min{_, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Min{a, _} == t : T.Term}
       {==}
     case T.All{+q, +i, +A, +e, +B}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, A), A, term_map_id(A)) : {T.All{q, i, _, S.Term.map_names(T.Tip{}, e), S.Term.map_names(T.Tip{}, B)} == T.All{q, i, A, e, B} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.All{q, i, A, _, S.Term.map_names(T.Tip{}, B)} == T.All{q, i, A, e, B} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, B), B, term_map_id(B)) : {T.All{q, i, A, e, _} == T.All{q, i, A, e, B} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, A), A, term_map_id(A)) : {T.All{q, i, _, S.Term.map_names(T.Tip{}, e), S.Term.map_names(T.Tip{}, B)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.All{q, i, A, _, S.Term.map_names(T.Tip{}, B)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, B), B, term_map_id(B)) : {T.All{q, i, A, e, _} == t : T.Term}
       {==}
     case T.Lam{+q, +i, +e, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Lam{q, i, _, S.Term.map_names(T.Tip{}, b)} == T.Lam{q, i, e, b} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Lam{q, i, e, _} == T.Lam{q, i, e, b} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Lam{q, i, _, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Lam{q, i, e, _} == t : T.Term}
       {==}
     case T.Ap{+fn, +x}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, fn), fn, term_map_id(fn)) : {T.Ap{_, S.Term.map_names(T.Tip{}, x)} == T.Ap{fn, x} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.Ap{fn, _} == T.Ap{fn, x} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, fn), fn, term_map_id(fn)) : {T.Ap{_, S.Term.map_names(T.Tip{}, x)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.Ap{fn, _} == t : T.Term}
       {==}
     case T.Adt{+k, +xs, +r}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, xs), xs, term_map_id(xs)) : {T.Adt{k, _, S.U32s.map(T.Tip{}, r)} == T.Adt{k, xs, r} : T.Term}
-      %Equal.sym(List<&2, U32>, S.U32s.map(T.Tip{}, r), r, u32s_map_id(r)) : {T.Adt{k, xs, _} == T.Adt{k, xs, r} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, xs), xs, term_map_id(xs)) : {T.Adt{k, _, S.U32s.map(T.Tip{}, r)} == t : T.Term}
+      %Equal.sym(List<&2, U32>, S.U32s.map(T.Tip{}, r), r, u32s_map_id(r)) : {T.Adt{k, xs, _} == t : T.Term}
       {==}
     case T.Ctr{+k, +xs}:
       Equal.cong(T.Term, T.Term, z => T.Ctr{k, z}, S.Term.map_names(T.Tip{}, xs), xs, term_map_id(xs))
@@ -276,79 +276,79 @@ def term_map_id(t: T.Term) -> {S.Term.map_names(T.Tip{}, t) == t : T.Term}:
     case T.Wrd{_, _}: {==}
     case T.Str{_}: {==}
     case T.Mat{+k, +h, +m}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, h), h, term_map_id(h)) : {T.Mat{k, _, S.Term.map_names(T.Tip{}, m)} == T.Mat{k, h, m} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, m), m, term_map_id(m)) : {T.Mat{k, h, _} == T.Mat{k, h, m} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, h), h, term_map_id(h)) : {T.Mat{k, _, S.Term.map_names(T.Tip{}, m)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, m), m, term_map_id(m)) : {T.Mat{k, h, _} == t : T.Term}
       {==}
     case T.Efq{}: {==}
     case T.Eql{+a, +b, +Ty}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, a), a, term_map_id(a)) : {T.Eql{_, S.Term.map_names(T.Tip{}, b), S.Term.map_names(T.Tip{}, Ty)} == T.Eql{a, b, Ty} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Eql{a, _, S.Term.map_names(T.Tip{}, Ty)} == T.Eql{a, b, Ty} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Eql{a, b, _} == T.Eql{a, b, Ty} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, a), a, term_map_id(a)) : {T.Eql{_, S.Term.map_names(T.Tip{}, b), S.Term.map_names(T.Tip{}, Ty)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Eql{a, _, S.Term.map_names(T.Tip{}, Ty)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Eql{a, b, _} == t : T.Term}
       {==}
     case T.Rfl{}: {==}
     case T.Rwt{+e, +p, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Rwt{_, S.Term.map_names(T.Tip{}, p), S.Term.map_names(T.Tip{}, b)} == T.Rwt{e, p, b} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, p), p, term_map_id(p)) : {T.Rwt{e, _, S.Term.map_names(T.Tip{}, b)} == T.Rwt{e, p, b} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Rwt{e, p, _} == T.Rwt{e, p, b} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Rwt{_, S.Term.map_names(T.Tip{}, p), S.Term.map_names(T.Tip{}, b)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, p), p, term_map_id(p)) : {T.Rwt{e, _, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Rwt{e, p, _} == t : T.Term}
       {==}
     case T.Hol{}: {==}
     case T.Ann{+x, +Ty}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.Ann{_, S.Term.map_names(T.Tip{}, Ty)} == T.Ann{x, Ty} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Ann{x, _} == T.Ann{x, Ty} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.Ann{_, S.Term.map_names(T.Tip{}, Ty)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Ann{x, _} == t : T.Term}
       {==}
     case T.At{+x, +Ty}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.At{_, S.Term.map_names(T.Tip{}, Ty)} == T.At{x, Ty} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.At{x, _} == T.At{x, Ty} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.At{_, S.Term.map_names(T.Tip{}, Ty)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.At{x, _} == t : T.Term}
       {==}
     case T.Sus{+e, +u}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Sus{_, S.Term.map_names(T.Tip{}, u)} == T.Sus{e, u} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, u), u, term_map_id(u)) : {T.Sus{e, _} == T.Sus{e, u} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Sus{_, S.Term.map_names(T.Tip{}, u)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, u), u, term_map_id(u)) : {T.Sus{e, _} == t : T.Term}
       {==}
     case T.Adr{_}: {==}
     case T.Lvr{+i, +v}:
       Equal.cong(T.Term, T.Term, z => T.Lvr{i, z}, S.Term.map_names(T.Tip{}, v), v, term_map_id(v))
     case T.End{}: {==}
     case T.Arg{+x, +xs}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.Arg{_, S.Term.map_names(T.Tip{}, xs)} == T.Arg{x, xs} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, xs), xs, term_map_id(xs)) : {T.Arg{x, _} == T.Arg{x, xs} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, x), x, term_map_id(x)) : {T.Arg{_, S.Term.map_names(T.Tip{}, xs)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, xs), xs, term_map_id(xs)) : {T.Arg{x, _} == t : T.Term}
       {==}
     case T.Nul{}: {==}
     case T.Bnd{+i, +v, +e}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, v), v, term_map_id(v)) : {T.Bnd{i, _, S.Term.map_names(T.Tip{}, e)} == T.Bnd{i, v, e} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Bnd{i, v, _} == T.Bnd{i, v, e} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, v), v, term_map_id(v)) : {T.Bnd{i, _, S.Term.map_names(T.Tip{}, e)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Bnd{i, v, _} == t : T.Term}
       {==}
     case T.Cmp{+e, +d}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Cmp{_, S.Term.map_names(T.Tip{}, d)} == T.Cmp{e, d} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, d), d, term_map_id(d)) : {T.Cmp{e, _} == T.Cmp{e, d} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, e), e, term_map_id(e)) : {T.Cmp{_, S.Term.map_names(T.Tip{}, d)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, d), d, term_map_id(d)) : {T.Cmp{e, _} == t : T.Term}
       {==}
     case T.Bind{+q, +i, +v, +bs}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, v), v, term_map_id(v)) : {T.Bind{q, i, _, S.Term.map_names(T.Tip{}, bs)} == T.Bind{q, i, v, bs} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, bs), bs, term_map_id(bs)) : {T.Bind{q, i, v, _} == T.Bind{q, i, v, bs} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, v), v, term_map_id(v)) : {T.Bind{q, i, _, S.Term.map_names(T.Tip{}, bs)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, bs), bs, term_map_id(bs)) : {T.Bind{q, i, v, _} == t : T.Term}
       {==}
     case T.Nam{+k, +i, +r, +p, +at}:
       Equal.cong(U32, T.Term, z => T.Nam{k, z, r, p, at}, Bool.pick(U32, r, i, i), i, pick_id(r, i))
     case T.Pva{_, _}: {==}
     case T.Mtc{+es, +rs}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, es), es, term_map_id(es)) : {T.Mtc{_, S.Term.map_names(T.Tip{}, rs)} == T.Mtc{es, rs} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, rs), rs, term_map_id(rs)) : {T.Mtc{es, _} == T.Mtc{es, rs} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, es), es, term_map_id(es)) : {T.Mtc{_, S.Term.map_names(T.Tip{}, rs)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, rs), rs, term_map_id(rs)) : {T.Mtc{es, _} == t : T.Term}
       {==}
     case T.Row{+ps, +b, +rs}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, ps), ps, term_map_id(ps)) : {T.Row{_, S.Term.map_names(T.Tip{}, b), S.Term.map_names(T.Tip{}, rs)} == T.Row{ps, b, rs} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Row{ps, _, S.Term.map_names(T.Tip{}, rs)} == T.Row{ps, b, rs} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, rs), rs, term_map_id(rs)) : {T.Row{ps, b, _} == T.Row{ps, b, rs} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, ps), ps, term_map_id(ps)) : {T.Row{_, S.Term.map_names(T.Tip{}, b), S.Term.map_names(T.Tip{}, rs)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Row{ps, _, S.Term.map_names(T.Tip{}, rs)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, rs), rs, term_map_id(rs)) : {T.Row{ps, b, _} == t : T.Term}
       {==}
     case T.Loc{+ks, +q, +vs, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, ks), ks, term_map_id(ks)) : {T.Loc{_, q, S.Term.map_names(T.Tip{}, vs), S.Term.map_names(T.Tip{}, b)} == T.Loc{ks, q, vs, b} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, vs), vs, term_map_id(vs)) : {T.Loc{ks, q, _, S.Term.map_names(T.Tip{}, b)} == T.Loc{ks, q, vs, b} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Loc{ks, q, vs, _} == T.Loc{ks, q, vs, b} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, ks), ks, term_map_id(ks)) : {T.Loc{_, q, S.Term.map_names(T.Tip{}, vs), S.Term.map_names(T.Tip{}, b)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, vs), vs, term_map_id(vs)) : {T.Loc{ks, q, _, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Loc{ks, q, vs, _} == t : T.Term}
       {==}
     case T.Sub{+i, +v, +b}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, v), v, term_map_id(v)) : {T.Sub{i, _, S.Term.map_names(T.Tip{}, b)} == T.Sub{i, v, b} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Sub{i, v, _} == T.Sub{i, v, b} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, v), v, term_map_id(v)) : {T.Sub{i, _, S.Term.map_names(T.Tip{}, b)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, b), b, term_map_id(b)) : {T.Sub{i, v, _} == t : T.Term}
       {==}
     case T.Tel{+q, +i, +k, +Ty, +b, +ti, +r}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Tel{q, i, k, _, b, ti, S.Term.map_names(T.Tip{}, r)} == T.Tel{q, i, k, Ty, b, ti, r} : T.Term}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, r), r, term_map_id(r)) : {T.Tel{q, i, k, Ty, b, ti, _} == T.Tel{q, i, k, Ty, b, ti, r} : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Tel{q, i, k, _, b, ti, S.Term.map_names(T.Tip{}, r)} == t : T.Term}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, r), r, term_map_id(r)) : {T.Tel{q, i, k, Ty, b, ti, _} == t : T.Term}
       {==}
 
 def maybe_term_map_id(m: Maybe<&2, T.Term>) -> {Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m) == m : Maybe<&2, T.Term>}:
@@ -368,21 +368,21 @@ def cons_map_id(cs: List<&2, T.Con>) -> {S.Cons.map_names(T.Tip{}, cs) == cs : L
     case Nil{}:
       {==}
     case Con{+c, +r}:
-      %Equal.sym(T.Con, S.Con.map_names(T.Tip{}, c), c, con_map_id(c)) : {Con{_, S.Cons.map_names(T.Tip{}, r)} == Con{c, r} : List<&2, T.Con>}
-      %Equal.sym(List<&2, T.Con>, S.Cons.map_names(T.Tip{}, r), r, cons_map_id(r)) : {Con{c, _} == Con{c, r} : List<&2, T.Con>}
+      %Equal.sym(T.Con, S.Con.map_names(T.Tip{}, c), c, con_map_id(c)) : {Con{_, S.Cons.map_names(T.Tip{}, r)} == cs : List<&2, T.Con>}
+      %Equal.sym(List<&2, T.Con>, S.Cons.map_names(T.Tip{}, r), r, cons_map_id(r)) : {Con{c, _} == cs : List<&2, T.Con>}
       {==}
 
 def tld_map_id(t: T.Tld) -> {S.Tld.map_names(T.Tip{}, t) == t : T.Tld}:
   match t:
     case T.Dat{+n, +g, +Ty, +cs, +b, +at}:
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Dat{n, g, _, S.Cons.map_names(T.Tip{}, cs), b, at} == T.Dat{n, g, Ty, cs, b, at} : T.Tld}
-      %Equal.sym(List<&2, T.Con>, S.Cons.map_names(T.Tip{}, cs), cs, cons_map_id(cs)) : {T.Dat{n, g, Ty, _, b, at} == T.Dat{n, g, Ty, cs, b, at} : T.Tld}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Dat{n, g, _, S.Cons.map_names(T.Tip{}, cs), b, at} == t : T.Tld}
+      %Equal.sym(List<&2, T.Con>, S.Cons.map_names(T.Tip{}, cs), cs, cons_map_id(cs)) : {T.Dat{n, g, Ty, _, b, at} == t : T.Tld}
       {==}
     case T.Def{+n, +x, +ks, +Ty, +v, +u, +fr, +b, +at, +m}:
-      %Equal.sym(List<&2, U32>, S.U32s.map(T.Tip{}, ks), ks, u32s_map_id(ks)) : {T.Def{n, x, _, S.Term.map_names(T.Tip{}, Ty), Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), v), u, fr, b, at, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m)} == T.Def{n, x, ks, Ty, v, u, fr, b, at, m} : T.Tld}
-      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Def{n, x, ks, _, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), v), u, fr, b, at, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m)} == T.Def{n, x, ks, Ty, v, u, fr, b, at, m} : T.Tld}
-      %Equal.sym(Maybe<&2, T.Term>, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), v), v, maybe_term_map_id(v)) : {T.Def{n, x, ks, Ty, _, u, fr, b, at, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m)} == T.Def{n, x, ks, Ty, v, u, fr, b, at, m} : T.Tld}
-      %Equal.sym(Maybe<&2, T.Term>, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m), m, maybe_term_map_id(m)) : {T.Def{n, x, ks, Ty, v, u, fr, b, at, _} == T.Def{n, x, ks, Ty, v, u, fr, b, at, m} : T.Tld}
+      %Equal.sym(List<&2, U32>, S.U32s.map(T.Tip{}, ks), ks, u32s_map_id(ks)) : {T.Def{n, x, _, S.Term.map_names(T.Tip{}, Ty), Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), v), u, fr, b, at, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m)} == t : T.Tld}
+      %Equal.sym(T.Term, S.Term.map_names(T.Tip{}, Ty), Ty, term_map_id(Ty)) : {T.Def{n, x, ks, _, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), v), u, fr, b, at, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m)} == t : T.Tld}
+      %Equal.sym(Maybe<&2, T.Term>, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), v), v, maybe_term_map_id(v)) : {T.Def{n, x, ks, Ty, _, u, fr, b, at, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m)} == t : T.Tld}
+      %Equal.sym(Maybe<&2, T.Term>, Maybe.map(&2, T.Term, T.Term, z => S.Term.map_names(T.Tip{}, z), m), m, maybe_term_map_id(m)) : {T.Def{n, x, ks, Ty, v, u, fr, b, at, _} == t : T.Tld}
       {==}
 
 def maybe_tld_map_id_clear(m: Maybe<&2, T.Tld>) -> {Maybe.map(&2, T.Tld, T.Tld, t => S.Tld.clear_place(S.Tld.map_names(T.Tip{}, t)), m) == Maybe.map(&2, T.Tld, T.Tld, t => S.Tld.clear_place(t), m) : Maybe<&2, T.Tld>}:
@@ -462,7 +462,7 @@ def S.a_first_ask_is_fresh(bs, roots):
 
 def S.an_edit_is_good(k, g, path, bs):
   match k:
-    case L.Kept{L.Files{+fi, +al, +fx}, None{}, _}:
+    case L.Kept{L.Files{_, _, _}, None{}, _}:
       g
     case L.Kept{L.Files{+fi, +al, +fx}, Some{+ss}, me}:
       (+hscans, hm) = g

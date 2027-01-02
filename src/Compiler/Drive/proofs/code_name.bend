@@ -85,7 +85,7 @@ def named.next(m: Dr.Named, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.
     case Dr.Named{Dr.Sym.nam{+i}, +t2}:
       (+p, q) = mk
       (+g, q2) = q
-      Ki.p2.use(R.TabOk(t2, x, env, p), R.Is(D.Sym.den(R.Cx.defs(x), p, Dr.Sym.nam{i}), v), R.Right(Dr.St.named(Dr.St{Dr.Run.code{c, e}, fs, t, o}, c2, e2, Dr.Named{Dr.Sym.nam{i}, t2}), x, env), q2,
+      Ki.p2.use(R.TabOk(t2, x, env, p), R.Is(D.Sym.den(R.Cx.defs(x), p, Dr.Sym.nam{i}), v), R.Right(Dr.St.named(Dr.St{Dr.Run.code{c, e}, fs, t, o}, c2, e2, m), x, env), q2,
         tb => d => trim.ok(Dr.St.go(Dr.St{Dr.Run.code{c, e}, fs, t, o}, c2, Dr.Syms.snoc(e2, Dr.Sym.nam{i}), t2), t2, i, x, env, p, 1n+n,
           St.go.at(c, e, fs, t, o, x, env, r, n, h, c2, Dr.Syms.snoc(e2, Dr.Sym.nam{i}), t2, env, p, g, tb, gs, a, Cd.Val.snoc(xs, v),
             Sy.syms.snoc(e2, Dr.Sym.nam{i}, R.Cx.defs(x), p, xs, v, T.syms.grow(R.Cx.defs(x), r, p, g, e2, xs, b), d), k), (v, d)))
@@ -110,7 +110,7 @@ def named.ret(m: Dr.Named, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.F
     case Dr.Named{Dr.Sym.nam{+i}, +t2}:
       (+p, q) = mk
       (+g, q2) = q
-      Ki.p2.use(R.TabOk(t2, x, env, p), R.Is(D.Sym.den(R.Cx.defs(x), p, Dr.Sym.nam{i}), v), R.Right(Dr.St.named.ret(Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.Named{Dr.Sym.nam{i}, t2}), x, env), q2,
+      Ki.p2.use(R.TabOk(t2, x, env, p), R.Is(D.Sym.den(R.Cx.defs(x), p, Dr.Sym.nam{i}), v), R.Right(Dr.St.named.ret(Dr.St{Dr.Run.code{c, e}, fs, t, o}, m), x, env), q2,
         tb => d => trim.ok(Dr.St{Dr.Run.val{Dr.Sym.nam{i}}, fs, t2, Dr.Mode.moved(o)}, t2, i, x, env, p, 1n+Nat.add(n, j),
           St.val.at(c, e, fs, t, o, x, env, r, n, h, Dr.Sym.nam{i}, t2, p, g, tb, gs, a, v, d, j, k, l), (v, d)))
     case Dr.Named{Dr.Sym.imm{+u}, +t2}:

@@ -50,10 +50,10 @@ def first.not(us: L.Uses(), +k: Name(), h: L.Is(us), e: T(Lk.Uses.is_first(us, k
 def first.if(b: Bool, +us: L.Uses(), +k: Name(), +x: Lk.Use, eb: {Lk.Uses.is_first(us, k) == b : Bool}, h: L.Is(us), e: {L.Look(us, k) == Some{x} : Maybe<&2, Lk.Use>}) -> {b == Bool.not(L.Mem(Lk.Uses.rest(us), k)) : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Bool, L.Mem(Lk.Uses.rest(us), k), False{}, first.not(us, k, h, eb)) : {True{} == Bool.not(_) : Bool}
+      %Equal.sym(Bool, L.Mem(Lk.Uses.rest(us), k), False{}, first.not(us, k, h, eb)) : {b == Bool.not(_) : Bool}
       {==}
     case False{}:
-      %Equal.sym(Bool, L.Mem(Lk.Uses.rest(us), k), True{}, Ll.look.rest(us, k, x, e, eb)) : {False{} == Bool.not(_) : Bool}
+      %Equal.sym(Bool, L.Mem(Lk.Uses.rest(us), k), True{}, Ll.look.rest(us, k, x, e, eb)) : {b == Bool.not(_) : Bool}
       {==}
 
 # a label in use is the first one with its bits, or it is in the rest
@@ -107,8 +107,8 @@ def first.any(b: Bool, +x: L.Ops(), +y: L.Ops(), +c: U32, +k: Name(), +eb: {U32.
       %L.u32.is(L.Cell(k), c, eb) : {Lk.Uses.is_first(Lk.Labels.at(L.Run(x), _), k) == Lk.Uses.is_first(Lk.Labels.at(L.Run(y), _), k) : Bool}
       first.near(x, y, k, e, ux, uy)
     case False{}:
-      Equal.trans(Bool, Lk.Uses.is_first(Lk.Labels.at(L.Run(x), c), k), False{}, Lk.Uses.is_first(Lk.Labels.at(L.Run(y), c), k), fit.first(Lk.Labels.at(L.Run(x), c), c, k, L.at.fit(x, c), eb),
-        Equal.sym(Bool, Lk.Uses.is_first(Lk.Labels.at(L.Run(y), c), k), False{}, fit.first(Lk.Labels.at(L.Run(y), c), c, k, L.at.fit(y, c), eb)))
+      Equal.trans(Bool, Lk.Uses.is_first(Lk.Labels.at(L.Run(x), c), k), b, Lk.Uses.is_first(Lk.Labels.at(L.Run(y), c), k), fit.first(Lk.Labels.at(L.Run(x), c), c, k, L.at.fit(x, c), eb),
+        Equal.sym(Bool, Lk.Uses.is_first(Lk.Labels.at(L.Run(y), c), k), b, fit.first(Lk.Labels.at(L.Run(y), c), c, k, L.at.fit(y, c), eb)))
 
 # the number of a label rests on two things
 def Number(b: Bool, +c: U32, +os: L.Names(), +k: Name()) -> U32:

@@ -87,16 +87,16 @@ def more_opaque(ks: Names(), +d: Bk.Def, +r: Defs(), h: Is(Opaques(r, ks))) -> I
       {==}
     case Con{+k, +rest} Bk.Def{+n, +T, +v, +o}:
       +h = h
-      K.and.i(Sl.Defs.is_opaque(Con{Bk.Def{n, T, v, o}, r}, k), Opaques(Con{Bk.Def{n, T, v, o}, r}, rest), Ok.or_right(Bool.and(Th.Names.has([k], n), o), Sl.Defs.is_opaque(r, k), K.and.l(Sl.Defs.is_opaque(r, k), Opaques(r, rest), h)),
-        more_opaque(rest, Bk.Def{n, T, v, o}, r, K.and.r(Sl.Defs.is_opaque(r, k), Opaques(r, rest), h)))
+      K.and.i(Sl.Defs.is_opaque(Con{d, r}, k), Opaques(Con{d, r}, rest), Ok.or_right(Bool.and(Th.Names.has([k], n), o), Sl.Defs.is_opaque(r, k), K.and.l(Sl.Defs.is_opaque(r, k), Opaques(r, rest), h)),
+        more_opaque(rest, d, r, K.and.r(Sl.Defs.is_opaque(r, k), Opaques(r, rest), h)))
 
 def part_if(o: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +r: Defs(), +ks: Names(), +h: Is(Opaques(r, ks))) -> Is(Opaques(Con{Bk.Def{k, T, v, o}, r}, V.Names.left.if(Bool.not(o), k, ks))):
   match o:
     case True{}:
-      K.and.i(Sl.Defs.is_opaque(Con{Bk.Def{k, T, v, True{}}, r}, k), Opaques(Con{Bk.Def{k, T, v, True{}}, r}, ks),
-        (%Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : Is(Bool.or(Bool.and(Bool.or(_, False{}), True{}), Sl.Defs.is_opaque(r, k))); {==}), more_opaque(ks, Bk.Def{k, T, v, True{}}, r, h))
+      K.and.i(Sl.Defs.is_opaque(Con{Bk.Def{k, T, v, o}, r}, k), Opaques(Con{Bk.Def{k, T, v, o}, r}, ks),
+        (%Equal.sym(Bool, Sd.Name.is_eq(k, k), o, Np.name.refl(k)) : Is(Bool.or(Bool.and(Bool.or(_, False{}), o), Sl.Defs.is_opaque(r, k))); {==}), more_opaque(ks, Bk.Def{k, T, v, o}, r, h))
     case False{}:
-      more_opaque(ks, Bk.Def{k, T, v, False{}}, r, h)
+      more_opaque(ks, Bk.Def{k, T, v, o}, r, h)
 
 def part_opaque(ds: Defs()) -> Is(Opaques(ds, V.Defs.part(ds, True{}))):
   match ds:
@@ -175,7 +175,7 @@ type Two<-a: Bool, -b: Bool> is Data:
 def two_or(a: Bool, -b: Bool, h: Not(Bool.or(a, b))) -> Two<a, b>:
   match a:
     case True{}:
-      K.ft(Two<True{}, b>, h)
+      K.ft(Two<a, b>, h)
     case False{}:
       Two{{==}, h}
 
@@ -187,7 +187,7 @@ def open_put_if(b: Bool, +n: Name(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +r: D
   go: Not(Q.Defs.is_open(r, real)) -> Not(Q.Defs.is_open(r, Y.Marks.put(k, real)))) -> Not(Bool.or(Y.Marks.has(n, Y.Marks.put(k, real)), Q.Defs.is_open(r, Y.Marks.put(k, real)))):
   match b h:
     case True{} _:
-      Empty.absurd(Not(Bool.or(Y.Marks.has(n, Y.Marks.put(k, real)), Q.Defs.is_open(r, Y.Marks.put(k, real)))), seals_here(True{}, n, T, v, D.Defs.keep(r, [k]), {==}, (%eb : Not(V.Defs.are_sealed(D.Defs.keep.if(Bool.or(_, False{}), Bk.Def{n, T, v, True{}}, D.Defs.keep(r, [k])))); hk)))
+      Empty.absurd(Not(Bool.or(Y.Marks.has(n, Y.Marks.put(k, real)), Q.Defs.is_open(r, Y.Marks.put(k, real)))), seals_here(b, n, T, v, D.Defs.keep(r, [k]), {==}, (%eb : Not(V.Defs.are_sealed(D.Defs.keep.if(Bool.or(_, False{}), Bk.Def{n, T, v, b}, D.Defs.keep(r, [k])))); hk)))
     case False{} Two{a, c}:
       or_not(Y.Marks.has(n, Y.Marks.put(k, real)), Q.Defs.is_open(r, Y.Marks.put(k, real)),
         (%Equal.sym(Bool, Y.Marks.has(n, Y.Marks.put(k, real)), Bool.or(Sd.Name.is_eq(k, n), Y.Marks.has(n, real)), Lf.put_is(k, real, n)) : Not(_); or_not(Sd.Name.is_eq(k, n), Y.Marks.has(n, real), eb, a)), go(c))
@@ -227,7 +227,7 @@ def put_open(js: Names(), +k: Name(), y: V.Miss, +ds: Defs(), hj: @+r: Real() ->
   match js y:
     case Nil{} _:
       h
-    case Con{+j, +js} V.Miss{ks, +real}:
+    case Con{_, _} V.Miss{_, +real}:
       hj(real, h)
 
 def miss_open(xs: List<&2, V.Shown>, +real: Real(), +x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +h: Not(Q.Defs.is_open(ds, real))) -> Not(Q.Defs.is_open(ds, V.Miss.real(V.Miss.of(xs, False{}, real, x)))):
@@ -301,7 +301,7 @@ def open_no(rest: Defs(), +ds: Defs(), +x: Sh.Shelf, +p: Sp.Shelf.For<x, ds>, +r
 
 def seals_con(b: Bool, +d: Bk.Def, -a: Defs(), h: Is(V.Defs.are_sealed(a))) -> Is(V.Defs.are_sealed(D.Defs.keep.if(b, d, a))):
   match b d:
-    case True{} Bk.Def{k, T, v, o}:
+    case True{} Bk.Def{_, T, _, o}:
       Ok.or_right(o, V.Defs.are_sealed(a), h)
     case False{} _:
       h
@@ -317,7 +317,7 @@ def seals_weak(rest: Defs(), +d: Bk.Def, +ds: Defs(), h: Is(SealsIn(rest, ds))) 
   match rest d:
     case Nil{} _:
       {==}
-    case Con{Bk.Def{+n, +T, +v, +o}, +r} Bk.Def{+m, +U, +w, +o2}:
+    case Con{Bk.Def{+n, +T, _, +o}, +r} Bk.Def{+m, +U, +w, +o2}:
       +h = h
       +d = {Bk.Def{m, U, w, o2} : Bk.Def}
       K.and.i(Bool.or(Bool.not(o), Seals(Con{d, ds}, n)), SealsIn(r, Con{d, ds}),
@@ -327,7 +327,7 @@ def seals_weak(rest: Defs(), +d: Bk.Def, +ds: Defs(), h: Is(SealsIn(rest, ds))) 
 def seals_first(o: Bool, +n: Name(), +T: Bk.Term, +v: Bk.Term, +r: Defs()) -> Is(Bool.or(Bool.not(o), Seals(Con{Bk.Def{n, T, v, o}, r}, n))):
   match o:
     case True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : Is(V.Defs.are_sealed(D.Defs.keep.if(Bool.or(_, False{}), Bk.Def{n, T, v, True{}}, D.Defs.keep(r, [n]))))
+      %Equal.sym(Bool, Sd.Name.is_eq(n, n), o, Np.name.refl(n)) : Is(V.Defs.are_sealed(D.Defs.keep.if(Bool.or(_, False{}), Bk.Def{n, T, v, o}, D.Defs.keep(r, [n]))))
       {==}
     case False{}:
       {==}
@@ -337,7 +337,7 @@ def seals_self(ds: Defs()) -> Is(SealsIn(ds, ds)):
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      K.and.i(Bool.or(Bool.not(o), Seals(Con{Bk.Def{n, T, v, o}, r}, n)), SealsIn(r, Con{Bk.Def{n, T, v, o}, r}), seals_first(o, n, T, v, r), seals_weak(r, Bk.Def{n, T, v, o}, r, seals_self(r)))
+      K.and.i(Bool.or(Bool.not(o), Seals(ds, n)), SealsIn(r, ds), seals_first(o, n, T, v, r), seals_weak(r, Bk.Def{n, T, v, o}, r, seals_self(r)))
 
 def real_open(+ds: Defs(), +x: Sh.Shelf, +p: Sp.Shelf.For<x, ds>, +real: Real()) -> Not(Q.Defs.is_open(ds, V.Real.open(False{}, real, x))):
   open_no(ds, ds, x, p, real, seals_self(ds))
@@ -357,7 +357,7 @@ def put_opaque(js: Names(), +k: Name(), y: V.Miss, +ds: Defs(), hk: Is(Sl.Defs.i
   match js y:
     case Nil{} _:
       h
-    case Con{j, js} V.Miss{+ks, real}:
+    case Con{_, _} V.Miss{+ks, _}:
       K.and.i(Sl.Defs.is_opaque(ds, k), Opaques(ds, ks), hk, h)
 
 def miss_opaque(xs: List<&2, V.Shown>, +sealed: Bool, +real: Real(), +x: Sh.Shelf, +ds: Defs(), +h: Is(Shows(ds, xs))) -> Is(Opaques(ds, V.Miss.ks(V.Miss.of(xs, sealed, real, x)))):
@@ -380,7 +380,7 @@ def Covers(S: Defs(), +ds: Defs(), +skip: Real()) -> Bool:
 
 def read_shows(r: C.Reply, +one: Bool, +k: Name(), +at: V.Tells, -rest: C.Core -> List<&2, V.Shown>, +ds: Defs(), hk: Is(Sl.Defs.is_opaque(ds, k)), go: @c: C.Core -> Is(Shows(ds, rest(c)))) -> Is(Shows(ds, V.Shown.read(r, one, k, at, rest))):
   match r:
-    case C.Reply{bs, c}:
+    case C.Reply{_, c}:
       K.and.i(Sl.Defs.is_opaque(ds, k), Shows(ds, rest(c)), hk, go(c))
 
 def asked_shows(r: C.Reply, +k: Name(), +at: V.Tells, -rest: C.Core -> List<&2, V.Shown>, +ds: Defs(), hk: Is(Sl.Defs.is_opaque(ds, k)), go: @c: C.Core -> Is(Shows(ds, rest(c)))) -> Is(Shows(ds, V.Shown.asked(r, k, at, rest))):
@@ -418,7 +418,7 @@ def put_shows(b: Maybe<&2, Word(8n)>, -x: V.Ran, -ds: Defs(), s: Showing<x, ds>)
     case Some{+b} Showing{bs, shown, e, h}:
       Showing{Con{b, bs}, shown, (%Equal.sym(V.Ran, x, V.Ran{bs, shown}, e) : {V.Ran.put(Some{b}, _) == V.Ran{Con{b, bs}, shown} : V.Ran}; {==}), h}
     case None{} Showing{bs, shown, e, h}:
-      Showing{Nil{}, shown, (%Equal.sym(V.Ran, x, V.Ran{bs, shown}, e) : {V.Ran.put(None{}, _) == V.Ran{Nil{}, shown} : V.Ran}; {==}), h}
+      Showing{Nil{}, shown, (%Equal.sym(V.Ran, x, V.Ran{bs, shown}, e) : {V.Ran.put(b, _) == V.Ran{Nil{}, shown} : V.Ran}; {==}), h}
 
 def nextr_shows(r: Maybe<&2, Word(8n)> & C.Core, +k: Name(), +skip: Real(), -rest: Real() -> C.Core -> V.Ran, -ds: Defs(), go: @+s: Real() -> @c: C.Core -> Showing<rest(s, c), ds>) -> Showing<V.Ran.next(r, k, skip, rest), ds>:
   match r:
@@ -428,7 +428,7 @@ def nextr_shows(r: Maybe<&2, Word(8n)> & C.Core, +k: Name(), +skip: Real(), -res
 def each_shows(S: Defs(), +all: Defs(), +old: Real(), +skip: Real(), +j: U32, c: C.Core, +ds: Defs(), +h: Is(Covers(all, ds, old))) -> Showing<V.Ran.each(S, True{}, all, old, skip, j, c), ds>:
   match S:
     case Nil{}:
-      Showing{Nil{}, V.Core.shown(all, old, V.Tells.of(True{}, all), 0, c), {==}, core_shows(all, ds, old, V.Tells.of(True{}, all), 0, c, h)}
+      Showing{S, V.Core.shown(all, old, V.Tells.of(True{}, all), 0, c), {==}, core_shows(all, ds, old, V.Tells.of(True{}, all), 0, c, h)}
     case Con{+d, +rest}:
       +k = L.Def.name(d)
       nextr_shows(V.Core.next(Y.Marks.has(k, old), j, c), k, skip, s => c => V.Ran.each(rest, True{}, all, old, s, U32.add(j, 1), c), ds, +s => c => each_shows(rest, all, old, s, U32.add(j, 1), c, ds, h))
@@ -443,7 +443,7 @@ def ran_shows(old: Names(), +n: Sl.Sizes, +S: Defs(), +ds: Defs(), +h: Is(Covers
     case Nil{}:
       all_shows(C.Core.run(L.Command.ask(0, V.Defs.count(S)), V.Core.book(n, S, C.Core.first())), S, ds, h)
     case Con{+k, +ks}:
-      each_shows(S, S, V.Marks.of(Con{k, ks}), V.Marks.of(Con{k, ks}), 0, V.Core.book(n, S, C.Core.first()), ds, h)
+      each_shows(S, S, V.Marks.of(old), V.Marks.of(old), 0, V.Core.book(n, S, C.Core.first()), ds, h)
 
 def told_shown(+x: V.Ran, +S: Defs(), +ds: Defs(), s: Showing<x, ds>) -> Is(Shows(ds, Told.shown(V.Told.ran(x, S)))):
   match s:
@@ -459,10 +459,10 @@ def out_step(a: Bool, b: Bool, +j: Name(), +r: Names(), +s: Real(), +k: Name(), 
     case True{} False{}:
       go(h)
     case False{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : Is(Bool.or(Bool.or(_, Th.Names.has(V.Names.out(r, s), k)), Y.Marks.has(k, s)))
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : Is(Bool.or(Bool.or(_, Th.Names.has(V.Names.out(r, s), k)), Y.Marks.has(k, s)))
       {==}
     case False{} False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, eb) : Is(Bool.or(Bool.or(_, Th.Names.has(V.Names.out(r, s), k)), Y.Marks.has(k, s)))
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), a, eb) : Is(Bool.or(Bool.or(_, Th.Names.has(V.Names.out(r, s), k)), Y.Marks.has(k, s)))
       go(h)
 
 def out_or(js: Names(), +s: Real(), +k: Name(), h: Is(Th.Names.has(js, k))) -> Is(Bool.or(Th.Names.has(V.Names.out(js, s), k), Y.Marks.has(k, s))):
@@ -514,7 +514,7 @@ def told_shows(m: Maybe<&2, Names()>, +ks: Names(), +real: Real(), +x: Sh.Shelf,
 
 def next_is(y: V.Told, -sealed: Bool, +s: Bool, es: {sealed == s : Bool}, +real: Real(), +x: Sh.Shelf) -> {V.Told.miss(y, sealed, real, x) == V.Miss.of(Told.shown(y), s, real, x) : V.Miss}:
   match y:
-    case V.Told{+h, +shown}:
+    case V.Told{_, +shown}:
       Equal.cong(Bool, V.Miss, b => V.Miss.of(shown, b, real, x), sealed, s, es)
 
 def next_fair(+y: V.Told, +sealed: Bool, +ks: Names(), +real: Real(), +x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, sh: Is(Opaques(ds, ks)) -> Is(Shows(ds, Told.shown(y))), f: Fairs<sealed, ds, ks, real>) ->

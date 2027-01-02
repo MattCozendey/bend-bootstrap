@@ -20,9 +20,9 @@ def Is.number(w: Word(32n)) -> Bool:
 
 def nan.word(s: Bool, f: Word(22n)) -> {Is.number(Ex.Wasm.nan(23n, 8n, s, Sd.Word.push(22n, True{}, f))) == False{} : Bool}:
   match s f:
-    case True{} WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WNil{}}}}}}}}}}}}}}}}}}}}}}}:
+    case True{} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
-    case False{} WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WNil{}}}}}}}}}}}}}}}}}}}}}}}:
+    case False{} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 def Chosen(-o: Fl.Float.Out<32n>, -bits: Bits()) -> Data:
@@ -62,6 +62,6 @@ def chosen(o: Fl.Float.Out<32n>, bits: Bits()) -> Chosen(o, bits):
     case Fl.Float.Out.nan{a}:
       match bits:
         case Nil{}:
-          picked(False{}, a, Nil{})
+          picked(False{}, a, bits)
         case Con{b, r}:
           picked(b, a, r)

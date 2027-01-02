@@ -9,7 +9,6 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ./lin_nat.bend as Li
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/half.bend as H
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
@@ -86,7 +85,7 @@ def bool.same(a: Bool, b: Bool, f: {a == True{} : Bool} -> {b == True{} : Bool},
     case True{} True{}:
       {==}
     case True{} False{}:
-      Equal.sym(Bool, False{}, True{}, f({==}))
+      Equal.sym(Bool, b, a, f({==}))
     case False{} True{}:
       g({==})
     case False{} False{}:
@@ -186,13 +185,13 @@ def fin(g: Bool, +p: Nat, +w: Nat, +q: Nat, +n: Nat, +b: Nat, +e: {Nat.is_le(b, 
   {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (N.from(1n+p, Q.bit(g, q)), N.from(w, Left(g, n, b))) : Word(1n+p) & Word(w)}:
   match g:
     case True{}:
-      %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(True{}, q)), WCon{True{}, N.from(p, q)}, Q.from.bit(True{}, q, p)) :
-        {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), True{}) == (_, N.from(w, Nat.sub(n, b))) : Word(1n+p) & Word(w)}
-      %N.sub.le(n, b, w, e) : {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), True{}) == (WCon{True{}, N.from(p, q)}, _) : Word(1n+p) & Word(w)}
+      %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(g, q)), WCon{g, N.from(p, q)}, Q.from.bit(g, q, p)) :
+        {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (_, N.from(w, Nat.sub(n, b))) : Word(1n+p) & Word(w)}
+      %N.sub.le(n, b, w, e) : {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (WCon{g, N.from(p, q)}, _) : Word(1n+p) & Word(w)}
       {==}
     case False{}:
-      %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(False{}, q)), WCon{False{}, N.from(p, q)}, Q.from.bit(False{}, q, p)) :
-        {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), False{}) == (_, N.from(w, n)) : Word(1n+p) & Word(w)}
+      %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(g, q)), WCon{g, N.from(p, q)}, Q.from.bit(g, q, p)) :
+        {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (_, N.from(w, n)) : Word(1n+p) & Word(w)}
       {==}
 
 # The numbers of a step
@@ -369,18 +368,8 @@ def div.le(+a: Nat, b: Nat) -> {Nat.is_le(Nat.div(a, b), a) == True{} : Bool}:
     case 1n+(+c):
       K.p2.fst({Nat.is_le(Nat.div(a, 1n+c), a) == True{} : Bool}, {Nat.is_le(Nat.mod(a, 1n+c), a) == True{} : Bool}, div.is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c), divmod.is(a, c)))
 
-def mod.le(+a: Nat, b: Nat) -> {Nat.is_le(Nat.mod(a, b), a) == True{} : Bool}:
-  match b:
-    case 0n:
-      K.le.refl(a)
-    case 1n+(+c):
-      K.p2.snd({Nat.is_le(Nat.div(a, 1n+c), a) == True{} : Bool}, {Nat.is_le(Nat.mod(a, 1n+c), a) == True{} : Bool}, div.is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c), divmod.is(a, c)))
-
 def div.fits(+w: Nat, +a: Nat, +b: Nat, h: {N.fits(w, a) == True{} : Bool}) -> {N.fits(w, Nat.div(a, b)) == True{} : Bool}:
   N.fits.le(w, Nat.div(a, b), a, div.le(a, b), h)
-
-def mod.fits(+w: Nat, +a: Nat, +b: Nat, h: {N.fits(w, a) == True{} : Bool}) -> {N.fits(w, Nat.mod(a, b)) == True{} : Bool}:
-  N.fits.le(w, Nat.mod(a, b), a, mod.le(a, b), h)
 
 # Numbers of 32 bits
 # ------------------
@@ -424,18 +413,3 @@ def u32.mod(+a: Nat, b: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.fit
 
 # In 64 bits
 # ----------
-
-def wide(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {N.fits(64n, n) == True{} : Bool}:
-  N.fits.more(32n, 32n, n, h)
-
-def rest.of(+a: Nat, +c: Nat, +h: U32, +l: U32, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.fits(64n, 1n+c) == True{} : Bool}, +e: {H.W64(h, l) == N.from(64n, 1n+c) : Word(64n)}) ->
-  {H.Rest(0, U.U(a), h, l) == H.W64(0, U.U(Nat.mod(a, 1n+c))) : Word(64n)}:
-  %Equal.sym(Word(64n), H.W64(0, U.U(Nat.mod(a, 1n+c))), N.from(64n, Nat.mod(a, 1n+c)), Q.wide(Nat.mod(a, 1n+c), mod.fits(32n, a, 1n+c, ha))) : {H.Rest(0, U.U(a), h, l) == _ : Word(64n)}
-  %Equal.sym(Word(64n), H.W64(0, U.U(a)), N.from(64n, a), Q.wide(a, ha)) : {Pair.snd(Word(64n), Word(64n), Sd.Word.divmod(64n, 64n, _, H.W64(h, l))) == N.from(64n, Nat.mod(a, 1n+c)) : Word(64n)}
-  %Equal.sym(Word(64n), H.W64(h, l), N.from(64n, 1n+c), e) : {Pair.snd(Word(64n), Word(64n), Sd.Word.divmod(64n, 64n, N.from(64n, a), _)) == N.from(64n, Nat.mod(a, 1n+c)) : Word(64n)}
-  %Equal.sym(Word(64n) & Word(64n), Sd.Word.divmod(64n, 64n, N.from(64n, a), N.from(64n, 1n+c)), Parts(64n, 64n, Nat.div(a, 1n+c), Nat.mod(a, 1n+c)), words(64n, 64n, a, c, wide(a, ha), hb)) :
-    {Pair.snd(Word(64n), Word(64n), _) == N.from(64n, Nat.mod(a, 1n+c)) : Word(64n)}
-  {==}
-
-def rest(+a: Nat, +c: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.fits(32n, 1n+c) == True{} : Bool}) -> {H.Rest(0, U.U(a), 0, U.U(1n+c)) == H.W64(0, U.U(Nat.mod(a, 1n+c))) : Word(64n)}:
-  rest.of(a, c, 0, U.U(1n+c), ha, wide(1n+c, hb), Q.wide(1n+c, hb))

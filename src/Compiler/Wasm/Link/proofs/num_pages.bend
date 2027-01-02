@@ -33,7 +33,7 @@ def find.all.if(c: Cmp, +y: Lk.Func, +z: Lk.Func, +f: Lk.Func, -more: E.One(), -
       K.none.some(Lk.Func, K.P2(p(f), {Lk.Func.cmp(z, f) == EQ{} : Cmp}), f, e)
     case EQ{}:
       +q = K.some.inj(Lk.Func, y, f, e)
-      ((%q : p(_); hy), (%q : {Lk.Func.cmp(z, _) == EQ{} : Cmp}; ec))
+      ((%q : p(_); hy), (%q : {Lk.Func.cmp(z, _) == c : Cmp}; ec))
     case GT{}:
       ih(e)
 
@@ -56,7 +56,7 @@ def find.same(fs: F.Fns(), +z: Lk.Func, +f: Lk.Func, +e: {Lk.Func.cmp(z, f) == E
     case Nil{}:
       {==}
     case Con{+y, +rest}:
-      %Equal.sym(Cmp, Lk.Func.cmp(z, y), Lk.Func.cmp(f, y), same.l(z, f, y, e)) : {Lk.Sorted.find.if(Lk.Func, _, y, u => M.Fs.find(rest, z)) == M.Fs.find(Con{y, rest}, f) : E.One()}
+      %Equal.sym(Cmp, Lk.Func.cmp(z, y), Lk.Func.cmp(f, y), same.l(z, f, y, e)) : {Lk.Sorted.find.if(Lk.Func, _, y, u => M.Fs.find(rest, z)) == M.Fs.find(fs, f) : E.One()}
       %find.same(rest, z, f, e) : {Lk.Sorted.find.if(Lk.Func, Lk.Func.cmp(f, y), y, u => M.Fs.find(rest, z)) == Lk.Sorted.find.if(Lk.Func, Lk.Func.cmp(f, y), y, u => _) : E.One()}
       {==}
 
@@ -98,11 +98,11 @@ def fns.nth(bs: List<&2, Ob.Body>, k: Nat, +h: Nt.Home, +n: Nat, +f: Lk.Func, -p
   match bs k:
     case Nil{} _:
       K.none.some(Lk.Func, p(f), f, e)
-    case Con{+b, +rest} 0n:
+    case Con{+b, _} 0n:
       (hb, _) = a
       %K.some.inj(Lk.Func, F.Fn(h, n, b), f, {(%K.add.zero(n) : {Some{F.Fn(h, _, b)} == Some{f} : E.One()}; e) : {Some{F.Fn(h, n, b)} == Some{f} : E.One()}}) : p(_)
       hb
-    case Con{+b, +rest} 1n++j:
+    case Con{_, +rest} 1n++j:
       (_, hr) = a
       fns.nth(rest, j, h, 1n+n, f, p, hr, (%Equal.sym(Nat, Nat.add(1n+n, j), Nat.add(n, 1n+j), Equal.sym(Nat, Nat.add(n, 1n+j), Nat.add(1n+n, j), K.add.succ(n, j))) : {E.Nth(rest, h, _, j) == Some{f} : E.One()}; e))
 
@@ -204,10 +204,10 @@ def missing(m: E.One(), t: Bool, +deep: Nat, +g: G.Reg(), +b: U32, +w: Lk.Pages,
       +q = K.p2.snd(F.Own(f), {Lk.Func.cmp(F.Fn(h, u, c0), f) == EQ{} : Cmp}, of.eq(G.Get(g, h), h, u, c0, f, em))
       +pz = K.eq.nat(St.Page.of(deep, b, F.Fn(h, u, c0)), p, et)
       +pf = Equal.trans(Nat, St.Page.of(deep, b, f), St.Page.of(deep, b, F.Fn(h, u, c0)), p, Equal.sym(Nat, St.Page.of(deep, b, F.Fn(h, u, c0)), St.Page.of(deep, b, f), page.eq(deep, b, F.Fn(h, u, c0), f, q)), pz)
-      K.none.some(Lk.Func, {None{} == Some{f} : E.One()}, f,
-        Equal.trans(E.One(), None{}, M.Fs.find(R.Fs(deep, w, p), F.Fn(h, u, c0)), Some{f}, Equal.sym(E.One(), M.Fs.find(R.Fs(deep, w, p), F.Fn(h, u, c0)), None{}, e),
-          Equal.trans(E.One(), M.Fs.find(R.Fs(deep, w, p), F.Fn(h, u, c0)), M.Fs.find(R.Fs(deep, w, p), f), Some{f}, find.same(R.Fs(deep, w, p), F.Fn(h, u, c0), f, q),
-            (%pf : {M.Fs.find(R.Fs(deep, w, _), f) == Some{f} : E.One()}; each(g, h, u, f, x => In0(deep, b, w, x), whole.each(g, deep, b, w, hw), em)))))
+      K.none.some(Lk.Func, {None{} == m : E.One()}, f,
+        Equal.trans(E.One(), None{}, M.Fs.find(R.Fs(deep, w, p), F.Fn(h, u, c0)), m, Equal.sym(E.One(), M.Fs.find(R.Fs(deep, w, p), F.Fn(h, u, c0)), None{}, e),
+          Equal.trans(E.One(), M.Fs.find(R.Fs(deep, w, p), F.Fn(h, u, c0)), M.Fs.find(R.Fs(deep, w, p), f), m, find.same(R.Fs(deep, w, p), F.Fn(h, u, c0), f, q),
+            (%pf : {M.Fs.find(R.Fs(deep, w, _), f) == m : E.One()}; each(g, h, u, f, x => In0(deep, b, w, x), whole.each(g, deep, b, w, hw), em)))))
 
 def old.if(m: E.One(), +deep: Nat, +g: G.Reg(), +b: U32, +w: Lk.Pages, +p: Nat, +h: Nt.Home, +u: Nat, +c0: Ob.Body, +e: {M.Fs.find(R.Fs(deep, w, p), F.Fn(h, u, c0)) == m : E.One()}, a: At0(deep, g, b, p, R.Fs(deep, w, p)), hw: St.Whole(g, deep, b, w)) ->
   {m == M.Same(Lk.Func, M.At(deep, b, p, F.Fn(h, u, c0)), St.Fun(g, h, u), None{}) : E.One()}:
@@ -266,7 +266,7 @@ def zero.lt(+q: Nat, +b: U32, h: {Nat.is_lt(q, U32.to_nat(b)) == True{} : Bool})
 def Now(-g: G.Reg(), f: Lk.Func) -> Data:
   match f:
     case Lk.Func{+x, +h, +u, +a, +ds, +m, +w, +b}:
-      {St.Fun(g, h, u) == Some{Lk.Func{x, h, u, a, ds, m, w, b}} : E.One()}
+      {St.Fun(g, h, u) == Some{f} : E.One()}
 
 def now.of(f: Lk.Func, -g: G.Reg(), h: {St.Fun(g, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Now(g, f):
   match f:
@@ -369,7 +369,7 @@ def not.self(x: Bool, e: {x == Bool.not(x) : Bool}) -> {True{} == False{} : Bool
     case True{}:
       e
     case False{}:
-      Equal.sym(Bool, False{}, True{}, e)
+      Equal.sym(Bool, x, True{}, e)
 
 def differ(+a: Nat, +b: Nat, +p: Nat, +x: Bool, ea: {Nat.is_eq(a, p) == x : Bool}, eb: {Nat.is_eq(b, p) == Bool.not(x) : Bool}) -> {Nat.is_eq(a, b) == False{} : Bool}:
   E.not.by(Nat.is_eq(a, b), e => not.self(x, Equal.trans(Bool, x, Nat.is_eq(a, p), Bool.not(x), Equal.sym(Bool, Nat.is_eq(a, p), x, ea), (%Equal.sym(Nat, a, b, K.eq.nat(a, b, e)) : {Nat.is_eq(_, p) == Bool.not(x) : Bool}; eb))))
@@ -382,9 +382,9 @@ def moves(bb: Bool, bc: Bool, +deep: Nat, +g: G.Reg(), +b: U32, +c: U32, +y: Lk.
     case False{} False{}:
       Unit{}
     case True{} False{}:
-      kept(St.Fun(g, h, u), E.In(Lk.Pages.moving(U32.is_lt(b, c), w, c, deep), F.Fn(h, u, c0)), s => goes(deep, g, b, c, y, w, h, u, c0, dp, r, differ(M.Pg(deep, b, F.Fn(h, u, c0)), M.Pg(deep, c, F.Fn(h, u, c0)), p, True{}, eb, ec), s))
+      kept(St.Fun(g, h, u), E.In(Lk.Pages.moving(U32.is_lt(b, c), w, c, deep), F.Fn(h, u, c0)), s => goes(deep, g, b, c, y, w, h, u, c0, dp, r, differ(M.Pg(deep, b, F.Fn(h, u, c0)), M.Pg(deep, c, F.Fn(h, u, c0)), p, bb, eb, ec), s))
     case False{} True{}:
-      kept(St.Fun(g, h, u), E.In(Lk.Pages.moving(U32.is_lt(b, c), w, c, deep), F.Fn(h, u, c0)), s => goes(deep, g, b, c, y, w, h, u, c0, dp, r, differ(M.Pg(deep, b, F.Fn(h, u, c0)), M.Pg(deep, c, F.Fn(h, u, c0)), p, False{}, eb, ec), s))
+      kept(St.Fun(g, h, u), E.In(Lk.Pages.moving(U32.is_lt(b, c), w, c, deep), F.Fn(h, u, c0)), s => goes(deep, g, b, c, y, w, h, u, c0, dp, r, differ(M.Pg(deep, b, F.Fn(h, u, c0)), M.Pg(deep, c, F.Fn(h, u, c0)), p, bb, eb, ec), s))
 
 # A page after the step
 # ---------------------
@@ -446,7 +446,7 @@ def get.some(-A: Data, xs: List<&2, A>, u: Nat, h: {Nat.is_lt(u, List.length(&2,
 def its.none(m: Maybe<&2, Ob.Body>, +h: Nt.Home, +u: Nat, e: {E.Its(h, u, m) == None{} : E.One()}) -> {m == None{} : Maybe<&2, Ob.Body>}:
   match m:
     case Some{+b}:
-      K.none.some(Lk.Func, {Some{b} == None{} : Maybe<&2, Ob.Body>}, F.Fn(h, u, b), Equal.sym(E.One(), Some{F.Fn(h, u, b)}, None{}, e))
+      K.none.some(Lk.Func, {m == None{} : Maybe<&2, Ob.Body>}, F.Fn(h, u, b), Equal.sym(E.One(), Some{F.Fn(h, u, b)}, None{}, e))
     case None{}:
       {==}
 
@@ -480,7 +480,7 @@ def late.there(l: Bool, -m: E.One(), h: {l == True{} : Bool}) -> {E.Late(l, m) =
     case True{}:
       {==}
     case False{}:
-      K.ff({E.Late(False{}, m) == None{} : E.One()}, h)
+      K.ff({E.Late(l, m) == None{} : E.One()}, h)
 
 # t: whether the new body b is the old one, c. FACT: then nothing is cut and nothing is set, and the function stays where it is
 def news.same(t: Bool, +b: Ob.Body, +c: Ob.Body, +ab: Bool, +ac: Bool, +old: E.One(), +mv: E.One(), +cut: E.One(), +h: Nt.Home, +u: Nat, et: {Lk.Body.is_eq(b, c) == t : Bool}, eo: {old == Some{F.Fn(h, u, c)} : E.One()}, w: M.Was(mv, old), v: M.Moves(ab, ac, old, mv),
@@ -499,7 +499,7 @@ def news.body(n: Maybe<&2, Ob.Body>, m: Maybe<&2, Ob.Body>, +ab: Bool, +ac: Bool
   hg: {E.Its(h, u, n) == None{} : E.One()} -> {cut == old : E.One()}, hc: {Maybe.is_some(&2, Ob.Body, n) == True{} : Bool} -> {cut == None{} : E.One()}) -> {M.G4(ab, ac, mv, old, cut, E.Its(h, u, E.Newer(n, m))) == M.Same(Lk.Func, ac, E.Its(h, u, n), None{}) : E.One()}:
   match n m:
     case None{} _:
-      M.table.some(ab, ac, None{}, old, mv, cut, w, v, hg)
+      M.table.some(ab, ac, n, old, mv, cut, w, v, hg)
     case Some{+b} None{}:
       M.table.some(ab, ac, Some{F.Fn(h, u, b)}, old, mv, cut, w, v, hg)
     case Some{+b} Some{+c}:
@@ -510,13 +510,13 @@ def news.table(o: G.Obj(), q: G.Obj(), +ab: Bool, +ac: Bool, +old: E.One(), +mv:
   +ec: {cut == E.Late(Nat.is_lt(u, Lk.Maybe.count(q)), E.Of(o, h, u)) : E.One()}) -> {M.G4(ab, ac, mv, old, cut, E.Fresh(o, q, h, u)) == M.Same(Lk.Func, ac, E.Of(q, h, u), None{}) : E.One()}:
   match o q:
     case _ None{}:
-      M.table.some(ab, ac, None{}, old, mv, cut, w, v, hg)
+      M.table.some(ab, ac, q, old, mv, cut, w, v, hg)
     case None{} Some{+q0}:
-      M.table.some(ab, ac, E.Of(Some{q0}, h, u), old, mv, cut, w, v, hg)
+      M.table.some(ab, ac, E.Of(q, h, u), old, mv, cut, w, v, hg)
     case Some{+o0} Some{+q0}:
       news.body(List.get(&2, Ob.Body, Lk.Obj.bodies(q0), u), List.get(&2, Ob.Body, Lk.Obj.bodies(o0), u), ab, ac, old, mv, cut, h, u, eo, w, v, hg,
-        x => Equal.trans(E.One(), cut, E.Late(Nat.is_lt(u, Lk.Obj.count(q0)), E.Of(Some{o0}, h, u)), None{}, ec,
-          late.there(Nat.is_lt(u, Lk.Obj.count(q0)), E.Of(Some{o0}, h, u), (%E.count.len(q0) : {Nat.is_lt(u, _) == True{} : Bool}; get.there(Ob.Body, Lk.Obj.bodies(q0), u, x)))))
+        x => Equal.trans(E.One(), cut, E.Late(Nat.is_lt(u, Lk.Obj.count(q0)), E.Of(o, h, u)), None{}, ec,
+          late.there(Nat.is_lt(u, Lk.Obj.count(q0)), E.Of(o, h, u), (%E.count.len(q0) : {Nat.is_lt(u, _) == True{} : Bool}; get.there(Ob.Body, Lk.Obj.bodies(q0), u, x)))))
 
 # the function z before and after the step, by the edit of its home
 def says.table(m: E.Edit(), +ab: Bool, +ac: Bool, +mv: E.One(), +g: G.Reg(), +es: List<&2, Lk.Edit>, +h: Nt.Home, +u: Nat, +c0: Ob.Body, gi: G.Is(g), w: M.Was(mv, St.Fun(g, h, u)), v: M.Moves(ab, ac, St.Fun(g, h, u), mv), s: E.Says(es, g, h, u, c0, m)) ->
@@ -525,10 +525,10 @@ def says.table(m: E.Edit(), +ab: Bool, +ac: Bool, +mv: E.One(), +g: G.Reg(), +es
     case None{}:
       (e1, s1) = s
       (e2, e3) = s1
-      %Equal.sym(E.One(), E.In(Lk.Edits.sets(es), F.Fn(h, u, c0)), None{}, e1) : {M.G4(ab, ac, mv, St.Fun(g, h, u), E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0)), _) == M.Same(Lk.Func, ac, St.Fun(G.Reg.edits(es, g), h, u), None{}) : E.One()}
-      %Equal.sym(E.One(), E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0)), None{}, e2) : {M.G4(ab, ac, mv, St.Fun(g, h, u), _, None{}) == M.Same(Lk.Func, ac, St.Fun(G.Reg.edits(es, g), h, u), None{}) : E.One()}
-      %Equal.sym(G.Obj(), G.Get(G.Reg.edits(es, g), h), G.After(es, h, G.Get(g, h)), G.edits.get(es, g, h, gi)) : {M.G4(ab, ac, mv, St.Fun(g, h, u), None{}, None{}) == M.Same(Lk.Func, ac, E.Of(_, h, u), None{}) : E.One()}
-      %Equal.sym(G.Obj(), G.After(es, h, G.Get(g, h)), G.Get(g, h), e3) : {M.G4(ab, ac, mv, St.Fun(g, h, u), None{}, None{}) == M.Same(Lk.Func, ac, E.Of(_, h, u), None{}) : E.One()}
+      %Equal.sym(E.One(), E.In(Lk.Edits.sets(es), F.Fn(h, u, c0)), m, e1) : {M.G4(ab, ac, mv, St.Fun(g, h, u), E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0)), _) == M.Same(Lk.Func, ac, St.Fun(G.Reg.edits(es, g), h, u), m) : E.One()}
+      %Equal.sym(E.One(), E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0)), m, e2) : {M.G4(ab, ac, mv, St.Fun(g, h, u), _, m) == M.Same(Lk.Func, ac, St.Fun(G.Reg.edits(es, g), h, u), m) : E.One()}
+      %Equal.sym(G.Obj(), G.Get(G.Reg.edits(es, g), h), G.After(es, h, G.Get(g, h)), G.edits.get(es, g, h, gi)) : {M.G4(ab, ac, mv, St.Fun(g, h, u), m, m) == M.Same(Lk.Func, ac, E.Of(_, h, u), m) : E.One()}
+      %Equal.sym(G.Obj(), G.After(es, h, G.Get(g, h)), G.Get(g, h), e3) : {M.G4(ab, ac, mv, St.Fun(g, h, u), m, m) == M.Same(Lk.Func, ac, E.Of(_, h, u), m) : E.One()}
       M.table.none(ab, ac, St.Fun(g, h, u), mv, w, v)
     case Some{Lk.Edit{_, +o, +q}}:
       (e1, s1) = s
@@ -631,7 +631,7 @@ def newl.own(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat,
     case Nil{} _:
       hr
     case Con{+b, +rest} Nil{}:
-      (F.own(h, n, b), newl.own(rest, Nil{}, h, 1n+n, r, hr))
+      (F.own(h, n, b), newl.own(rest, cs, h, 1n+n, r, hr))
     case Con{+b, +rest} Con{+c, +more}:
       news.if.own(Lk.Body.is_eq(b, c), F.Fn(h, n, b), E.News.of(rest, more, h, 1n+n, r), F.own(h, n, b), newl.own(rest, more, h, 1n+n, r, hr))
 
@@ -640,10 +640,10 @@ def news.own(o: G.Obj(), p: G.Obj(), +h: Nt.Home, +r: F.Fns(), hr: Owns(r)) -> O
     case _ None{}:
       hr
     case Some{+e} Some{+q}:
-      %Equal.sym(F.Fns(), Lk.Maybe.news(h, Some{e}, Some{q}, r), E.News.of(Lk.Obj.bodies(q), Lk.Obj.bodies(e), h, 0n, r), E.news.of(Lk.Obj.bodies(q), Lk.Obj.bodies(e), h, 0n, r)) : Owns(_)
+      %Equal.sym(F.Fns(), Lk.Maybe.news(h, o, p, r), E.News.of(Lk.Obj.bodies(q), Lk.Obj.bodies(e), h, 0n, r), E.news.of(Lk.Obj.bodies(q), Lk.Obj.bodies(e), h, 0n, r)) : Owns(_)
       newl.own(Lk.Obj.bodies(q), Lk.Obj.bodies(e), h, 0n, r, hr)
     case None{} Some{+q}:
-      funcs.own(Some{q}, h, r, hr)
+      funcs.own(p, h, r, hr)
 
 def sets.own(es: List<&2, Lk.Edit>) -> Owns(Lk.Edits.sets(es)):
   match es:
@@ -907,7 +907,7 @@ def room.tail(a: Nat, +b: Nat, z: Bool, h: {Bool.or(Nat.is_eq(Nat.add(a, b), 0n)
     case 1n+_ True{}:
       K.or.t(Nat.is_eq(b, 0n))
     case 1n+_ False{}:
-      K.ff({Bool.or(Nat.is_eq(b, 0n), False{}) == True{} : Bool}, h)
+      K.ff({Bool.or(Nat.is_eq(b, 0n), z) == True{} : Bool}, h)
 
 def room.here(a: Nat, -b: Nat, -z: Bool, +i: Nat, e: {a == 1n+i : Nat}, h: {Bool.or(Nat.is_eq(Nat.add(a, b), 0n), z) == True{} : Bool}) -> {z == True{} : Bool}:
   match a:
@@ -943,9 +943,9 @@ def new.home(bs: List<&2, Ob.Body>, +pre: List<&2, Ob.Body>, +deep: Nat, +g: G.R
       +n = List.length(&2, Ob.Body, pre)
       (new.has(deep, g, b, c, y, w, es, h, n, x, dp, r, gi, fr, hc,
          (%Equal.sym(G.Obj(), G.Get(G.Reg.edits(es, g), h), Some{o}, eo) : {E.Of(_, h, n) == Some{F.Fn(h, n, x)} : E.One()};
-          %Equal.sym(List<&2, Ob.Body>, Lk.Obj.bodies(o), Back(pre, Con{x, rest}), eb) : {E.Its(h, n, List.get(&2, Ob.Body, _, n)) == Some{F.Fn(h, n, x)} : E.One()};
-          %K.add.zero(n) : {E.Its(h, n, List.get(&2, Ob.Body, Back(pre, Con{x, rest}), _)) == Some{F.Fn(h, n, x)} : E.One()};
-          %Equal.sym(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Back(pre, Con{x, rest}), Nat.add(n, 0n)), Some{x}, back.get(pre, Con{x, rest}, 0n)) : {E.Its(h, n, _) == Some{F.Fn(h, n, x)} : E.One()}; {==})),
+          %Equal.sym(List<&2, Ob.Body>, Lk.Obj.bodies(o), Back(pre, bs), eb) : {E.Its(h, n, List.get(&2, Ob.Body, _, n)) == Some{F.Fn(h, n, x)} : E.One()};
+          %K.add.zero(n) : {E.Its(h, n, List.get(&2, Ob.Body, Back(pre, bs), _)) == Some{F.Fn(h, n, x)} : E.One()};
+          %Equal.sym(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Back(pre, bs), Nat.add(n, 0n)), Some{x}, back.get(pre, bs, 0n)) : {E.Its(h, n, _) == Some{F.Fn(h, n, x)} : E.One()}; {==})),
        new.home(rest, Con{x, pre}, deep, g, b, c, y, w, es, h, o, dp, r, gi, fr, hc, eo, eb))
 
 def reg.key(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Lk.Sorted.find(~Nb.Part, ~G.cmp, g, Nb.Part{h, o}) == Lk.Sorted.find(~Nb.Part, ~G.cmp, g, G.Key(h)) : Maybe<&2, Nb.Part>}:
@@ -969,9 +969,9 @@ def home.room(bs: List<&2, Ob.Body>, +deep: Nat, +g: G.Reg(), +b: U32, +c: U32, 
     case Nil{}:
       Unit{}
     case Con{+x, +rest}:
-      new.home(Con{x, rest}, Nil{}, deep, g, b, c, y, w, es, h, o, dp, r, gi, fr,
+      new.home(bs, Nil{}, deep, g, b, c, y, w, es, h, o, dp, r, gi, fr,
         room.here(Lk.Obj.count(o), n, U32.is_lt(0, c), List.length(&2, Ob.Body, rest),
-          (%E.count.len(o) : {_ == 1n+List.length(&2, Ob.Body, rest) : Nat}; Equal.cong(List<&2, Ob.Body>, Nat, l => List.length(&2, Ob.Body, l), Lk.Obj.bodies(o), Con{x, rest}, eb)), rm), eo, eb)
+          (%E.count.len(o) : {_ == 1n+List.length(&2, Ob.Body, rest) : Nat}; Equal.cong(List<&2, Ob.Body>, Nat, l => List.length(&2, Ob.Body, l), Lk.Obj.bodies(o), bs, eb)), rm), eo, eb)
 
 # FACT: all functions of the program are in the tree after the step
 def new.whole(gs: G.Reg(), +deep: Nat, +g: G.Reg(), +b: U32, +c: U32, +y: Lk.Layout, +w: Lk.Pages, +es: List<&2, Lk.Edit>, +dp: Hs.Deep(deep), +r: Right(deep, g, b, y, w), +gi: G.Is(g), +fr: E.Fair(es, g),

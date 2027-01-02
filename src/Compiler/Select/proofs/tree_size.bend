@@ -37,7 +37,7 @@ def Up(+m: Nat, d: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
     case Some{k}:
       Some{Nat.add(m, k)}
     case None{}:
-      None{}
+      d
 
 def double.one(n: Nat) -> {Nat.is_eq(Nat.double(n), 1n) == False{} : Bool}:
   match n:
@@ -239,7 +239,7 @@ def cell.of(+e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +l
         Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Leaf.code(), Args(w, m), h, w, loc0(h, w, m), deep,
           Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Tk.Leaf.test(), Rt.L(0n), Nt.Ins.ret{Rt.L(1n)}, None.code(), Args(w, m), h, w, loc0(h, w, m), t,
             ret.n(e, n, x, h, m, m.le(e, m, em), v, (%Equal.sym(Fl.Val, v, W.Leaf(u), ev) : {Fl.Val.depth(_) == Some{0n} : Maybe<&2, Nat>}; {==}), w))))
-    case Inr{Tuple{no, Inl{Tuple{Tuple{+a, Tuple{+c, ev}}, t}}}}:
+    case Inr{Tuple{_, Inl{Tuple{Tuple{+a, Tuple{+c, ev}}, t}}}}:
       Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Tk.Node.test(), Rt.L(0n), Next.code(), Rest.code(), Args(w, m), h, w, loc0(h, w, m), t,
         half(e, n, x, fine, h, live, m, em, v, a, c, ev, good, w, holds, ih))
     case Inr{Tuple{no, Inr{Tuple{no2, Tuple{f1, f2}}}}}:
@@ -350,7 +350,7 @@ def flat.of(m: Nat, +e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.
 
 def flat(+e: Nat, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +m: Nat, +em: {Nat.add(e, m) == 31n : Nat}, +v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), f: Tv.Flat(x, h, v, w), ih: Before(e, x, h, m)) -> G(x, h, e, m, v, w, n, Code()):
   match f:
-    case Tuple{+ds, Tuple{_, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+uw, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{_, Tuple{_, Tuple{+deep, Tuple{_, Tuple{+ea, Tuple{+ist, _}}}}}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+uw, Tuple{+ew, Tuple{_, Tuple{_, Tuple{+t, Tuple{_, Tuple{_, Tuple{+deep, Tuple{_, Tuple{+ea, Tuple{+ist, _}}}}}}}}}}}}}}}}:
       %Equal.sym(Nt.Wd, w, Nt.Wd.arr{p, s, k, uw}, ew) : G(x, h, e, m, v, _, n, Code())
       Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, False{}, Tk.Node.test(), Rt.L(0n), Next.code(), Rest.code(), Args(Nt.Wd.arr{p, s, k, uw}, m), h, Nt.Wd.arr{p, s, k, uw}, loc0(h, Nt.Wd.arr{p, s, k, uw}, m), {==},
         Tk.one(r => Said(e, m, Fl.Val.depth(v), h, n, r), x, n, True{}, Nt.Test.arr{}, Rt.L(0n), Flat.code(), Leaf.code(), Args(Nt.Wd.arr{p, s, k, uw}, m), h, Nt.Wd.arr{p, s, k, uw}, loc0(h, Nt.Wd.arr{p, s, k, uw}, m), {==},

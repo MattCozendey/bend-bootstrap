@@ -42,52 +42,52 @@ def Is.byte(+v: Fl.Val, +w: Nt.Wd) -> Data:
 
 def num.byte(v: Fl.Val, +j: Sv.Ad, yes: {Fl.Val.is_num(Nt.Num.word{8n}, v) == True{} : Bool}) -> Is.byte(v, Sv.Val.word(v, j)):
   match v:
-    case Fl.Val.lab{+c0}:
-      K.ff(Is.byte(Fl.Val.lab{c0}, Sv.Val.word(Fl.Val.lab{c0}, j)), yes)
+    case Fl.Val.lab{_}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
     case Fl.Val.rfl{}:
-      K.ff(Is.byte(Fl.Val.rfl{}, Sv.Val.word(Fl.Val.rfl{}, j)), yes)
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
     case Fl.Val.opq{}:
-      K.ff(Is.byte(Fl.Val.opq{}, Sv.Val.word(Fl.Val.opq{}, j)), yes)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      K.ff(Is.byte(Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}, j)), yes)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      K.ff(Is.byte(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}, j)), yes)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      K.ff(Is.byte(Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}, j)), yes)
-    case Fl.Val.ctor{+c0, +c1}:
-      K.ff(Is.byte(Fl.Val.ctor{c0, c1}, Sv.Val.word(Fl.Val.ctor{c0, c1}, j)), yes)
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
     case Fl.Val.nat{0n}:
-      K.ff(Is.byte(Fl.Val.nat{0n}, Sv.Val.word(Fl.Val.nat{0n}, j)), yes)
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
     case Fl.Val.nat{1n+(+c0)}:
       K.ff(Is.byte(Fl.Val.nat{1n+c0}, Sv.Val.word(Fl.Val.nat{1n+c0}, j)), yes)
-    case Fl.Val.u32{U32{+c0}}:
-      K.ff(Is.byte(Fl.Val.u32{U32{c0}}, Sv.Val.word(Fl.Val.u32{U32{c0}}, j)), yes)
-    case Fl.Val.odd{+c0}:
-      K.ff(Is.byte(Fl.Val.odd{c0}, Sv.Val.word(Fl.Val.odd{c0}, j)), yes)
-    case Fl.Val.fun{+c0, +c1}:
-      K.ff(Is.byte(Fl.Val.fun{c0, c1}, Sv.Val.word(Fl.Val.fun{c0, c1}, j)), yes)
-    case Fl.Val.exp{+c0, +c1}:
-      K.ff(Is.byte(Fl.Val.exp{c0, c1}, Sv.Val.word(Fl.Val.exp{c0, c1}, j)), yes)
+    case Fl.Val.u32{U32{_}}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.odd{_}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.fun{_, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.exp{_, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
     case Fl.Val.nil{}:
-      K.ff(Is.byte(Fl.Val.nil{}, Sv.Val.word(Fl.Val.nil{}, j)), yes)
-    case Fl.Val.con{+c0, +c1}:
-      K.ff(Is.byte(Fl.Val.con{c0, c1}, Sv.Val.word(Fl.Val.con{c0, c1}, j)), yes)
-    case Fl.Val.word{0n, +c1}:
-      K.ff(Is.byte(Fl.Val.word{0n, c1}, Sv.Val.word(Fl.Val.word{0n, c1}, j)), yes)
-    case Fl.Val.word{1n, +c1}:
-      K.ff(Is.byte(Fl.Val.word{1n, c1}, Sv.Val.word(Fl.Val.word{1n, c1}, j)), yes)
-    case Fl.Val.word{2n, +c1}:
-      K.ff(Is.byte(Fl.Val.word{2n, c1}, Sv.Val.word(Fl.Val.word{2n, c1}, j)), yes)
-    case Fl.Val.word{3n, +c1}:
-      K.ff(Is.byte(Fl.Val.word{3n, c1}, Sv.Val.word(Fl.Val.word{3n, c1}, j)), yes)
-    case Fl.Val.word{4n, +c1}:
-      K.ff(Is.byte(Fl.Val.word{4n, c1}, Sv.Val.word(Fl.Val.word{4n, c1}, j)), yes)
-    case Fl.Val.word{5n, +c1}:
-      K.ff(Is.byte(Fl.Val.word{5n, c1}, Sv.Val.word(Fl.Val.word{5n, c1}, j)), yes)
-    case Fl.Val.word{6n, +c1}:
-      K.ff(Is.byte(Fl.Val.word{6n, c1}, Sv.Val.word(Fl.Val.word{6n, c1}, j)), yes)
-    case Fl.Val.word{7n, +c1}:
-      K.ff(Is.byte(Fl.Val.word{7n, c1}, Sv.Val.word(Fl.Val.word{7n, c1}, j)), yes)
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.con{_, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.word{0n, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.word{1n, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.word{2n, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.word{3n, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.word{4n, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.word{5n, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.word{6n, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
+    case Fl.Val.word{7n, _}:
+      K.ff(Is.byte(v, Sv.Val.word(v, j)), yes)
     case Fl.Val.word{8n, +c1}:
       (c1, ({==}, word.back(8n, c1)))
     case Fl.Val.word{9n+(+c0), +c1}:

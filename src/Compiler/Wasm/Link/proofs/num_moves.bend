@@ -270,8 +270,8 @@ def cuts.at(fs: F.Fns(), +deep: Nat, +t: Lk.Changes, +c: U32, +p: Nat, +z: Lk.Fu
 # a function that moves was there
 def Was(mv: E.One(), -old: E.One()) -> Data:
   match mv:
-    case Some{f}:
-      {old == Some{f} : E.One()}
+    case Some{_}:
+      {old == mv : E.One()}
     case None{}:
       Unit
 
@@ -317,7 +317,7 @@ def G4(bb: Bool, bc: Bool, +mv: E.One(), +old: E.One(), cut: E.One(), set: E.One
 def table.none(bb: Bool, bc: Bool, old: E.One(), mv: E.One(), w: Was(mv, old), m: Moves(bb, bc, old, mv)) -> {G4(bb, bc, mv, old, None{}, None{}) == Same(Lk.Func, bc, old, None{}) : E.One()}:
   match bb bc old mv:
     case _ _ None{} Some{+f}:
-      K.none.some(Lk.Func, {G4(bb, bc, Some{f}, None{}, None{}, None{}) == Same(Lk.Func, bc, None{}, None{}) : E.One()}, f, w)
+      K.none.some(Lk.Func, {G4(bb, bc, mv, old, old, old) == Same(Lk.Func, bc, old, old) : E.One()}, f, w)
     case True{} True{} _ None{}:
       {==}
     case False{} False{} _ None{}:
@@ -327,13 +327,13 @@ def table.none(bb: Bool, bc: Bool, old: E.One(), mv: E.One(), w: Was(mv, old), m
     case False{} True{} None{} None{}:
       {==}
     case True{} False{} Some{_} None{}:
-      K.ft({G4(True{}, False{}, None{}, old, None{}, None{}) == None{} : E.One()}, m)
-    case False{} True{} Some{+x} None{}:
-      K.ft({G4(False{}, True{}, None{}, Some{x}, None{}, None{}) == Some{x} : E.One()}, m)
+      K.ft({G4(bb, bc, mv, old, mv, mv) == mv : E.One()}, m)
+    case False{} True{} Some{_} None{}:
+      K.ft({G4(bb, bc, mv, old, mv, mv) == old : E.One()}, m)
     case True{} True{} Some{+x} Some{+f}:
-      Equal.sym(E.One(), Some{x}, Some{f}, w)
+      Equal.sym(E.One(), old, mv, w)
     case False{} True{} Some{+x} Some{+f}:
-      Equal.sym(E.One(), Some{x}, Some{f}, w)
+      Equal.sym(E.One(), old, mv, w)
     case True{} False{} Some{_} Some{_}:
       {==}
     case False{} False{} Some{_} Some{_}:
@@ -354,8 +354,8 @@ def table.gone(bb: Bool, old: E.One(), mv: E.One(), w: Was(mv, old), m: Moves(bb
       {==}
     case True{} None{} Some{_}:
       {==}
-    case True{} Some{+x} None{}:
-      K.ft({G2(True{}, False{}, None{}, Some{x}) == None{} : E.One()}, m)
+    case True{} Some{_} None{}:
+      K.ft({G2(bb, False{}, mv, old) == mv : E.One()}, m)
     case True{} Some{_} Some{_}:
       {==}
 
@@ -369,7 +369,7 @@ def table.cut(bb: Bool, old: E.One(), mv: E.One(), w: Was(mv, old)) -> {G4(bb, T
     case False{} None{} None{}:
       {==}
     case _ None{} Some{+f}:
-      K.none.some(Lk.Func, {G4(bb, True{}, Some{f}, None{}, None{}, None{}) == None{} : E.One()}, f, w)
+      K.none.some(Lk.Func, {G4(bb, True{}, mv, old, old, old) == old : E.One()}, f, w)
 
 # a home with an edit
 def table.some(bb: Bool, bc: Bool, new: E.One(), +old: E.One(), +mv: E.One(), +cut: E.One(), w: Was(mv, old), m: Moves(bb, bc, old, mv), h: {new == None{} : E.One()} -> {cut == old : E.One()}) -> {G4(bb, bc, mv, old, cut, new) == Same(Lk.Func, bc, new, None{}) : E.One()}:
@@ -377,9 +377,9 @@ def table.some(bb: Bool, bc: Bool, new: E.One(), +old: E.One(), +mv: E.One(), +c
     case _ True{} Some{_}:
       {==}
     case True{} False{} _:
-      table.gone(True{}, old, mv, w, m)
+      table.gone(bb, old, mv, w, m)
     case False{} False{} _:
-      table.gone(False{}, old, mv, w, Unit{})
+      table.gone(bb, old, mv, w, Unit{})
     case +b True{} None{}:
-      %Equal.sym(E.One(), cut, old, h({==})) : {G4(b, True{}, mv, old, _, None{}) == None{} : E.One()}
+      %Equal.sym(E.One(), cut, old, h({==})) : {G4(b, bc, mv, old, _, new) == new : E.One()}
       table.cut(b, old, mv, w)

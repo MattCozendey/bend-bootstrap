@@ -261,7 +261,7 @@ def Run(n: Nat, q: K.Q, +x: U32, +y: U32, +d: U32, +w: U32) -> K.Q & U32:
 def Way.terms(w: List<&2, U32>, q: K.Q) -> G.Terms:
   match w:
     case Nil{}:
-      G.Terms{q, Nil{}}
+      G.Terms{q, w}
     case Con{+x, rest}:
       G.Terms.on(G.Terms, Way.terms(rest, q), q => +ts =>
       K.On(G.Terms, Cl.Node.term(q, x), q => +t =>
@@ -294,24 +294,24 @@ def Use(ws: List<&2, List<&2, U32>>, q: K.Q, +r: Lw.Rule, +g: G.Goal) -> K.Q:
       G.Terms.on(K.Q, Way.terms(w, q), q => +ts =>
       K.On(K.Q, Is.old(q, Way.is_full(w), a, b, ts), q => +old =>
       K.If(K.Q, U32.is_eq(old, 1), q,
-        q => Use(rest, q, Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}),
+        q => Use(rest, q, r, g),
         q => K.On(K.Q, K.Q.get(K.Q.tick(q), K.Reg.room()), q => +room =>
         K.If(K.Q, U32.is_zero(room), q,
           q => q,
           q => q = K.Q.set(q, K.Reg.room(), U32.sub(room, 1))
           Lw.Filled.on(K.Q, Lw.Fill(List.reverse(&2, U32, w), q, vs, new, t, e, Nil{}, List.reverse(&2, U32, args), 1, U32.sub(1, self)), q => +f => +es =>
           K.If(K.Q, U32.is_zero(f), q,
-            q => Use(rest, q, Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}),
+            q => Use(rest, q, r, g),
             q => K.On(K.Q, K.Q.inst(q, a, es), q => +x =>
             K.On(K.Q, K.Q.inst(q, b, es), q => +y =>
             K.On(K.Q, K.Q.inst(q, d, es), q => +z =>
-            Use(rest, Say(q, f, x, y, z), Lw.Rule{e, t, c, n, self}, G.Goal{vs, gt, args, new}))))))))))))
+            Use(rest, Say(q, f, x, y, z), r, g))))))))))))
 
 # the law, whose side p the node x may be
 def Ways.pad(ws: List<&2, List<&2, U32>>, +zs: List<&2, U32>) -> List<&2, List<&2, U32>>:
   match ws:
     case Nil{}:
-      Nil{}
+      ws
     case Con{w, rest}:
       Con{List.append(&2, U32, zs, w), Ways.pad(rest, zs)}
 
@@ -331,8 +331,8 @@ def Try(q: K.Q, +r: Lw.Rule, +g: G.Goal, +x: U32, +h: U32) -> K.Q:
   match r:
     case Lw.Rule{+e, +t, +c, +n, +self}:
       K.Row(K.Q, q, c, q => _ => +a => +b => _ =>
-      q = Try.head(q, Lw.Rule{e, t, c, n, self}, g, x, a, n, h)
-      Try.head(q, Lw.Rule{e, t, c, n, self}, g, x, b, n, h))
+      q = Try.head(q, r, g, x, a, n, h)
+      Try.head(q, r, g, x, b, n, h))
 
 # the laws of the entry i and those after it, for the node x
 def Laws(n: Nat, q: K.Q, +g: G.Goal, +x: U32, +h: U32, +i: U32, +root: U32, +place: U32, m: Nat, +f: U32) -> K.Q:
@@ -521,7 +521,7 @@ def Goal.close(q: K.Q, g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
           q => K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
           K.If(K.Q & U32, K.is_some(pf), q,
             q => (q, pf),
-            q => Rounds(Nat.min(n, 0n), q, G.Goal{vs, t, args, new}, 0, 0, 0, w, 1))))),
+            q => Rounds(Nat.min(n, 0n), q, g, 0, 0, 0, w, 1))))),
         q => K.Row(K.Q & U32, q, w, q => _ => +a => +b => +d =>
         K.On(K.Q & U32, K.Q.get(q, K.Reg.conv()), q => +most =>
         K.On(K.Q & U32, K.Within(q, most, q => K.Q.conv(q, new, a, b)), q => +same =>
@@ -535,4 +535,4 @@ def Goal.close(q: K.Q, g: G.Goal, +w: U32, +n: Nat) -> K.Q & U32:
             K.On(K.Q & U32, Facts(vs, q, w), q => +pf =>
             K.If(K.Q & U32, K.is_some(pf), q,
               q => (q, pf),
-              q => Rounds(n, q, G.Goal{vs, t, args, new}, x, y, d, w, 1))))))))))))
+              q => Rounds(n, q, g, x, y, d, w, 1))))))))))))

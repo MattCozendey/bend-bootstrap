@@ -28,7 +28,7 @@ import ./rounded.bend as Rd
 def mask(n: Nat, w: Word(n), +s: Bool) -> {Word.and(Nat.add(n, 1n), Sd.Word.cat(n, 1n, w, WCon{s, WNil{}}), Sd.Word.cat(n, 1n, W.ones(n), WCon{False{}, WNil{}})) == Sd.Word.pad(n, 1n, w) : Word(Nat.add(n, 1n))}:
   match n w:
     case 0n WNil{}:
-      W.con2.eq(0n, Bool.and(s, False{}), False{}, WNil{}, WNil{}, K.and.f(s), {==})
+      W.con2.eq(0n, Bool.and(s, False{}), False{}, w, w, K.and.f(s), {==})
     case 1n++p WCon{+b, +t}:
       W.con2.eq(Nat.add(p, 1n), Bool.and(b, True{}), b, Word.and(Nat.add(p, 1n), Sd.Word.cat(p, 1n, t, WCon{s, WNil{}}), Sd.Word.cat(p, 1n, W.ones(p), WCon{False{}, WNil{}})), Sd.Word.pad(p, 1n, t), K.and.t(b), mask(p, t, s))
 
@@ -41,9 +41,9 @@ def nat.lt(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {c == LT{} : Cmp}:
     case LT{}:
       {==}
     case EQ{}:
-      K.ff({EQ{} == LT{} : Cmp}, h)
+      K.ff({c == LT{} : Cmp}, h)
     case GT{}:
-      K.ff({GT{} == LT{} : Cmp}, h)
+      K.ff({c == LT{} : Cmp}, h)
 
 # below the infinity
 def under(+m: Nat, +h: L.Le(1n+Q.halved(23n, m), 255n)) -> {U32.is_lt(Gr.U(m), 2139095041) == True{} : Bool}:
@@ -83,7 +83,7 @@ def number.if(c: Bool, +s: Bool, +m: Nat, +y: Nat, +e: Dg.Eq(Q.halved(23n, m), y
     case False{}:
       number(s, m,
         (%Equal.sym(Nat, Q.halved(23n, m), y, e) : L.Le(1n+_, 255n);
-         Dv.le.less(254n, y, (%Dv.ge.le(y, 255n) : {_ == False{} : Bool}; %Nu.ge(y, 255n, fy, {==}) : {_ == False{} : Bool}; g : {Nat.is_le(255n, y) == False{} : Bool})) : L.Le(1n+Q.halved(23n, m), 255n)))
+         Dv.le.less(254n, y, (%Dv.ge.le(y, 255n) : {_ == c : Bool}; %Nu.ge(y, 255n, fy, {==}) : {_ == c : Bool}; g : {Nat.is_le(255n, y) == c : Bool})) : L.Le(1n+Q.halved(23n, m), 255n)))
 
 def number.done(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +fb: Ne.Fits(31n, b)) -> Number(Fi.Done(s, b, t)):
   number.if(U32.is_ge(Gr.U(Nat.add(b, Q.halved(23n, Fi.Keep(t)))), 255), s, Nat.add(Q.times2(23n, b), Fi.Keep(t)), Nat.add(b, Q.halved(23n, Fi.Keep(t))), Dg.halved.sum(23n, b, Fi.Keep(t)),

@@ -50,10 +50,10 @@ def keeps.same(+cs: Asks()) -> Keeps(cs, cs):
 
 def keeps.then(+cs: Asks(), +ds: Asks(), +es: Asks(), p: Keeps(cs, ds), q: Keeps(ds, es)) -> Keeps(cs, es):
   match p q:
-    case Inl{a} _:
-      Inl{a}
-    case Inr{_} Inr{b}:
-      Inr{b}
+    case Inl{_} _:
+      p
+    case Inr{_} Inr{_}:
+      q
     case Inr{+a} Inl{+b}:
       K.ft(Keeps(cs, es), Equal.trans(Bool, True{}, Holds(ds), False{}, Equal.sym(Bool, Holds(ds), True{}, a), b))
 
@@ -210,13 +210,13 @@ def before(r: Nt.Res, -k: Nat, -fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Ou
       match h:
         case Inl{x}:
           Inl{refuse.before(fx, c, a, cs, ds, p, x)}
-        case Inr{x}:
-          Inr{x}
+        case Inr{_}:
+          h
     case Nt.Res.wrong{}:
       Unit{}
     case Nt.Res.more{}:
       match h:
         case Inl{x}:
           Inl{refuse.before(fx, c, a, cs, ds, p, x)}
-        case Inr{x}:
-          Inr{x}
+        case Inr{_}:
+          h

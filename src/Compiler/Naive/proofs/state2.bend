@@ -54,7 +54,7 @@ def alen.rapp(xs: List<&2, El.Arg>, +ys: List<&2, El.Arg>) -> {Ar.alen(Gh.rapp(x
 
 def alen.xa(R: Gh.G) -> {Ar.alen(Gh.xa(R)) == S.rln(R) : Nat}:
   match R:
-    case Gh.G.arg{+q, +a, +b}:
+    case Gh.G.arg{_, _, +b}:
       Equal.cong(Nat, Nat, n => 1n+n, Ar.alen(Gh.xa(b)), S.rln(b), alen.xa(b))
     case Gh.G.lab{_}:
       {==}
@@ -84,10 +84,10 @@ def alen.xa(R: Gh.G) -> {Ar.alen(Gh.xa(R)) == S.rln(R) : Nat}:
 
 def wr.none(w: W.WR, h: {Ar.is_wait(w) == False{} : Bool}, g: {Ar.is_leaf(w) == False{} : Bool}) -> {w == W.WR.none{} : W.WR}:
   match w:
-    case W.WR.waits{+u, +e}:
-      K.ft({W.WR.waits{u, e} == W.WR.none{} : W.WR}, h)
-    case W.WR.leaf{+u, +e, +xs}:
-      K.ft({W.WR.leaf{u, e, xs} == W.WR.none{} : W.WR}, g)
+    case W.WR.waits{_, _}:
+      K.ft({w == W.WR.none{} : W.WR}, h)
+    case W.WR.leaf{_, _, _}:
+      K.ft({w == W.WR.none{} : W.WR}, g)
     case W.WR.none{}:
       {==}
 
@@ -114,14 +114,14 @@ def wait.nl(w: W.WR, h: {Ar.is_wait(w) == True{} : Bool}) -> {Ar.is_leaf(w) == F
       {==}
     case W.WR.none{}:
       {==}
-    case W.WR.leaf{+u, +e, +xs}:
+    case W.WR.leaf{_, _, _}:
       K.ff({True{} == False{} : Bool}, h)
 
 # the walk of a function ends at no leaf after the arguments R
 def nl(R: Gh.G, +v: Bk.Term, hv: {Nv.Term.is_fun(v) == True{} : Bool}, hf: S.Few(S.rln(R), v)) -> {Ar.is_leaf(rwp(v, R)) == False{} : Bool}:
   match R:
     case Gh.G.arg{+q, +a, +b}:
-      Ar.no_leaf(v, Nil{}, Gh.rapp(Gh.xa(Gh.G.arg{q, a, b}), Nil{}), few.rapp(v, Gh.G.arg{q, a, b}, hf))
+      Ar.no_leaf(v, Nil{}, Gh.rapp(Gh.xa(R), Nil{}), few.rapp(v, R, hf))
     case Gh.G.lab{_}:
       wait.nl(W.WP(v, Nil{}, Nil{}), Kd.fun.waits(v, hv))
     case Gh.G.rfl{}:

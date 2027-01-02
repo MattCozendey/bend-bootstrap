@@ -41,7 +41,7 @@ def Secs.bytes(ss: List<&2, Sec>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Secs.values(ss: List<&2, Sec>) -> List<&2, Dc.Wasm.Section>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{s, rest}:
       Con{Sec.value(s), Secs.values(rest)}
 
@@ -69,8 +69,8 @@ def secs(ss: List<&2, Sec>, f: Nat, +h: {Secs.fit(ss) == True{} : Bool}, l: {Nat
       {==}
     case Nil{} 1n+_:
       {==}
-    case Con{Sec{+id, +c}, +rest} 0n:
-      K.ff({Dc.Wasm.decode.sections(0n, Secs.bytes(Con{Sec{id, c}, rest}, Nil{})) == Some{Secs.values(Con{Sec{id, c}, rest})} : Maybe<&2, List<&2, Dc.Wasm.Section>>}, l)
+    case Con{Sec{_, _}, _} 0n:
+      K.ff({Dc.Wasm.decode.sections(0n, Secs.bytes(ss, Nil{})) == Some{Secs.values(ss)} : Maybe<&2, List<&2, Dc.Wasm.Section>>}, l)
     case Con{Sec{+id, +c}, +rest} 1n++e:
       +m = Secs.bytes(rest, Nil{})
       +s = F.Sized(c, m)

@@ -33,7 +33,7 @@ def sites.flags(ss: List<&2, Ps.Site>, +h: Nt.Home, +u: Nat) -> Li.Flags(Ps.Site
 def side.flags(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, d: Cd.Def) -> Li.Flags(Ps.Side.specs(s, ns, as, d)):
   match s d:
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
-      sites.flags(Ps.Code.sites(c, [Ps.Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{Nt.Side.call{}, k}, 1n)
+      sites.flags(Ps.Code.sites(c, [Ps.Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{s, k}, 1n)
     case Nt.Side.call{} Cd.Def.fun{_, _, _}:
       Unit{}
     case Nt.Side.value{} Cd.Def.run{_, _}:
@@ -43,7 +43,7 @@ def side.flags(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, d: Cd.Def
     case Nt.Side.tree{} Cd.Def.run{_, _}:
       Unit{}
     case Nt.Side.tree{} Cd.Def.fun{+k, _, +c}:
-      (Unit{}, ({==}, ({==}, (Unit{}, sites.flags(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)))))
+      (Unit{}, ({==}, ({==}, (Unit{}, sites.flags(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{s, k}, 4n)))))
 
 def start.flags(+u: Nat, -ns: Nm.Trie<Fc.Info>, +c: Cd.Code) -> Li.Flags(Ps.Start.specs(u, ns, c)):
   (Unit{}, sites.flags(Ps.Code.sites(c, Ps.Lvs.terms(1n, 0n), 1n), Nt.Home.rt{}, 1n+u))

@@ -35,8 +35,8 @@ import ./sel_arm.bend as Ar
 # what the optimizer sees of an end that is stored as so
 def Fits(so: Dr.Sort, l: Dr.Look) -> Data:
   match so:
-    case Dr.Sort.num{u}:
-      {Dr.Look.sort(l) == Dr.Sort.num{u} : Dr.Sort}
+    case Dr.Sort.num{_}:
+      {Dr.Look.sort(l) == so : Dr.Sort}
     case _:
       R.True(Dr.Look.is_unit(l))
 
@@ -210,8 +210,8 @@ def loose.den(y: Dr.Sym, +so: Dr.Sort, -t: Dr.Tab, -kd: List<&2, Cd.Def>, -r: D.
 # the value v, stored as so, is right for a pick
 def Good(so: Dr.Sort, -v: Cd.Val) -> Data:
   match so:
-    case Dr.Sort.num{u}:
-      Ns.Says(Dr.Sort.num{u}, v)
+    case Dr.Sort.num{_}:
+      Ns.Says(so, v)
     case _:
       R.P3(R.True(R.K.is_ctor(v)), R.True(Ks.Val.is_clean(v)), R.True(Cd.Val.is_data(v)))
 
@@ -274,7 +274,7 @@ def unit.good(m: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: C
 
 def fits.good(so: Dr.Sort, +m: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: T.Look.is(m, s, x, env, r, v), f: Fits(so, m)) -> Good(so, v):
   match so:
-    case Dr.Sort.num{+u}:
+    case Dr.Sort.num{_}:
       (%f : Ns.Says(_, v); Ns.look.kind(m, s, x, env, r, v, h))
     case Dr.Sort.any{}:
       unit.good(m, s, x, env, r, v, h, f)
@@ -294,17 +294,17 @@ def made.ok(so: Dr.Sort, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.
   match so:
     case Dr.Sort.num{+u}:
       (+z, (+ev, k)) = g
-      Do.pick.ok(None{}, t, x, env, r, h, q, s1, s2, y1, y2, Dr.Sort.num{u}, a, b, c, d1, d2, e, Unit{}, v, dv, (%Equal.sym(Cd.Val, v, D.K.num(z), ev) : R.True(R.K.is_ctor(_)); Do.num.ctor(z)), (%Equal.sym(Cd.Val, v, D.K.num(z), ev) : R.True(Ks.Val.is_clean(_)); Vd.num.clean(z)),
+      Do.pick.ok(None{}, t, x, env, r, h, q, s1, s2, y1, y2, so, a, b, c, d1, d2, e, Unit{}, v, dv, (%Equal.sym(Cd.Val, v, D.K.num(z), ev) : R.True(R.K.is_ctor(_)); Do.num.ctor(z)), (%Equal.sym(Cd.Val, v, D.K.num(z), ev) : R.True(Ks.Val.is_clean(_)); Vd.num.clean(z)),
         (z, (ev, (k, (Unit{}, Do.few.ok(z, x, D.Rho.length(r), (%ev : Do.Big(_, x); big)))))), j, dj)
     case Dr.Sort.any{}:
       (ct, (cl, d)) = g
-      Do.pick.ok(None{}, t, x, env, r, h, q, s1, s2, y1, y2, Dr.Sort.any{}, a, b, c, d1, d2, e, Unit{}, v, dv, ct, cl, Unit{}, j, dj)
+      Do.pick.ok(None{}, t, x, env, r, h, q, s1, s2, y1, y2, so, a, b, c, d1, d2, e, Unit{}, v, dv, ct, cl, Unit{}, j, dj)
     case Dr.Sort.data{}:
       (ct, (cl, d)) = g
-      Do.pick.ok(None{}, t, x, env, r, h, q, s1, s2, y1, y2, Dr.Sort.data{}, a, b, c, d1, d2, e, Unit{}, v, dv, ct, cl, d, j, dj)
+      Do.pick.ok(None{}, t, x, env, r, h, q, s1, s2, y1, y2, so, a, b, c, d1, d2, e, Unit{}, v, dv, ct, cl, d, j, dj)
     case Dr.Sort.free{}:
       (ct, (cl, d)) = g
-      Do.pick.ok(None{}, t, x, env, r, h, q, s1, s2, y1, y2, Dr.Sort.free{}, a, b, c, d1, d2, e, Unit{}, v, dv, ct, cl, Unit{}, j, dj)
+      Do.pick.ok(None{}, t, x, env, r, h, q, s1, s2, y1, y2, so, a, b, c, d1, d2, e, Unit{}, v, dv, ct, cl, Unit{}, j, dj)
 
 # the state of the result
 def ret.ok(+so: Dr.Sort, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
@@ -323,11 +323,11 @@ def ends.ok(c: Bool, +so: Dr.Sort, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List
   match c:
     case True{}:
       (+v, (+d, g)) = h1
-      ret.ok(so, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, q, s1, s2, y1, y2, a, b, True{}, d1, d2, er, v, d, fits.good(so, Dr.Tab.look(t, y1), y1, x, env, r, v, T.look.ok(t, x, env, r, Pl.Spot.tab(c0, e, fs, t, o, x, env, r, n, xs, gs, sp), y1, v, d), f1),
+      ret.ok(so, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, q, s1, s2, y1, y2, a, b, c, d1, d2, er, v, d, fits.good(so, Dr.Tab.look(t, y1), y1, x, env, r, v, T.look.ok(t, x, env, r, Pl.Spot.tab(c0, e, fs, t, o, x, env, r, n, xs, gs, sp), y1, v, d), f1),
         He.gave(x, n, Cd.Step.next{Cd.State{c0, xs, gs}}, v, gs, k0, g), loose.den(y2, so, t, R.Cx.defs(x), r, h2, f2))
     case False{}:
       (+v, (+d, g)) = h2
-      ret.ok(so, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, q, s1, s2, y1, y2, a, b, False{}, d1, d2, er, v, d, fits.good(so, Dr.Tab.look(t, y2), y2, x, env, r, v, T.look.ok(t, x, env, r, Pl.Spot.tab(c0, e, fs, t, o, x, env, r, n, xs, gs, sp), y2, v, d), f2),
+      ret.ok(so, c0, e, fs, t, o, x, env, r, n, xs, gs, sp, q, s1, s2, y1, y2, a, b, c, d1, d2, er, v, d, fits.good(so, Dr.Tab.look(t, y2), y2, x, env, r, v, T.look.ok(t, x, env, r, Pl.Spot.tab(c0, e, fs, t, o, x, env, r, n, xs, gs, sp), y2, v, d), f2),
         He.gave(x, n, Cd.Step.next{Cd.State{c0, xs, gs}}, v, gs, k0, g), loose.den(y1, so, t, R.Cx.defs(x), r, h1, f1))
 
 def act.ok(so: Maybe<&2, Dr.Sort>, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
@@ -399,57 +399,57 @@ def unit.of(s: Dr.Sym, -k: List<&2, Word(8n)>, e: {Dr.Sym.unit_of(s) == Some{k} 
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.nil{}}}:
       Equal.cong(List<&2, Word(8n)>, Dr.Sym, z => Dr.Sym.imm{Fl.Val.ctor{z, Fl.Val.nil{}}}, j, k, Ki.some.inj(List<&2, Word(8n)>, j, k, e))
     case Dr.Sym.imm{Fl.Val.lab{+f0}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.lab{f0}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.rfl{}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.rfl{}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.opq{}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.opq{}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.tup{+f0, +f1, +f2}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.tup{f0, f1, f2}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.nat{+f0}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.nat{f0}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.u32{+f0}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.u32{f0}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.word{+f0, +f1}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.word{f0, f1}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.odd{+f0}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.odd{f0}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.fun{+f0, +f1}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.fun{f0, f1}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.exp{+f0, +f1}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.exp{f0, f1}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.nil{}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.nil{}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.con{+f0, +f1}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.con{f0, f1}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.lab{+f0}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.lab{f0}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.rfl{}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.rfl{}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.opq{}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.opq{}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.tup{+f0, +f1, +f2}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.tup{f0, f1, f2}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.ctor{+f0, +f1}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.ctor{f0, f1}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.nat{+f0}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.nat{f0}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.u32{+f0}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.u32{f0}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.word{+f0, +f1}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.word{f0, f1}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.odd{+f0}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.odd{f0}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.fun{+f0, +f1}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.fun{f0, f1}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.exp{+f0, +f1}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.exp{f0, f1}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.imm{Fl.Val.ctor{+j, Fl.Val.con{+f0, +f1}}}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.imm{Fl.Val.ctor{j, Fl.Val.con{f0, f1}}} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.nam{+j}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.nam{j} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
     case Dr.Sym.con{+a, +b}:
-      Ki.none.some(List<&2, Word(8n)>, {Dr.Sym.con{a, b} == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
+      Ki.none.some(List<&2, Word(8n)>, {s == Dr.Sym.imm{Fl.Val.ctor{k, Fl.Val.nil{}}} : Dr.Sym}, k, e)
 
 def units.ok(m1: Maybe<&2, List<&2, Word(8n)>>, m2: Maybe<&2, List<&2, Word(8n)>>, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c0, e, fs, t, o, x, env, r, n, xs, gs),
   +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +i: Nat, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.Sym, +u1: Dr.Sym, +u2: Dr.Sym, e1: {Dr.Sym.unit_of(u1) == m1 : Maybe<&2, List<&2, Word(8n)>>}, e2: {Dr.Sym.unit_of(u2) == m2 : Maybe<&2, List<&2, Word(8n)>>},
@@ -473,7 +473,7 @@ def select.ok(l: Dr.Look, -s: Dr.Sym, +c0: Cd.Code, +e: List<&2, Dr.Sym>, +fs: L
       Unit{}
     case Dr.Look.con{_, _}:
       Unit{}
-    case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.pick{+q, +s1, +s2, +u1, +u2}, +so, +up}}:
+    case Dr.Look.nam{+i, Dr.Ent{_, Dr.Node.pick{+q, +s1, +s2, +u1, +u2}, _, _}}:
       (_, (g, (_, (_, (kw, _))))) = hl
       units.ok(Dr.Sym.unit_of(u1), Dr.Sym.unit_of(u2), c0, e, fs, t, o, x, env, r, n, xs, gs, sp, cx, hc, i, q, s1, s2, u1, u2, {==}, {==}, v, g, kw, k0)
     case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.any{}, _, _}}:

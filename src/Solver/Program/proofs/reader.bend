@@ -59,7 +59,7 @@ def step_below(r0: Maybe<List<&2, Bk.Item>>, -r1: Maybe<List<&2, Bk.Item>>, +tag
   Nu.Below(Bk.Book.read.step(r0, tag, b), Bk.Book.read.step(r1, tag, b), more):
   match r0 h:
     case Some{+st} h:
-      %Equal.sym(Maybe<List<&2, Bk.Item>>, r1, Some{K.app(Bk.Item, st, more)}, h) : Nu.Below(Bk.Book.read.step(Some{st}, tag, b), Bk.Book.read.step(_, tag, b), more)
+      %Equal.sym(Maybe<List<&2, Bk.Item>>, r1, Some{K.app(Bk.Item, st, more)}, h) : Nu.Below(Bk.Book.read.step(r0, tag, b), Bk.Book.read.step(_, tag, b), more)
       Nu.token_below(Word.to_nat(8n, tag), st, b, more)
     case None{} _:
       Unit{}
@@ -75,9 +75,9 @@ def frame(xs: Bytes(), tag: Maybe<&2, Word(8n)>, r0: Maybe<List<&2, Bk.Item>>, -
     case Con{x, rest} None{} r0 h:
       frame(rest, Some{x}, r0, r1, more, h)
     case Con{x, rest} Some{+t} Some{+st} h:
-      frame(rest, None{}, Bk.Book.read.step(Some{st}, t, x), Bk.Book.read.step(r1, t, x), more, step_below(Some{st}, r1, t, x, more, h))
+      frame(rest, None{}, Bk.Book.read.step(r0, t, x), Bk.Book.read.step(r1, t, x), more, step_below(r0, r1, t, x, more, h))
     case Con{x, rest} Some{+t} None{} _:
-      frame(rest, None{}, None{}, Bk.Book.read.step(r1, t, x), more, Unit{})
+      frame(rest, r0, r0, Bk.Book.read.step(r1, t, x), more, Unit{})
 
 def run_app(xs: Bytes(), +ys: Bytes(), r: Cp.Run) -> {Run(List.append(&2, Word(8n), xs, ys), r) == Run(ys, Run(xs, r)) : Cp.Run}:
   match xs r:
@@ -217,9 +217,9 @@ def apart_if(+d: Nat, +ed: {23n == d : Nat}, b: Bool, +N: Nat, +j: U32, h: Fits(
         Equal.trans(U32, U32.shrn(i, 24n), 0, U32.shrn(j, 24n),
           far(d, ed, i, (%Equal.sym(Nat, U32.to_nat(i), N, ei) : Fits(d, _); hn : Old(P.Pow(d), i)), Dou.fits.u32(i)),
           Equal.sym(U32, U32.shrn(j, 24n), 0, far(d, ed, j, hj, Dou.fits.u32(j)))), e)
-      Ar.no({True{} == False{} : Bool},
-        Equal.trans(Bool, False{}, Nat.is_eq(N, N), True{},
-          Equal.sym(Bool, Nat.is_eq(N, N), False{}, K.lt.ne(N, N, (%ei : {Nat.is_lt(_, N) == True{} : Bool}; %Equal.sym(U32, i, j, same) : {Nat.is_lt(U32.to_nat(_), N) == True{} : Bool}; o : {Nat.is_lt(N, N) == True{} : Bool}))),
+      Ar.no({b == False{} : Bool},
+        Equal.trans(Bool, False{}, Nat.is_eq(N, N), b,
+          Equal.sym(Bool, Nat.is_eq(N, N), False{}, K.lt.ne(N, N, (%ei : {Nat.is_lt(_, N) == b : Bool}; %Equal.sym(U32, i, j, same) : {Nat.is_lt(U32.to_nat(_), N) == b : Bool}; o : {Nat.is_lt(N, N) == b : Bool}))),
           K.eq.refl(N)))
 
 # an old number keeps its item
@@ -290,10 +290,10 @@ def got_up(-p: Bytes(), +rest: Opens(), +i: Nat, -t: J.Table, eb: {Nat.is_eq(i, 
 def part_got(ps: Opens(), +i: Nat, +t: J.Table, h: Parts(t, ps), lt: {Nat.is_lt(i, Len(ps)) == True{} : Bool}, b: Bool, eb: {Here(ps, i) == b : Bool}) -> Got(ps, i, t):
   match ps h b eb:
     case Nil{} _ _ _:
-      K.lt.zero(Got(Nil{}, i, t), i, lt)
+      K.lt.zero(Got(ps, i, t), i, lt)
     case Con{+p, +rest} Tuple{e, _} True{} +eb:
       +ei = K.eq.nat(i, Len(rest), eb)
-      Tuple{p, Tuple{(%Equal.sym(Bool, Nat.is_eq(i, Len(rest)), True{}, eb) : {Cp.Unpack.at(_, p, Cp.Unpack.part(i, rest)) == Some{p} : Maybe<&2, Bytes()>}; {==}),
+      Tuple{p, Tuple{(%Equal.sym(Bool, Nat.is_eq(i, Len(rest)), b, eb) : {Cp.Unpack.at(_, p, Cp.Unpack.part(i, rest)) == Some{p} : Maybe<&2, Bytes()>}; {==}),
         (%Equal.sym(Nat, i, Len(rest), ei) : {Run(p, Cp.Unpack.empty()) == On([J.Table.get(12n, U.U(_), t)]) : Cp.Run}; e)}}
     case Con{+p, +rest} Tuple{_, h2} False{} +eb:
       got_up(p, rest, i, t, eb, part_got(rest, i, t, h2, lt_up(i, Len(rest), lt, eb), Here(rest, i), {==}))
@@ -303,15 +303,15 @@ def part_none(ps: Opens(), +i: Nat, lt: {Nat.is_lt(i, Len(ps)) == False{} : Bool
   match ps b eb:
     case Nil{} _ _:
       {==}
-    case Con{p, +rest} True{} eb:
+    case Con{_, +rest} True{} eb:
       +n = Len(rest)
-      K.ff({Cp.Unpack.part(i, Con{p, rest}) == None{} : Maybe<&2, Bytes()>},
-        Equal.trans(Bool, False{}, Nat.is_lt(n, 1n+n), True{},
+      K.ff({Cp.Unpack.part(i, ps) == None{} : Maybe<&2, Bytes()>},
+        Equal.trans(Bool, False{}, Nat.is_lt(n, 1n+n), b,
           Equal.sym(Bool, Nat.is_lt(n, 1n+n), False{}, (%K.eq.nat(i, n, eb) : {Nat.is_lt(_, 1n+n) == False{} : Bool}; lt)),
           K.le.lt(n, 1n+n, K.le.refl(1n+n))))
     case Con{p, +rest} False{} eb:
       +n = Len(rest)
-      %Equal.sym(Bool, Nat.is_eq(i, n), False{}, eb) : {Cp.Unpack.at(_, p, Cp.Unpack.part(i, rest)) == None{} : Maybe<&2, Bytes()>}
+      %Equal.sym(Bool, Nat.is_eq(i, n), b, eb) : {Cp.Unpack.at(_, p, Cp.Unpack.part(i, rest)) == None{} : Maybe<&2, Bytes()>}
       part_none(rest, i, U321.lt.no(i, n, K.le.trans(n, 1n+n, i, K.le.succ(n, n, K.le.refl(n)), K.lt.not(i, 1n+n, lt))), Here(rest, i), {==})
 
 # Doomed
@@ -350,15 +350,15 @@ def lost_run(t: Bytes(), tag: Maybe<&2, Word(8n)>) -> Lost(Run(t, Cp.Run{None{},
       Unit{}
     case Con{x, rest} None{}:
       lost_run(rest, Some{x})
-    case Con{x, rest} Some{_}:
+    case Con{_, rest} Some{_}:
       lost_run(rest, None{})
 
 def lost_from(+t: Bytes(), r: Cp.Run, h: Lost(r)) -> Lost(Run(t, r)):
   match r h:
     case Cp.Run{None{}, tag} _:
       lost_run(t, tag)
-    case Cp.Run{Some{st}, tag} h:
-      Empty.absurd(Lost(Run(t, Cp.Run{Some{st}, tag})), h)
+    case Cp.Run{Some{_}, _} h:
+      Empty.absurd(Lost(Run(t, r)), h)
 
 def lost_app(+o: Bytes(), +t: Bytes(), h: Lost(Run(o, Cp.Unpack.empty()))) -> Lost(Run(List.append(&2, Word(8n), o, t), Cp.Unpack.empty())):
   %Equal.sym(Cp.Run, Run(List.append(&2, Word(8n), o, t), Cp.Unpack.empty()), Run(t, Run(o, Cp.Unpack.empty())), run_app(o, t, Cp.Unpack.empty())) : Lost(_)
@@ -368,9 +368,9 @@ def any_add(os: Opens(), +t: Bytes(), h: AnyLost(os)) -> AnyLost(Cp.Unpack.add(o
   match os h:
     case Nil{} h:
       h
-    case Con{o, rest} Inl{l}:
+    case Con{o, _} Inl{l}:
       Inl{lost_app(o, t, l)}
-    case Con{o, rest} Inr{a}:
+    case Con{_, rest} Inr{a}:
       Inr{any_add(rest, t, a)}
 
 def lost_one(r: Cp.Run, h: Lost(r)) -> {Cp.Unpack.one(r) == False{} : Bool}:
@@ -400,8 +400,8 @@ def doomed_end_part(opens: Opens(), -out: Bytes(), +parts: Opens(), h: Either<&2
   match opens h:
     case Nil{} _:
       Unit{}
-    case Con{+p, rest} Inl{l}:
-      doomed_ended(Bool.and(Cp.Unpack.one(Run(p, Cp.Unpack.empty())), U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM())), Cp.Unpack{out, Con{p, parts}, rest, Cp.Mode.idle{}}, Inl{l})
+    case Con{+p, rest} Inl{_}:
+      doomed_ended(Bool.and(Cp.Unpack.one(Run(p, Cp.Unpack.empty())), U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM())), Cp.Unpack{out, Con{p, parts}, rest, Cp.Mode.idle{}}, h)
     case Con{+p, rest} Inr{Inl{lp}}:
       %Equal.sym(Bool, Cp.Unpack.one(Run(p, Cp.Unpack.empty())), False{}, lost_one(Run(p, Cp.Unpack.empty()), lp)) :
         Doomed(Cp.Unpack.ended(Bool.and(_, U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM())), Cp.Unpack{out, Con{p, parts}, rest, Cp.Mode.idle{}}))
@@ -412,10 +412,10 @@ def doomed_end_part(opens: Opens(), -out: Bytes(), +parts: Opens(), h: Either<&2
 def doomed_idle(b: Bool, e: Bool, r: Bool, l: Bool, +x: Word(8n), out: Bytes(), +parts: Opens(), opens: Opens(), h: Either<&2, &2, Lost(Run(out, Cp.Unpack.empty())), AnyLost(opens)>) ->
   Doomed(Cp.Unpack.idle(b, e, r, l, x, out, parts, opens)):
   match b e r l h:
-    case True{} _ _ _ Inl{l}:
-      Inl{l}
-    case True{} _ _ _ Inr{a}:
-      Inr{Inr{a}}
+    case True{} _ _ _ Inl{_}:
+      h
+    case True{} _ _ _ Inr{_}:
+      Inr{h}
     case False{} True{} _ _ h:
       doomed_end_part(opens, out, parts, h)
     case False{} False{} True{} _ h:
@@ -438,7 +438,7 @@ def doomed_next(u: Cp.Unpack, +x: Word(8n), h: Stuck(u)) -> Doomed(Cp.Unpack.nex
   match u h:
     case Cp.Unpack{out, +parts, opens, Cp.Mode.idle{}} h:
       doomed_idle(U32.is_eq(Sd.Byte.to_u32(x), 253), U32.is_eq(Sd.Byte.to_u32(x), 254), U32.is_eq(Sd.Byte.to_u32(x), 255), U32.is_eq(Sd.Byte.to_u32(x), 6), x, out, parts, opens, h)
-    case Cp.Unpack{out, parts, opens, Cp.Mode.tag{+t}} h:
+    case Cp.Unpack{out, _, opens, Cp.Mode.tag{+t}} h:
       stuck_put(out, opens, [t, x], h)
     case Cp.Unpack{out, +parts, opens, Cp.Mode.ref{Con{a, Con{b, Nil{}}}}} h:
       doomed_copy(Cp.Unpack.part(U32.to_nat(Cp.Unpack.index(C.Num.next([Word.zero(8n), a, b, x]))), parts), out, parts, opens, h)
@@ -528,7 +528,7 @@ def token_means(res: Maybe<List<&2, Bk.Item>>, +tag: Word(8n), +x: Word(8n), +t:
     case Some{+st2} Tuple{en, Tuple{d, Tuple{ed, Tuple{le, Tuple{ph, fr}}}}}:
       Tuple{{==}, Tuple{en, Tuple{d, Tuple{ed, Tuple{le, Tuple{ph, frames_put(outer, opens, st, st2, out, [tag, x], fr, Inl{Tuple{tag, Tuple{x, Tuple{{==}, er}}}})}}}}}}
     case None{} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, fr}}}}}:
-      frames_stuck(outer, opens, st, out, [tag, x], fr, Equal.cong(Maybe<List<&2, Bk.Item>>, Cp.Run, r => Cp.Run{r, None{}}, Bk.Book.read.step(Some{st}, tag, x), None{}, er))
+      frames_stuck(outer, opens, st, out, [tag, x], fr, Equal.cong(Maybe<List<&2, Bk.Item>>, Cp.Run, r => Cp.Run{r, res}, Bk.Book.read.step(Some{st}, tag, x), res, er))
 
 def ref_some(+j: Nat, +i: U32, +t: J.Table, +n: U32, +st: Items(), +outer: List<&2, Items()>, +out: Bytes(), +parts: Opens(), +opens: Opens(),
   ei: {U.U(j) == i : U32}, en: {n == U.U(Len(parts)) : U32}, +d: Nat, ed: {23n == d : Nat}, le: {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, ph: Parts(t, parts), fr: Frames(st, outer, opens, out), g: Got(parts, j, t)) ->
@@ -552,12 +552,12 @@ def ref_got(b: Bool, +j: Nat, +i: U32, +t: J.Table, +n: U32, +st: Items(), +oute
 def ref_means(+i: U32, +t: J.Table, +n: U32, +st: Items(), +outer: List<&2, Items()>, +out: Bytes(), +parts: Opens(), +opens: Opens(), k: Kept(t, n, st, outer, out, parts, opens)) ->
   Means(J.Reader.ref(i, t, n, st, outer), Cp.Unpack.copy(Cp.Unpack.part(U32.to_nat(i), parts), out, parts, opens)):
   match k:
-    case Tuple{+en, Tuple{+d, Tuple{+ed, Tuple{+le, rest}}}}:
+    case Tuple{+en, Tuple{+d, Tuple{+ed, Tuple{+le, _}}}}:
       +lt = {(%Equal.sym(U32, n, U.U(Len(parts)), en) : {U32.is_lt(i, _) == Nat.is_lt(U32.to_nat(i), Len(parts)) : Bool};
         %Tn.u_nat(i) : {U32.is_lt(_, U.U(Len(parts))) == Nat.is_lt(U32.to_nat(i), Len(parts)) : Bool};
         U321.lt.nat(U32.to_nat(i), Len(parts), Dou.fits.u32(i), fits(d, ed, Len(parts), le))) : {U32.is_lt(i, n) == Nat.is_lt(U32.to_nat(i), Len(parts)) : Bool}}
       %Equal.sym(Bool, U32.is_lt(i, n), Nat.is_lt(U32.to_nat(i), Len(parts)), lt) : Means(J.Reader.got(_, i, t, n, st, outer), Cp.Unpack.copy(Cp.Unpack.part(U32.to_nat(i), parts), out, parts, opens))
-      ref_got(Nat.is_lt(U32.to_nat(i), Len(parts)), U32.to_nat(i), i, t, n, st, outer, out, parts, opens, {==}, Tn.u_nat(i), Tuple{en, Tuple{d, Tuple{ed, Tuple{le, rest}}}})
+      ref_got(Nat.is_lt(U32.to_nat(i), Len(parts)), U32.to_nat(i), i, t, n, st, outer, out, parts, opens, {==}, Tn.u_nat(i), k)
 
 def room_means(c: Bool, +x: Bk.Item, +o: Bytes(), +f: Items(), +more: List<&2, Items()>, +rest: Opens(), +t: J.Table, +n: U32, +out: Bytes(), +parts: Opens(),
   ec: {U32.is_lt(U.U(Len(parts)), Cp.Unpack.ROOM()) == c : Bool}, +en: {n == U.U(Len(parts)) : U32}, +d: Nat, +ed: {23n == d : Nat}, le: {Nat.is_le(Len(parts), P.Pow(d)) == True{} : Bool}, ph: Parts(t, parts), eo: {Run(o, Cp.Unpack.empty()) == On([x]) : Cp.Run}, fr: Frames(Con{x, f}, more, rest, out)) ->
@@ -565,8 +565,8 @@ def room_means(c: Bool, +x: Bk.Item, +o: Bytes(), +f: Items(), +more: List<&2, I
   match c:
     case True{}:
       +lp = Len(parts)
-      +ec2 = {(%room_u(d, ed) : {U32.is_lt(U.U(lp), _) == True{} : Bool}; ec) : {U32.is_lt(U.U(lp), U.U(P.Pow(d))) == True{} : Bool}}
-      +fn = {Equal.trans(Bool, Nat.is_lt(lp, P.Pow(d)), U32.is_lt(U.U(lp), U.U(P.Pow(d))), True{},
+      +ec2 = {(%room_u(d, ed) : {U32.is_lt(U.U(lp), _) == c : Bool}; ec) : {U32.is_lt(U.U(lp), U.U(P.Pow(d))) == c : Bool}}
+      +fn = {Equal.trans(Bool, Nat.is_lt(lp, P.Pow(d)), U32.is_lt(U.U(lp), U.U(P.Pow(d))), c,
         Equal.sym(Bool, U32.is_lt(U.U(lp), U.U(P.Pow(d))), Nat.is_lt(lp, P.Pow(d)), U321.lt.nat(lp, P.Pow(d), fits(d, ed, lp, le), pow_fits(d, ed))), ec2) : Fits(d, lp)}
       Tuple{{==}, Tuple{Equal.cong(U32, U32, u => U32.inc(u), n, U.U(lp), en), Tuple{d, Tuple{ed, Tuple{K.lt.le(lp, P.Pow(d), fn), Tuple{
         (%Equal.sym(U32, n, U.U(lp), en) : Parts(J.Table.put(12n, _, x, t), Con{o, parts}); parts_add(d, ed, parts, o, x, t, ph, fn, eo)), fr}}}}}}
@@ -579,14 +579,14 @@ def end_means(outer: List<&2, Items()>, opens: Opens(), st: Items(), +t: J.Table
     case Nil{} Nil{} _ _:
       Unit{}
     case Con{+f, more} Con{+o, rest} Con{+x, Nil{}} Tuple{+eo, fr2}:
-      %Equal.sym(Cp.Run, Run(o, Cp.Unpack.empty()), On([x]), eo) : Means(J.Reader.end(Con{f, more}, [x], t, n), Cp.Unpack.ended(Bool.and(Cp.Unpack.one(_), U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM())), Cp.Unpack{out, Con{o, parts}, rest, Cp.Mode.idle{}}))
+      %Equal.sym(Cp.Run, Run(o, Cp.Unpack.empty()), On([x]), eo) : Means(J.Reader.end(outer, [x], t, n), Cp.Unpack.ended(Bool.and(Cp.Unpack.one(_), U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM())), Cp.Unpack{out, Con{o, parts}, rest, Cp.Mode.idle{}}))
       %Equal.sym(U32, n, U.U(Len(parts)), en) : Means(J.Reader.room(U32.is_lt(_, Cp.Unpack.ROOM()), x, f, more, t, n), Cp.Unpack.ended(U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM()), Cp.Unpack{out, Con{o, parts}, rest, Cp.Mode.idle{}}))
       room_means(U32.is_lt(U.U(Len(parts)), Cp.Unpack.ROOM()), x, o, f, more, rest, t, n, out, parts, {==}, en, d, ed, le, ph, eo, fr2)
     case Con{_, _} Con{+o, rest} Nil{} Tuple{eo, _}:
-      %Equal.sym(Cp.Run, Run(o, Cp.Unpack.empty()), On(Nil{}), eo) : Means(J.Reader.lost{}, Cp.Unpack.ended(Bool.and(Cp.Unpack.one(_), U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM())), Cp.Unpack{out, Con{o, parts}, rest, Cp.Mode.idle{}}))
+      %Equal.sym(Cp.Run, Run(o, Cp.Unpack.empty()), On(st), eo) : Means(J.Reader.lost{}, Cp.Unpack.ended(Bool.and(Cp.Unpack.one(_), U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM())), Cp.Unpack{out, Con{o, parts}, rest, Cp.Mode.idle{}}))
       Unit{}
     case Con{_, _} Con{+o, rest} Con{+x, Con{+y, +ys}} Tuple{eo, _}:
-      %Equal.sym(Cp.Run, Run(o, Cp.Unpack.empty()), On(Con{x, Con{y, ys}}), eo) : Means(J.Reader.lost{}, Cp.Unpack.ended(Bool.and(Cp.Unpack.one(_), U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM())), Cp.Unpack{out, Con{o, parts}, rest, Cp.Mode.idle{}}))
+      %Equal.sym(Cp.Run, Run(o, Cp.Unpack.empty()), On(st), eo) : Means(J.Reader.lost{}, Cp.Unpack.ended(Bool.and(Cp.Unpack.one(_), U32.is_lt(U32.from_nat(Len(parts)), Cp.Unpack.ROOM())), Cp.Unpack{out, Con{o, parts}, rest, Cp.Mode.idle{}}))
       Unit{}
     case Nil{} Con{_, _} _ fr:
       Empty.absurd(Means(J.Reader.end(Nil{}, st, t, n), Cp.Unpack.end(opens, out, parts)), fr)
@@ -627,8 +627,8 @@ def next_means(r: J.Reader, u: Cp.Unpack, +x: Word(8n), h: Means(r, Some{u})) ->
   match r u h:
     case J.Reader.lost{} u h:
       doomed_next(u, x, h)
-    case J.Reader{+t, +n, +st, +outer, m} Cp.Unpack{+out, +parts, +opens, m2} Tuple{em, k}:
-      %em : Means(J.Reader.next(J.Reader{t, n, st, outer, m}, x), Cp.Unpack.next(Cp.Unpack{out, parts, opens, _}, x))
+    case J.Reader{+t, +n, +st, +outer, m} Cp.Unpack{+out, +parts, +opens, _} Tuple{em, k}:
+      %em : Means(J.Reader.next(r, x), Cp.Unpack.next(Cp.Unpack{out, parts, opens, _}, x))
       mode_means(m, x, t, n, st, outer, out, parts, opens, k)
 
 # All bytes
@@ -644,7 +644,7 @@ def go_lost(xs: Bytes()) -> {J.Reader.go(xs, J.Reader.lost{}) == J.Reader.lost{}
 def none_next(r: J.Reader, -x: Word(8n), xs: Bytes(), h: Means(r, None{})) -> Means(J.Reader.go(xs, J.Reader.next(r, x)), None{}):
   match r h:
     case J.Reader.lost{} _:
-      %Equal.sym(J.Reader, J.Reader.go(xs, J.Reader.lost{}), J.Reader.lost{}, go_lost(xs)) : Means(_, None{})
+      %Equal.sym(J.Reader, J.Reader.go(xs, r), r, go_lost(xs)) : Means(_, None{})
       Unit{}
     case J.Reader{_, _, _, _, _} h:
       Empty.absurd(Means(J.Reader.go(xs, J.Reader.next(r, x)), None{}), h)
@@ -667,37 +667,37 @@ def done_kept(m: Cp.Mode, outer: List<&2, Items()>, opens: Opens(), -t: J.Table,
           read_run(out, Some{Nil{}}), Equal.cong(Cp.Run, Maybe<List<&2, Bk.Def>>, r => Done(r), Run(out, Cp.Unpack.empty()), On(st), fr)))
     case Cp.Mode.idle{} Con{_, _} Con{_, _} _:
       {==}
-    case Cp.Mode.idle{} Nil{} Con{+o, +os} fr:
-      Empty.absurd({J.Reader.done(J.Reader{t, n, st, Nil{}, Cp.Mode.idle{}}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, Con{o, os}, Cp.Mode.idle{}}})) : Maybe<List<&2, Bk.Def>>}, fr)
-    case Cp.Mode.idle{} Con{+f, +fs} Nil{} fr:
-      Empty.absurd({J.Reader.done(J.Reader{t, n, st, Con{f, fs}, Cp.Mode.idle{}}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, Nil{}, Cp.Mode.idle{}}})) : Maybe<List<&2, Bk.Def>>}, fr)
-    case Cp.Mode.tag{+g} Nil{} Nil{} _:
+    case Cp.Mode.idle{} Nil{} Con{_, _} fr:
+      Empty.absurd({J.Reader.done(J.Reader{t, n, st, Nil{}, m}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, opens, m}})) : Maybe<List<&2, Bk.Def>>}, fr)
+    case Cp.Mode.idle{} Con{_, _} Nil{} fr:
+      Empty.absurd({J.Reader.done(J.Reader{t, n, st, outer, m}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, Nil{}, m}})) : Maybe<List<&2, Bk.Def>>}, fr)
+    case Cp.Mode.tag{_} Nil{} Nil{} _:
       {==}
-    case Cp.Mode.tag{+g} Con{_, _} Con{_, _} _:
+    case Cp.Mode.tag{_} Con{_, _} Con{_, _} _:
       {==}
-    case Cp.Mode.tag{+g} Nil{} Con{+o, +os} fr:
-      Empty.absurd({J.Reader.done(J.Reader{t, n, st, Nil{}, Cp.Mode.tag{g}}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, Con{o, os}, Cp.Mode.tag{g}}})) : Maybe<List<&2, Bk.Def>>}, fr)
-    case Cp.Mode.tag{+g} Con{+f, +fs} Nil{} fr:
-      Empty.absurd({J.Reader.done(J.Reader{t, n, st, Con{f, fs}, Cp.Mode.tag{g}}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, Nil{}, Cp.Mode.tag{g}}})) : Maybe<List<&2, Bk.Def>>}, fr)
-    case Cp.Mode.ref{+bs} Nil{} Nil{} _:
+    case Cp.Mode.tag{_} Nil{} Con{_, _} fr:
+      Empty.absurd({J.Reader.done(J.Reader{t, n, st, Nil{}, m}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, opens, m}})) : Maybe<List<&2, Bk.Def>>}, fr)
+    case Cp.Mode.tag{_} Con{_, _} Nil{} fr:
+      Empty.absurd({J.Reader.done(J.Reader{t, n, st, outer, m}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, Nil{}, m}})) : Maybe<List<&2, Bk.Def>>}, fr)
+    case Cp.Mode.ref{_} Nil{} Nil{} _:
       {==}
-    case Cp.Mode.ref{+bs} Con{_, _} Con{_, _} _:
+    case Cp.Mode.ref{_} Con{_, _} Con{_, _} _:
       {==}
-    case Cp.Mode.ref{+bs} Nil{} Con{+o, +os} fr:
-      Empty.absurd({J.Reader.done(J.Reader{t, n, st, Nil{}, Cp.Mode.ref{bs}}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, Con{o, os}, Cp.Mode.ref{bs}}})) : Maybe<List<&2, Bk.Def>>}, fr)
-    case Cp.Mode.ref{+bs} Con{+f, +fs} Nil{} fr:
-      Empty.absurd({J.Reader.done(J.Reader{t, n, st, Con{f, fs}, Cp.Mode.ref{bs}}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, Nil{}, Cp.Mode.ref{bs}}})) : Maybe<List<&2, Bk.Def>>}, fr)
+    case Cp.Mode.ref{_} Nil{} Con{_, _} fr:
+      Empty.absurd({J.Reader.done(J.Reader{t, n, st, Nil{}, m}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, opens, m}})) : Maybe<List<&2, Bk.Def>>}, fr)
+    case Cp.Mode.ref{_} Con{_, _} Nil{} fr:
+      Empty.absurd({J.Reader.done(J.Reader{t, n, st, outer, m}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, Nil{}, m}})) : Maybe<List<&2, Bk.Def>>}, fr)
 
 # the book of the reader is that of the bytes
 def done_means(r: J.Reader, z: Maybe<&2, Cp.Unpack>, h: Means(r, z)) -> {J.Reader.done(r) == Cp.Unpack.book(Cp.Unpack.text(z)) : Maybe<List<&2, Bk.Def>>}:
   match r z h:
     case J.Reader.lost{} z h:
       Equal.sym(Maybe<List<&2, Bk.Def>>, Cp.Unpack.book(Cp.Unpack.text(z)), None{}, doomed_end(z, h))
-    case J.Reader{t, n, +st, outer, m} Some{Cp.Unpack{+out, parts, opens, m2}} Tuple{em, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, fr}}}}}}:
-      %em : {J.Reader.done(J.Reader{t, n, st, outer, m}) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, opens, _}})) : Maybe<List<&2, Bk.Def>>}
+    case J.Reader{t, n, +st, outer, m} Some{Cp.Unpack{+out, parts, opens, _}} Tuple{em, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, fr}}}}}}:
+      %em : {J.Reader.done(r) == Cp.Unpack.book(Cp.Unpack.text(Some{Cp.Unpack{out, parts, opens, _}})) : Maybe<List<&2, Bk.Def>>}
       done_kept(m, outer, opens, t, n, st, out, parts, fr)
     case J.Reader{_, _, _, _, _} None{} h:
-      Empty.absurd({J.Reader.done(r) == Cp.Unpack.book(Cp.Unpack.text(None{})) : Maybe<List<&2, Bk.Def>>}, h)
+      Empty.absurd({J.Reader.done(r) == Cp.Unpack.book(Cp.Unpack.text(z)) : Maybe<List<&2, Bk.Def>>}, h)
 
 def start_means() -> Means(J.Reader.start(), Some{Cp.Unpack.start()}):
   Tuple{{==}, Tuple{{==}, Tuple{23n, Tuple{{==}, Tuple{K.le.of_zero(P.Pow(23n)), Tuple{Unit{}, {==}}}}}}}

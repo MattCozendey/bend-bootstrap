@@ -141,7 +141,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.any{}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.any{}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -149,7 +149,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.tup{_, _, _}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.tup{_, _, _}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -157,7 +157,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.row{_}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.row{_}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -165,7 +165,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.ctor{_, _}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.ctor{_, _}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -173,7 +173,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.norm{_}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.norm{_}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -181,7 +181,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.view{_, _}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.view{_, _}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -189,7 +189,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.two{_, _, _}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.two{_, _, _}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -203,7 +203,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.part{_, _, _}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.part{_, _, _}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -211,7 +211,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.rest{_, _}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.rest{_, _}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -219,7 +219,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.tail{_, _, _}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.tail{_, _, _}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -227,7 +227,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.open{_}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.open{_}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -235,7 +235,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.prim{_, _, _}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.prim{_, _, _}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -243,7 +243,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.pick{_, _, _, _, _}, Dr.Sort.any{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.pick{_, _, _, _, _}, Dr.Sort.any{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -251,7 +251,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.any{}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.any{}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -259,7 +259,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.tup{_, _, _}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.tup{_, _, _}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -267,7 +267,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.row{_}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.row{_}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -275,7 +275,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.ctor{_, _}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.ctor{_, _}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -283,7 +283,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.norm{_}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.norm{_}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -291,7 +291,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.view{_, _}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.view{_, _}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -299,7 +299,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.two{_, _, _}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.two{_, _, _}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -313,7 +313,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.part{_, _, _}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.part{_, _, _}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -321,7 +321,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.rest{_, _}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.rest{_, _}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -329,7 +329,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.tail{_, _, _}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.tail{_, _, _}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -337,7 +337,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.open{_}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.open{_}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -345,7 +345,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.prim{_, _, _}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.prim{_, _, _}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -353,7 +353,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.pick{_, _, _, _, _}, Dr.Sort.free{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.pick{_, _, _, _, _}, Dr.Sort.free{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -361,7 +361,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.any{}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.any{}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -369,7 +369,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.tup{_, _, _}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.tup{_, _, _}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -377,7 +377,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.row{_}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.row{_}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -385,7 +385,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.ctor{_, _}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.ctor{_, _}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -393,7 +393,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.norm{_}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.norm{_}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -401,7 +401,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.view{_, _}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.view{_, _}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -409,7 +409,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.two{_, _, _}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.two{_, _, _}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -423,7 +423,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.part{_, _, _}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.part{_, _, _}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -431,7 +431,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.rest{_, _}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.rest{_, _}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -439,7 +439,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.tail{_, _, _}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.tail{_, _, _}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -447,7 +447,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.open{_}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.open{_}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -455,7 +455,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.prim{_, _, _}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.prim{_, _, _}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)
@@ -463,7 +463,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (e, h1) = h
       (d, _) = h1
       (v, (d, (place.at(t, s, i, Dr.Tab.look(t, s), Some{a}, e, {==}, Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, s), l, q)), g)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.pick{_, _, _, _, _}, Dr.Sort.data{}, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.pick{_, _, _, _, _}, Dr.Sort.data{}, _}}:
       (_, h1) = h
       (d, _) = h1
       (v, d)

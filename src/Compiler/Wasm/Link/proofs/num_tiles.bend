@@ -281,29 +281,29 @@ def knows.two(+l: Lk.Pages, +h: Lk.Pages, el: Knows(l), eh: Knows(h)) -> {Lk.Sum
 def knows.page(+s: Lk.Sum, +p: Lk.Page, u: Lk.Pages, el: Knows(Lk.Pages.page{s, p}), eh: Knows(u)) -> Knows(Lk.Pages.pair(Lk.Pages.page{s, p}, u)):
   match u:
     case Lk.Pages.none{}:
-      knows.two(Lk.Pages.page{s, p}, Lk.Pages.none{}, el, eh)
+      knows.two(Lk.Pages.page{s, p}, u, el, eh)
     case Lk.Pages.page{+v, +q}:
-      knows.two(Lk.Pages.page{s, p}, Lk.Pages.page{v, q}, el, eh)
+      knows.two(Lk.Pages.page{s, p}, u, el, eh)
     case Lk.Pages.node{+v, +x, +y}:
-      knows.two(Lk.Pages.page{s, p}, Lk.Pages.node{v, x, y}, el, eh)
+      knows.two(Lk.Pages.page{s, p}, u, el, eh)
 
 def knows.node(+s: Lk.Sum, +a: Lk.Pages, +b: Lk.Pages, u: Lk.Pages, el: Knows(Lk.Pages.node{s, a, b}), eh: Knows(u)) -> Knows(Lk.Pages.pair(Lk.Pages.node{s, a, b}, u)):
   match u:
     case Lk.Pages.none{}:
-      knows.two(Lk.Pages.node{s, a, b}, Lk.Pages.none{}, el, eh)
+      knows.two(Lk.Pages.node{s, a, b}, u, el, eh)
     case Lk.Pages.page{+v, +q}:
-      knows.two(Lk.Pages.node{s, a, b}, Lk.Pages.page{v, q}, el, eh)
+      knows.two(Lk.Pages.node{s, a, b}, u, el, eh)
     case Lk.Pages.node{+v, +x, +y}:
-      knows.two(Lk.Pages.node{s, a, b}, Lk.Pages.node{v, x, y}, el, eh)
+      knows.two(Lk.Pages.node{s, a, b}, u, el, eh)
 
 def knows.pair(l: Lk.Pages, h: Lk.Pages, el: Knows(l), eh: Knows(h)) -> Knows(Lk.Pages.pair(l, h)):
   match l h:
     case Lk.Pages.none{} Lk.Pages.none{}:
       {==}
     case Lk.Pages.none{} Lk.Pages.page{+s, +p}:
-      knows.two(Lk.Pages.none{}, Lk.Pages.page{s, p}, el, eh)
+      knows.two(l, h, el, eh)
     case Lk.Pages.none{} Lk.Pages.node{+s, +x, +y}:
-      knows.two(Lk.Pages.none{}, Lk.Pages.node{s, x, y}, el, eh)
+      knows.two(l, h, el, eh)
     case Lk.Pages.page{+s, +p} +u:
       knows.page(s, p, u, el, eh)
     case Lk.Pages.node{+s, +x, +y} +u:
@@ -380,8 +380,8 @@ def len.zero(xs: R.Fns(), h: {Fl(xs) == 0n : Nat}) -> {xs == Nil{} : R.Fns()}:
   match xs:
     case Nil{}:
       {==}
-    case Con{+x, +rest}:
-      K.ff({Con{x, rest} == Nil{} : R.Fns()}, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 0n), 1n+Fl(rest), 0n, h))
+    case Con{_, +rest}:
+      K.ff({xs == Nil{} : R.Fns()}, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 0n), 1n+Fl(rest), 0n, h))
 
 # b: whether the sum says that there are none
 def over.if(b: Bool, +xs: R.Fns(), +r: R.Fns(), +k: Nat, -more: R.Fns() -> R.Fns(), eb: {Nat.is_eq(k, 0n) == b : Bool}, ek: {k == Fl(xs) : Nat}, em: {more(r) == Then(xs, r) : R.Fns()}) -> {Lk.Leaving.if(Bool.not(b), r, more) == Then(xs, r) : R.Fns()}:
@@ -460,18 +460,18 @@ def into.fill(xs: L.Ss(), ys: L.Ss(), -f: Lk.Func, h: C.Into(f, xs, ys)) -> {L.F
   match xs ys:
     case Nil{} _:
       Empty.absurd({L.Fill(ys) == 1n : Nat}, h)
-    case Con{+x, +xr} Nil{}:
-      Empty.absurd({0n == 1n+L.Fill(Con{x, xr}) : Nat}, h)
+    case Con{_, _} Nil{}:
+      Empty.absurd({0n == 1n+L.Fill(xs) : Nat}, h)
     case Con{+x, +xr} Con{+y, +yr}:
       match h:
         case Inl{v}:
           (e, i) = v
-          %e : {L.Fill(Con{_, yr}) == 1n+L.Fill(Con{x, xr}) : Nat}
+          %e : {L.Fill(Con{_, yr}) == 1n+L.Fill(xs) : Nat}
           fill.next(x, xr, yr, into.fill(xr, yr, f, i))
         case Inr{v}:
           (e, r) = v
           (g, q) = r
-          %Equal.sym(Lk.Slot, x, Lk.Slot.free{}, e) : {L.Fill(Con{y, yr}) == 1n+L.Fill(Con{_, xr}) : Nat}
+          %Equal.sym(Lk.Slot, x, Lk.Slot.free{}, e) : {L.Fill(ys) == 1n+L.Fill(Con{_, xr}) : Nat}
           %Equal.sym(Lk.Slot, y, Lk.Slot.fn{f}, g) : {L.Fill(Con{_, yr}) == 1n+L.Fill(Con{Lk.Slot.free{}, xr}) : Nat}
           %q : {L.Fill(Con{Lk.Slot.fn{f}, _}) == 1n+L.Fill(Con{Lk.Slot.free{}, xr}) : Nat}
           {==}
@@ -502,9 +502,9 @@ def fill.if(+f: Lk.Func, +rest: R.Fns(), +w: Nat, +fs: R.Fns(), +cs: Lk.Cells, +
 def lay.fill(gs: R.Fns(), +w: Nat, +fs: R.Fns(), +cs: Lk.Cells, +os: R.Fns()) -> {page.filled(Lk.Page.lay(gs, w, fs, cs, os)) == Nat.add(L.Fill(Lk.Cells.slots(w, cs, Nil{})), Nat.add(Fl(os), Fl(gs))) : Nat}:
   match gs:
     case Nil{}:
-      Equal.cong(Nat, Nat, n => Nat.add(L.Fill(Lk.Cells.slots(w, cs, Nil{})), n), Fl(os), Nat.add(Fl(os), 0n), Equal.sym(Nat, Nat.add(Fl(os), 0n), Fl(os), K.add.zero(Fl(os))))
+      Equal.cong(Nat, Nat, n => Nat.add(L.Fill(Lk.Cells.slots(w, cs, gs)), n), Fl(os), Nat.add(Fl(os), 0n), Equal.sym(Nat, Nat.add(Fl(os), 0n), Fl(os), K.add.zero(Fl(os))))
     case Con{+f, +rest}:
-      fill.if(f, rest, w, fs, cs, os, Lk.Page.lay(Con{f, rest}, w, fs, cs, os), C.step(f, rest, w, fs, cs, os), t => ps => lay.fill(rest, w, fs, t, ps))
+      fill.if(f, rest, w, fs, cs, os, Lk.Page.lay(gs, w, fs, cs, os), C.step(f, rest, w, fs, cs, os), t => ps => lay.fill(rest, w, fs, t, ps))
 
 def free.fill(n: Nat, +r: L.Ss()) -> {L.Fill(Lk.Cells.slots(n, Lk.Cells.free{}, r)) == L.Fill(r) : Nat}:
   match n:

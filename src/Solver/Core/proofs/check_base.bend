@@ -22,28 +22,28 @@ import ./subst.bend as Su
 
 def may_map(-m: St.M, -P: Data, -Q: Data, f: P -> Q, p: St.May<m, P>) -> St.May<m, Q>:
   match p:
-    case St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_}:
+      p
     case St.May.yes{p}:
       St.May.yes{f(p)}
 
 def may_two(-m: St.M, -P: Data, -Q: Data, -R: Data, f: P -> Q -> R, p: St.May<m, P>, q: St.May<m, Q>) -> St.May<m, R>:
   match p q:
-    case St.May.dead{e} _:
-      St.May.dead{e}
-    case St.May.yes{_} St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_} _:
+      p
+    case St.May.yes{_} St.May.dead{_}:
+      q
     case St.May.yes{p} St.May.yes{q}:
       St.May.yes{f(p, q)}
 
 def may_three(-m: St.M, -P: Data, -Q: Data, -R: Data, -V: Data, f: P -> Q -> R -> V, p: St.May<m, P>, q: St.May<m, Q>, r: St.May<m, R>) -> St.May<m, V>:
   match p q r:
-    case St.May.dead{e} _ _:
-      St.May.dead{e}
-    case St.May.yes{_} St.May.dead{e} _:
-      St.May.dead{e}
-    case St.May.yes{_} St.May.yes{_} St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_} _ _:
+      p
+    case St.May.yes{_} St.May.dead{_} _:
+      q
+    case St.May.yes{_} St.May.yes{_} St.May.dead{_}:
+      r
     case St.May.yes{p} St.May.yes{q} St.May.yes{r}:
       St.May.yes{f(p, q, r)}
 
@@ -147,20 +147,20 @@ def valued_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a:
 
 def cod_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St.Later<w, m, w2, m2>, k: Ch.Cod, -K: Bk.Term, p: CodIs(c, w, k, K)) -> CodIs(c, w2, k, K):
   match k p:
-    case Ch.Cod.at{named, +q, +e} AtIs{+P, +es, pp, pe, cv, nm, eK}:
+    case Ch.Cod.at{_, +q, +e} AtIs{+P, +es, pp, pe, cv, nm, eK}:
       AtIs{P, es, Sl.is_later(c, w, m, w2, m2, a, q, P, pp), Su.env_later(c, w, m, w2, m2, a, e, es, pe), cv, nm, eK}
-    case Ch.Cod.fst{q, r, +b, +e, +k2} FstIs{+B, +es, +K2, hq, hr, pb, pe, cv, pk, eK}:
+    case Ch.Cod.fst{_, _, +b, +e, +k2} FstIs{+B, +es, +K2, hq, hr, pb, pe, cv, pk, eK}:
       FstIs{
         B, es, K2, hq, hr, Sl.is_later(c, w, m, w2, m2, a, b, B, pb), Su.env_later(c, w, m, w2, m2, a, e, es, pe), cv,
         cod_later(c, w, m, w2, m2, a, k2, K2, pk), eK}
-    case Ch.Cod.snd{q, +x, +k2} SndIs{+X, +K2, hq, px, tx, pk, eK}:
+    case Ch.Cod.snd{_, +x, +k2} SndIs{+X, +K2, hq, px, tx, pk, eK}:
       SndIs{X, K2, hq, Sl.is_later(c, w, m, w2, m2, a, x, X, px), tx, cod_later(c, w, m, w2, m2, a, k2, K2, pk), eK}
 
 def ex_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St.Later<w, m, w2, m2>, y: Ch.Ex, -Y: Bk.Term, p: ExIs(c, w, y, Y)) -> ExIs(c, w2, y, Y):
   match y p:
     case Ch.Ex.ty{+t, +e} p:
       valued_later(c, w, m, w2, m2, a, t, e, Y, p)
-    case Ch.Ex.fun{q, +d, +e, +k} FunIs{+D, +K, hq, pd, pk, eY}:
+    case Ch.Ex.fun{_, +d, +e, +k} FunIs{+D, +K, hq, pd, pk, eY}:
       FunIs{D, K, hq, valued_later(c, w, m, w2, m2, a, d, e, D, pd), cod_later(c, w, m, w2, m2, a, k, K, pk), eY}
 
 def ty_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St.Later<w, m, w2, m2>, y: Ch.Ty, x: FT.Cell, p: TyIs(c, w, y, x)) -> TyIs(c, w2, y, x):
@@ -181,5 +181,5 @@ def tys_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St
 
 def cx_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St.Later<w, m, w2, m2>, x: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, p: CxIs(c, w, x, cs, xs)) -> CxIs(c, w2, x, cs, xs):
   match x p:
-    case Ch.Cx{l, +vs, +ts} CxOf{nl, pv, pr, pt}:
+    case Ch.Cx{_, +vs, +ts} CxOf{nl, pv, pr, pt}:
       CxOf{nl, Su.env_later(c, w, m, w2, m2, a, vs, xs, pv), pr, tys_later(c, w, m, w2, m2, a, ts, cs, pt)}

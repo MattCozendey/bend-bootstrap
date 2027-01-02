@@ -37,7 +37,7 @@ def with.inv(m: Maybe<&2, List<&2, K.Sort>>, -f: List<&2, K.Sort> -> Data, h: K.
     case Some{+vs}:
       (vs, {==}, h)
     case None{}:
-      Empty.absurd(Sorted(None{}, f), h)
+      Empty.absurd(Sorted(m, f), h)
 
 # Levels
 # ------
@@ -57,14 +57,14 @@ def at.wf(e: Cd.Val, i: Nat, -kd: List<&2, Cd.Def>, ks: List<&2, K.Sort>, -k: K.
       match i:
         case 0n:
           match ks:
-            case Con{j, js}:
+            case Con{j, _}:
               (ha, _) = h
               (a, {==}, one.eq(a, kd, j, k, some.eq(K.Sort, j, k, g), ha))
             case Nil{}:
               Empty.absurd(Got(Some{a}, kd, K.Shape.one{k}), h)
         case 1n+p:
           match ks:
-            case Con{j, js}:
+            case Con{_, js}:
               (_, hb) = h
               at.wf(b, p, kd, js, k, hb, g)
             case Nil{}:
@@ -96,7 +96,7 @@ def snoc.wf(e: Cd.Val, +x: Cd.Val, -kd: List<&2, Cd.Def>, ks: List<&2, K.Sort>, 
   match e:
     case Cd.Val.con{+a, +b}:
       match ks:
-        case Con{j, js}:
+        case Con{_, js}:
           (ha, hb) = h
           (ha, snoc.wf(b, x, kd, js, k, hb, g))
         case Nil{}:
@@ -106,7 +106,7 @@ def snoc.wf(e: Cd.Val, +x: Cd.Val, -kd: List<&2, Cd.Def>, ks: List<&2, K.Sort>, 
         case Nil{}:
           (g, Unit{})
         case Con{j, js}:
-          Empty.absurd(K.Wf(Cd.Val.con{x, Cd.Val.nil{}}, kd, K.Shape.env{Con{j, K.Sorts.snoc(js, k)}}), h)
+          Empty.absurd(K.Wf(Cd.Val.con{x, e}, kd, K.Shape.env{Con{j, K.Sorts.snoc(js, k)}}), h)
     case Cd.Val.lab{_}:
       Empty.absurd(K.Wf(Cd.Val.con{x, Cd.Val.nil{}}, kd, K.Shape.env{K.Sorts.snoc(ks, k)}), h)
     case Cd.Val.rfl{}:
@@ -128,7 +128,7 @@ def append.wf(e: Cd.Val, +xs: Cd.Val, -kd: List<&2, Cd.Def>, ks: List<&2, K.Sort
   match e:
     case Cd.Val.con{+a, +b}:
       match ks:
-        case Con{i, it}:
+        case Con{_, it}:
           (ha, hb) = h
           (ha, append.wf(b, xs, kd, it, js, hb, g))
         case Nil{}:
@@ -158,7 +158,7 @@ def append.wf(e: Cd.Val, +xs: Cd.Val, -kd: List<&2, Cd.Def>, ks: List<&2, K.Sort
 def list.wf(e: Cd.Val, +xs: Cd.Val, -kd: List<&2, Cd.Def>, h: K.Wf(e, kd, K.Shape.one{K.Sort.list{}}), g: K.Wf(xs, kd, K.Shape.one{K.Sort.list{}})) ->
   K.Wf(Cd.Val.append(e, xs), kd, K.Shape.one{K.Sort.list{}}):
   match e:
-    case Cd.Val.con{+a, +b}:
+    case Cd.Val.con{_, +b}:
       (ha, hb) = h
       (ha, list.wf(b, xs, kd, hb, g))
     case Cd.Val.nil{}:
@@ -183,12 +183,12 @@ def list.wf(e: Cd.Val, +xs: Cd.Val, -kd: List<&2, Cd.Def>, h: K.Wf(e, kd, K.Shap
 
 def glo.wf(d: Maybe<&2, Cd.Def>, -kd: List<&2, Cd.Def>, -k: K.Sort, g: {K.Sort.glo(d) == Some{k} : Maybe<&2, K.Sort>}) -> Got(Cd.Val.glo(d), kd, K.Shape.one{k}):
   match d:
-    case Some{Cd.Def.fun{+n, +e, +c}}:
+    case Some{Cd.Def.fun{+n, +e, _}}:
       (Cd.Val.pap{n, e, Cd.Val.nil{}}, {==}, one.eq(Cd.Val.pap{n, e, Cd.Val.nil{}}, kd, K.Sort.term{}, k, some.eq(K.Sort, K.Sort.term{}, k, g), Unit{}))
     case Some{Cd.Def.run{_, _}}:
       some.no(K.Sort, Got(None{}, kd, K.Shape.one{k}), k, g)
     case None{}:
-      some.no(K.Sort, Got(None{}, kd, K.Shape.one{k}), k, g)
+      some.no(K.Sort, Got(d, kd, K.Shape.one{k}), k, g)
 
 # an atom has a value, of its sort
 def atom.wf(a: Cd.Atom, +kd: List<&2, Cd.Def>, +e: Cd.Val, +ks: List<&2, K.Sort>, -k: K.Sort, h: K.Wf(e, kd, K.Shape.env{ks}), g: K.As(a, kd, ks, k)) ->
@@ -222,9 +222,9 @@ def parts(ma: Maybe<&2, K.Sort>, mr: Maybe<&2, List<&2, K.Sort>>, -vs: List<&2, 
     case Some{+x} Some{+xs}:
       (x, xs, {==}, {==}, some.eq(List<&2, K.Sort>, Con{x, xs}, vs, g))
     case Some{+x} None{}:
-      some.no(List<&2, K.Sort>, Parts(Some{x}, None{}, vs), vs, g)
+      some.no(List<&2, K.Sort>, Parts(ma, mr, vs), vs, g)
     case None{} +m:
-      some.no(List<&2, K.Sort>, Parts(None{}, m, vs), vs, g)
+      some.no(List<&2, K.Sort>, Parts(ma, m, vs), vs, g)
 
 def env.eq(-x: Cd.Val, -kd: List<&2, Cd.Def>, -js: List<&2, K.Sort>, -ks: List<&2, K.Sort>, e: {js == ks : List<&2, K.Sort>}, h: K.Wf(x, kd, K.Shape.env{js})) -> K.Wf(x, kd, K.Shape.env{ks}):
   %e : K.Wf(x, kd, K.Shape.env{_})
@@ -264,7 +264,7 @@ def atoms.wf(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +e: Cd.Val, +ks: List
   g: {K.Atoms.sorts(as, kd, ks) == Some{vs} : Maybe<&2, List<&2, K.Sort>>}) -> Got(Cd.Atom.vals(kd, e, as), kd, K.Shape.env{vs}):
   match as:
     case Nil{}:
-      (Cd.Val.nil{}, {==}, env.eq(Cd.Val.nil{}, kd, Nil{}, vs, some.eq(List<&2, K.Sort>, Nil{}, vs, g), Unit{}))
+      (Cd.Val.nil{}, {==}, env.eq(Cd.Val.nil{}, kd, as, vs, some.eq(List<&2, K.Sort>, as, vs, g), Unit{}))
     case Con{+a, +rest}:
       atoms.con(a, rest, kd, e, ks, vs, h, parts(K.Atom.sort(a, kd, ks), K.Atoms.sorts(rest, kd, ks), vs, g), xs => er => atoms.wf(rest, kd, e, ks, xs, h, er))
 
@@ -299,7 +299,7 @@ def flds.end(b: Bool, -kd: List<&2, Cd.Def>) -> Flds(Cd.Val.fields.end(b), kd, 0
 def flds.con(dead: Bool, +a: Cd.Val, r: Maybe<&2, Cd.Val>, -kd: List<&2, Cd.Def>, -p: Nat, h: K.Wf(a, kd, K.Shape.one{K.Sort.term{}}), g: Flds(r, kd, p)) ->
   Flds(Cd.Val.fields.con(dead, a, r), kd, 1n+p):
   match dead r:
-    case False{} Some{xs}:
+    case False{} Some{_}:
       (h, g)
     case False{} None{}:
       Unit{}

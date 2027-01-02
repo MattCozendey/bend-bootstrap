@@ -49,43 +49,43 @@ def halted(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -s: S.St, h: Sl.Halted<c, w, m, s>
 
 def halt(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -j: Ch.Job, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, u: J.JobIs<c, w, m, j, Q>) -> J.Res<c, w, m, Ch.Job.halt(j), Q>:
   match u:
-    case J.JobIs.done{t, e, ej, q}:
+    case J.JobIs.done{t, e, ej, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.done{St.st(m), t, e}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.infer{cx, t, cs, xs, T0, ej, px, pt, cv, so, back}:
+    case J.JobIs.infer{cx, t, _, _, T0, ej, _, _, _, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.infer{St.st(m), cx, t}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.check{cx, t, y, cs, xs, T0, Y, ej, p, back}:
+    case J.JobIs.check{cx, t, y, _, _, T0, Y, ej, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.check{St.st(m), cx, t, y}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.any{cx, t, y, cs, xs, T0, Y, ej, p, back}:
+    case J.JobIs.any{cx, t, y, _, _, T0, Y, ej, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.any{St.st(m), cx, t, y}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.both{cx, t, y, cs, xs, T0, Y, cx2, t2, y2, cs2, xs2, T2, Y2, ej, p, p2, back}:
+    case J.JobIs.both{cx, t, y, _, _, T0, Y, cx2, t2, y2, _, _, T2, Y2, ej, _, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.both{St.st(m), cx, t, y, cx2, t2, y2}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.one{cx, t, y, r, cs, xs, T0, Y, ej, p, back}:
+    case J.JobIs.one{cx, t, y, r, _, _, T0, Y, ej, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.one{St.st(m), cx, t, y, r}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.give{cx, t, y, cs, xs, T0, Y, cx2, t2, y2, cs2, xs2, T2, Y2, r, e, ej, p, p2, back}:
+    case J.JobIs.give{cx, t, y, _, _, T0, Y, cx2, t2, y2, _, _, T2, Y2, r, e, ej, _, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.give{St.st(m), cx, t, y, cx2, t2, y2, r, e}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.eql{cx, a, b, t, cs, xs, A, D, T0, ej, px, pa, pb, pt, cv, so, back}:
+    case J.JobIs.eql{cx, a, b, t, _, _, A, D, T0, ej, _, _, _, _, _, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.eql{St.st(m), cx, a, b, t}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.call{cx, q, f, x, cs, xs, F, X0, ej, hq, px, pf, pa, cv, so, back}:
+    case J.JobIs.call{cx, q, f, x, _, _, F, X0, ej, _, _, _, _, _, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.call{St.st(m), cx, q, f, x}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.arg{cx, x, named, d, k, e, cs, xs, q, F, X0, D, K0, ej, px, pa, cv, pd, pk, so, back}:
+    case J.JobIs.arg{cx, x, named, d, k, e, _, _, _, F, X0, D, K0, ej, _, _, _, _, _, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.arg{St.st(m), cx, x, named, d, k, e}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.let{cx, q, v, f, y, cs, xs, V, F, Y, ej, ro, px, hq, pv, pf, cv, py, so, back}:
+    case J.JobIs.let{cx, q, v, f, y, _, _, V, F, Y, ej, _, _, _, _, _, _, _, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.let{St.st(m), cx, q, v, f, y}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.rwt{cx, r, p, f, y, cs, xs, R0, P0, F, Y, ej, ro, px, pr, pp, pf, cv, py, so, back}:
+    case J.JobIs.rwt{cx, r, p, f, y, _, _, R0, P0, F, Y, ej, _, _, _, _, _, _, _, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.rwt{St.st(m), cx, r, p, f, y}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
-    case J.JobIs.motive{cx, cx2, p, f, r, a, b, y, cs, xs, R0, P0, F, Y, A, D, T0, H, ej, px, pr, pp, pf, cv, py, pa, ta, pb, tb, px2, so, back}:
+    case J.JobIs.motive{cx, cx2, p, f, r, a, b, y, _, _, R0, P0, F, Y, A, D, T0, H, ej, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       %Equal.sym(Ch.Job, j, Ch.Job.motive{St.st(m), cx, cx2, p, f, r, a, b, y}, ej) : J.Res<c, w, m, Ch.Job.halt(_), Q>
       halted(c, w, m, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok), Q)
 

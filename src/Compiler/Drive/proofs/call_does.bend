@@ -131,17 +131,17 @@ def lt.kind(a: Nt.Number, b: Nt.Number, -c: Bool, h: {Nt.Rel.run(Nt.Rel.lt{}, a,
     case Nt.Number.word{+n, +w} Nt.Number.word{+m, +v}:
       lt.word(Nat.is_eq(n, m), n, m, Word.to_nat(n, w), Word.to_nat(m, v), c, {==}, h)
     case Nt.Number.nat{+n} Nt.Number.u32{+m}:
-      Ki.none.some(Bool, Vn.Of(Nt.Number.u32{m}, Nt.Num.of(Nt.Number.nat{n})), c, h)
+      Ki.none.some(Bool, Vn.Of(b, Nt.Num.of(a)), c, h)
     case Nt.Number.nat{+n} Nt.Number.word{+m, +v}:
-      Ki.none.some(Bool, Vn.Of(Nt.Number.word{m, v}, Nt.Num.of(Nt.Number.nat{n})), c, h)
+      Ki.none.some(Bool, Vn.Of(b, Nt.Num.of(a)), c, h)
     case Nt.Number.u32{+n} Nt.Number.nat{+m}:
-      Ki.none.some(Bool, Vn.Of(Nt.Number.nat{m}, Nt.Num.of(Nt.Number.u32{n})), c, h)
+      Ki.none.some(Bool, Vn.Of(b, Nt.Num.of(a)), c, h)
     case Nt.Number.u32{+n} Nt.Number.word{+m, +v}:
-      Ki.none.some(Bool, Vn.Of(Nt.Number.word{m, v}, Nt.Num.of(Nt.Number.u32{n})), c, h)
+      Ki.none.some(Bool, Vn.Of(b, Nt.Num.of(a)), c, h)
     case Nt.Number.word{+n, +w} Nt.Number.nat{+m}:
-      Ki.none.some(Bool, Vn.Of(Nt.Number.nat{m}, Nt.Num.of(Nt.Number.word{n, w})), c, h)
+      Ki.none.some(Bool, Vn.Of(b, Nt.Num.of(a)), c, h)
     case Nt.Number.word{+n, +w} Nt.Number.u32{+m}:
-      Ki.none.some(Bool, Vn.Of(Nt.Number.u32{m}, Nt.Num.of(Nt.Number.word{n, w})), c, h)
+      Ki.none.some(Bool, Vn.Of(b, Nt.Num.of(a)), c, h)
 
 # What the optimizer sees of a number
 # -----------------------------------
@@ -243,7 +243,7 @@ def small.ok(+z: Nt.Number) -> Folded(Dr.Val.small(Fl.Number.val(z), Fl.Val.numb
 def prim.fold(l1: Dr.Look, l2: Dr.Look, +p: Nt.Prim, +a: Nt.Number, +b: Nt.Number, +z: Nt.Number, e: {Nt.Prim.run(p, a, b) == Some{z} : Maybe<&2, Nt.Number>}, h1: Lit(l1, a), h2: Lit(l2, b)) -> Folded(Dr.Prim.fold(p, l1, l2), z):
   match l1 l2:
     case Dr.Look.imm{+i} Dr.Look.imm{+j}:
-      %Equal.sym(Fl.Val, i, Fl.Number.val(a), h1) : Folded(Dr.Prim.fold(p, Dr.Look.imm{_}, Dr.Look.imm{j}), z)
+      %Equal.sym(Fl.Val, i, Fl.Number.val(a), h1) : Folded(Dr.Prim.fold(p, Dr.Look.imm{_}, l2), z)
       %Equal.sym(Fl.Val, j, Fl.Number.val(b), h2) : Folded(Dr.Prim.fold(p, Dr.Look.imm{Fl.Number.val(a)}, Dr.Look.imm{_}), z)
       %Equal.sym(Maybe<&2, Fl.Val>, Fl.Prim.run(p, Fl.Number.val(a), Fl.Number.val(b)), Some{Fl.Number.val(z)}, Vn.prim.gives(p, a, b, z, e)) : Folded(Maybe.bind(&2, Fl.Val, Fl.Val, _, +v => Dr.Val.small(v, Fl.Val.number(v))), z)
       small.ok(z)
@@ -378,7 +378,7 @@ def look.old(s: Dr.Sym, t: Dr.Tab, +e: Dr.Ent, -x: R.Cx, -env: Fl.Val, +r: D.Rho
     case Dr.Sym.nam{+i} Dr.Tab{+es, +m, +n}:
       (_, p) = h
       (l, _) = p
-      Equal.cong(Dr.Ent, Dr.Look, z => Dr.Look.of(i, z), Dr.Tab.at(Dr.Tab.add(Dr.Tab{es, m, n}, e), i), Dr.Tab.at(Dr.Tab{es, m, n}, i),
+      Equal.cong(Dr.Ent, Dr.Look, z => Dr.Look.of(i, z), Dr.Tab.at(Dr.Tab.add(t, e), i), Dr.Tab.at(t, i),
         Tk2.at.add(es, m, n, i, e, (%Equal.sym(Nat, m, D.Rho.length(r), l) : R.True(Nat.is_lt(i, _)); Tn.length.at(r, i, v, d))))
     case Dr.Sym.imm{_} _:
       {==}
@@ -402,7 +402,7 @@ def pick.keeps(m: Maybe<&2, Bool>, +t: Dr.Tab, +q: Nt.Rel, +s1: Dr.Sym, +s2: Dr.
       l
     case None{}:
       (d, l) = n
-      %Equal.sym(Dr.Look, Dr.Tab.look(Dr.Tab.add(t, Dr.Ent{None{}, Dr.Node.pick{q, s1, s2, su, sw}, so, None{}}), s), Dr.Tab.look(t, s), look.old(s, t, Dr.Ent{None{}, Dr.Node.pick{q, s1, s2, su, sw}, so, None{}}, x, env, r, h, D.K.num(a), d)) : Lit(_, a)
+      %Equal.sym(Dr.Look, Dr.Tab.look(Dr.Tab.add(t, Dr.Ent{m, Dr.Node.pick{q, s1, s2, su, sw}, so, m}), s), Dr.Tab.look(t, s), look.old(s, t, Dr.Ent{m, Dr.Node.pick{q, s1, s2, su, sw}, so, m}, x, env, r, h, D.K.num(a), d)) : Lit(_, a)
       l
 
 def makes.trans(m: Dr.Named, -x: R.Cx, -env: Fl.Val, +r: D.Rho(), +p: D.Rho(), g: R.Grown(r, p), -v: Cd.Val, h: A.Makes(m, x, env, p, v)) -> A.Makes(m, x, env, r, v):
@@ -533,7 +533,7 @@ def prim.keeps(m: Maybe<&2, Fl.Val>, +t: Dr.Tab, +p: Nt.Prim, +s1: Dr.Sym, +s2: 
       l
     case None{}:
       (d, l) = n
-      +e = {Dr.Ent{None{}, Dr.Node.prim{p, s1, s2}, Dr.Sort.num{Nt.Prim.num(p)}, None{}} : Dr.Ent}
+      +e = {Dr.Ent{m, Dr.Node.prim{p, s1, s2}, Dr.Sort.num{Nt.Prim.num(p)}, m} : Dr.Ent}
       %Equal.sym(Dr.Look, Dr.Tab.look(Dr.Tab.add(t, e), s), Dr.Tab.look(t, s), look.old(s, t, e, x, env, r, h, D.K.num(a), d)) : Lit(_, a)
       l
 

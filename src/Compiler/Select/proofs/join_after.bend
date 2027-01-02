@@ -111,8 +111,8 @@ def pair.inv(+G: Y.Frs(), +m2: Nat, +k2: La.Ks(), +ws: La.Hs(), +g2: Fl.Val, +F:
 def after(+p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +m2: Nat, +k2: La.Ks(), +ws: La.Hs(), +g2: Fl.Val, +F: Y.Frs(), +a1: Fl.Atom, +a2: Fl.Atom, +y: Fl.Val, +x: Fl.Val, +s: Fl.Step, c: Wk.Comes(Js.Raw(p), s, W.Both(y, x), F), +j: La.Inv(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, G), ih: Ba.Ih(p, z, Fl.Code.ret{Sl.Loc(0n)}, h, all, G)) ->
   Rn.Seg(p, s, Ba.At(Sl.Code.join(z, Fl.Code.ret{Sl.Loc(0n)}, m2, [Sl.Sym.pair(a1, a2)], k2, ws, h, all), g2, G)):
   match c:
-    case Inl{w}:
-      Inl{w}
+    case Inl{_}:
+      c
     case Inr{Tuple{+k, Tuple{+e2, Tuple{+a, Tuple{+r, +q}}}}}:
       +t = Ba.At(Sl.Code.join(z, Fl.Code.ret{Sl.Loc(0n)}, m2, [Sl.Sym.pair(a1, a2)], k2, ws, h, all), g2, G)
       runs(k, p, s, t, (%Equal.sym(Fl.Step, Fl.State.run(k, Js.Raw(p), s), Fl.Step.next{Fl.State{Fl.Code.ret{a}, e2, F}}, r) : Rn.Seg(p, _, t);
@@ -146,7 +146,7 @@ def has.go(m: E.Mv(), +p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Fr
     case Some{+vs}:
       k(vs, q)
     case None{}:
-      Inl{(1n, (%Equal.sym(E.Mv(), Fl.Atom.vals(e, l), None{}, q) : {Fl.Step.with(_, vs => Fl.Step.enter(Fl.Block.find(Js.Raw(p), f), Fl.Way.run{}, vs, F)) == Fl.Step.wrong{} : Fl.Step}; {==}))}
+      Inl{(1n, (%Equal.sym(E.Mv(), Fl.Atom.vals(e, l), m, q) : {Fl.Step.with(_, vs => Fl.Step.enter(Fl.Block.find(Js.Raw(p), f), Fl.Way.run{}, vs, F)) == Fl.Step.wrong{} : Fl.Step}; {==}))}
 
 # a jump that has no values goes wrong
 def has(+p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs(), +t: Fl.Step, k: @+vs: Fl.Val -> @+q0: {Fl.Atom.vals(e, l) == Some{vs} : E.Mv()} -> Rn.Seg(p, Fl.Step.next{Jump(f, l, e, F)}, t)) -> Rn.Seg(p, Fl.Step.next{Jump(f, l, e, F)}, t):

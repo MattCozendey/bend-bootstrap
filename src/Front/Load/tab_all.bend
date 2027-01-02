@@ -58,7 +58,7 @@ def u32.unstep(odd: Bool, m: U32) -> Maybe<&2, U32>:
 def Path.key.step(mu: Maybe<&2, U32>, go: U32 -> Maybe<&2, U32>) -> Maybe<&2, U32>:
   match mu:
     case None{}:
-      None{}
+      mu
     case Some{k}:
       go(k)
 
@@ -100,8 +100,8 @@ def in.append.l(-A: Data, +x: A, xs: List<&2, A>, +ys: List<&2, A>, h: In(A, x, 
       Empty.absurd(In(A, x, ys), h)
     case Con{_, t}:
       match h:
-        case Inl{e}:
-          Inl{e}
+        case Inl{_}:
+          h
         case Inr{hr}:
           Inr{in.append.l(A, x, t, ys, hr)}
 
@@ -116,8 +116,8 @@ def in.append.split.go(-A: Data, +x: A, +h: A, +t: List<&2, A>, +ys: List<&2, A>
   match r:
     case Inl{hl}:
       Inl{Inr{hl}}
-    case Inr{hy}:
-      Inr{hy}
+    case Inr{_}:
+      r
 
 def in.append.split(-A: Data, +x: A, xs: List<&2, A>, +ys: List<&2, A>, h: In(A, x, List.append(&2, A, xs, ys))) -> Either<In(A, x, xs), In(A, x, ys)>:
   match xs:
@@ -125,8 +125,8 @@ def in.append.split(-A: Data, +x: A, xs: List<&2, A>, +ys: List<&2, A>, h: In(A,
       Inr{h}
     case Con{+hd, +t}:
       match h:
-        case Inl{e}:
-          Inl{Inl{e}}
+        case Inl{_}:
+          Inl{h}
         case Inr{hr}:
           in.append.split.go(A, x, hd, t, ys, in.append.split(A, x, t, ys, hr))
 
@@ -152,7 +152,7 @@ def word.pad_init(w: Nat, x: Word(1n+w), hm: {word.msb(w, x) == False{} : Bool})
     case 0n WCon{False{}, WNil{}}:
       {==}
     case 0n WCon{True{}, WNil{}}:
-      Np.ft({Word.shr.pad(0n, WNil{}) == WCon{True{}, WNil{}} : Word(1n)}, Equal.sym(Bool, True{}, False{}, hm))
+      Np.ft({Word.shr.pad(0n, WNil{}) == x : Word(1n)}, Equal.sym(Bool, True{}, False{}, hm))
     case 1n++p WCon{+b, +t}:
       Equal.cong(Word(1n+p), Word(2n+p), y => WCon{b, y}, Word.shr.pad(p, word.init(p, t)), t, word.pad_init(p, t, hm))
 
@@ -180,7 +180,7 @@ def u32.not_z_zero.go(b: Bool, +x: Word(32n), e: {U32.is_zero(U32{x}) == b : Boo
       {==}
     case True{}:
       +eq = Equal.cong(U32, Word(32n), u => Tb.u32.val(u), U32{x}, 0, Q.eq.of(U32{x}, 0, e))
-      Np.ft({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Tb.word.is_z(32n, Word.zero(32n)), True{},
+      Np.ft({b == False{} : Bool}, Equal.trans(Bool, False{}, Tb.word.is_z(32n, Word.zero(32n)), b,
         Equal.sym(Bool, Tb.word.is_z(32n, Word.zero(32n)), False{}, (%eq : {Tb.word.is_z(32n, _) == False{} : Bool}; hz)),
         Tb.word.is_z.zero(32n)))
 
@@ -198,7 +198,7 @@ def bool.not_t(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bo
     case False{}:
       {==}
     case True{}:
-      Np.ft({True{} == False{} : Bool}, h)
+      Np.ft({b == False{} : Bool}, h)
 
 def unstep.inv.go(c: Bool, +odd: Bool, +x: Word(32n), +k: U32,
   +ec: {Bool.and(Bool.not(word.msb(31n, x)), Bool.not(N.full(32n, WCon{odd, word.init(31n, x)}))) == c : Bool},
@@ -208,7 +208,7 @@ def unstep.inv.go(c: Bool, +odd: Bool, +x: Word(32n), +k: U32,
        {U32.shr(U32.sub(k, 1)) == U32{x} : U32}):
   match c:
     case False{}:
-      none_ne_some(U32, {U32.is_zero(k) == False{} : Bool} & ({U32.is_eq(U32.and(U32.sub(k, 1), 1), 1) == odd : Bool} & {U32.shr(U32.sub(k, 1)) == U32{x} : U32}), k, hs)
+      none_ne_some(U32, {U32.is_zero(k) == c : Bool} & ({U32.is_eq(U32.and(U32.sub(k, 1), 1), 1) == odd : Bool} & {U32.shr(U32.sub(k, 1)) == U32{x} : U32}), k, hs)
     case True{}:
       +j : Word(32n) = WCon{odd, word.init(31n, x)}
       +ek = some_inj(U32, U32{Word.inc(32n, j)}, k, hs)
@@ -238,21 +238,21 @@ def step.not_full.go(b: Bool, +x: Word(32n), ef: {N.full(32n, Word.sub(32n, x, N
       +ez = Equal.trans(Word(32n), x, Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), Word.zero(32n),
         Equal.sym(Word(32n), Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), x, u32.inc_sub(x)),
         word.inc_full_zero(32n, Word.sub(32n, x, N.from(32n, 1n)), ef))
-      Np.ft({True{} == False{} : Bool}, Equal.sym(Bool, True{}, False{}, (%ez : {U32.is_zero(U32{_}) == False{} : Bool}; hz)))
+      Np.ft({b == False{} : Bool}, Equal.sym(Bool, b, False{}, (%ez : {U32.is_zero(U32{_}) == False{} : Bool}; hz)))
 
 def step.unstep.sub(j: Word(32n), +x: Word(32n), +ej: {Word.sub(32n, x, N.from(32n, 1n)) == j : Word(32n)}, hz: {U32.is_zero(U32{x}) == False{} : Bool})
   -> {u32.unstep(U32.is_eq(U32.and(U32{j}, 1), 1), U32.shr(U32{j})) == Some{U32{x}} : Maybe<&2, U32>}:
   match j:
     case WCon{+b, +t}:
-      %Equal.sym(Bool, U32.is_eq(U32.and(U32{WCon{b, t}}, 1), 1), b, Tb.u32.odd_bit(b, t)) : {u32.unstep(_, U32{Word.shr.pad(31n, t)}) == Some{U32{x}} : Maybe<&2, U32>}
+      %Equal.sym(Bool, U32.is_eq(U32.and(U32{j}, 1), 1), b, Tb.u32.odd_bit(b, t)) : {u32.unstep(_, U32{Word.shr.pad(31n, t)}) == Some{U32{x}} : Maybe<&2, U32>}
       %Equal.sym(Bool, word.msb(31n, Word.shr.pad(31n, t)), False{}, word.msb_pad(31n, t)) : {Bool.pick(Maybe<&2, U32>, Bool.and(Bool.not(_), Bool.not(N.full(32n, WCon{b, word.init(31n, Word.shr.pad(31n, t))}))), Some{U32{Word.inc(32n, WCon{b, word.init(31n, Word.shr.pad(31n, t))})}}, None{}) == Some{U32{x}} : Maybe<&2, U32>}
       %Equal.sym(Word(31n), word.init(31n, Word.shr.pad(31n, t)), t, word.init_pad(31n, t)) : {Bool.pick(Maybe<&2, U32>, Bool.not(N.full(32n, WCon{b, _})), Some{U32{Word.inc(32n, WCon{b, _})}}, None{}) == Some{U32{x}} : Maybe<&2, U32>}
-      +hf : {N.full(32n, WCon{b, t}) == False{} : Bool} = (%ej : {N.full(32n, _) == False{} : Bool}; step.not_full.go(N.full(32n, Word.sub(32n, x, N.from(32n, 1n))), x, {==}, hz))
-      %Equal.sym(Bool, N.full(32n, WCon{b, t}), False{}, hf) : {Bool.pick(Maybe<&2, U32>, Bool.not(_), Some{U32{Word.inc(32n, WCon{b, t})}}, None{}) == Some{U32{x}} : Maybe<&2, U32>}
-      +einc = Equal.trans(Word(32n), Word.inc(32n, WCon{b, t}), Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), x,
-        Equal.cong(Word(32n), Word(32n), y => Word.inc(32n, y), WCon{b, t}, Word.sub(32n, x, N.from(32n, 1n)), Equal.sym(Word(32n), Word.sub(32n, x, N.from(32n, 1n)), WCon{b, t}, ej)),
+      +hf : {N.full(32n, j) == False{} : Bool} = (%ej : {N.full(32n, _) == False{} : Bool}; step.not_full.go(N.full(32n, Word.sub(32n, x, N.from(32n, 1n))), x, {==}, hz))
+      %Equal.sym(Bool, N.full(32n, j), False{}, hf) : {Bool.pick(Maybe<&2, U32>, Bool.not(_), Some{U32{Word.inc(32n, j)}}, None{}) == Some{U32{x}} : Maybe<&2, U32>}
+      +einc = Equal.trans(Word(32n), Word.inc(32n, j), Word.inc(32n, Word.sub(32n, x, N.from(32n, 1n))), x,
+        Equal.cong(Word(32n), Word(32n), y => Word.inc(32n, y), j, Word.sub(32n, x, N.from(32n, 1n)), Equal.sym(Word(32n), Word.sub(32n, x, N.from(32n, 1n)), j, ej)),
         u32.inc_sub(x))
-      Equal.cong(Word(32n), Maybe<&2, U32>, y => Some{U32{y}}, Word.inc(32n, WCon{b, t}), x, einc)
+      Equal.cong(Word(32n), Maybe<&2, U32>, y => Some{U32{y}}, Word.inc(32n, j), x, einc)
 
 def step.unstep(k: U32, hz: {U32.is_zero(k) == False{} : Bool})
   -> {u32.unstep(U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), U32.shr(U32.sub(k, 1))) == Some{k} : Maybe<&2, U32>}:
@@ -282,24 +282,24 @@ def tab.entries.in.if(-V: Data, z: Bool, o: Bool, +mv: Maybe<&2, V>, +l: T.Tab<V
       +ek0 = Q.eq.of(k, 0, ez)
       +hpk0 : {Path.key(p, 0) == Some{kr} : Maybe<&2, U32>} = (%ek0 : {Path.key(p, _) == Some{kr} : Maybe<&2, U32>}; hpk)
       in.append.l(Entry<V>, Entry{kr, v}, Maybe.entry(V, mv, Path.key(p, 0)),
-        List.append(&2, Entry<V>, Tab.entries(V, l, Con{False{}, p}), Tab.entries(V, r, Con{True{}, p})),
+        List.append(&2, Entry<V>, Tab.entries(V, l, Con{False{}, p}), Tab.entries(V, r, Con{z, p})),
         (%Equal.sym(Maybe<&2, V>, mv, Some{v}, hget) : In(Entry<V>, Entry{kr, v}, Maybe.entry(V, _, Path.key(p, 0)));
          %Equal.sym(Maybe<&2, U32>, Path.key(p, 0), Some{kr}, hpk0) : In(Entry<V>, Entry{kr, v}, Maybe.entry(V, Some{v}, _));
          Inl{{==}}))
     case False{} False{}:
-      +hu : {u32.unstep(False{}, U32.shr(U32.sub(k, 1))) == Some{k} : Maybe<&2, U32>} =
+      +hu : {u32.unstep(z, U32.shr(U32.sub(k, 1))) == Some{k} : Maybe<&2, U32>} =
         (%eo : {u32.unstep(_, U32.shr(U32.sub(k, 1))) == Some{k} : Maybe<&2, U32>}; step.unstep(k, ez))
       in.append.r(Entry<V>, Entry{kr, v}, Maybe.entry(V, mv, Path.key(p, 0)),
-        List.append(&2, Entry<V>, Tab.entries(V, l, Con{False{}, p}), Tab.entries(V, r, Con{True{}, p})),
-        in.append.l(Entry<V>, Entry{kr, v}, Tab.entries(V, l, Con{False{}, p}), Tab.entries(V, r, Con{True{}, p}),
-          ihl(U32.shr(U32.sub(k, 1)), path.cons.eq(False{}, p, U32.shr(U32.sub(k, 1)), k, kr, hu, hpk), hget)))
+        List.append(&2, Entry<V>, Tab.entries(V, l, Con{z, p}), Tab.entries(V, r, Con{True{}, p})),
+        in.append.l(Entry<V>, Entry{kr, v}, Tab.entries(V, l, Con{z, p}), Tab.entries(V, r, Con{True{}, p}),
+          ihl(U32.shr(U32.sub(k, 1)), path.cons.eq(z, p, U32.shr(U32.sub(k, 1)), k, kr, hu, hpk), hget)))
     case False{} True{}:
-      +hu : {u32.unstep(True{}, U32.shr(U32.sub(k, 1))) == Some{k} : Maybe<&2, U32>} =
+      +hu : {u32.unstep(o, U32.shr(U32.sub(k, 1))) == Some{k} : Maybe<&2, U32>} =
         (%eo : {u32.unstep(_, U32.shr(U32.sub(k, 1))) == Some{k} : Maybe<&2, U32>}; step.unstep(k, ez))
       in.append.r(Entry<V>, Entry{kr, v}, Maybe.entry(V, mv, Path.key(p, 0)),
-        List.append(&2, Entry<V>, Tab.entries(V, l, Con{False{}, p}), Tab.entries(V, r, Con{True{}, p})),
-        in.append.r(Entry<V>, Entry{kr, v}, Tab.entries(V, l, Con{False{}, p}), Tab.entries(V, r, Con{True{}, p}),
-          ihr(U32.shr(U32.sub(k, 1)), path.cons.eq(True{}, p, U32.shr(U32.sub(k, 1)), k, kr, hu, hpk), hget)))
+        List.append(&2, Entry<V>, Tab.entries(V, l, Con{z, p}), Tab.entries(V, r, Con{o, p})),
+        in.append.r(Entry<V>, Entry{kr, v}, Tab.entries(V, l, Con{z, p}), Tab.entries(V, r, Con{o, p}),
+          ihr(U32.shr(U32.sub(k, 1)), path.cons.eq(o, p, U32.shr(U32.sub(k, 1)), k, kr, hu, hpk), hget)))
 
 def tab.entries.in.go(-V: Data, t: T.Tab<V>, +p: List<&2, Bool>, +k: U32, +kr: U32, +v: V,
   +hpk: {Path.key(p, k) == Some{kr} : Maybe<&2, U32>},
@@ -336,11 +336,11 @@ def maybe.entry.out(-V: Data, mv: Maybe<&2, V>, mk: Maybe<&2, U32>, +l: T.Tab<V>
           +ev = Equal.cong(Entry<V>, V, z => entry.v(V, z), Entry{kr, v}, Entry{k0, v0}, ep)
           (0, Both{(%Equal.sym(U32, kr, k0, ek) : {Path.key(p, 0) == Some{_} : Maybe<&2, U32>}; emk), Equal.cong(V, Maybe<&2, V>, y => Some{y}, v0, v, Equal.sym(V, v, v0, ev))})
         case Inr{he}:
-          Empty.absurd(Hit(V, T.Bin{Some{v0}, l, r}, p, kr, v), he)
+          Empty.absurd(Hit(V, T.Bin{mv, l, r}, p, kr, v), he)
     case None{} _:
-      Empty.absurd(Hit(V, T.Bin{None{}, l, r}, p, kr, v), hin)
-    case Some{+v0} None{}:
-      Empty.absurd(Hit(V, T.Bin{Some{v0}, l, r}, p, kr, v), hin)
+      Empty.absurd(Hit(V, T.Bin{mv, l, r}, p, kr, v), hin)
+    case Some{_} None{}:
+      Empty.absurd(Hit(V, T.Bin{mv, l, r}, p, kr, v), hin)
 
 def path.cons.some(mu: Maybe<&2, U32>, +b: Bool, +p: List<&2, Bool>, +m: U32, +kr: U32,
   eu: {u32.unstep(b, m) == mu : Maybe<&2, U32>},
@@ -361,15 +361,15 @@ def hit.lift.go(-V: Data, b: Bool, +mv: Maybe<&2, V>, +l: T.Tab<V>, +r: T.Tab<V>
     case False{}:
       (hz, (ho, hshr)) = inv
       +hg : {T.Tab.get(V, T.Bin{mv, l, r}, k) == Some{v} : Maybe<&2, V>} =
-        (%Equal.sym(Bool, U32.is_zero(k), False{}, hz) : {T.Tab.get.if(V, _, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), mv, u => T.Tab.get(V, l, U32.shr(U32.sub(k, 1))), u => T.Tab.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
-         %Equal.sym(Bool, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), False{}, ho) : {T.Tab.get.if(V, False{}, _, mv, u => T.Tab.get(V, l, U32.shr(U32.sub(k, 1))), u => T.Tab.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
+        (%Equal.sym(Bool, U32.is_zero(k), b, hz) : {T.Tab.get.if(V, _, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), mv, u => T.Tab.get(V, l, U32.shr(U32.sub(k, 1))), u => T.Tab.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
+         %Equal.sym(Bool, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), b, ho) : {T.Tab.get.if(V, b, _, mv, u => T.Tab.get(V, l, U32.shr(U32.sub(k, 1))), u => T.Tab.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
          %Equal.sym(U32, U32.shr(U32.sub(k, 1)), m, hshr) : {T.Tab.get(V, l, _) == Some{v} : Maybe<&2, V>}; hgm)
       (k, Both{hpk, hg})
     case True{}:
       (hz, (ho, hshr)) = inv
       +hg : {T.Tab.get(V, T.Bin{mv, l, r}, k) == Some{v} : Maybe<&2, V>} =
         (%Equal.sym(Bool, U32.is_zero(k), False{}, hz) : {T.Tab.get.if(V, _, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), mv, u => T.Tab.get(V, l, U32.shr(U32.sub(k, 1))), u => T.Tab.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
-         %Equal.sym(Bool, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), True{}, ho) : {T.Tab.get.if(V, False{}, _, mv, u => T.Tab.get(V, l, U32.shr(U32.sub(k, 1))), u => T.Tab.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
+         %Equal.sym(Bool, U32.is_eq(U32.and(U32.sub(k, 1), 1), 1), b, ho) : {T.Tab.get.if(V, False{}, _, mv, u => T.Tab.get(V, l, U32.shr(U32.sub(k, 1))), u => T.Tab.get(V, r, U32.shr(U32.sub(k, 1)))) == Some{v} : Maybe<&2, V>};
          %Equal.sym(U32, U32.shr(U32.sub(k, 1)), m, hshr) : {T.Tab.get(V, r, _) == Some{v} : Maybe<&2, V>}; hgm)
       (k, Both{hpk, hg})
 
@@ -415,7 +415,7 @@ def tab.entries.out.go(-V: Data, t: T.Tab<V>, +p: List<&2, Bool>, +kr: U32, +v: 
   -> Hit(V, t, p, kr, v):
   match t:
     case T.Tip{}:
-      Empty.absurd(Hit(V, T.Tip{}, p, kr, v), hin)
+      Empty.absurd(Hit(V, t, p, kr, v), hin)
     case T.Bin{+mv, +l, +r}:
       tab.entries.out.bin(V, mv, l, r, p, kr, v,
         in.append.split(Entry<V>, Entry{kr, v}, Maybe.entry(V, mv, Path.key(p, 0)),

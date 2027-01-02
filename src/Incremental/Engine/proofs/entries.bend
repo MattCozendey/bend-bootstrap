@@ -188,11 +188,11 @@ def uses.in.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n
   match b:
     case True{}:
       +q = Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e))
-      %Np.name.eq(j, k, e) : {Us.Reg(Eg.Users.renew(rest, ds, es, Moved(ds, es, j, us)), i, _) == True{} : Bool}
+      %Np.name.eq(j, k, e) : {Us.Reg(Eg.Users.renew(rest, ds, es, Moved(ds, es, j, us)), i, _) == b : Bool}
       uses.out(rest, ds, es, Moved(ds, es, j, us), i, j, K.p2.fst(St.Out(rest, j), St.Once(rest), u),
         Us.move.here(Eg.Picked.of(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es))), Renewed(ds, j, Nm.Trie.get(Eg.Entry, j, es)), j, us, i, St.of.good(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es))), renewed.good(Nm.Trie.get(Bk.Def, j, ds), Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es))),
           (%q : St.In(Eg.Picked.names(Renewed(ds, _, Nm.Trie.get(Eg.Entry, _, es))), i); h : St.In(Eg.Picked.names(Renewed(ds, j, Nm.Trie.get(Eg.Entry, j, es))), i)),
-          x => (%q : {Us.Reg(us, i, _) == True{} : Bool}; r((%Np.name.eq(j, k, e) : St.In(Eg.Entry.names(Nm.Trie.get(Eg.Entry, _, es)), i); St.of.inv(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es)), i, x) : St.In(Eg.Entry.names(Nm.Trie.get(Eg.Entry, k, es)), i))) : {Us.Reg(us, i, j) == True{} : Bool})))
+          x => (%q : {Us.Reg(us, i, _) == b : Bool}; r((%Np.name.eq(j, k, e) : St.In(Eg.Entry.names(Nm.Trie.get(Eg.Entry, _, es)), i); St.of.inv(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es)), i, x) : St.In(Eg.Entry.names(Nm.Trie.get(Eg.Entry, k, es)), i))) : {Us.Reg(us, i, j) == b : Bool})))
     case False{}:
       next(n, K.p2.snd(St.Out(rest, j), St.Once(rest), u), h,
         x => Us.move.other(Eg.Picked.of(Eg.Entry.names(Nm.Trie.get(Eg.Entry, j, es))), Renewed(ds, j, Nm.Trie.get(Eg.Entry, j, es)), j, us, i, k, e, r(x)))

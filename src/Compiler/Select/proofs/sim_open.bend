@@ -71,28 +71,28 @@ def append.nil(e: Fl.Val, h: Ss.T(Re.Val.is_good(e, Re.Place.held{}))) -> {Fl.Va
       Equal.cong(Fl.Val, Fl.Val, y => Fl.Val.con{a1, y}, Fl.Val.append(b1, Fl.Val.nil{}), b1, append.nil(b1, K.and.r(Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.held{}), h)))
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.lab{+k1}:
-      K.ff({Fl.Val.append(Fl.Val.lab{k1}, Fl.Val.nil{}) == Fl.Val.lab{k1} : Fl.Val}, h)
+    case Fl.Val.lab{_}:
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
     case Fl.Val.rfl{}:
-      K.ff({Fl.Val.append(Fl.Val.rfl{}, Fl.Val.nil{}) == Fl.Val.rfl{} : Fl.Val}, h)
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
     case Fl.Val.opq{}:
-      K.ff({Fl.Val.append(Fl.Val.opq{}, Fl.Val.nil{}) == Fl.Val.opq{} : Fl.Val}, h)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff({Fl.Val.append(Fl.Val.tup{q1, a1, b1}, Fl.Val.nil{}) == Fl.Val.tup{q1, a1, b1} : Fl.Val}, h)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.ff({Fl.Val.append(Fl.Val.ctor{k1, vs1}, Fl.Val.nil{}) == Fl.Val.ctor{k1, vs1} : Fl.Val}, h)
-    case Fl.Val.nat{+n1}:
-      K.ff({Fl.Val.append(Fl.Val.nat{n1}, Fl.Val.nil{}) == Fl.Val.nat{n1} : Fl.Val}, h)
-    case Fl.Val.u32{+u1}:
-      K.ff({Fl.Val.append(Fl.Val.u32{u1}, Fl.Val.nil{}) == Fl.Val.u32{u1} : Fl.Val}, h)
-    case Fl.Val.word{+n1, +w1}:
-      K.ff({Fl.Val.append(Fl.Val.word{n1, w1}, Fl.Val.nil{}) == Fl.Val.word{n1, w1} : Fl.Val}, h)
-    case Fl.Val.odd{+k1}:
-      K.ff({Fl.Val.append(Fl.Val.odd{k1}, Fl.Val.nil{}) == Fl.Val.odd{k1} : Fl.Val}, h)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff({Fl.Val.append(Fl.Val.fun{f1, vs1}, Fl.Val.nil{}) == Fl.Val.fun{f1, vs1} : Fl.Val}, h)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff({Fl.Val.append(Fl.Val.exp{f1, vs1}, Fl.Val.nil{}) == Fl.Val.exp{f1, vs1} : Fl.Val}, h)
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
+    case Fl.Val.tup{_, _, _}:
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
+    case Fl.Val.ctor{_, _}:
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
+    case Fl.Val.nat{_}:
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
+    case Fl.Val.u32{_}:
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
+    case Fl.Val.word{_, _}:
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
+    case Fl.Val.odd{_}:
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
+    case Fl.Val.fun{_, _}:
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
+    case Fl.Val.exp{_, _}:
+      K.ff({Fl.Val.append(e, Fl.Val.nil{}) == e : Fl.Val}, h)
 
 # Fields from a cell
 # ------------------
@@ -118,58 +118,58 @@ def no.fields(us: Fl.Val, good: Ss.T(Re.Val.is_good(us, Re.Place.fields{})), len
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.con{+a, +b}:
-      K.zero.succ({Fl.Val.con{a, b} == Fl.Val.nil{} : Fl.Val}, Fl.Val.length(b), Equal.sym(Nat, 1n+Fl.Val.length(b), 0n, len))
-    case Fl.Val.lab{+a}:
-      K.ff({Fl.Val.lab{a} == Fl.Val.nil{} : Fl.Val}, good)
+      K.zero.succ({us == Fl.Val.nil{} : Fl.Val}, Fl.Val.length(b), Equal.sym(Nat, 1n+Fl.Val.length(b), 0n, len))
+    case Fl.Val.lab{_}:
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
     case Fl.Val.rfl{}:
-      K.ff({Fl.Val.rfl{} == Fl.Val.nil{} : Fl.Val}, good)
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
     case Fl.Val.opq{}:
-      K.ff({Fl.Val.opq{} == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.tup{+a, +b, +c}:
-      K.ff({Fl.Val.tup{a, b, c} == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.ctor{+a, +b}:
-      K.ff({Fl.Val.ctor{a, b} == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.nat{+a}:
-      K.ff({Fl.Val.nat{a} == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.u32{+a}:
-      K.ff({Fl.Val.u32{a} == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.word{+a, +b}:
-      K.ff({Fl.Val.word{a, b} == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.odd{+a}:
-      K.ff({Fl.Val.odd{a} == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.fun{+a, +b}:
-      K.ff({Fl.Val.fun{a, b} == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.exp{+a, +b}:
-      K.ff({Fl.Val.exp{a, b} == Fl.Val.nil{} : Fl.Val}, good)
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.tup{_, _, _}:
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.ctor{_, _}:
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.nat{_}:
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.u32{_}:
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.word{_, _}:
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.odd{_}:
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.fun{_, _}:
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.exp{_, _}:
+      K.ff({us == Fl.Val.nil{} : Fl.Val}, good)
 
 def some.field(+n: Nat, us: Fl.Val, +good: Ss.T(Re.Val.is_good(us, Re.Place.fields{})), len: {Fl.Val.length(us) == 1n+n : Nat}) -> Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))):
   match us:
     case Fl.Val.con{+a, +b}:
       (a, (b, ({==}, (rest.good(a, b, good), K.succ.inj(Fl.Val.length(b), n, len)))))
     case Fl.Val.nil{}:
-      K.zero.succ(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.nil{} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), n, len)
-    case Fl.Val.lab{+a}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.lab{a} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+      K.zero.succ(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), n, len)
+    case Fl.Val.lab{_}:
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
     case Fl.Val.rfl{}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.rfl{} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
     case Fl.Val.opq{}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.opq{} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
-    case Fl.Val.tup{+a, +b, +c}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.tup{a, b, c} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
-    case Fl.Val.ctor{+a, +b}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.ctor{a, b} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
-    case Fl.Val.nat{+a}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.nat{a} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
-    case Fl.Val.u32{+a}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.u32{a} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
-    case Fl.Val.word{+a, +b}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.word{a, b} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
-    case Fl.Val.odd{+a}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.odd{a} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
-    case Fl.Val.fun{+a, +b}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.fun{a, b} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
-    case Fl.Val.exp{+a, +b}:
-      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({Fl.Val.exp{a, b} == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+    case Fl.Val.tup{_, _, _}:
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+    case Fl.Val.nat{_}:
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+    case Fl.Val.u32{_}:
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+    case Fl.Val.word{_, _}:
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+    case Fl.Val.odd{_}:
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(Hp.Ex(Fl.Val, u => Hp.Ex(Fl.Val, vs => Gc.And({us == Fl.Val.con{u, vs} : Fl.Val}, Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), {Fl.Val.length(vs) == n : Nat})))), good)
 
 def eq.con(+u: Fl.Val, +a: Fl.Val, +b: Fl.Val, e: {a == b : Fl.Val}) -> {Fl.Val.con{u, a} == Fl.Val.con{u, b} : Fl.Val}:
   Equal.cong(Fl.Val, Fl.Val, y => Fl.Val.con{u, y}, a, b, e)
@@ -335,7 +335,7 @@ def leaf.at(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Fl.Code, +room: Nat,
 
 def get.new(+x: Ss.Fix, +a: Nat, p: Sp.Pt, at: Sp.At(x, p, a), +w: Nt.Wd, +i: Ss.Here) -> {Nt.State.exp(Ss.Here.state(i), Nt.Exp.loc{Sp.Pt.n(p)}, Sp.Pt.ls(Sp.Pt.local(p, w, i))) == Some{w} : Maybe<&2, Nt.Wd>}:
   match p at:
-    case Sp.Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{_, Tuple{_, Tuple{+len, _}}}:
+    case Sp.Pt{_, _, +n, +ls, _, _, _} Tuple{_, Tuple{_, Tuple{+len, _}}}:
       Se.exp.loc(i, n, Nt.Wds.snoc(ls, w), w, (%len : {Nt.Wds.get(Nt.Wds.snoc(ls, w), _) == Some{w} : Maybe<&2, Nt.Wd>}; Se.get.last(ls, w)))
 
 # the word of ea, which is no local, gets one
@@ -350,35 +350,35 @@ def node.hit(s: Sl.Fields, ea: Nt.Exp, +r: Nat, +j: List<&2, Word(8n)>, +x: Ss.F
     case Sl.Fields.load{} Nt.Exp.loc{+l}:
       node.at(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, l, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.imm{+w1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.imm{w1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.load{+x1, +i1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.load{x1, i1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.reg{+i1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.reg{i1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.field{+k1, +x1, +i1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.field{k1, x1, i1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.byte{+x1, +y1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.byte{x1, y1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.op{+o1, +x1, +y1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.op{o1, x1, y1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.if{+o1, +x1, +y1, +u1, +v1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.if{o1, x1, y1, u1, v1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.loc{+l}:
       node.at(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, l, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.imm{+w1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.imm{w1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.load{+x1, +i1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.load{x1, i1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.reg{+i1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.reg{i1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.field{+k1, +x1, +i1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.field{k1, x1, i1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.byte{+x1, +y1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.byte{x1, y1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.op{+o1, +x1, +y1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.op{o1, x1, y1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.if{+o1, +x1, +y1, +u1, +v1}:
-      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, Nt.Exp.if{o1, x1, y1, u1, v1}, w, g, holds, good, ge, ih)
+      node.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, v, ea, w, g, holds, good, ge, ih)
 
 # the word of ea, which is no local, gets one
 def leaf.let(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(Sl.Row.most(), room)), +u: Fl.Val, +ea: Nt.Exp, +w: Nt.Wd, g: {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{w} : Maybe<&2, Nt.Wd>}, holds: Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{Sl.Name.leaf(), Fl.Val.con{u, Fl.Val.nil{}}}), w), +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, Fl.Val.nil{}}, Re.Place.fields{})), +ge: Ss.T(Re.Val.is_good(e, Re.Place.held{})), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, c, q)) -> Hit(x, n, c, ls, h, e, fs, Fl.Val.con{u, Fl.Val.nil{}}, Sn.Gen.code(Sl.Gen.with(Sl.Gen.with(Sl.Code.gen(c, Sl.Env.snoc(env, Nt.Exp.loc{1n+m}), k, 1n+1n+m), Sl.Row.most(), i => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{m}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{m}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{m}], i}), 0n, i => Nt.Ins.let{ea, i}))):
@@ -390,35 +390,35 @@ def leaf.let(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Fl.Code, +room: Nat
 def leaf.hit(s: Sl.Fields, ea: Nt.Exp, +r: Nat, +j: List<&2, Word(8n)>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(Sl.Row.most(), room)), +u: Fl.Val, +w: Nt.Wd, +g: {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{w} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{Sl.Name.leaf(), Fl.Val.con{u, Fl.Val.nil{}}}), w), +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, Fl.Val.nil{}}, Re.Place.fields{})), +ge: Ss.T(Re.Val.is_good(e, Re.Place.held{})), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, c, q)) -> Hit(x, n, c, ls, h, e, fs, Fl.Val.con{u, Fl.Val.nil{}}, Sn.Gen.code(Sl.Arm.gen(s, Sl.Tree.leaf{}, r, j, ea, m, env, env2 => n2 => Sl.Code.gen(c, env2, k, n2)))):
   match s ea:
     case Sl.Fields.load{} Nt.Exp.loc{+l}:
-      St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{c, Fl.Val.append(e, Fl.Val.con{u, Fl.Val.nil{}}), fs}}, Sl.Code.gen(c, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m), Sl.Row.most(), i => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], i}, ls, Ss.Here.state(h), Ss.Fix.fs(x), leaf.at(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, l, w, g, holds, good, ge, ih))
+      St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{c, Fl.Val.append(e, Fl.Val.con{u, Fl.Val.nil{}}), fs}}, Sl.Code.gen(c, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m), Sl.Row.most(), i => Nt.Ins.fix{Nt.Test.ptr{}, ea, Sl.Exp.any(), Nt.Exp.load{ea, 0n}, Sl.Rt.leaf(), [ea], i}, ls, Ss.Here.state(h), Ss.Fix.fs(x), leaf.at(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, l, w, g, holds, good, ge, ih))
     case Sl.Fields.load{} Nt.Exp.imm{+w1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.imm{w1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.load{+x1, +i1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.load{x1, i1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.reg{+i1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.reg{i1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.field{+k1, +x1, +i1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.field{k1, x1, i1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.byte{+x1, +y1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.byte{x1, y1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.op{+o1, +x1, +y1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.op{o1, x1, y1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.load{} Nt.Exp.if{+o1, +x1, +y1, +u1, +v1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.if{o1, x1, y1, u1, v1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.loc{+l}:
-      St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{c, Fl.Val.append(e, Fl.Val.con{u, Fl.Val.nil{}}), fs}}, Sl.Code.gen(c, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m), Sl.Row.most(), i => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{l}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{l}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{l}], i}, ls, Ss.Here.state(h), Ss.Fix.fs(x), leaf.at(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, l, w, g, holds, good, ge, ih))
+      St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{c, Fl.Val.append(e, Fl.Val.con{u, Fl.Val.nil{}}), fs}}, Sl.Code.gen(c, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m), Sl.Row.most(), i => Nt.Ins.fix{Nt.Test.ptr{}, ea, Sl.Exp.any(), Nt.Exp.load{ea, 0n}, Sl.Rt.leaf(), [ea], i}, ls, Ss.Here.state(h), Ss.Fix.fs(x), leaf.at(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, l, w, g, holds, good, ge, ih))
     case Sl.Fields.let{} Nt.Exp.imm{+w1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.imm{w1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.load{+x1, +i1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.load{x1, i1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.reg{+i1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.reg{i1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.field{+k1, +x1, +i1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.field{k1, x1, i1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.byte{+x1, +y1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.byte{x1, y1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.op{+o1, +x1, +y1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.op{o1, x1, y1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
     case Sl.Fields.let{} Nt.Exp.if{+o1, +x1, +y1, +u1, +v1}:
-      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, Nt.Exp.if{o1, x1, y1, u1, v1}, w, g, holds, good, ge, ih)
+      leaf.let(x, fine, n, c, room, env, k, m, ls, h, e, fs, at, u, ea, w, g, holds, good, ge, ih)
 

@@ -36,8 +36,8 @@ def nil.le(s: List<&2, Bool>, h: {Mk.le(s, Nil{}) == True{} : Bool}) -> {s == Ni
   match s:
     case Nil{}:
       {==}
-    case Con{+b, +rest}:
-      B.ff({Con{b, rest} == Nil{} : List<&2, Bool>}, h)
+    case Con{_, _}:
+      B.ff({s == Nil{} : List<&2, Bool>}, h)
 
 def out.fits(o: Nv.Out, -kd: List<&2, Cd.Def>, -ps: List<&2, Nv.Pend>, -me: Maybe<&2, List<&2, Word(8n)>>, l: {Mk.le(No.ms(o), Nil{}) == True{} : Bool}, h: Ou.OutK(o, kd, ps, me)) -> Ou.Fits(Nv.Out.code(o), kd, C.Env(Nil{}, ps, me)):
   match o:
@@ -182,10 +182,10 @@ def kinds.of(fd: Bool, +ds: List<&2, Bk.Def>, +d: Bk.Def,
   K.Df(Bd.Def.code(fd, Nv.Sigs.of(ds), d), Bw.Defs.code(ds, fd, Nv.Sigs.of(ds))):
   match fd:
     case False{}:
-      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, False{}, Nv.Sigs.of(ds)), Nv.Book.code(ds), Bw.code.plain(ds, Nv.Sigs.of(ds))) : K.Df(Nv.Def.code(Nv.Sigs.of(ds), d), _)
+      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), Nv.Book.code(ds), Bw.code.plain(ds, Nv.Sigs.of(ds))) : K.Df(Nv.Def.code(Nv.Sigs.of(ds), d), _)
       naive.kinds(ds, d, (%Bw.code.plain(ds, Nv.Sigs.of(ds)) : {Cd.Def.find(_, Cd.Def.name(Nv.Def.code(Nv.Sigs.of(ds), d))) == Some{Nv.Def.code(Nv.Sigs.of(ds), d)} : Maybe<&2, Cd.Def>}; at))
     case True{}:
-      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, True{}, Nv.Sigs.of(ds)), Cw.Defs.whole(Nv.Book.code(ds)), Bw.code.whole(ds, Nv.Sigs.of(ds))) : K.Df(Cd.Def.whole(Nv.Def.code(Nv.Sigs.of(ds), d)), _)
+      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), Cw.Defs.whole(Nv.Book.code(ds)), Bw.code.whole(ds, Nv.Sigs.of(ds))) : K.Df(Cd.Def.whole(Nv.Def.code(Nv.Sigs.of(ds), d)), _)
       whole.kinds(ds, d, at)
 
 def K.def.kinds(ds, d, at):
@@ -207,10 +207,10 @@ def start.naive(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> K.Root(Nv.Book
 def start.with(fd: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> K.Root(Nv.Book.start(Nv.Sigs.of(ds), k), Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), K.Sh.term{}):
   match fd:
     case False{}:
-      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, False{}, Nv.Sigs.of(ds)), Nv.Book.code(ds), Bw.code.plain(ds, Nv.Sigs.of(ds))) : K.Root(Nv.Book.start(Nv.Sigs.of(ds), k), _, K.Sh.term{})
+      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), Nv.Book.code(ds), Bw.code.plain(ds, Nv.Sigs.of(ds))) : K.Root(Nv.Book.start(Nv.Sigs.of(ds), k), _, K.Sh.term{})
       start.naive(ds, k)
     case True{}:
-      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, True{}, Nv.Sigs.of(ds)), Cw.Defs.whole(Nv.Book.code(ds)), Bw.code.whole(ds, Nv.Sigs.of(ds))) : K.Root(Nv.Book.start(Nv.Sigs.of(ds), k), _, K.Sh.term{})
+      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), Cw.Defs.whole(Nv.Book.code(ds)), Bw.code.whole(ds, Nv.Sigs.of(ds))) : K.Root(Nv.Book.start(Nv.Sigs.of(ds), k), _, K.Sh.term{})
       root.program(Nv.Book.start(Nv.Sigs.of(ds), k), Nv.Book.code(ds), K.Sh.term{}, start.naive(ds, k))
 
 def K.start.kinds(ds, k):

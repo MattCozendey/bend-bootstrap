@@ -37,7 +37,7 @@ def tree_prj(
   +mm: U32, +a: U32, +b: U32, +cc: U32, ar: J.Arm<c, w, t, 0, a, 0, T>
 ) -> J.Stepped<c, w, m, T0, E.Tree.prj(S.View{St.st(m), mm, a, b, cc}, t0, h, xs, t, l, ys)>:
   match p:
-    case Sp.Args.nil{+e, h2}:
+    case Sp.Args.nil{+e, _}:
       %Equal.sym(E.Args, ys, E.Args.nil{}, e) : J.Stepped<c, w, m, T0, E.Tree.prj(S.View{St.st(m), mm, a, b, cc}, t0, h, xs, t, l, _)>
       (%e : J.Stepped<c, w, m, T0, E.Stuck.of(St.st(m), t0, h, xs, t, l, _)>; A.stuck(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he, t, l, ys, T, ES, YS, wa, py))
     case Sp.Args.arg{+q, +y, +rest, +Y, +more, +e, +px, +tx, +hq, +pr, +eY}:
@@ -51,7 +51,7 @@ def tree_mat(
   +mm: U32, +a: U32, +b: U32, +cc: U32, ar: J.Arm<c, w, t, a, b, cc, T>
 ) -> J.Stepped<c, w, m, T0, E.Tree.mat(S.View{St.st(m), mm, a, b, cc}, t0, h, xs, t, l, ys)>:
   match p:
-    case Sp.Args.nil{+e, h2}:
+    case Sp.Args.nil{+e, _}:
       %Equal.sym(E.Args, ys, E.Args.nil{}, e) : J.Stepped<c, w, m, T0, E.Tree.mat(S.View{St.st(m), mm, a, b, cc}, t0, h, xs, t, l, _)>
       (%e : J.Stepped<c, w, m, T0, E.Stuck.of(St.st(m), t0, h, xs, t, l, _)>; A.stuck(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he, t, l, ys, T, ES, YS, wa, py))
     case Sp.Args.arg{+q, +y, +rest, +Y, +more, +e, +px, +tx, +hq, +pr, +eY}:
@@ -132,4 +132,4 @@ def tree_step(
   match wa:
     case J.Walk{+pt, +pl, +cv, +q}:
       %Equal.sym(Nat, E.Tree.way(S.Ref.kind(t)), KW.Tree.old(U32.to_nat(S.Ref.kind(t))), KW.tree_way(t)) : J.Stepped<c, w, m, T0, E.Tree.kind(_, St.st(m), t0, h, xs, t, l, ys)>
-      tree_kind(c, w, Mg.Knd(t), m, ok, hc, T0, t0, h, xs, t, l, ys, H, XS, T, ES, YS, he, J.Walk{pt, pl, cv, q}, py, {==}, Mg.Is.view.at(St.Ctx.N(c), w, t, T, pt))
+      tree_kind(c, w, Mg.Knd(t), m, ok, hc, T0, t0, h, xs, t, l, ys, H, XS, T, ES, YS, he, wa, py, {==}, Mg.Is.view.at(St.Ctx.N(c), w, t, T, pt))

@@ -42,7 +42,7 @@ def top.if(a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.and(a, Bool.not(
     case True{}:
       {==}
     case False{}:
-      K.ff({Bool.and(False{}, Bool.not(b)) == Bool.not(b) : Bool}, h)
+      K.ff({Bool.and(a, Bool.not(b)) == Bool.not(b) : Bool}, h)
 
 # a number that fits is the largest one when the next one does not
 def top(+n: Nat, h: {Nt.Nat.fits(n) == True{} : Bool}) -> {Nt.Nat.is_top(n) == Bool.not(Nt.Nat.fits(1n+n)) : Bool}:

@@ -59,9 +59,9 @@ def same(a: Bool, b: Bool, h: {Bool.not(Bool.xor(a, b)) == True{} : Bool}) -> {a
     case False{} False{}:
       {==}
     case True{} False{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({a == b : Bool}, h)
     case False{} True{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({a == b : Bool}, h)
 
 def tie(+b0: Bool, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +b5: Bool, +b6: Bool, +b7: Bool, +b8: Bool) -> {U32.is_lt(128, U32.add(U32{WCon{Bool.and(b0, True{}), WCon{Bool.and(b1, True{}), WCon{Bool.and(b2, True{}), WCon{Bool.and(b3, True{}), WCon{Bool.and(b4, True{}), WCon{Bool.and(b5, True{}), WCon{Bool.and(b6, True{}), WCon{Bool.and(b7, True{}), Word.zero(24n)}}}}}}}}}, Me.Bit(b8))) == Bool.and(b7, Bool.or(Bool.or(Bool.or(b0, Bool.or(b1, Bool.or(b2, Bool.or(b3, Bool.or(b4, Bool.or(b5, False{})))))), b6), b8)) : Bool}:
   same(U32.is_lt(128, U32.add(U32{WCon{Bool.and(b0, True{}), WCon{Bool.and(b1, True{}), WCon{Bool.and(b2, True{}), WCon{Bool.and(b3, True{}), WCon{Bool.and(b4, True{}), WCon{Bool.and(b5, True{}), WCon{Bool.and(b6, True{}), WCon{Bool.and(b7, True{}), Word.zero(24n)}}}}}}}}}, Me.Bit(b8))), Bool.and(b7, Bool.or(Bool.or(Bool.or(b0, Bool.or(b1, Bool.or(b2, Bool.or(b3, Bool.or(b4, Bool.or(b5, False{})))))), b6), b8)),

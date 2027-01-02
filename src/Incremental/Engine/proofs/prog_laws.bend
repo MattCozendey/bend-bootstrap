@@ -61,7 +61,7 @@ def got.right(g: Bui.Got<En.Engine>, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk
   new: {En.Engine.object(Nt.Home.def{s, k}, Op.run(Con{Op.Op.made{s, k}, Op.asks(as, h)}, n)) == La.Got.obj(En.Engine, g) : G.Obj()}, i: Its(qs, Op.run(Con{Op.Op.made{s, k}, Op.asks(as, h)}, n))) ->
   Go.Right(En.Engine, g, Nt.Home.def{s, k}, p, qs, a => La.Object(Op.Seed.fuel(n), ds, a), y => q => Asked(n, h, y, q)):
   match g:
-    case Bui.Got{Some{Bui.Out{+ob, +lg, +ks}}, +st}:
+    case Bui.Got{Some{Bui.Out{+ob, _, _}}, +st}:
       (Equal.sym(G.Obj(), Some{ob}, La.Object(Op.Seed.fuel(n), ds, Nt.Home.def{s, k}), eo), (Con{Nt.Home.def{s, k}, as}, (es,
         (%Equal.sym(En.Engine, st, Op.run(Con{Op.Op.made{s, k}, Op.asks(as, h)}, n), es) : Its(Con{H.Item{s, k, Bui.Seen{ob, List.length(&2, H.Item, qs), p}}, qs}, _); (new, i)))))
     case Bui.Got{None{}, +st}:
@@ -79,8 +79,8 @@ def asks.same(+as: List<&2, Nt.Home>, +h: Op.Ops(), +ds: List<&2, Bk.Def>, same:
 def known.if(m: Maybe<&2, Bk.Def>, -kn: Bd.Known, -s: Nt.Side, -b: Bd.Book, -o: Ob.Obj, e: {La.Got.obj(Bd.Book, Bui.Got{Bui.Known.made(m, kn, s), b}) == Some{o} : G.Obj()}) -> Boo.True(Maybe.is_some(&2, Bk.Def, m)):
   match m:
     case None{}:
-      Empty.absurd(Boo.True(Maybe.is_some(&2, Bk.Def, None{})), {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : G.Obj() -> Type}(_); Unit{}) : Empty})
-    case Some{value}:
+      Empty.absurd(Boo.True(Maybe.is_some(&2, Bk.Def, m)), {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : G.Obj() -> Type}(_); Unit{}) : Empty})
+    case Some{_}:
       {==}
 
 def known.of(+f: Nat, +ds: List<&2, Bk.Def>, h: Nt.Home, -o: Ob.Obj, e: {La.Object(f, ds, h) == Some{o} : G.Obj()}) -> Boo.True(Bp.Home.is_known(h, Bd.Defs.of(ds))):
@@ -88,11 +88,11 @@ def known.of(+f: Nat, +ds: List<&2, Bk.Def>, h: Nt.Home, -o: Ob.Obj, e: {La.Obje
     case Nt.Home.def{+s, +k}:
       known.if(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(f, ds), s, Op.Fresh.book(f, ds), o, e)
     case Nt.Home.rt{}:
-      W.no.obj(Boo.True(Bp.Home.is_known(Nt.Home.rt{}, Bd.Defs.of(ds))), o, e)
+      W.no.obj(Boo.True(Bp.Home.is_known(h, Bd.Defs.of(ds))), o, e)
 
 def engine.known(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, same: Op.Same(ds, h), i: Nt.Home, k: Boo.True(Bp.Home.is_known(i, Bd.Defs.of(ds)))) -> Boo.True(Bp.Home.is_known(i, En.Engine.defs(Op.run(h, n)))):
   match i:
-    case Nt.Home.def{s, k1}:
+    case Nt.Home.def{_, k1}:
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k1, En.Engine.defs(Op.run(h, n))), Nm.Trie.get(Bk.Def, k1, Bd.Defs.of(ds)), La.the_defs(n, h, ds, same, k1)) :
         {Maybe.is_some(&2, Bk.Def, _) == True{} : Bool}
       k
@@ -123,7 +123,7 @@ def its.at(qs: List<&2, H.Item>, +h: Nt.Home, +v: Bui.Seen, +st: En.Engine, i: I
 def had.one(m: Maybe<&2, Bui.Seen>, +h: Nt.Home, +o: Ob.Obj, +qs: List<&2, H.Item>, +st: En.Engine, i: Its(qs, st), em: {H.Items.find(qs, h) == m : Maybe<&2, Bui.Seen>}, eo: {Bui.Seen.obj(m) == Some{o} : G.Obj()}) -> {En.Engine.object(h, st) == Some{o} : G.Obj()}:
   match m:
     case Some{+v}:
-      %W.obj.inj(S.Seen.obj(v), o, Equal.trans(G.Obj(), Some{S.Seen.obj(v)}, Bui.Seen.obj(Some{v}), Some{o}, I.obj.some(v), eo)) : {En.Engine.object(h, st) == Some{_} : G.Obj()}
+      %W.obj.inj(S.Seen.obj(v), o, Equal.trans(G.Obj(), Some{S.Seen.obj(v)}, Bui.Seen.obj(m), Some{o}, I.obj.some(v), eo)) : {En.Engine.object(h, st) == Some{_} : G.Obj()}
       its.at(qs, h, v, st, i, em)
     case None{}:
       W.no.obj({En.Engine.object(h, st) == Some{o} : G.Obj()}, o, eo)
@@ -149,8 +149,8 @@ def get.right(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, same: Op.Same(ds
       +e0 = {e : {st == Op.run(Op.asks(as, h), n) : En.Engine}}
       +h1 = Op.asks(as, h)
       %Equal.sym(En.Engine, st, Op.run(Op.asks(as, h), n), e0) :
-        Go.Right(En.Engine, En.Engine.get(_, Nt.Home.def{s, k}), Nt.Home.def{s, k}, p, qs, a => La.Object(Op.Seed.fuel(n), ds, a), y => q => Asked(n, h, y, q))
-      got.right(En.Engine.get(Op.run(h1, n), Nt.Home.def{s, k}), n, h, ds, as, s, k, p, qs, La.an_object(n, h1, ds, asks.same(as, h, ds, same), Nt.Home.def{s, k}), {==}, La.an_object_is_kept(n, h1, s, k),
+        Go.Right(En.Engine, En.Engine.get(_, g), g, p, qs, a => La.Object(Op.Seed.fuel(n), ds, a), y => q => Asked(n, h, y, q))
+      got.right(En.Engine.get(Op.run(h1, n), g), n, h, ds, as, s, k, p, qs, La.an_object(n, h1, ds, asks.same(as, h, ds, same), g), {==}, La.an_object_is_kept(n, h1, s, k),
         its.keep(qs, n, h1, s, k, (%e0 : Its(qs, _); a)))
     case Nt.Home.rt{}:
       ({==}, i)
@@ -173,16 +173,16 @@ def Case.book(x: Case()) -> List<&2, Bk.Def>:
 
 def Case.same(x: Case()) -> Op.Same(Case.book(x), Case.ops(x)):
   match x:
-    case Tuple{fst, snd}:
+    case Tuple{_, snd}:
       match snd:
-        case Tuple{fst1, snd1}:
+        case Tuple{_, snd1}:
           match snd1:
-            case Tuple{fst2, snd}:
+            case Tuple{_, snd}:
               snd
 
 def asked.of(w: Bui.Walk<En.Engine>, -n: Op.Seed, -h: Op.Ops(), -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -qs: List<&2, H.Item>, x: O.Ended(En.Engine, w, ss, obj, y => q => Asked(n, h, y, q), qs)) -> Asked(n, h, La.Walk.state(En.Engine, w), qs):
   match w:
-    case Bui.Walk{+ns, +hs, +k, +ts, +st}:
+    case Bui.Walk{_, _, _, _, _}:
       (_, (_, (_, (a, _)))) = x
       a
 

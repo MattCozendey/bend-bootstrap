@@ -82,7 +82,7 @@ def edited(es: List<&2, Lk.Edit>, -g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +
 def Zeros(fs: F.Fns()) -> List<&2, Lk.Put>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{f, rest}:
       Con{Lk.Put{f, 0}, Zeros(rest)}
 
@@ -100,7 +100,7 @@ def zeros.fine(fs: F.Fns(), h: Fine(fs)) -> Me.Fines(Zeros(fs)):
   match fs:
     case Nil{}:
       Unit{}
-    case Con{+f, +rest}:
+    case Con{_, +rest}:
       (hf, hr) = h
       (hf, zeros.fine(rest, hr))
 
@@ -109,7 +109,7 @@ def At0(m: E.One()) -> Maybe<&2, U32>:
     case Some{_}:
       Some{0}
     case None{}:
-      None{}
+      m
 
 def at0.first(m: E.One(), c: Cmp, +f: Lk.Func) -> {E.First(U32, At0(m), Me.At(Cmp.is_eq(c), 0)) == At0(E.First(Lk.Func, m, S.At(Lk.Func, c, Some{f}, None{}))) : Maybe<&2, U32>}:
   match m c:
@@ -237,7 +237,7 @@ def next.is(e: E.Edit(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +u: N
       (_, s1) = s
       (_, a) = s1
       Equal.sym(G.Obj(), G.After(es, h, G.Get(g, h)), G.Get(g, h), a)
-    case Some{Lk.Edit{_, +o, +p}}:
+    case Some{Lk.Edit{_, _, +p}}:
       (_, s1) = s
       (_, s2) = s1
       (a, _) = s2
@@ -291,7 +291,7 @@ def stays.if(e: E.Edit(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +m: Got(), +h: Nt
     case None{}:
       (_, s1) = s
       (ct, _) = s1
-      %Equal.sym(E.One(), E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0)), None{}, ct) : {Me.Got(Lk.Member.obj(m), At0(_), Ob.Fns.at(Lk.Member.fns(m), u)) == Ob.Fns.at(Lk.Member.fns(m), u) : U32}
+      %Equal.sym(E.One(), E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0)), e, ct) : {Me.Got(Lk.Member.obj(m), At0(_), Ob.Fns.at(Lk.Member.fns(m), u)) == Ob.Fns.at(Lk.Member.fns(m), u) : U32}
       Me.got.none(Lk.Member.obj(m), Ob.Fns.at(Lk.Member.fns(m), u))
     case Some{Lk.Edit{_, _, None{}}}:
       K.ff({Ob.Fns.at(Ob.Fns.none{}, u) == Ob.Fns.at(Lk.Member.fns(m), u) : U32}, i)

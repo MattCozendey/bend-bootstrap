@@ -163,7 +163,7 @@ def zero.of(b: Bool, h: {Bool.not(b) == False{} : Bool}) -> {b == True{} : Bool}
     case True{}:
       {==}
     case False{}:
-      K.ft({False{} == True{} : Bool}, h)
+      K.ft({b == True{} : Bool}, h)
 
 def zero.div(x: U32) -> {0 == U32.div(x, 0) : U32}:
   match x:
@@ -230,12 +230,12 @@ def bit.yes(b: Bool, h: {b == True{} : Bool}) -> {U32.is_ne(Me.Bit(b), 0) == Tru
     case True{}:
       {==}
     case False{}:
-      K.ff({U32.is_ne(Me.Bit(False{}), 0) == True{} : Bool}, h)
+      K.ff({U32.is_ne(Me.Bit(b), 0) == True{} : Bool}, h)
 
 def bit.no(b: Bool, h: {b == False{} : Bool}) -> {U32.is_ne(Me.Bit(b), 0) == False{} : Bool}:
   match b:
     case True{}:
-      K.ft({U32.is_ne(Me.Bit(True{}), 0) == False{} : Bool}, h)
+      K.ft({U32.is_ne(Me.Bit(b), 0) == False{} : Bool}, h)
     case False{}:
       {==}
 

@@ -64,7 +64,7 @@ def flo.size(o: F32.Flo, -ns: List<&2, List<&2, Word(8n)>>) -> {Size.ok(Fc.Def.a
 def flt.size(m: Maybe<&2, F32.Flo>, +f: Pm.Flt, -ns: List<&2, List<&2, Word(8n)>>, hm: {Fc.Flt.flo(f) == m : Maybe<&2, F32.Flo>}) -> {Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.flt{f}, ns)), G.tm(Pm.Prim.flt{f}, ns)), Fc.Arith.flo(m)) == True{} : Bool}:
   match m:
     case Some{+o}:
-      %Equal.sym(Pm.Flt, f, Cf.Def(o), Cf.def.is(f, o, hm)) : {Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.flt{_}, ns)), G.tm(Pm.Prim.flt{_}, ns)), Fc.Arith.flo(Some{o})) == True{} : Bool}
+      %Equal.sym(Pm.Flt, f, Cf.Def(o), Cf.def.is(f, o, hm)) : {Size.ok(Fc.Def.args(Nv.Term.is_fun(G.tm(Pm.Prim.flt{_}, ns)), G.tm(Pm.Prim.flt{_}, ns)), Fc.Arith.flo(m)) == True{} : Bool}
       flo.size(o, ns)
     case None{}:
       {==}
@@ -301,50 +301,50 @@ def size(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -i: Fc.Info, +h: {D.Info
 def size.use(ds: List<&2, Bool>, ts: List<&2, Nt.Num>, -G: List<&2, Bool> -> List<&2, Nt.Num> -> Type, h: {Size.fits(ds, ts) == True{} : Bool}, one: @+t: Nt.Num -> G([False{}], [t]), two: @+t: Nt.Num -> @+u: Nt.Num -> G([False{}, False{}], [t, u])) -> G(ds, ts):
   match ds ts:
     case Nil{} Nil{}:
-      K.ff(G(Nil{}, Nil{}), h)
+      K.ff(G(ds, ds), h)
     case Nil{} Con{+t, Nil{}}:
-      K.ff(G(Nil{}, [t]), h)
+      K.ff(G(ds, [t]), h)
     case Nil{} Con{+t, Con{+u, Nil{}}}:
-      K.ff(G(Nil{}, [t, u]), h)
-    case Nil{} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G(Nil{}, Con{t, Con{u, Con{v, q}}}), h)
-    case Con{True{}, +r} Nil{}:
-      K.ff(G(Con{True{}, r}, Nil{}), h)
-    case Con{True{}, +r} Con{+t, Nil{}}:
-      K.ff(G(Con{True{}, r}, [t]), h)
-    case Con{True{}, +r} Con{+t, Con{+u, Nil{}}}:
-      K.ff(G(Con{True{}, r}, [t, u]), h)
-    case Con{True{}, +r} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G(Con{True{}, r}, Con{t, Con{u, Con{v, q}}}), h)
+      K.ff(G(ds, [t, u]), h)
+    case Nil{} Con{_, Con{_, Con{_, _}}}:
+      K.ff(G(ds, ts), h)
+    case Con{True{}, _} Nil{}:
+      K.ff(G(ds, ts), h)
+    case Con{True{}, _} Con{+t, Nil{}}:
+      K.ff(G(ds, [t]), h)
+    case Con{True{}, _} Con{+t, Con{+u, Nil{}}}:
+      K.ff(G(ds, [t, u]), h)
+    case Con{True{}, _} Con{_, Con{_, Con{_, _}}}:
+      K.ff(G(ds, ts), h)
     case Con{False{}, Nil{}} Nil{}:
-      K.ff(G([False{}], Nil{}), h)
+      K.ff(G([False{}], ts), h)
     case Con{False{}, Nil{}} Con{+t, Nil{}}:
       one(t)
     case Con{False{}, Nil{}} Con{+t, Con{+u, Nil{}}}:
       K.ff(G([False{}], [t, u]), h)
-    case Con{False{}, Nil{}} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G([False{}], Con{t, Con{u, Con{v, q}}}), h)
-    case Con{False{}, Con{True{}, +r}} Nil{}:
-      K.ff(G(Con{False{}, Con{True{}, r}}, Nil{}), h)
-    case Con{False{}, Con{True{}, +r}} Con{+t, Nil{}}:
-      K.ff(G(Con{False{}, Con{True{}, r}}, [t]), h)
-    case Con{False{}, Con{True{}, +r}} Con{+t, Con{+u, Nil{}}}:
-      K.ff(G(Con{False{}, Con{True{}, r}}, [t, u]), h)
-    case Con{False{}, Con{True{}, +r}} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G(Con{False{}, Con{True{}, r}}, Con{t, Con{u, Con{v, q}}}), h)
+    case Con{False{}, Nil{}} Con{_, Con{_, Con{_, _}}}:
+      K.ff(G([False{}], ts), h)
+    case Con{False{}, Con{True{}, _}} Nil{}:
+      K.ff(G(ds, ts), h)
+    case Con{False{}, Con{True{}, _}} Con{+t, Nil{}}:
+      K.ff(G(ds, [t]), h)
+    case Con{False{}, Con{True{}, _}} Con{+t, Con{+u, Nil{}}}:
+      K.ff(G(ds, [t, u]), h)
+    case Con{False{}, Con{True{}, _}} Con{_, Con{_, Con{_, _}}}:
+      K.ff(G(ds, ts), h)
     case Con{False{}, Con{False{}, Nil{}}} Nil{}:
-      K.ff(G([False{}, False{}], Nil{}), h)
+      K.ff(G([False{}, False{}], ts), h)
     case Con{False{}, Con{False{}, Nil{}}} Con{+t, Nil{}}:
       K.ff(G([False{}, False{}], [t]), h)
     case Con{False{}, Con{False{}, Nil{}}} Con{+t, Con{+u, Nil{}}}:
       two(t, u)
-    case Con{False{}, Con{False{}, Nil{}}} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G([False{}, False{}], Con{t, Con{u, Con{v, q}}}), h)
-    case Con{False{}, Con{False{}, Con{+d, +r}}} Nil{}:
-      K.ff(G(Con{False{}, Con{False{}, Con{d, r}}}, Nil{}), h)
-    case Con{False{}, Con{False{}, Con{+d, +r}}} Con{+t, Nil{}}:
-      K.ff(G(Con{False{}, Con{False{}, Con{d, r}}}, [t]), h)
-    case Con{False{}, Con{False{}, Con{+d, +r}}} Con{+t, Con{+u, Nil{}}}:
-      K.ff(G(Con{False{}, Con{False{}, Con{d, r}}}, [t, u]), h)
-    case Con{False{}, Con{False{}, Con{+d, +r}}} Con{+t, Con{+u, Con{+v, +q}}}:
-      K.ff(G(Con{False{}, Con{False{}, Con{d, r}}}, Con{t, Con{u, Con{v, q}}}), h)
+    case Con{False{}, Con{False{}, Nil{}}} Con{_, Con{_, Con{_, _}}}:
+      K.ff(G([False{}, False{}], ts), h)
+    case Con{False{}, Con{False{}, Con{_, _}}} Nil{}:
+      K.ff(G(ds, ts), h)
+    case Con{False{}, Con{False{}, Con{_, _}}} Con{+t, Nil{}}:
+      K.ff(G(ds, [t]), h)
+    case Con{False{}, Con{False{}, Con{_, _}}} Con{+t, Con{+u, Nil{}}}:
+      K.ff(G(ds, [t, u]), h)
+    case Con{False{}, Con{False{}, Con{_, _}}} Con{_, Con{_, Con{_, _}}}:
+      K.ff(G(ds, ts), h)

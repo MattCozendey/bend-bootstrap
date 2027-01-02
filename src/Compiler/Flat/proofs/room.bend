@@ -99,35 +99,35 @@ def units.snd(+t: Bk.Term, h: Units(t)) -> {Nat.is_le(Nat.add(C.Lam.spare(t), C.
 def words.units(t: Bk.Term) -> Units(t):
   match t:
     case Bk.Term.Var{+i}:
-      one.up(C.Term.words(Bk.Term.Var{i}), Nat.mul(31n, Pl.Term.units(Bk.Term.Var{i})), L.le([i], Nil{}, L.P{L.C{28n}, L.M{8n, L.V{0n}}}, L.M{31n, L.P{L.C{1n}, L.V{0n}}}, {==}))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([i], Nil{}, L.P{L.C{28n}, L.M{8n, L.V{0n}}}, L.M{31n, L.P{L.C{1n}, L.V{0n}}}, {==}))
     case Bk.Term.Ann{+x, +T}:
-      one.up(C.Term.words(Bk.Term.Ann{x, T}), Nat.mul(31n, Pl.Term.units(Bk.Term.Ann{x, T})), L.le([C.Term.words(x), Pl.Term.units(x), Pl.Term.units(T)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}], L.P{L.C{16n}, L.V{0n}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}}, (units.fst(x, words.units(x)), {==})))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([C.Term.words(x), Pl.Term.units(x), Pl.Term.units(T)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}], L.P{L.C{16n}, L.V{0n}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}}, (units.fst(x, words.units(x)), {==})))
     case Bk.Term.Let{+q, +a, +b}:
-      one.up(C.Term.words(Bk.Term.Let{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Let{q, a, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Min{+a, +b}:
-      one.up(C.Term.words(Bk.Term.Min{a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Min{a, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
-    case Bk.Term.Lam{+q, +x}:
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+    case Bk.Term.Lam{_, +x}:
       (L.le([C.Term.words(x), Pl.Term.units(x)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}], L.P{L.C{24n}, L.V{0n}}, L.M{31n, L.P{L.C{1n}, L.V{1n}}}, (units.fst(x, words.units(x)), {==})),
         L.le([C.Term.words(x), Pl.Term.units(x)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}], L.P{L.C{32n}, L.V{0n}}, L.P{L.C{1n}, L.M{31n, L.P{L.C{1n}, L.V{1n}}}}, (units.fst(x, words.units(x)), {==})))
     case Bk.Term.App{+q, +a, +b}:
-      one.up(C.Term.words(Bk.Term.App{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.App{q, a, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{28n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{28n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Tup{+q, +a, +b}:
-      one.up(C.Term.words(Bk.Term.Tup{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Tup{q, a, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Prj{+x}:
       (L.le([C.Term.words(x), Pl.Term.units(x)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}], L.P{L.C{16n}, L.V{0n}}, L.M{31n, L.P{L.C{1n}, L.V{1n}}}, (units.fst(x, words.units(x)), {==})),
         L.le([C.Term.words(x), Pl.Term.units(x), C.Lam.spare(x)], [L.F{L.P{L.V{2n}, L.V{0n}}, L.P{L.C{1n}, L.M{31n, L.V{1n}}}}], L.P{L.V{2n}, L.P{L.C{16n}, L.V{0n}}}, L.P{L.C{1n}, L.M{31n, L.P{L.C{1n}, L.V{1n}}}}, (units.snd(x, words.units(x)), {==})))
     case Bk.Term.Mat{+k, +a, +b}:
-      one.up(C.Term.words(Bk.Term.Mat{k, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Mat{k, a, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b), C.Lam.spare(a)], [L.F{L.P{L.V{4n}, L.V{0n}}, L.P{L.C{1n}, L.M{31n, L.V{1n}}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{30n}, L.P{L.P{L.V{4n}, L.V{0n}}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.snd(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b), C.Lam.spare(a)], [L.F{L.P{L.V{4n}, L.V{0n}}, L.P{L.C{1n}, L.M{31n, L.V{1n}}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{30n}, L.P{L.P{L.V{4n}, L.V{0n}}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.snd(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Rwt{+a, +P, +b}:
-      one.up(C.Term.words(Bk.Term.Rwt{a, P, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Rwt{a, P, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b), Pl.Term.units(P)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.V{4n}, L.V{3n}}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b), Pl.Term.units(P)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.V{4n}, L.V{3n}}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Typ{+x}:
-      one.up(C.Term.words(Bk.Term.Typ{x}), Nat.mul(31n, Pl.Term.units(Bk.Term.Typ{x})), L.le([Pl.Term.units(x)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.V{0n}}}, {==}))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([Pl.Term.units(x)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.V{0n}}}, {==}))
     case Bk.Term.All{+q, +a, +b}:
-      one.up(C.Term.words(Bk.Term.All{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.All{q, a, b})), L.le([Pl.Term.units(a), Pl.Term.units(b)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}}, {==}))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([Pl.Term.units(a), Pl.Term.units(b)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}}, {==}))
     case Bk.Term.Sig{+q, +a, +b}:
-      one.up(C.Term.words(Bk.Term.Sig{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Sig{q, a, b})), L.le([Pl.Term.units(a), Pl.Term.units(b)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}}, {==}))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([Pl.Term.units(a), Pl.Term.units(b)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}}, {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      one.up(C.Term.words(Bk.Term.Eql{a, b, T}), Nat.mul(31n, Pl.Term.units(Bk.Term.Eql{a, b, T})), L.le([Pl.Term.units(a), Pl.Term.units(b), Pl.Term.units(T)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}}, {==}))
+      one.up(C.Term.words(t), Nat.mul(31n, Pl.Term.units(t)), L.le([Pl.Term.units(a), Pl.Term.units(b), Pl.Term.units(T)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}}, {==}))
     case Bk.Term.Ref{_}:
       ({==}, {==})
     case Bk.Term.Enu{_}:
@@ -222,17 +222,17 @@ def side.low(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +ns: Nm.Trie<Fc.Info>, 
       (K.le.trans(Fl.Code.room(c), 76n, most, args.low(k, ds, Fa.Atoms.levels(n, 0n), n, few), hm), {==})
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
       (x, y) = h
-      +o = {Nt.Home.def{Nt.Side.call{}, k} : Nt.Home}
+      +o = {Nt.Home.def{s, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.imm{Fl.Val.nil{}}])
       +r = Fa.Code.flat(c, Fa.Place{o, ns}, env, 0n, Nil{}, 1n)
       blocks.low(r, Nt.Fn.call(k), 0n, Nil{}, most, A.up(r, C.Code.cost(c, False{}), most, most, A.flat.rm(c, o, ns, A.View.any{env}, 0n, Nil{}, 1n, most, y, {==}), x), {==})
     case Nt.Side.tree{} Cd.Def.fun{+k, _, +c}:
       (x, y) = h
-      +o = {Nt.Home.def{Nt.Side.tree{}, k} : Nt.Home}
+      +o = {Nt.Home.def{s, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.loc{0n}])
       +r = Fa.Code.flat(c, Fa.Place{o, ns}, env, 1n, Nil{}, 4n)
       +six = K.le.trans(6n, 76n, most, {==}, hm)
-      blocks.low(r, Nt.Fn.tree(k), 1n, [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}], most,
+      blocks.low(r, Nt.Fn.tree(k), 1n, [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{s, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}], most,
         A.up(r, C.Code.cost(c, False{}), most, most, A.flat.rm(c, o, ns, A.View.any{env}, 1n, Nil{}, 4n, most, y, {==}), x), (six, (six, (K.le.of_zero(most), {==}))))
     case Nt.Side.tree{} Cd.Def.run{_, _}:
       {==}
@@ -390,16 +390,16 @@ def code.fits(c: Fl.Code, +left: Nat, -sg: G.Sigs, -ns: Nm.Trie<Fc.Info>, h: G.G
         K.and.i(s, Fl.Code.fits(e, left), step(Fl.Atom.fits(a), n, d, left, x, part.l(n, Fl.Code.room(d), left, one), code.fits(d, Nat.sub(left, n), sg, ns, z, part.r(n, Fl.Code.room(d), left, one))),
           code.fits(e, left, sg, ns, v, max.l(Fl.Code.room(e), Fl.Code.room(f), left, l))),
         code.fits(f, left, sg, ns, u, max.r(Fl.Code.room(e), Fl.Code.room(f), left, l)))
-    case Fl.Code.num{+t, +a, +d, +e}:
-      K.ff(Ok(Fl.Code.fits(Fl.Code.num{t, a, d, e}, left)), h)
-    case Fl.Code.test{+t, +a, +b, +d, +e}:
-      K.ff(Ok(Fl.Code.fits(Fl.Code.test{t, a, b, d, e}, left)), h)
-    case Fl.Code.len{+za, +zx, +zy}:
-      K.ff(Ok(Fl.Code.fits(Fl.Code.len{za, zx, zy}, left)), h)
-    case Fl.Code.at{+za, +zv, +zi, +zx, +zy}:
-      K.ff(Ok(Fl.Code.fits(Fl.Code.at{za, zv, zi, zx, zy}, left)), h)
-    case Fl.Code.put{+za, +zv, +zi, +zw, +zx, +zy}:
-      K.ff(Ok(Fl.Code.fits(Fl.Code.put{za, zv, zi, zw, zx, zy}, left)), h)
+    case Fl.Code.num{_, _, _, _}:
+      K.ff(Ok(Fl.Code.fits(c, left)), h)
+    case Fl.Code.test{_, _, _, _, _}:
+      K.ff(Ok(Fl.Code.fits(c, left)), h)
+    case Fl.Code.len{_, _, _}:
+      K.ff(Ok(Fl.Code.fits(c, left)), h)
+    case Fl.Code.at{_, _, _, _, _}:
+      K.ff(Ok(Fl.Code.fits(c, left)), h)
+    case Fl.Code.put{_, _, _, _, _, _}:
+      K.ff(Ok(Fl.Code.fits(c, left)), h)
     case Fl.Code.ret{_}:
       h
     case Fl.Code.eval{_}:

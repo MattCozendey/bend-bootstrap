@@ -50,7 +50,7 @@ def named.less(ss: List<&2, D.Spec>, -h: Nt.Home, +lo: Nat, +lo2: Nat, +l: T.Le(
   match ss:
     case Nil{}:
       Unit{}
-    case Con{D.Spec{f, _, _, _}, rest}:
+    case Con{D.Spec{_, _, _, _}, rest}:
       ((+u, (e, a)), r) = n
       ((u, (e, T.le.trans(lo2, lo, u, l, a))), named.less(rest, h, lo, lo2, l, r))
 
@@ -96,34 +96,34 @@ def first.value() -> {0n == Px.Side.first(Nt.Side.value{}) : Nat}:
 def def.fine(s: Nt.Side, n: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> Fine(B.Def.specs(s, n, ds, d), Def.home(s, ds, d), Px.Side.first(s)):
   match s n:
     case Nt.Side.call{} 0n:
-      plain.fine(Nt.Side.call{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, d)
+      plain.fine(s, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, d)
     case Nt.Side.call{} 1n+(+p):
       +c = S.Def.code(ds, d)
       +z = Fc.Def.size(c)
       +i = S.Def.info(ds, d)
       +ns = B.Def.own(ds, d)
-      %Equal.sym(List<&2, D.Spec>, B.Def.specs(Nt.Side.call{}, 1n+p, ds, d), B.Blocks.specs(Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.call{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{Nt.Side.call{}, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(Nt.Side.call{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), Cx.call.open(p, ds, d)) : Fine(_, Def.home(Nt.Side.call{}, ds, d), Px.Side.first(Nt.Side.call{}))
-      %Equal.sym(Nt.Home, Def.home(Nt.Side.call{}, ds, d), Nt.Home.def{Nt.Side.call{}, Cd.Def.name(S.Def.code(ds, d))}, home.is(Nt.Side.call{}, ds, d)) : Fine(B.Blocks.specs(Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.call{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{Nt.Side.call{}, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(Nt.Side.call{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), _, Px.Side.first(Nt.Side.call{}))
-      %first.call() : Fine(B.Blocks.specs(Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.call{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{Nt.Side.call{}, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(Nt.Side.call{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), Nt.Home.def{Nt.Side.call{}, Cd.Def.name(S.Def.code(ds, d))}, _)
-      blocks.fine(Dr.Def.calls(c, i, S.Def.ctx(ds, Nt.Side.call{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), Nt.Home.def{Nt.Side.call{}, Cd.Def.name(S.Def.code(ds, d))}, c, B.Def.infos(ds, d), 1n, 1n, {==}, u => Ps.Side.specs(Nt.Side.call{}, ns, Dr.Info.ds(i), c),
-        (%Cx.own.is(ds, d) : Sx.Kept(Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.call{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Nt.Home.def{Nt.Side.call{}, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), _, 1n); Cx.call.kept(p, ds, d)), (%home.is(Nt.Side.call{}, ds, d) : Fine(Ps.Side.specs(Nt.Side.call{}, ns, Dr.Info.ds(i), c), _, 1n); (%Equal.sym(Nat, Px.Side.first(Nt.Side.call{}), 1n, first.call()) : Fine(Ps.Side.specs(Nt.Side.call{}, ns, Dr.Info.ds(i), c), Def.home(Nt.Side.call{}, ds, d), _); plain.fine(Nt.Side.call{}, ns, Dr.Info.ds(i), ds, d))))
+      %Equal.sym(List<&2, D.Spec>, B.Def.specs(s, 1n+p, ds, d), B.Blocks.specs(Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, s, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(s, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), Cx.call.open(p, ds, d)) : Fine(_, Def.home(s, ds, d), Px.Side.first(s))
+      %Equal.sym(Nt.Home, Def.home(s, ds, d), Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, home.is(s, ds, d)) : Fine(B.Blocks.specs(Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, s, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(s, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), _, Px.Side.first(s))
+      %first.call() : Fine(B.Blocks.specs(Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, s, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(s, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, _)
+      blocks.fine(Dr.Def.calls(c, i, S.Def.ctx(ds, s, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, c, B.Def.infos(ds, d), 1n, 1n, {==}, u => Ps.Side.specs(s, ns, Dr.Info.ds(i), c),
+        (%Cx.own.is(ds, d) : Sx.Kept(Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, s, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), _, 1n); Cx.call.kept(p, ds, d)), (%home.is(s, ds, d) : Fine(Ps.Side.specs(s, ns, Dr.Info.ds(i), c), _, 1n); (%Equal.sym(Nat, Px.Side.first(s), 1n, first.call()) : Fine(Ps.Side.specs(s, ns, Dr.Info.ds(i), c), Def.home(s, ds, d), _); plain.fine(s, ns, Dr.Info.ds(i), ds, d))))
     case Nt.Side.value{} 0n:
-      plain.fine(Nt.Side.value{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, d)
+      plain.fine(s, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, d)
     case Nt.Side.value{} 1n+(+p):
       +c = S.Def.code(ds, d)
       +z = Fc.Def.size(c)
       +i = S.Def.info(ds, d)
       +ns = B.Def.own(ds, d)
       +lo = List.length(&2, Bool, Dr.Info.ds(i))
-      %Equal.sym(List<&2, D.Spec>, B.Def.specs(Nt.Side.value{}, 1n+p, ds, d), B.Blocks.specs(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{Nt.Side.value{}, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(Nt.Side.value{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), Cx.value.open(p, ds, d)) : Fine(_, Def.home(Nt.Side.value{}, ds, d), Px.Side.first(Nt.Side.value{}))
-      %Equal.sym(Nt.Home, Def.home(Nt.Side.value{}, ds, d), Nt.Home.def{Nt.Side.value{}, Cd.Def.name(S.Def.code(ds, d))}, home.is(Nt.Side.value{}, ds, d)) : Fine(B.Blocks.specs(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{Nt.Side.value{}, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(Nt.Side.value{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), _, Px.Side.first(Nt.Side.value{}))
-      %first.value() : Fine(B.Blocks.specs(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{Nt.Side.value{}, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(Nt.Side.value{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), Nt.Home.def{Nt.Side.value{}, Cd.Def.name(S.Def.code(ds, d))}, _)
-      blocks.fine(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), Nt.Home.def{Nt.Side.value{}, Cd.Def.name(S.Def.code(ds, d))}, c, B.Def.infos(ds, d), lo, 0n, T.le.zero(lo), u => Ps.Side.specs(Nt.Side.value{}, ns, Dr.Info.ds(i), c),
-        (%Cx.own.is(ds, d) : Sx.Kept(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Nt.Home.def{Nt.Side.value{}, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), _, List.length(&2, Bool, Dr.Info.ds(i))); Cx.value.kept(p, ds, d, own.info(ds, d))), (%home.is(Nt.Side.value{}, ds, d) : Fine(Ps.Side.specs(Nt.Side.value{}, ns, Dr.Info.ds(i), c), _, 0n); (%Equal.sym(Nat, Px.Side.first(Nt.Side.value{}), 0n, first.value()) : Fine(Ps.Side.specs(Nt.Side.value{}, ns, Dr.Info.ds(i), c), Def.home(Nt.Side.value{}, ds, d), _); plain.fine(Nt.Side.value{}, ns, Dr.Info.ds(i), ds, d))))
+      %Equal.sym(List<&2, D.Spec>, B.Def.specs(s, 1n+p, ds, d), B.Blocks.specs(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, s, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(s, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), Cx.value.open(p, ds, d)) : Fine(_, Def.home(s, ds, d), Px.Side.first(s))
+      %Equal.sym(Nt.Home, Def.home(s, ds, d), Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, home.is(s, ds, d)) : Fine(B.Blocks.specs(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, s, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(s, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), _, Px.Side.first(s))
+      %first.value() : Fine(B.Blocks.specs(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, s, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Dr.Ctx{Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), B.Def.infos(ds, d)}, u => Ps.Side.specs(s, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, _)
+      blocks.fine(Dr.Def.values(c, i, S.Def.ctx(ds, s, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, c, B.Def.infos(ds, d), lo, 0n, T.le.zero(lo), u => Ps.Side.specs(s, ns, Dr.Info.ds(i), c),
+        (%Cx.own.is(ds, d) : Sx.Kept(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, s, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Nt.Home.def{s, Cd.Def.name(S.Def.code(ds, d))}, S.Def.code(ds, d), _, List.length(&2, Bool, Dr.Info.ds(i))); Cx.value.kept(p, ds, d, own.info(ds, d))), (%home.is(s, ds, d) : Fine(Ps.Side.specs(s, ns, Dr.Info.ds(i), c), _, 0n); (%Equal.sym(Nat, Px.Side.first(s), 0n, first.value()) : Fine(Ps.Side.specs(s, ns, Dr.Info.ds(i), c), Def.home(s, ds, d), _); plain.fine(s, ns, Dr.Info.ds(i), ds, d))))
     case Nt.Side.tree{} 0n:
-      plain.fine(Nt.Side.tree{}, B.Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, d)
+      plain.fine(s, B.Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, d)
     case Nt.Side.tree{} 1n+_:
-      plain.fine(Nt.Side.tree{}, B.Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, d)
+      plain.fine(s, B.Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, d)
 
 # The home of a def
 # -----------------
@@ -180,7 +180,7 @@ def homes.if(b: Bool, +g: Nt.Home, +rest: List<&2, Nt.Home>, +n: Nat, +ds: List<
 def homes.all(hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +h: Nt.Home, o: R.True(Bp.Homes.has(hs, h))) -> Li.All(B.Home.specs(h, n, ds), B.Homes.specs(hs, n, ds)):
   match hs:
     case Nil{}:
-      K.ff(Li.All(B.Home.specs(h, n, ds), Nil{}), o)
+      K.ff(Li.All(B.Home.specs(h, n, ds), hs), o)
     case Con{+g, +rest}:
       homes.if(Nt.Home.is_eq(g, h), g, rest, n, ds, h, {==}, o, z => homes.all(rest, n, ds, h, z))
 
@@ -191,7 +191,7 @@ def homes.all(hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +h: Nt.Home
 def zero.side(s: Nt.Side, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, u: Nat, l: T.Le(Px.Side.first(s), u)) -> {Nt.Fn.is_eq(Nt.Fn.call(j), Nt.Home.fn(Nt.Home.def{s, k}, u)) == False{} : Bool}:
   match s u:
     case Nt.Side.call{} 0n:
-      K.ff({Nt.Fn.is_eq(Nt.Fn.call(j), Nt.Home.fn(Nt.Home.def{Nt.Side.call{}, k}, 0n)) == False{} : Bool}, l)
+      K.ff({Nt.Fn.is_eq(Nt.Fn.call(j), Nt.Home.fn(Nt.Home.def{s, k}, 0n)) == False{} : Bool}, l)
     case Nt.Side.call{} 1n+_:
       L.and.false(Sd.Name.is_eq(j, k), False{}, {==})
     case Nt.Side.value{} _:

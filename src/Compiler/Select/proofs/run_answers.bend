@@ -27,9 +27,9 @@ import ./run_turn.bend as Tu
 
 def after.said(+q: List<&2, Word(8n)>, e: Nt.End) -> {Sp.End.said(Nt.End.after(q, e)) == Nt.End.after(q, Sp.End.said(e)) : Nt.End}:
   match e:
-    case Nt.End.halt{+qs, +out}:
+    case Nt.End.halt{_, _}:
       {==}
-    case Nt.End.yield{+qs}:
+    case Nt.End.yield{_}:
       {==}
     case Nt.End.memory{}:
       {==}
@@ -44,9 +44,9 @@ def after.said(+q: List<&2, Word(8n)>, e: Nt.End) -> {Sp.End.said(Nt.End.after(q
 
 def after.is(+q: List<&2, Word(8n)>, e: Nt.End) -> {Sp.End.is_said(Nt.End.after(q, e)) == Sp.End.is_said(e) : Bool}:
   match e:
-    case Nt.End.halt{+qs, +out}:
+    case Nt.End.halt{_, _}:
       {==}
-    case Nt.End.yield{+qs}:
+    case Nt.End.yield{_}:
       {==}
     case Nt.End.memory{}:
       {==}
@@ -62,9 +62,9 @@ def after.is(+q: List<&2, Word(8n)>, e: Nt.End) -> {Sp.End.is_said(Nt.End.after(
 # what is said needs no more steps
 def said.more(e: Nt.End, h: {Sp.End.is_said(e) == True{} : Bool}) -> {Rf.End.is_more(Sp.End.said(e)) == False{} : Bool}:
   match e:
-    case Nt.End.halt{+qs, +out}:
+    case Nt.End.halt{_, _}:
       {==}
-    case Nt.End.yield{+qs}:
+    case Nt.End.yield{_}:
       {==}
     case Nt.End.memory{}:
       {==}
@@ -75,7 +75,7 @@ def said.more(e: Nt.End, h: {Sp.End.is_said(e) == True{} : Bool}) -> {Rf.End.is_
     case Nt.End.wrong{}:
       {==}
     case Nt.End.more{}:
-      K.ff({Rf.End.is_more(Sp.End.said(Nt.End.more{})) == False{} : Bool}, h)
+      K.ff({Rf.End.is_more(Sp.End.said(e)) == False{} : Bool}, h)
 
 # the first turn asks q after m steps, and the rest ends with e, with m2 steps for each turn
 def turns.lift(+bs: List<&2, Fl.Block>, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +q: List<&2, Word(8n)>, +k: Fl.Val, +e: Nt.End, +m: Nat, +m2: Nat, +a: {Fs.Flow.turn(m, bs, f, i) == Fs.Turn.ask{q, k} : Fs.Turn}, +b: {Fs.Flow.turns(rest, Fs.Flow.turn(m2, bs, Some{k}, r), m2, bs) == e : Nt.End}, no: {Rf.End.is_more(e) == False{} : Bool}) ->
@@ -142,7 +142,7 @@ def known.rest(q: Gc.Lim, +w: Nat, +r: List<&2, Word(8n)>, +rest: List<&2, List<
   match q h:
     case Gc.Lim.none{} _:
       Unit{}
-    case Gc.Lim.most{+l, +k} Tuple{le, Tuple{room, fits}}:
+    case Gc.Lim.most{_, +k} Tuple{le, Tuple{room, fits}}:
       +m = Rf.max.r(Fs.Input.room(r), Fs.Inputs.room(rest))
       (le, (K.le.trans(Fs.Inputs.room(rest), Nat.max(Fs.Input.room(r), Fs.Inputs.room(rest)), k, m, room), Sg.fits.less(Fs.Inputs.room(rest), Nat.max(Fs.Input.room(r), Fs.Inputs.room(rest)), m, fits)))
 
@@ -178,10 +178,10 @@ def next.words(f: Maybe<&2, Fl.Val>, +bs: List<&2, Fl.Block>, +i: List<&2, Word(
     case None{}:
       K.le.of_zero(w)
     case Some{+k}:
-      +s = {Fs.Turn.start(Some{k}, i) : Fl.State}
+      +s = {Fs.Turn.start(f, i) : Fl.State}
       %Equal.sym(Nat, Gc.Tree.words(Re.Tree.of(k)), Fs.Val.words(k, False{}), Wo.value(k, K.and.r(Fl.Val.is_term(k), Re.Val.is_good(k, Re.Place.value{}), good))) : Gc.Le(_, w)
       K.le.trans(Fs.Val.words(k, False{}), Fs.State.words(s), w, L.le([Fs.Val.words(k, False{}), Fs.Val.words(Fs.Bytes.val(i), False{})], Nil{}, L.V{0n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.C{0n}}, {==}),
-        K.le.trans(Fs.State.words(s), Fs.Turn.words(1n+j, bs, Some{k}, i), w, Rf.max.l(Fs.State.words(s), Fs.Run.words(j, bs, Fl.State.step(bs, s))), ww))
+        K.le.trans(Fs.State.words(s), Fs.Turn.words(1n+j, bs, f, i), w, Rf.max.l(Fs.State.words(s), Fs.Run.words(j, bs, Fl.State.step(bs, s))), ww))
 
 # Enough steps
 # ------------

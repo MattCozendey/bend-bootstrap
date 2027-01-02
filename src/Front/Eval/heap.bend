@@ -73,18 +73,18 @@ def Heap.share(+h: Heap, t: T.Term) -> Hv:
   match t:
     case T.Adr{+a}:
       Heap.share.adr(Heap.is_frozen(h, a), h, a)
-    case T.Var{i}:
-      Hv{h, T.Var{i}}
-    case T.Qan{q}:
-      Hv{h, T.Qan{q}}
+    case T.Var{_}:
+      Hv{h, t}
+    case T.Qan{_}:
+      Hv{h, t}
     case T.Qnt{}:
-      Hv{h, T.Qnt{}}
-    case T.Num{v}:
-      Hv{h, T.Num{v}}
-    case T.Wrd{k, v}:
-      Hv{h, T.Wrd{k, v}}
+      Hv{h, t}
+    case T.Num{_}:
+      Hv{h, t}
+    case T.Wrd{_, _}:
+      Hv{h, t}
     case T.Rfl{}:
-      Hv{h, T.Rfl{}}
+      Hv{h, t}
     case t:
       Heap.new(h, t)
 
@@ -211,8 +211,8 @@ def Level.after(d: U32, bs: T.Term) -> U32:
 
 def Term.on_var(v: T.Term, no: T.Term -> T.Term) -> T.Term:
   match v:
-    case T.Var{i}:
-      T.Var{i}
+    case T.Var{_}:
+      v
     case v:
       no(v)
 
@@ -278,27 +278,27 @@ def Term.lower(~no: Bool, n: Nat, +h: Heap, +e: T.Term, t: T.Term, +d: U32) -> T
       T.Arg{Term.lower(~no, p, h, e, x, d), Term.lower(~no, p, h, e, r, d)}
     case 1n++p T.Bind{q, i, v, r}:
       T.Bind{q, i, Term.lower(~no, p, h, e, v, d), Term.lower(~no, p, h, e, r, d)}
-    case 1n+_ T.Ref{k}:
-      T.Ref{k}
+    case 1n+_ T.Ref{_}:
+      t
     case 1n+_ T.Num{v}:
       T.Num{v}
     case 1n+_ T.Wrd{k, v}:
       T.Wrd{k, v}
-    case 1n+_ T.Str{cs}:
-      T.Str{cs}
+    case 1n+_ T.Str{_}:
+      t
     case 1n+_ T.Qnt{}:
-      T.Qnt{}
-    case 1n+_ T.Qan{q}:
-      T.Qan{q}
+      t
+    case 1n+_ T.Qan{_}:
+      t
     case 1n+_ T.Efq{}:
-      T.Efq{}
+      t
     case 1n+_ T.Rfl{}:
-      T.Rfl{}
+      t
     case 1n+_ T.Hol{}:
-      T.Hol{}
+      t
     case 1n+_ T.End{}:
-      T.End{}
+      t
     case 1n+_ T.Nul{}:
-      T.Nul{}
+      t
     case 1n+_ t:
       t

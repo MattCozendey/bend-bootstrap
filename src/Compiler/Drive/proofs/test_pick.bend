@@ -121,7 +121,7 @@ def got.ok(gt: Dr.Got, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, 
     case Dr.Got.ok{[_]}:
       Unit{}
     case Dr.Got.ok{Con{+a, Con{+b0, +as}}}:
-      K2.p2.use(No.Num.at(a, env, y1), No.Num.at(b0, env, z1), R.Act.is(Dr.St.case.pick.got(Dr.Got.ok{Con{a, Con{b0, as}}}, rl, y, z, Sp.at(c, e, fs, t, o), i, e0, m1), x, env), f(Con{a, Con{b0, as}}, {==}),
+      K2.p2.use(No.Num.at(a, env, y1), No.Num.at(b0, env, z1), R.Act.is(Dr.St.case.pick.got(gt, rl, y, z, Sp.at(c, e, fs, t, o), i, e0, m1), x, env), f(Con{a, Con{b0, as}}, {==}),
         ha => hb => got.two(c, e, fs, t, o, x, env, r, n, xs, gs, sp, a, b0, rl, i, v, g, e0, ke, d, y, z, m1, y1, z1, b, eb, q, ha, hb))
     case Dr.Got.miss{+j}:
       Ac.task.act(Sp.at(c, e, fs, t, o), x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), j, w)

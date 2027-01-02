@@ -143,7 +143,7 @@ def con.row(ma: Maybe<&2, Fl.Val>, mb: Maybe<&2, Fl.Val>, +ds: List<&2, Bk.Def>,
     case Some{+xa} Some{+xb}:
       %some.inj(Fl.Val.con{xa, xb}, x, h) : Row(ds, _, Bk.Term.Tup{Bk.Quan.Q1{}, a, b})
       con.row.of(ds, a, b, xa, xb, ha(xa, ea), hb(xb, eb))
-    case Some{+xa} None{}:
+    case Some{_} None{}:
       some.no(Row(ds, x, Bk.Term.Tup{Bk.Quan.Q1{}, a, b}), x, h)
     case None{} _:
       some.no(Row(ds, x, Bk.Term.Tup{Bk.Quan.Q1{}, a, b}), x, h)
@@ -161,43 +161,43 @@ def flat.den(p: Fl.Val, +ds: List<&2, Bk.Def>, +x: Fl.Val, +y: Cd.Val, h: {Fc.Va
       some.no(Den(ds, x, y), x, h)
     case Fl.Val.ctor{+k, Fl.Val.nil{}}:
       +dd = d
-      %some.inj(Fl.Val.ctor{k, Fl.Val.nil{}}, x, h) : Den(ds, _, y)
+      %some.inj(p, x, h) : Den(ds, _, y)
       (dd, dd)
-    case Fl.Val.ctor{+k, Fl.Val.lab{_}}:
+    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.rfl{}}:
+    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.opq{}}:
+    case Fl.Val.ctor{_, Fl.Val.opq{}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.tup{_, _, _}}:
+    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.ctor{_, _}}:
+    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.nat{_}}:
+    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.u32{_}}:
+    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.word{_, _}}:
+    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.odd{_}}:
+    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.fun{_, _}}:
+    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.exp{_, _}}:
+    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
       some.no(Den(ds, x, y), x, h)
-    case Fl.Val.ctor{+k, Fl.Val.con{_, _}}:
+    case Fl.Val.ctor{_, Fl.Val.con{_, _}}:
       some.no(Den(ds, x, y), x, h)
     case Fl.Val.nat{+n}:
       +dd = d
-      %some.inj(Fl.Val.nat{n}, x, h) : Den(ds, _, y)
+      %some.inj(p, x, h) : Den(ds, _, y)
       (dd, dd)
     case Fl.Val.u32{+n}:
       +dd = d
-      %some.inj(Fl.Val.u32{n}, x, h) : Den(ds, _, y)
+      %some.inj(p, x, h) : Den(ds, _, y)
       (dd, dd)
     case Fl.Val.word{+n, +w}:
       +dd = d
-      %some.inj(Fl.Val.word{n, w}, x, h) : Den(ds, _, y)
+      %some.inj(p, x, h) : Den(ds, _, y)
       (dd, dd)
     case Fl.Val.odd{_}:
       some.no(Den(ds, x, y), x, h)
@@ -232,83 +232,83 @@ def den(v: Bk.Term, in: Bool, +ds: List<&2, Bk.Def>, +x: Fl.Val, h: {Fc.Term.con
       %some.inj(Fl.Val.lab{k}, x, h) : Den(ds, _, Cd.Val.lab{k})
       ({==}, {==})
     case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b} True{}:
-      con.row(Fc.Term.const(a, False{}), Fc.Term.const(b, True{}), ds, a, b, x, {==}, {==}, h, y => e => den(a, False{}, ds, y, e), y => e => den(b, True{}, ds, y, e))
+      con.row(Fc.Term.const(a, False{}), Fc.Term.const(b, in), ds, a, b, x, {==}, {==}, h, y => e => den(a, False{}, ds, y, e), y => e => den(b, in, ds, y, e))
     case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Tup{Bk.Quan.Q0{}, a, b}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Tup{Bk.Quan.Q2{}, a, b}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{+t0}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{t0}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ref{+t0}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ref{t0}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ann{+t0, +t1}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ann{t0, t1}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Let{+t0, +t1, +t2}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Let{t0, t1, t2}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Typ{+t0}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Typ{t0}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Min{+t0, +t1}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Min{t0, t1}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.All{+t0, +t1, +t2}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.All{t0, t1, t2}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lam{+t0, +t1}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lam{t0, t1}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{+t0, +t1, +t2}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{t0, t1, t2}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Sig{+t0, +t1, +t2}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Sig{t0, t1, t2}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{+t0, +t1, +t2}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{t0, t1, t2}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Prj{+t0}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Prj{t0}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Enu{+t0}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Enu{t0}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, +b} False{}:
       ctor.den(Fc.Term.const(b, True{}), ds, k, b, x, {==}, h, y => e => den(b, True{}, ds, y, e))
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Mat{+t0, +t1, +t2}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Mat{t0, t1, t2}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Efq{}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Efq{}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Eql{+t0, +t1, +t2}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Eql{t0, t1, t2}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rfl{}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rfl{}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rwt{+t0, +t1, +t2}, +b} False{}:
-      some.no(Den(ds, x, Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rwt{t0, t1, t2}, b})), x, h)
+      some.no(Den(ds, x, Sp.Val.of(v)), x, h)
     case Bk.Term.Var{+t0} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Var{t0}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Ref{+t0} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Ref{t0}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Ann{+t0, +t1} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Ann{t0, t1}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Let{+t0, +t1, +t2} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Let{t0, t1, t2}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Typ{+t0} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Typ{t0}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Min{+t0, +t1} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Min{t0, t1}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.All{+t0, +t1, +t2} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.All{t0, t1, t2}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Lam{+t0, +t1} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Lam{t0, t1}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.App{+t0, +t1, +t2} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.App{t0, t1, t2}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Sig{+t0, +t1, +t2} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Sig{t0, t1, t2}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Prj{+t0} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Prj{t0}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Enu{+t0} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Enu{t0}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Mat{+t0, +t1, +t2} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Mat{t0, t1, t2}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Efq{} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Efq{}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Eql{+t0, +t1, +t2} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Eql{t0, t1, t2}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Rfl{} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Rfl{}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
     case Bk.Term.Rwt{+t0, +t1, +t2} +i0:
-      some.no(Dn(i0, ds, x, Bk.Term.Rwt{t0, t1, t2}), x, h)
+      some.no(Dn(i0, ds, x, v), x, h)
 
 # The code of a constant
 # ----------------------
@@ -340,46 +340,46 @@ def raw(v: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +h: {is_const(v) 
       +oa = Nv.Term.out(sg, a, tn, None{}, None{}, Nil{})
       +ob = Nv.Term.out(sg, b, tn, None{}, None{}, Nil{})
       %Equal.sym(Nv.Out, Nv.Tup.out(Bk.Quan.Q1{}, oa, ob), Nv.Out.value(Nil{}, Cd.Code.lit{Cd.Val.tup{Bk.Quan.Q1{}, Sp.Val.of(a), Sp.Val.of(b)}}), tup.raw(oa, ob, Sp.Val.of(a), Sp.Val.of(b), raw(a, sg, tn, K.and.l(is_const(a), is_const(b), h)), raw(b, sg, tn, K.and.r(is_const(a), is_const(b), h)))) :
-        {Nv.Code.const(N.rw(_)) == Some{Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q1{}, a, b})} : Maybe<&2, Cd.Val>}
+        {Nv.Code.const(N.rw(_)) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}
       {==}
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Tup{Bk.Quan.Q0{}, a, b}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q0{}, a, b})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Tup{Bk.Quan.Q2{}, a, b}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Var{+t0}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Var{t0}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Var{t0})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Ref{+t0}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Ref{t0}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Ref{t0})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Ann{+t0, +t1}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Ann{t0, t1}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Ann{t0, t1})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Let{+t0, +t1, +t2}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Let{t0, t1, t2}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Let{t0, t1, t2})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Typ{+t0}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Typ{t0}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Typ{t0})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Min{+t0, +t1}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Min{t0, t1}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Min{t0, t1})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.All{+t0, +t1, +t2}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.All{t0, t1, t2}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.All{t0, t1, t2})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Lam{+t0, +t1}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Lam{t0, t1}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Lam{t0, t1})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.App{+t0, +t1, +t2}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.App{t0, t1, t2}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.App{t0, t1, t2})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Sig{+t0, +t1, +t2}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Sig{t0, t1, t2}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Sig{t0, t1, t2})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Prj{+t0}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Prj{t0}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Prj{t0})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Enu{+t0}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Enu{t0}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Enu{t0})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Mat{+t0, +t1, +t2}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Mat{t0, t1, t2}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Mat{t0, t1, t2})} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Var{_}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
     case Bk.Term.Efq{}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Efq{}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Efq{})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Eql{+t0, +t1, +t2}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Eql{t0, t1, t2}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Eql{t0, t1, t2})} : Maybe<&2, Cd.Val>}, h)
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
     case Bk.Term.Rfl{}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Rfl{}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Rfl{})} : Maybe<&2, Cd.Val>}, h)
-    case Bk.Term.Rwt{+t0, +t1, +t2}:
-      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, Bk.Term.Rwt{t0, t1, t2}, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(Bk.Term.Rwt{t0, t1, t2})} : Maybe<&2, Cd.Val>}, h)
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Nv.Code.const(N.rw(Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}))) == Some{Sp.Val.of(v)} : Maybe<&2, Cd.Val>}, h)
 
 # K builds the constant x
 def lit.run(+kd: List<&2, Cd.Def>, +x: Cd.Val, +B: Nat, h: Pk.KB(kd, N.St(Cd.Code.lit{x}, P.en1(Cd.Val.nil{}), Nil{}), Cd.Step.done{x}, B)) -> Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Cd.Code.lit{x}, P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{x} : Cd.Step}>:
@@ -404,43 +404,43 @@ def run(v: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +kd: List<&2, 
         Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Nv.Out.code(Nv.Out.leaf(Nil{}, Some{k}, _))}, P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{x} : Cd.Step}>
       two.steps(kd, x, lit.run(kd, x, Nat.add(Nat.mul(5n, Co.dsz(x)), Nat.mul(2n, Sp.Frames.words(Nil{}))), Co.lit.k(x, kd, P.en1(Cd.Val.nil{}), Nil{})))
     case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Tup{Bk.Quan.Q0{}, a, b}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q0{}, a, b})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Tup{Bk.Quan.Q2{}, a, b}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Var{+t0}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Var{t0}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Var{t0})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Ref{+t0}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Ref{t0}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Ref{t0})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Ann{+t0, +t1}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Ann{t0, t1}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Ann{t0, t1})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Let{+t0, +t1, +t2}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Let{t0, t1, t2}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Let{t0, t1, t2})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Typ{+t0}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Typ{t0}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Typ{t0})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Min{+t0, +t1}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Min{t0, t1}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Min{t0, t1})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.All{+t0, +t1, +t2}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.All{t0, t1, t2}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.All{t0, t1, t2})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Lam{+t0, +t1}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Lam{t0, t1}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Lam{t0, t1})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.App{+t0, +t1, +t2}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.App{t0, t1, t2}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.App{t0, t1, t2})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Sig{+t0, +t1, +t2}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Sig{t0, t1, t2}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Sig{t0, t1, t2})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Prj{+t0}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Prj{t0}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Prj{t0})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Enu{+t0}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Enu{t0}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Enu{t0})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Mat{+t0, +t1, +t2}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Mat{t0, t1, t2}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Mat{t0, t1, t2})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Efq{}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Efq{}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Efq{})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Eql{+t0, +t1, +t2}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Eql{t0, t1, t2}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Eql{t0, t1, t2})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Rfl{}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Rfl{}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Rfl{})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
     case Bk.Term.Rwt{+t0, +t1, +t2}:
-      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, Bk.Term.Rwt{t0, t1, t2}), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(Bk.Term.Rwt{t0, t1, t2})} : Cd.Step}>, h)
+      K.ff(Sigma<&2, &2, Nat, n => {Cd.State.run(n, kd, N.St(Sg.rcode(sg, k, v), P.en1(Cd.Val.nil{}), Nil{})) == Cd.Step.done{Sp.Val.of(v)} : Cd.Step}>, h)
 
 # What Build says
 # ---------------
@@ -450,7 +450,7 @@ def con.is(ma: Maybe<&2, Fl.Val>, mb: Maybe<&2, Fl.Val>, +a: Bk.Term, +b: Bk.Ter
   match ma mb:
     case Some{+xa} Some{+xb}:
       K.and.i(is_const(a), is_const(b), ha(xa, ea), hb(xb, eb))
-    case Some{+xa} None{}:
+    case Some{_} None{}:
       some.no({is_const(a) && is_const(b) == True{} : Bool}, x, h)
     case None{} _:
       some.no({is_const(a) && is_const(b) == True{} : Bool}, x, h)
@@ -470,83 +470,83 @@ def const.is(v: Bk.Term, in: Bool, -x: Fl.Val, h: {Fc.Term.const(v, in) == Some{
     case Bk.Term.Lab{_} False{}:
       {==}
     case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b} True{}:
-      con.is(Fc.Term.const(a, False{}), Fc.Term.const(b, True{}), a, b, x, {==}, {==}, h, y => e => const.is(a, False{}, y, e), y => e => const.is(b, True{}, y, e))
+      con.is(Fc.Term.const(a, False{}), Fc.Term.const(b, in), a, b, x, {==}, {==}, h, y => e => const.is(a, False{}, y, e), y => e => const.is(b, in, y, e))
     case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b} _:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b} _:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{+t0}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{t0}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ref{+t0}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ref{t0}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ann{+t0, +t1}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ann{t0, t1}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Let{+t0, +t1, +t2}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Let{t0, t1, t2}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Typ{+t0}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Typ{t0}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Min{+t0, +t1}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Min{t0, t1}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.All{+t0, +t1, +t2}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.All{t0, t1, t2}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lam{+t0, +t1}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lam{t0, t1}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{+t0, +t1, +t2}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{t0, t1, t2}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Sig{+t0, +t1, +t2}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Sig{t0, t1, t2}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{+t0, +t1, +t2}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{t0, t1, t2}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Prj{+t0}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Prj{t0}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Enu{+t0}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Enu{t0}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, +b} False{}:
       ctor.is(Fc.Term.const(b, True{}), k, b, x, {==}, h, y => e => const.is(b, True{}, y, e))
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Mat{+t0, +t1, +t2}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Mat{t0, t1, t2}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Efq{}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Efq{}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Eql{+t0, +t1, +t2}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Eql{t0, t1, t2}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rfl{}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rfl{}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rwt{+t0, +t1, +t2}, +b} False{}:
-      some.no({is_const(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rwt{t0, t1, t2}, b}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Var{+t0} _:
-      some.no({is_const(Bk.Term.Var{t0}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Ref{+t0} _:
-      some.no({is_const(Bk.Term.Ref{t0}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Ann{+t0, +t1} _:
-      some.no({is_const(Bk.Term.Ann{t0, t1}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Let{+t0, +t1, +t2} _:
-      some.no({is_const(Bk.Term.Let{t0, t1, t2}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Typ{+t0} _:
-      some.no({is_const(Bk.Term.Typ{t0}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Min{+t0, +t1} _:
-      some.no({is_const(Bk.Term.Min{t0, t1}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.All{+t0, +t1, +t2} _:
-      some.no({is_const(Bk.Term.All{t0, t1, t2}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Lam{+t0, +t1} _:
-      some.no({is_const(Bk.Term.Lam{t0, t1}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.App{+t0, +t1, +t2} _:
-      some.no({is_const(Bk.Term.App{t0, t1, t2}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Sig{+t0, +t1, +t2} _:
-      some.no({is_const(Bk.Term.Sig{t0, t1, t2}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Prj{+t0} _:
-      some.no({is_const(Bk.Term.Prj{t0}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Enu{+t0} _:
-      some.no({is_const(Bk.Term.Enu{t0}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Mat{+t0, +t1, +t2} _:
-      some.no({is_const(Bk.Term.Mat{t0, t1, t2}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Efq{} _:
-      some.no({is_const(Bk.Term.Efq{}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Eql{+t0, +t1, +t2} _:
-      some.no({is_const(Bk.Term.Eql{t0, t1, t2}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Rfl{} _:
-      some.no({is_const(Bk.Term.Rfl{}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
     case Bk.Term.Rwt{+t0, +t1, +t2} _:
-      some.no({is_const(Bk.Term.Rwt{t0, t1, t2}) == True{} : Bool}, x, h)
+      some.no({is_const(v) == True{} : Bool}, x, h)
 
 # a constant is no function
 def const.runs(v: Bk.Term, h: {is_const(v) == True{} : Bool}) -> {Nv.Term.is_fun(v) == False{} : Bool}:
@@ -555,40 +555,40 @@ def const.runs(v: Bk.Term, h: {is_const(v) == True{} : Bool}) -> {Nv.Term.is_fun
       {==}
     case Bk.Term.Tup{_, _, _}:
       {==}
-    case Bk.Term.Var{+t0}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Var{t0}) == False{} : Bool}, h)
-    case Bk.Term.Ref{+t0}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Ref{t0}) == False{} : Bool}, h)
-    case Bk.Term.Ann{+t0, +t1}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Ann{t0, t1}) == False{} : Bool}, h)
-    case Bk.Term.Let{+t0, +t1, +t2}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Let{t0, t1, t2}) == False{} : Bool}, h)
-    case Bk.Term.Typ{+t0}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Typ{t0}) == False{} : Bool}, h)
-    case Bk.Term.Min{+t0, +t1}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Min{t0, t1}) == False{} : Bool}, h)
-    case Bk.Term.All{+t0, +t1, +t2}:
-      K.ff({Nv.Term.is_fun(Bk.Term.All{t0, t1, t2}) == False{} : Bool}, h)
-    case Bk.Term.Lam{+t0, +t1}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Lam{t0, t1}) == False{} : Bool}, h)
-    case Bk.Term.App{+t0, +t1, +t2}:
-      K.ff({Nv.Term.is_fun(Bk.Term.App{t0, t1, t2}) == False{} : Bool}, h)
-    case Bk.Term.Sig{+t0, +t1, +t2}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Sig{t0, t1, t2}) == False{} : Bool}, h)
-    case Bk.Term.Prj{+t0}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Prj{t0}) == False{} : Bool}, h)
-    case Bk.Term.Enu{+t0}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Enu{t0}) == False{} : Bool}, h)
-    case Bk.Term.Mat{+t0, +t1, +t2}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Mat{t0, t1, t2}) == False{} : Bool}, h)
+    case Bk.Term.Var{_}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
     case Bk.Term.Efq{}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Efq{}) == False{} : Bool}, h)
-    case Bk.Term.Eql{+t0, +t1, +t2}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Eql{t0, t1, t2}) == False{} : Bool}, h)
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
     case Bk.Term.Rfl{}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Rfl{}) == False{} : Bool}, h)
-    case Bk.Term.Rwt{+t0, +t1, +t2}:
-      K.ff({Nv.Term.is_fun(Bk.Term.Rwt{t0, t1, t2}) == False{} : Bool}, h)
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Nv.Term.is_fun(v) == False{} : Bool}, h)
 
 def val.is(m: Maybe<&2, Fc.Body>) -> Bool:
   match m:
@@ -637,10 +637,10 @@ def body.val(m: Maybe<&2, Fl.Val>, b: Bool, +copy: Bool, r: Unit -> Bool, +c: Cd
     case Some{+y} _:
       Equal.cong(Maybe<&2, Fc.Body>, Maybe<&2, Fl.Val>, z => Some{val.of(z, y)}, Some{Fc.Body.val{y}}, Some{Fc.Body.val{x}}, h)
     case None{} True{}:
-      of.val(copy, c, {None{} == Some{x} : Maybe<&2, Fl.Val>}, x, h)
+      of.val(copy, c, {m == Some{x} : Maybe<&2, Fl.Val>}, x, h)
     case None{} False{}:
       +q = r(Unit{})
-      K.ff({None{} == Some{x} : Maybe<&2, Fl.Val>}, Equal.trans(Bool, False{}, val.is(Fc.Body.rec.if(q, y => c)), True{}, Equal.sym(Bool, val.is(Fc.Body.rec.if(q, y => c)), False{}, rec.not_val(q, c)),
+      K.ff({m == Some{x} : Maybe<&2, Fl.Val>}, Equal.trans(Bool, b, val.is(Fc.Body.rec.if(q, y => c)), True{}, Equal.sym(Bool, val.is(Fc.Body.rec.if(q, y => c)), b, rec.not_val(q, c)),
         Equal.cong(Maybe<&2, Fc.Body>, Bool, z => val.is(z), Fc.Body.rec.if(q, y => c), Some{Fc.Body.val{x}}, h)))
 
 def val.whole(v: Bk.Term, +hc: {is_const(v) == True{} : Bool}) -> {Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}:
@@ -651,44 +651,44 @@ def val.whole(v: Bk.Term, +hc: {is_const(v) == True{} : Bool}) -> {Cd.Val.whole(
       %Equal.sym(Cd.Val, Cd.Val.whole(Sp.Val.of(a)), Sp.Val.of(a), val.whole(a, K.and.l(is_const(a), is_const(b), hc))) : {Cd.Val.tup{Bk.Quan.Q1{}, _, Cd.Val.whole(Sp.Val.of(b))} == Cd.Val.tup{Bk.Quan.Q1{}, Sp.Val.of(a), Sp.Val.of(b)} : Cd.Val}
       %Equal.sym(Cd.Val, Cd.Val.whole(Sp.Val.of(b)), Sp.Val.of(b), val.whole(b, K.and.r(is_const(a), is_const(b), hc))) : {Cd.Val.tup{Bk.Quan.Q1{}, Sp.Val.of(a), _} == Cd.Val.tup{Bk.Quan.Q1{}, Sp.Val.of(a), Sp.Val.of(b)} : Cd.Val}
       {==}
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q0{}, a, b})) == Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}) : Cd.Val}, hc)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q2{}, a, b})) == Sp.Val.of(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}) : Cd.Val}, hc)
-    case Bk.Term.Var{+t0}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Var{t0})) == Sp.Val.of(Bk.Term.Var{t0}) : Cd.Val}, hc)
-    case Bk.Term.Ref{+t0}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Ref{t0})) == Sp.Val.of(Bk.Term.Ref{t0}) : Cd.Val}, hc)
-    case Bk.Term.Ann{+t0, +t1}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Ann{t0, t1})) == Sp.Val.of(Bk.Term.Ann{t0, t1}) : Cd.Val}, hc)
-    case Bk.Term.Let{+t0, +t1, +t2}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Let{t0, t1, t2})) == Sp.Val.of(Bk.Term.Let{t0, t1, t2}) : Cd.Val}, hc)
-    case Bk.Term.Typ{+t0}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Typ{t0})) == Sp.Val.of(Bk.Term.Typ{t0}) : Cd.Val}, hc)
-    case Bk.Term.Min{+t0, +t1}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Min{t0, t1})) == Sp.Val.of(Bk.Term.Min{t0, t1}) : Cd.Val}, hc)
-    case Bk.Term.All{+t0, +t1, +t2}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.All{t0, t1, t2})) == Sp.Val.of(Bk.Term.All{t0, t1, t2}) : Cd.Val}, hc)
-    case Bk.Term.Lam{+t0, +t1}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Lam{t0, t1})) == Sp.Val.of(Bk.Term.Lam{t0, t1}) : Cd.Val}, hc)
-    case Bk.Term.App{+t0, +t1, +t2}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.App{t0, t1, t2})) == Sp.Val.of(Bk.Term.App{t0, t1, t2}) : Cd.Val}, hc)
-    case Bk.Term.Sig{+t0, +t1, +t2}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Sig{t0, t1, t2})) == Sp.Val.of(Bk.Term.Sig{t0, t1, t2}) : Cd.Val}, hc)
-    case Bk.Term.Prj{+t0}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Prj{t0})) == Sp.Val.of(Bk.Term.Prj{t0}) : Cd.Val}, hc)
-    case Bk.Term.Enu{+t0}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Enu{t0})) == Sp.Val.of(Bk.Term.Enu{t0}) : Cd.Val}, hc)
-    case Bk.Term.Mat{+t0, +t1, +t2}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Mat{t0, t1, t2})) == Sp.Val.of(Bk.Term.Mat{t0, t1, t2}) : Cd.Val}, hc)
+    case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Var{_}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Ref{_}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Typ{_}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Min{_, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.All{_, _, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Lam{_, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Prj{_}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Enu{_}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
     case Bk.Term.Efq{}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Efq{})) == Sp.Val.of(Bk.Term.Efq{}) : Cd.Val}, hc)
-    case Bk.Term.Eql{+t0, +t1, +t2}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Eql{t0, t1, t2})) == Sp.Val.of(Bk.Term.Eql{t0, t1, t2}) : Cd.Val}, hc)
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
     case Bk.Term.Rfl{}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Rfl{})) == Sp.Val.of(Bk.Term.Rfl{}) : Cd.Val}, hc)
-    case Bk.Term.Rwt{+t0, +t1, +t2}:
-      K.ff({Cd.Val.whole(Sp.Val.of(Bk.Term.Rwt{t0, t1, t2})) == Sp.Val.of(Bk.Term.Rwt{t0, t1, t2}) : Cd.Val}, hc)
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Cd.Val.whole(Sp.Val.of(v)) == Sp.Val.of(v) : Cd.Val}, hc)
 
 def rcode.whole(v: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +hc: {is_const(v) == True{} : Bool}) -> {Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}:
   match v:
@@ -700,45 +700,45 @@ def rcode.whole(v: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +hc: {
       +x = {Cd.Val.tup{Bk.Quan.Q1{}, Sp.Val.of(a), Sp.Val.of(b)} : Cd.Val}
       %Equal.sym(Nv.Out, Nv.Tup.out(Bk.Quan.Q1{}, oa, ob), Nv.Out.value(Nil{}, Cd.Code.lit{x}), tup.raw(oa, ob, Sp.Val.of(a), Sp.Val.of(b), raw(a, sg, Nil{}, K.and.l(is_const(a), is_const(b), hc)), raw(b, sg, Nil{}, K.and.r(is_const(a), is_const(b), hc)))) :
         {Cd.Code.whole(Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Nv.Out.code(Nv.Out.leaf(Nil{}, Some{k}, _))}) == Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Nv.Out.code(Nv.Out.leaf(Nil{}, Some{k}, _))} : Cd.Code}
-      Equal.cong(Cd.Val, Cd.Code, z => Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Cd.Code.cut{[Nv.Atom.e()], Cd.Code.lit{z}}}, Cd.Val.whole(x), x, val.whole(Bk.Term.Tup{Bk.Quan.Q1{}, a, b}, hc))
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Tup{Bk.Quan.Q0{}, a, b})) == Sg.rcode(sg, k, Bk.Term.Tup{Bk.Quan.Q0{}, a, b}) : Cd.Code}, hc)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Tup{Bk.Quan.Q2{}, a, b})) == Sg.rcode(sg, k, Bk.Term.Tup{Bk.Quan.Q2{}, a, b}) : Cd.Code}, hc)
-    case Bk.Term.Var{+t0}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Var{t0})) == Sg.rcode(sg, k, Bk.Term.Var{t0}) : Cd.Code}, hc)
-    case Bk.Term.Ref{+t0}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Ref{t0})) == Sg.rcode(sg, k, Bk.Term.Ref{t0}) : Cd.Code}, hc)
-    case Bk.Term.Ann{+t0, +t1}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Ann{t0, t1})) == Sg.rcode(sg, k, Bk.Term.Ann{t0, t1}) : Cd.Code}, hc)
-    case Bk.Term.Let{+t0, +t1, +t2}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Let{t0, t1, t2})) == Sg.rcode(sg, k, Bk.Term.Let{t0, t1, t2}) : Cd.Code}, hc)
-    case Bk.Term.Typ{+t0}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Typ{t0})) == Sg.rcode(sg, k, Bk.Term.Typ{t0}) : Cd.Code}, hc)
-    case Bk.Term.Min{+t0, +t1}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Min{t0, t1})) == Sg.rcode(sg, k, Bk.Term.Min{t0, t1}) : Cd.Code}, hc)
-    case Bk.Term.All{+t0, +t1, +t2}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.All{t0, t1, t2})) == Sg.rcode(sg, k, Bk.Term.All{t0, t1, t2}) : Cd.Code}, hc)
-    case Bk.Term.Lam{+t0, +t1}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Lam{t0, t1})) == Sg.rcode(sg, k, Bk.Term.Lam{t0, t1}) : Cd.Code}, hc)
-    case Bk.Term.App{+t0, +t1, +t2}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.App{t0, t1, t2})) == Sg.rcode(sg, k, Bk.Term.App{t0, t1, t2}) : Cd.Code}, hc)
-    case Bk.Term.Sig{+t0, +t1, +t2}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Sig{t0, t1, t2})) == Sg.rcode(sg, k, Bk.Term.Sig{t0, t1, t2}) : Cd.Code}, hc)
-    case Bk.Term.Prj{+t0}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Prj{t0})) == Sg.rcode(sg, k, Bk.Term.Prj{t0}) : Cd.Code}, hc)
-    case Bk.Term.Enu{+t0}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Enu{t0})) == Sg.rcode(sg, k, Bk.Term.Enu{t0}) : Cd.Code}, hc)
-    case Bk.Term.Mat{+t0, +t1, +t2}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Mat{t0, t1, t2})) == Sg.rcode(sg, k, Bk.Term.Mat{t0, t1, t2}) : Cd.Code}, hc)
+      Equal.cong(Cd.Val, Cd.Code, z => Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Cd.Code.cut{[Nv.Atom.e()], Cd.Code.lit{z}}}, Cd.Val.whole(x), x, val.whole(v, hc))
+    case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Var{_}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Ref{_}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Typ{_}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Min{_, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.All{_, _, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Lam{_, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Prj{_}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Enu{_}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
     case Bk.Term.Efq{}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Efq{})) == Sg.rcode(sg, k, Bk.Term.Efq{}) : Cd.Code}, hc)
-    case Bk.Term.Eql{+t0, +t1, +t2}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Eql{t0, t1, t2})) == Sg.rcode(sg, k, Bk.Term.Eql{t0, t1, t2}) : Cd.Code}, hc)
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
     case Bk.Term.Rfl{}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Rfl{})) == Sg.rcode(sg, k, Bk.Term.Rfl{}) : Cd.Code}, hc)
-    case Bk.Term.Rwt{+t0, +t1, +t2}:
-      K.ff({Cd.Code.whole(Sg.rcode(sg, k, Bk.Term.Rwt{t0, t1, t2})) == Sg.rcode(sg, k, Bk.Term.Rwt{t0, t1, t2}) : Cd.Code}, hc)
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Cd.Code.whole(Sg.rcode(sg, k, v)) == Sg.rcode(sg, k, v) : Cd.Code}, hc)
 
 def with.const.run(fd: Bool, +k: List<&2, Word(8n)>, +c: Cd.Code, e: {Cd.Code.whole(c) == c : Cd.Code}) -> {Bw.Def.with(fd, Cd.Def.run{k, c}) == Cd.Def.run{k, c} : Cd.Def}:
   match fd:

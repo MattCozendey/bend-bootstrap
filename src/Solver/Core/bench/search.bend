@@ -88,7 +88,7 @@ def Def.name(d: Maybe<&2, Bk.Def>) -> List<&2, Word(8n)>:
 def Names.at(ns: List<&2, U32>, +ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
   match ns:
     case Nil{}:
-      Nil{}
+      ns
     case Con{i, rest}:
       Con{Def.name(List.get(&2, Bk.Def, ds, U32.to_nat(i))), Names.at(rest, ds)}
 
@@ -125,8 +125,8 @@ def Group.shown(x: Shown, k: List<&2, Word(8n)>, v: Maybe<&2, Bk.Term>, says: U3
 
 def Group.told(x: Pr.Tell, +k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, steps: U32, shown: U32, seen: U32) -> Group:
   match x:
-    case Pr.Tell{kept, None{}, says, bad, tries, size, left}:
-      Group{Pr.Tell{kept, None{}, says, bad, tries, size, left}, Nil{}, shown, seen, True{}}
+    case Pr.Tell{_, None{}, _, _, _, _, _}:
+      Group{x, Nil{}, shown, seen, True{}}
     case Pr.Tell{kept, Some{+v}, says, bad, tries, size, left}:
       Group.shown(Laws.show(ks, Shown{B.Kept.body(kept, k, v), [Sl.Choice{k, v}], 0, True{}}, steps), k, Some{v}, says, bad, tries, size, left, seen)
 
@@ -235,7 +235,7 @@ def Same.body(kept: B.Kept, d: Maybe<&2, Bk.Def>, v: Maybe<&2, Bk.Term>) -> B.Ke
 def Choices.bytes(cs: List<&2, Sl.Choice>) -> List<&2, Word(8n)>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{Sl.Choice{_, v}, rest}:
       +bs = Wr.Write.term(v, Nil{})
       C.Bytes.four(U32.from_nat(List.length(&2, Word(8n), bs)), List.append(&2, Word(8n), bs, Choices.bytes(rest)))
@@ -243,7 +243,7 @@ def Choices.bytes(cs: List<&2, Sl.Choice>) -> List<&2, Word(8n)>:
 def Choices.or(cs: List<&2, Sl.Choice>, v: Maybe<&2, Bk.Term>) -> List<&2, Sl.Choice>:
   match cs v:
     case Nil{} Some{v}:
-      [Sl.Choice{Nil{}, v}]
+      [Sl.Choice{cs, v}]
     case cs _:
       cs
 
@@ -366,7 +366,7 @@ def Host.next(group: Bool, b: U32, ds: List<&2, Bk.Def>, kept: B.Kept, bs: List<
 def Host.run(h: Host, i: List<&2, Word(8n)>) -> Back:
   match h i:
     case h Nil{}:
-      Back{Nil{}, h}
+      Back{i, h}
     case Host.read{st} Con{b, bs}:
       +b = Sd.Byte.to_u32(b)
       Host.first(U32.is_eq(b, 66), st, b, bs)

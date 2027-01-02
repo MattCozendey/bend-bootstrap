@@ -116,7 +116,7 @@ def add.le(p: K.At, +n: Nat, -t: Cd.Step, -W: Nat, e: {K.At.add(Some{n}, p) == K
 def max.le(p: K.At, +n: Nat, -t: Cd.Step, -W: Nat, e: {K.At.max(n, p) == K.At{t, W} : K.At}) -> L.Le(at.w(p), W):
   match p:
     case K.At{+s, +v}:
-      %Equal.cong(K.At, Nat, z => at.w(z), K.At{s, Nat.max(v, n)}, K.At{t, W}, Equal.trans(K.At, K.At{s, Nat.max(v, n)}, K.At.max(n, K.At{s, v}), K.At{t, W}, Equal.sym(K.At, K.At.max(n, K.At{s, v}), K.At{s, Nat.max(v, n)}, K.at.max.at(n, s, v)), e)) : L.Le(v, _)
+      %Equal.cong(K.At, Nat, z => at.w(z), K.At{s, Nat.max(v, n)}, K.At{t, W}, Equal.trans(K.At, K.At{s, Nat.max(v, n)}, K.At.max(n, p), K.At{t, W}, Equal.sym(K.At, K.At.max(n, p), K.At{s, Nat.max(v, n)}, K.at.max.at(n, s, v)), e)) : L.Le(v, _)
       mx.l(v, n)
 
 def at.eta(p: K.At) -> {p == K.At{K.At.step(p), at.w(p)} : K.At}:
@@ -126,7 +126,7 @@ def at.eta(p: K.At) -> {p == K.At{K.At.step(p), at.w(p)} : K.At}:
 
 def on.le(p: K.At, +r: Nat, +kd: List<&2, Cd.Def>, +x: Cd.State, -t: Cd.Step, +W: Nat, +w: Nat, +e1: {K.At.step(p) == Cd.Step.next{x} : Cd.Step}, +e: {K.path.on(p, 1n+r, kd) == K.At{t, W} : K.At}, +ew: {Sp.State.words(kd, x) == Some{w} : Maybe<&2, Nat>}) -> L.Le(w, W):
   match p:
-    case K.At{+s1, +w0}:
+    case K.At{_, +w0}:
       +q = K.At.add(Some{w}, K.path(r, kd, Cd.State.step(kd, x)))
       +f = {(%ew : {K.At.max(w0, K.At.add(_, K.path(r, kd, Cd.State.step(kd, x)))) == K.At{t, W} : K.At}; (%e1 : {K.At.max(w0, K.path(1n+r, kd, _)) == K.At{t, W} : K.At}; e : {K.At.max(w0, K.path(1n+r, kd, Cd.Step.next{x})) == K.At{t, W} : K.At}) : {K.At.max(w0, q) == K.At{t, W} : K.At}) : {K.At.max(w0, q) == K.At{t, W} : K.At}}
       Sz.le.trans(w, at.w(q), W, add.le(K.path(r, kd, Cd.State.step(kd, x)), w, K.At.step(q), at.w(q), at.eta(q)), max.le(q, w0, t, W, f))

@@ -49,7 +49,7 @@ def Side.first(s: Nt.Side) -> Nat:
 def side.up(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, d: Cd.Def) -> Li.Up(Ps.Side.specs(s, ns, as, d), Nt.Home.def{s, Cd.Def.name(d)}, Side.first(s)):
   match s d:
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
-      sites.up(Ps.Code.sites(c, [Ps.Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{Nt.Side.call{}, k}, 1n)
+      sites.up(Ps.Code.sites(c, [Ps.Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{s, k}, 1n)
     case Nt.Side.call{} Cd.Def.fun{_, _, _}:
       Unit{}
     case Nt.Side.value{} Cd.Def.run{_, _}:
@@ -59,7 +59,7 @@ def side.up(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, d: Cd.Def) -
     case Nt.Side.tree{} Cd.Def.run{_, _}:
       Unit{}
     case Nt.Side.tree{} Cd.Def.fun{+k, _, +c}:
-      ({==}, ({==}, ({==}, ({==}, sites.up(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)))))
+      ({==}, ({==}, ({==}, ({==}, sites.up(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{s, k}, 4n)))))
 
 def start.up(+u: Nat, -ns: Nm.Trie<Fc.Info>, +c: Cd.Code) -> Li.Up(Ps.Start.specs(u, ns, c), Nt.Home.rt{}, u):
   ({==}, sites.up(Ps.Code.sites(c, Ps.Lvs.terms(1n, 0n), 1n), Nt.Home.rt{}, 1n+u))
@@ -116,7 +116,7 @@ def flags.tree(ss: List<&2, D.Spec>, f: Li.Flags(ss)) -> Li.Flags(rest3(ss)):
       Unit{}
     case Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, Nil{}}}:
       Unit{}
-    case Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, r}}}:
+    case Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, _}}}:
       (_, (_, (_, g))) = f
       g
 
@@ -188,7 +188,7 @@ def has.start(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>
 def side.has(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, d: Cd.Def, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, a: Li.All(Ps.Side.specs(s, ns, as, d), ts)) -> Pr.Has(Ps.Side.specs(s, ns, as, d), D.Env{ds, ts}):
   match s d:
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
-      has.call(Ps.Side.specs(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}), ds, ts, k, 1n, a, side.up(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}), Pf.side.flags(Nt.Side.call{}, ns, as, Cd.Def.run{k, c}))
+      has.call(Ps.Side.specs(s, ns, as, d), ds, ts, k, 1n, a, side.up(s, ns, as, d), Pf.side.flags(s, ns, as, d))
     case Nt.Side.call{} Cd.Def.fun{_, _, _}:
       Unit{}
     case Nt.Side.value{} Cd.Def.run{_, _}:
@@ -201,8 +201,8 @@ def side.has(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, d: Cd.Def, 
       (a0, (a1, (a2, r))) = a
       +xs = Fc.Info.args(D.Info.of(ds, k))
       +w = Ps.Way.tpl(Fl.Way.run{}, c, [Ps.Lv.args()])
-      +rest = {Con{Ps.Site.spec(Ps.Site{Fl.Way.frame{}, c, Nil{}, True{}, False{}}, Nt.Fn.def{Nt.Side.tree{}, k, 3n}), Ps.Sites.specs(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)} : List<&2, D.Spec>}
+      +rest = {Con{Ps.Site.spec(Ps.Site{Fl.Way.frame{}, c, Nil{}, True{}, False{}}, Nt.Fn.def{s, k, 3n}), Ps.Sites.specs(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{s, k}, 4n)} : List<&2, D.Spec>}
       (one.tree(ds, ts, k, 0n, w, D.Fit.of{False{}, Ps.Held.sizes([Ps.Lv.args()])}, False{}, a0, Unit{}, tree.zero(xs, k, w)),
         (one.tree(ds, ts, k, 1n, D.Tree.fun(k, False{}), D.Fit.of{False{}, [1n]}, False{}, a1, {==}, tree.one(xs, k)),
         (one.tree(ds, ts, k, 2n, D.Tree.fun(k, True{}), D.Fit.of{False{}, [1n]}, False{}, a2, {==}, tree.two(xs, k)),
-          has.tree(rest, ds, ts, k, 0n, r, ({==}, sites.up(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)), flags.tree(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}), Pf.side.flags(Nt.Side.tree{}, ns, as, Cd.Def.fun{k, x, c}))))))
+          has.tree(rest, ds, ts, k, 0n, r, ({==}, sites.up(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{s, k}, 4n)), flags.tree(Ps.Side.specs(s, ns, as, d), Pf.side.flags(s, ns, as, d))))))

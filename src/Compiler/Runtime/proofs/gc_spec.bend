@@ -105,7 +105,7 @@ def Spots.below(ps: List<&2, Spot>, +a: Nat) -> Bool:
 def Spots.past(ps: List<&2, Spot>) -> List<&2, Spot>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Spot{_, 0n}, rest}:
       rest
     case Con{Spot{_, 1n+_}, rest}:
@@ -143,7 +143,7 @@ def Wd.is_plain(w: Nt.Wd) -> Bool:
       False{}
     case Nt.Wd.flat{_, _}:
       False{}
-    case Nt.Wd.arr{a, _, _, uw1746}:
+    case Nt.Wd.arr{a, _, _, _}:
       Nt.Nat.fits8(a)
     case _:
       True{}
@@ -178,7 +178,7 @@ def Holds.at(x: Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Spot>, +old: List<&2, 
   match x p:
     case Tree.leaf{v} At.word{+u}:
       And({v == u : Nt.Wd}, {Wd.is_plain(u) == True{} : Bool})
-    case Tree.cell{t, d, +xs} At.word{Nt.Wd.ptr{+u, e, +a, +uw1747}}:
+    case Tree.cell{t, d, +xs} At.word{Nt.Wd.ptr{+u, e, +a, _}}:
       +n = Tree.count(xs)
       And({t == u : Nt.Cell}, And({d == e : Bool},
         And({Nt.Op.size.of(u, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{n}} : Maybe<&2, Nt.Wd>}, And(Le(1n, n),

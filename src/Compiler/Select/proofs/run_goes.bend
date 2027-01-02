@@ -64,31 +64,31 @@ def Lim.room(x: Ss.Fix, +w: Nat) -> Data:
 
 def eval.two(v: Fl.Val) -> Gc.Le(Rd.Eval.rank(v), 2n):
   match v:
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.ctor{+k1, +vs1}:
+    case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a1, +b1}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def rank.two(c: Ss.Call) -> Gc.Le(Rd.Call.rank(c), 2n):
@@ -149,9 +149,9 @@ def call.room(c: Ss.Call, +bs: List<&2, Fl.Block>) -> Gc.Le(Ss.Call.room(bs, c),
 # LAW: what each call asks for is known
 def asks(x: Ss.Fix, +w: Nat, lim: Lim.room(x, w), +c: Ss.Call, few: Gc.Le(Load(c), Nat.add(36n, w))) -> Ss.Call.asks(x, c):
   match x lim:
-    case Ss.Fix{+y, Gc.Lim.none{}, +max, +st, +ps} _:
+    case Ss.Fix{_, Gc.Lim.none{}, _, _, _} _:
       Unit{}
-    case Ss.Fix{+y, Gc.Lim.most{+l, +k}, +max, +st, +ps} Tuple{le, Tuple{room, _}}:
+    case Ss.Fix{_, Gc.Lim.most{+l, +k}, _, +st, +ps} Tuple{le, Tuple{room, _}}:
       (K.le.trans(Rd.Call.words(c), Load(c), l, K.le.add(Rd.Call.words(c), Nat.mul(Rd.Call.rank(c), 17n)), K.le.trans(Load(c), Nat.add(36n, w), l, few, le)),
         K.le.trans(Ss.Call.room(Fs.Prog.blocks(Fs.Prog{st, ps}), c), Room(Fs.Prog.blocks(Fs.Prog{st, ps})), k, call.room(c, Fs.Prog.blocks(Fs.Prog{st, ps})), room))
 
@@ -163,8 +163,8 @@ def goes.up(+x: Ss.Fix, +e: Fl.Step, +n: Nat, +p: Nat, +u: Nat, +u2: Nat, +r: Nt
   match h:
     case Inl{Tuple{more, few}}:
       Inl{(more, K.le.lt(n, Bound(x, u, e), L.le([n, p, u, u2, Last(x, e)], [L.F{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}, L.V{4n}}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.V{2n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, (le, (K.lt.le(p, Bound(x, u2, e), few), (K.lt.le(u2, u, less), (K.lt.le(u2, u, less), (K.lt.le(u2, u, less), {==}))))))))}
-    case Inr{g}:
-      Inr{g}
+    case Inr{_}:
+      h
 
 def goes.eq(-x: Ss.Fix, -e: Fl.Step, -e2: Fl.Step, -n: Nat, -u: Nat, -r: Nt.Res, q: {e == e2 : Fl.Step}, h: Goes(x, e, n, u, r)) -> Goes(x, e2, n, u, r):
   %q : Goes(x, _, n, u, r)
@@ -179,8 +179,8 @@ def goes.made(+x: Ss.Fix, +w: Nat, +c: Ss.Call, +m: Nat, +d: Ss.Call, +j: Nat, +
 
 def next.not(e: Fl.Step, h: {Rs.Over.is(e) == True{} : Bool}) -> {Rf.is_next(e) == False{} : Bool}:
   match e:
-    case Fl.Step.next{+s}:
-      K.ff({Rf.is_next(Fl.Step.next{s}) == False{} : Bool}, h)
+    case Fl.Step.next{_}:
+      K.ff({Rf.is_next(e) == False{} : Bool}, h)
     case Fl.Step.done{_}:
       {==}
     case Fl.Step.stuck{}:
@@ -270,8 +270,8 @@ def full.of(x: Ss.Fix, +w: Nat, lim: Lim.room(x, w), +s: Fl.State, +le: Gc.Le(Fs
   match x lim:
     case Ss.Fix{_, Gc.Lim.none{}, _, _, _} _:
       {==}
-    case Ss.Fix{+y, Gc.Lim.most{+l, +k}, +max, +st, +ps} Tuple{_, Tuple{_, fits}}:
-      Empty.absurd({Hp.Lim.is_none(Ss.Fix.q(Ss.Fix{y, Gc.Lim.most{l, k}, max, st, ps})) == True{} : Bool}, large.fits(w, s, fits, le, h))
+    case Ss.Fix{_, Gc.Lim.most{_, _}, _, _, _} Tuple{_, Tuple{_, fits}}:
+      Empty.absurd({Hp.Lim.is_none(Ss.Fix.q(x)) == True{} : Bool}, large.fits(w, s, fits, le, h))
 
 def full.in(+x: Ss.Fix, +w: Nat, +lim: Lim.room(x, w), +j: Nat, +u: Fl.State, lg: Ss.Is.large(u), in: Rf.Within(w, j, Ss.Fix.bs(x), u)) -> {Hp.Lim.is_none(Ss.Fix.q(x)) == True{} : Bool}:
   match in:
@@ -313,8 +313,8 @@ def last.of(+x: Ss.Fix, +n: Nat, +u: Nat, +v: Fl.Val, +r: Nt.Res, h: Gc.Alt(Ss.E
   match h:
     case Inl{Tuple{more, lt}}:
       Inl{(more, K.lt.le.lt(n, Ds.Done.steps(Ss.Fix.max(x), v), Bound(x, u, Fl.Step.done{v}), lt, last.done(x, u, v)))}
-    case Inr{g}:
-      Inr{g}
+    case Inr{_}:
+      h
 
 # LAW: the last call
 def goes.last(+x: Ss.Fix, +m: Nat, +n: Nat, +v: Fl.Val, +r: Nt.Res, h: Gc.Alt(Ss.Ends.more(Ds.Done.steps(Ss.Fix.max(x), v), n, r), Gc.Alt(Ds.Ends.full(x, r), Ds.Ended(x, Fs.Val.turn(v), r)))) -> Goes(x, Fl.State.run(m, Ss.Fix.bs(x), Fl.Step.done{v}), n, Need(Ss.Call.done{v}, m), r):

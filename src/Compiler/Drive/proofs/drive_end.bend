@@ -101,7 +101,7 @@ def push.does(ps: List<&2, Dr.Push>, +cx: Dr.Ctx, +c: Fl.Code, +w: Dr.World, +t:
     case Nil{}:
       own => calls => k(own)(calls)(fs)((%Ki.some.inj(List<&2, Cd.Frame>, kf, gs, e) : N.Below(R.Cx.env(x), False{}, fs, _); b))
     case Con{Dr.Push{+h, +as}, +rest}:
-      push.use(Fl.Atom.vals(env, as), R.Pushes.den(rest, R.Cx.env(x), env, kf), h, R.Cx.env(x), Coded.does(Dr.Push.codes(Con{Dr.Push{h, as}, rest}, cx, c, w), cx, x, q, p, env, fs), gs, e,
+      push.use(Fl.Atom.vals(env, as), R.Pushes.den(rest, R.Cx.env(x), env, kf), h, R.Cx.env(x), Coded.does(Dr.Push.codes(ps, cx, c, w), cx, x, q, p, env, fs), gs, e,
         vs => hs => e1 => e2 => e3 => placed.does(Dr.World.place(w, h), cx, u => w1 => Dr.Push.codes(rest, cx, Fl.Code.push{u, as, c}, w1), h, t, lo, w, x, q, p, env, fs, F.place.go(w, h, t, lo, f),
           u => w1 => f1 => g1 => e4 => push.does(rest, cx, Fl.Code.push{Dr.Ctx.fn(cx, u), as, c}, w1, t, lo, x, q, p, env, fs, kf, hs, f1, e2, b,
             own => calls => fs1 => b1 => Kt.step(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.push{Dr.Ctx.fn(cx, u), as, c}, env, fs1}, Fl.State{c, env, Con{Fl.Frame{Dr.Ctx.fn(cx, u), vs}, fs1}},

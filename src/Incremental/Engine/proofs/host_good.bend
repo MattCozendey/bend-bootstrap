@@ -124,10 +124,10 @@ def Mem(+m: Maybe<&2, Lk.Member>, +l: Lk.Linked, +u: Nat, +b: Ob.Body) -> Data:
 
 def member(m: Maybe<&2, Lk.Member>, +l: Lk.Linked, +u: Nat, +b: Ob.Body, e: {Fn.At(Fn.Code.bodies(Lk.Member.code(m, l)), u) == Some{b} : Maybe<&2, Ob.Body>}) -> Mem(m, l, u, b):
   match m:
-    case Some{Lk.Member{+o, +ns}}:
+    case Some{Lk.Member{+o, _}}:
       (o, ({==}, (e, ({==}, {==}))))
     case None{}:
-      K.none.some(Ob.Body, Mem(None{}, l, u, b), b, Equal.trans(Maybe<&2, Ob.Body>, None{}, Fn.At(Nil{}, u), Some{b}, Equal.sym(Maybe<&2, Ob.Body>, Fn.At(Nil{}, u), None{}, Fn.at.nil(u)), e))
+      K.none.some(Ob.Body, Mem(m, l, u, b), b, Equal.trans(Maybe<&2, Ob.Body>, m, Fn.At(Nil{}, u), Some{b}, Equal.sym(Maybe<&2, Ob.Body>, Fn.At(Nil{}, u), m, Fn.at.nil(u)), e))
 
 # Turns
 # -----

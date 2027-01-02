@@ -81,7 +81,7 @@ def named_ok(b: Bool, -c: St.Ctx, -w: Mg.Rows, +p: U32, +R0: Bk.Term, pr: St.Is(
     case False{}:
       {==}
     case True{}:
-      Ste.lacks_high(R0, 0n, (%Equal.sym(Nat, Mg.Term.loose(R0), 0n, Sl.is_tight(c, w, p, R0, pr, eb)) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}))
+      Ste.lacks_high(R0, 0n, (%Equal.sym(Nat, Mg.Term.loose(R0), 0n, Sl.is_tight(c, w, p, R0, pr, eb)) : {Nat.is_le(_, 0n) == b : Bool}; {==}))
 
 def elim_low(+c: St.Ctx, +cs: FT.Cells(), +q0: Bk.Quan, +F1: Bk.Term, +S0: Bk.Term, +Y: Bk.Term, +R0: Bk.Term, s: J.Soft<c, cs, Bk.Term.App{q0, F1, S0}, Y>, e: {Ev.Term.inst(R0, S0) == Y : Bk.Term}) -> FT.Below(FT.Cells.len(cs), Ev.Term.subst(R0, Nil{}, 1n)):
   match s:
@@ -159,7 +159,7 @@ def elim_none(b0: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -
     case False{} _:
       J.no(c, w, m, ok, Q)
     case True{} Su.Both{pv, _}:
-      not_zero(c, w, S0, J.Stepped<c, w, m, Ch.Elim.if(True{}, (St.st(m), p), cx, f, q, 0, Nil{}), Q>, (%Equal.sym(U32, 0, v, NO.eq.of(0, v, eb)) : St.Is(c, w, _, S0); pv))
+      not_zero(c, w, S0, J.Stepped<c, w, m, Ch.Elim.if(b0, (St.st(m), p), cx, f, q, 0, Nil{}), Q>, (%Equal.sym(U32, 0, v, NO.eq.of(0, v, eb)) : St.Is(c, w, _, S0); pv))
 
 def elim_had(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +q: U32, +hq: B.IsQuan(q), +f: U32, +F: Bk.Term, +pf: St.Is(c, w, f, F), +V: Bk.Term, +p: U32, +R0: Bk.Term, +pr: St.Is(c, w, p, R0), cr: {Nat.is_le(Mg.Term.loose(R0), 1n) == True{} : Bool}, r: St.May<m, {Ev.Term.inst(R0, J.At(V, xs)) == Y : Bk.Term}>,
@@ -219,10 +219,10 @@ def elim_go(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +q: U32, +hq: B.IsQuan(q), +f: U32, +F: Bk.Term, +pf: St.Is(c, w, f, F), +V: Bk.Term, +v: U32, +pv: Etr.Good(c, w, v, J.At(V, xs)), +i: U32, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.App{Mg.Quan.of(q), F, V}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Elim.go(St.st(m), cx, f, q, v, i, y), Q>:
   match cx u:
-    case Ch.Cx{+l, +vs, +ts} P.ToCheck{+px, cv, +py, +so, back}:
-      elim_real(c, hc, w, m, Ch.Cx{l, vs, ts}, y, cs, xs, Y, Q, q, hq, f, F, pf, V, v, pv, Ch.Real.term(St.st(m), l, y),
-        Rl.real(c, hc, w, m, ok, l, y, Y, py, B.may_map(m, J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Y>, FT.Below(U32.to_nat(l), Y), s => Rw.at_level(c, w, Ch.Cx{l, vs, ts}, cs, xs, px, Y, Rw.soft_y(c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Y, s)), so)),
-        U32.to_nat(i), Ch.Types.get(ts, i), w2 => m2 => la => In.cx_get(c, w2, Ch.Cx{l, vs, ts}, cs, xs, B.cx_later(c, w, m, w2, m2, la, Ch.Cx{l, vs, ts}, cs, xs, px), i), P.ToCheck{px, cv, py, so, back})
+    case Ch.Cx{+l, +vs, +ts} P.ToCheck{+px, _, +py, +so, _}:
+      elim_real(c, hc, w, m, cx, y, cs, xs, Y, Q, q, hq, f, F, pf, V, v, pv, Ch.Real.term(St.st(m), l, y),
+        Rl.real(c, hc, w, m, ok, l, y, Y, py, B.may_map(m, J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Y>, FT.Below(U32.to_nat(l), Y), s => Rw.at_level(c, w, cx, cs, xs, px, Y, Rw.soft_y(c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Y, s)), so)),
+        U32.to_nat(i), Ch.Types.get(ts, i), w2 => m2 => la => In.cx_get(c, w2, cx, cs, xs, B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px), i), u)
 
 def elim_row(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +q: U32, +hq: B.IsQuan(q), +f: U32, +F: Bk.Term, +pf: St.Is(c, w, f, F), +V: Bk.Term, +x: U32, pv: Etr.Good(c, w, x, J.At(V, xs)), r: P.AnyRow<m, x>, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.App{Mg.Quan.of(q), F, V}, Y, Q>
@@ -254,7 +254,7 @@ def elim(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +q: U32, +hq: B.IsQuan(q), +f: U32, +F: Bk.Term, +pf: St.Is(c, w, f, F), +V: Bk.Term, +x: U32, px: St.Is(c, w, x, V), hx: {Bool.or(S.Ref.is(x, S.K.VAR()), S.Ref.is_free(x)) == True{} : Bool}, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.App{Mg.Quan.of(q), F, V}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Elim.of(Bool.pick(Nat, S.Ref.is(x, S.K.VAR()), 0n, Bool.pick(Nat, S.Ref.is(x, S.K.FVR()), 1n, 2n)), St.st(m), cx, f, q, x, y), Q>:
   match u:
-    case P.ToCheck{+pc, +cv, py, so, back}:
+    case P.ToCheck{+pc, +cv, _, _, _}:
       elim_way(S.Ref.is(x, S.K.VAR()), c, hc, ba, w, m, ok, cx, y, cs, xs, Y, Q, q, hq, f, F, pf, V, x,
         Etr.var_value(c, w, S.Ref.is(x, S.K.VAR()), x, V, Ch.Cx.e(cx), xs, px, X.cx_env(c, w, cx, cs, xs, pc), Fr.most_r(Mg.Term.loose(F), Mg.Term.loose(V), P.len(xs), cv), {==}, hx),
-        P.ToCheck{pc, cv, py, so, back})
+        u)

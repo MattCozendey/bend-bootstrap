@@ -80,7 +80,7 @@ def same.of(+k: Nat, +j: Nat, +dk: Sp.Le(k, Nt.Flat.depth()), +dj: Sp.Le(j, Nt.F
 
 def deep.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +k: Nat, +s: Nat, +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), +b: Nat, x: A.Blk, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, g: Al.Block.is(x, b, Nt.Flat.ws(f), A.Dir.end(ds))) -> Sp.Le(k, Nt.Flat.depth()):
   match x g:
-    case A.Blk{+u, +j, +es, +us} Tuple{Tuple{Tuple{Tuple{_, Tuple{deep, len}}, _}, _}, _}:
+    case A.Blk{_, +j, +es, +us} Tuple{Tuple{Tuple{Tuple{_, Tuple{deep, len}}, _}, _}, _}:
       +n = Nt.Flat.size(k)
       +e = {Equal.trans(Nat, A.Els.len(ea), A.Els.len(es), Nt.Flat.size(j), Ae.vers.len(us, es, 2n+b, a, ea, at), len) : {A.Els.len(ea) == Nt.Flat.size(j) : Nat}}
       K.le.trans(k, j, Nt.Flat.depth(), le.of(k, j, (%e : Sp.Le(n, _); K.le.trans(n, Nat.add(n, s), A.Els.len(ea), K.le.add(n, s), le))), deep)
@@ -154,7 +154,7 @@ def last(b: Bool, c: Bool, +a: Nat, +o: Nat, +k: Nat, +ux: Bool) -> {Nt.Exp.test
 def test.both(s: Nt.State, +a: Nat, +o: Nat, +k: Nat, +ux: Bool, +a2: Nat, +o2: Nat, +k2: Nat, +uy: Bool, +b: Bool, +c: Bool, +e: {U32.is_eq(U32.from_nat(Nt.Flat.size(k)), U32.from_nat(Nt.Flat.size(k2))) == b : Bool}, +g: {U32.is_lt(U32.from_nat(Nt.Flat.size(k)), 8388608) == c : Bool}) ->
   T(s, Nt.Wd.arr{a, o, k, ux}, Nt.Wd.arr{a2, o2, k2, uy}, b && c):
   match s:
-    case Nt.State{+m, +gs, +pages, _, _}:
+    case Nt.State{_, _, _, _, _}:
       +x = U32.from_nat(Nt.Flat.size(k))
       +y = U32.from_nat(Nt.Flat.size(k2))
       +w = {Nt.Wd.arr{a, o, k, ux} : Nt.Wd}

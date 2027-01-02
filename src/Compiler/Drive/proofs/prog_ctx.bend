@@ -35,7 +35,7 @@ def Told(i: Maybe<&2, Bd.Iface>, -j: Maybe<&2, Fc.Info>) -> Data:
     case Some{Bd.Iface{i0, _}}:
       {j == Some{i0} : Maybe<&2, Fc.Info>}
     case None{}:
-      {j == None{} : Maybe<&2, Fc.Info>}
+      {j == i : Maybe<&2, Fc.Info>}
 
 def iface.told(i: Fc.Info, +d: Bk.Def) -> Told(Some{Bd.Iface.of(i, d)}, Some{i}):
   match i:
@@ -102,7 +102,7 @@ def add.ok(i: Maybe<&2, Bd.Iface>, +j: List<&2, Word(8n)>, r: Bd.Scope, +ds: Lis
   match i r:
     case Some{Bd.Iface{+i0, _}} Bd.Scope{+ns, _, _}:
       set.ok(j, i0, ns, ds, g, h)
-    case None{} Bd.Scope{+ns, _, _}:
+    case None{} Bd.Scope{_, _, _}:
       h
 
 def look.ok(b: Bool, +j: List<&2, Word(8n)>, +r: Bd.Scope, +ds: List<&2, Bk.Def>, h: True.of(Bd.Scope.infos(r), ds)) -> True.of(Bd.Scope.infos(Bd.Scope.look(b, j, S.Defs.ifaces(ds), r)), ds):
@@ -118,10 +118,10 @@ def go.ok(n: Nat, js: List<&2, List<&2, Word(8n)>>, +r: Bd.Scope, +ds: List<&2, 
       h
     case 1n+p Con{+j, +rest} +r0:
       go.ok(p, rest, Bd.Scope.look(Bd.Scope.has(r0, j), j, S.Defs.ifaces(ds), r0), ds, look.ok(Bd.Scope.has(r0, j), j, r0, ds, h))
-    case 1n+p Nil{} Bd.Scope{+ns, +ks, Nil{}}:
+    case 1n+p Nil{} Bd.Scope{_, _, Nil{}}:
       h
     case 1n+p Nil{} Bd.Scope{+ns, +ks, Con{+l, +ls}}:
-      go.ok(p, Bd.Names.queue(Con{l, ls}, Nil{}), Bd.Scope{ns, ks, Nil{}}, ds, h)
+      go.ok(p, Bd.Names.queue(Con{l, ls}, js), Bd.Scope{ns, ks, js}, ds, h)
 
 # what a scope says is true
 def scope.ok(+js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> True.of(Bd.Scope.infos(Bd.Scope.of(js, S.Defs.ifaces(ds))), ds):
@@ -136,7 +136,7 @@ def info.at(i: Maybe<&2, Bd.Iface>, -j: Maybe<&2, Fc.Info>, -x: Fc.Info, t: Told
     case Some{Bd.Iface{_, _}}:
       t
     case None{}:
-      K.none.some(Fc.Info, {j == Some{Fc.Info{Nil{}, 0n, None{}, None{}, False{}}} : Maybe<&2, Fc.Info>}, x, Equal.trans(Maybe<&2, Fc.Info>, None{}, j, Some{x}, Equal.sym(Maybe<&2, Fc.Info>, j, None{}, t), g))
+      K.none.some(Fc.Info, {j == Some{Fc.Info{Nil{}, 0n, i, i, False{}}} : Maybe<&2, Fc.Info>}, x, Equal.trans(Maybe<&2, Fc.Info>, i, j, Some{x}, Equal.sym(Maybe<&2, Fc.Info>, j, i, t), g))
 
 # the def k of the body v is the one that K finds
 def own.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cf.code(ds, k, v)} : Maybe<&2, Cd.Def>}:
@@ -168,7 +168,7 @@ def def.ok(m: Maybe<Bk.Term>, +E: D.Env, +l: Dr.Loop, +s: Nt.Side, +k: List<&2, 
         R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, _), l), E)
       core.ok(E, l, s, k, v, e, g)
     case None{}:
-      K.none.some(Bk.Def, R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, d), l), E), d, Equal.trans(Maybe<&2, Bk.Def>, None{}, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), None{}, g), h))
+      K.none.some(Bk.Def, R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, d), l), E), d, Equal.trans(Maybe<&2, Bk.Def>, m, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), m, g), h))
 
 def S.ctx.made(cx, E, h):
   match h:

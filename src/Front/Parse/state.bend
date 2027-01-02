@@ -36,8 +36,8 @@ def P.bind.go(-A: Data, -B: Data, r: Out<A>, f: A -> P(B)) -> Out<B>:
   match r:
     case Got{s, a}:
       f(a)(s)
-    case Bad{at, why}:
-      Bad{at, why}
+    case Bad{_, _}:
+      r
 
 def P.bind(-A: Data, -B: Data, m: P(A), f: A -> P(B)) -> P(B):
   s => P.bind.go(A, B, m(s), f)
@@ -164,9 +164,9 @@ def P.back(c: X.Cur) -> P(Unit):
 def P.take.if(hit: Bool, t: String, s: State) -> Out<Bool>:
   match hit:
     case True{}:
-      P.bind(Unit, Bool, P.step(X.Text.len(t)), u => P.pure(Bool, True{}))(s)
+      P.bind(Unit, Bool, P.step(X.Text.len(t)), u => P.pure(Bool, hit))(s)
     case False{}:
-      Got{s, False{}}
+      Got{s, hit}
 
 # past t, when it is here
 def P.take(+t: String) -> P(Bool):
@@ -291,8 +291,8 @@ def World.qual.if(own: X.Bytes, k: X.Bytes) -> X.Bytes:
   match own:
     case Nil{}:
       k
-    case Con{c, r}:
-      X.Bytes.cat(Con{c, r}, Con{Sd.Byte.from_u32(58), k})
+    case Con{_, _}:
+      X.Bytes.cat(own, Con{Sd.Byte.from_u32(58), k})
 
 # k in the namespace of the file
 def World.qual(w: World, k: X.Bytes) -> X.Bytes:
@@ -356,14 +356,14 @@ def World.alias(w: World, k: X.Bytes) -> Maybe<&2, X.Bytes>:
 def World.aliased.at(m: Maybe<&2, X.Bytes>, rest: X.Bytes) -> Maybe<&2, X.Bytes>:
   match m:
     case None{}:
-      None{}
+      m
     case Some{ns}:
       Some{World.qual.if(ns, rest)}
 
 def World.aliased.of(w: World, r: Maybe<&2, Sigma<&2, &2, X.Bytes, _ => X.Bytes>>) -> Maybe<&2, X.Bytes>:
   match r:
     case None{}:
-      None{}
+      r
     case Some{(a, rest)}:
       World.aliased.at(World.alias(w, a), rest)
 

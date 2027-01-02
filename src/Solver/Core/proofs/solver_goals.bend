@@ -56,7 +56,7 @@ def Off(s: Marks(), +k: Fi.Name()) -> Data:
 def off_of(b: Bool, c: Bool, -d: Bool, h: {Bool.or(b, c) == False{} : Bool}, go: {c == False{} : Bool} -> {d == False{} : Bool}) -> {Bool.or(b, d) == False{} : Bool}:
   match b:
     case True{}:
-      K.ft({True{} == False{} : Bool}, h)
+      K.ft({b == False{} : Bool}, h)
     case False{}:
       go(h)
 
@@ -78,7 +78,7 @@ def off_less(as: Fi.Names(), +k: Fi.Name(), +s: Marks(), +j: Fi.Name(), h: Off(p
 def not_off(b: Bool, h: Is(Bool.not(b))) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -124,7 +124,7 @@ def fit_apart(new: Fi.News(), +own: Fi.Names(), +s: Marks(), +e: {s == V.Names.o
 def Uses.names(us: List<&2, T.Use>) -> Fi.Names():
   match us:
     case Nil{}:
-      Nil{}
+      us
     case Con{T.Use{k, _}, rest}:
       Con{k, Uses.names(rest)}
 
@@ -223,7 +223,7 @@ def goals_new(gs: Defs(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +
     case Nil{}:
       Taken{{==}, {==}}
     case Con{+g, +rest}:
-      new_if(T.Goals.fit(Con{g, rest}, s), Con{g, rest}, x, ds, sf, cs, own, s, eo, {==})
+      new_if(T.Goals.fit(gs, s), gs, x, ds, sf, cs, own, s, eo, {==})
 
 # The bodies
 # ----------

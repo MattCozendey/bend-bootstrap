@@ -71,7 +71,7 @@ type Comp is Type:
 def Bool.same(a: Bool, b: Bool) -> Bool:
   match a b:
     case True{} True{}:
-      True{}
+      a
     case False{} False{}:
       True{}
     case _ _:
@@ -102,11 +102,11 @@ def Pat.split(path: Path, p: Pat) -> Pat:
     case Path.in{True{}, rest} Pat.pair{a, b}:
       Pat.pair{a, Pat.split(rest, b)}
     case Path.in{True{}, rest} Pat.hole{}:
-      Pat.pair{Pat.hole{}, Pat.split(rest, Pat.hole{})}
+      Pat.pair{p, Pat.split(rest, p)}
     case Path.in{False{}, rest} Pat.pair{a, b}:
       Pat.pair{Pat.split(rest, a), b}
     case Path.in{False{}, rest} Pat.hole{}:
-      Pat.pair{Pat.split(rest, Pat.hole{}), Pat.hole{}}
+      Pat.pair{Pat.split(rest, p), p}
 
 def Pat.if(is_in: Bool, path: Path, p: Pat) -> Pat:
   match is_in:
@@ -456,7 +456,7 @@ def Called.of(asks: Bool, s: S.St, +t: U32, g: Guard, l: U32, self: U32) -> S.St
 def Todo.if(live: Bool, l: U32, g: Guard, t: U32, rest: Todo) -> Todo:
   match live:
     case True{}:
-      Todo.term{l, g, True{}, t, rest}
+      Todo.term{l, g, live, t, rest}
     case False{}:
       rest
 
@@ -585,12 +585,12 @@ def Guard.next(ps: List<&2, Tag>, g: Guard, live: Bool) -> Next:
     case Con{p, rest} g:
       Next{p, g, rest}
     case Nil{} Guard{depth, tags, cols, +n, hits}:
-      Next{Tag.at{n, Path.nil{}}, Guard{depth, tags, Con{live, cols}, U32.inc(n), hits}, Nil{}}
+      Next{Tag.at{n, Path.nil{}}, Guard{depth, tags, Con{live, cols}, U32.inc(n), hits}, ps}
 
 def Tag.in(second: Bool, t: Tag) -> Tag:
   match t:
     case Tag.none{}:
-      Tag.none{}
+      t
     case Tag.at{j, p}:
       Tag.at{j, Path.in{second, p}}
 
@@ -669,7 +669,7 @@ def Tree.way(+t: U32) -> Nat:
 def Walk.next(todo: Todo, s: S.St, uses: Array<U32>, self: U32) -> Walk:
   match todo:
     case Todo.nil{}:
-      Walk{1n, s, uses, Todo.nil{}}
+      Walk{1n, s, uses, todo}
     case Todo.tree{l, g, ps, +t, rest}:
       Tree.go(Tree.way(t), s, uses, l, g, ps, t, rest)
     case Todo.term{+l, +g, top, +t, rest}:

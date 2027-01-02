@@ -348,7 +348,7 @@ def nx.pap(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, 
   match b:
     case True{}:
       (hb, ht) = h
-      %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Gh.dcode(Nv.Sigs.of(ds), k, v)}}, Sg.find.fun(ds, k, v, hb, ht)) : {nx(Cd.Step.call(_, Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), kf)) == True{} : Bool}
+      %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(Nv.Book.code(ds), k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Gh.dcode(Nv.Sigs.of(ds), k, v)}}, Sg.find.fun(ds, k, v, hb, ht)) : {nx(Cd.Step.call(_, Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), kf)) == b : Bool}
       {==}
     case False{}:
       {==}
@@ -384,7 +384,7 @@ def nx.app(f: Gh.G, +ds: List<&2, Bk.Def>, +d: Bool, -x: Cd.Val, -kf: List<&2, C
     case Gh.G.con{_, _, _}:
       {==}
     case Gh.G.arg{+q, +a, +b}:
-      nx.if(Cd.Bool.is_eq(d, False{}), Cd.State{Cd.Code.stuck{}, Cd.Val.snoc(Gh.vl(Nv.Sigs.of(ds), Gh.G.arg{q, a, b}), x), kf})
+      nx.if(Cd.Bool.is_eq(d, False{}), Cd.State{Cd.Code.stuck{}, Cd.Val.snoc(Gh.vl(Nv.Sigs.of(ds), f), x), kf})
 
 def nx.tup(d: Bool, -q: Bk.Quan, -a: Cd.Val, -b: Cd.Val, -kf: List<&2, Cd.Frame>) -> {nx(Cd.Step.eval.tup(d, q, a, b, kf)) == True{} : Bool}:
   match d:
@@ -433,8 +433,8 @@ def kst.nx(s: S.Cf, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, ok: S.Ok(s, 
       {==}
     case S.Cf.sp{_, _, _, _, _, Con{S.SI{_, _}, _}, _, _}:
       {==}
-    case S.Cf.ret{+g, Nil{}}:
-      K.ft({nx(S.kst(ds, S.Cf.ret{g, Nil{}}, kf)) == True{} : Bool}, h)
+    case S.Cf.ret{_, Nil{}}:
+      K.ft({nx(S.kst(ds, s, kf)) == True{} : Bool}, h)
     case S.Cf.ret{+g, Con{+f, +fs}}:
       nx.fr(f, Nv.Sigs.of(ds), Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf))
     case S.Cf.tp{+q, +a, +b, +fs}:

@@ -47,7 +47,7 @@ def drop.at(m: Nat, bs: Bs(), +j: Nat) -> {La.Bytes.at(List.drop(&2, Word(8n), b
 
 def byte.back(b: Word(8n)) -> {Sd.Byte.from_u32(Sd.Byte.to_u32(b)) == b : Word(8n)}:
   match b:
-    case WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WNil{}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
 
 def byte.one(+b: Word(8n), h: {U32.is_eq(Sd.Byte.to_u32(b), 49) == True{} : Bool}) -> {b == Sd.Byte.from_u32(49) : Word(8n)}:
@@ -59,7 +59,7 @@ def marks.at(n: Nat, +bs: Bs(), +j: Nat, h: {F.Marks.are_found(n, bs) == True{} 
     case 0n _ _:
       K.lt.zero({La.Bytes.at(bs, j) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, j, l)
     case 1n+p Nil{} _:
-      K.ff({La.Bytes.at(Nil{}, j) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)
+      K.ff({La.Bytes.at(bs, j) == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)
     case 1n+p Con{+b, +rest} 0n:
       %Equal.sym(Word(8n), b, Sd.Byte.from_u32(49), byte.one(b, K.and.l(U32.is_eq(Sd.Byte.to_u32(b), 49), F.Marks.are_found(p, rest), h))) : {Some{_} == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}
       {==}
@@ -126,10 +126,10 @@ def placed(js: Tr.Names(), rest: Tr.Defs(), +S: Tr.Defs(), +rows: U32, +e: U32, 
   match js rest:
     case Nil{} _:
       Unit{}
-    case Con{+k, +ks} Nil{}:
-      K.ff(Placed(Con{k, ks}, S), h)
+    case Con{_, _} Nil{}:
+      K.ff(Placed(js, S), h)
     case Con{+k, +ks} Con{Bk.Def{+j, +T, +v, +o}, +more}:
-      G.and.then(Nm.Name.same(j, k), u => F.Defs.begin(ks, more), Placed(Con{k, ks}, S), s => b =>
+      G.and.then(Nm.Name.same(j, k), u => F.Defs.begin(ks, more), Placed(js, S), s => b =>
         (placed.con(S, rows, e, a, n, q, List.length(&2, Tr.Name(), ks), k, Bk.Def{j, T, v, o}, more, m, f, en, es, Nn.same.eq(j, k, s)),
           placed(ks, more, S, rows, e, a, n, 1n+q, m, f, Equal.trans(Nat, 1n+Nat.add(q, List.length(&2, Tr.Name(), ks)), Nat.add(q, 1n+List.length(&2, Tr.Name(), ks)), n, Equal.sym(Nat, Nat.add(q, 1n+List.length(&2, Tr.Name(), ks)), 1n+Nat.add(q, List.length(&2, Tr.Name(), ks)), K.add.succ(q, List.length(&2, Tr.Name(), ks))), en),
             (%Equal.sym(Nat, Nat.add(a, 1n+q), 1n+Nat.add(a, q), K.add.succ(a, q)) : {Lp.drop(_, S) == more : Tr.Defs()};
@@ -170,7 +170,7 @@ def at.if(b: Bool, +l: Tr.Defs(), +S: Tr.Defs(), +js: Tr.Names(), +p: Nat, +a: N
   match b:
     case True{}:
       %K.some.inj(Nat, p, a, h) : At(S, js, _)
-      %Equal.sym(Tr.Defs(), Lp.drop(p, S), l, es) : {F.Defs.begin(js, _) == True{} : Bool}
+      %Equal.sym(Tr.Defs(), Lp.drop(p, S), l, es) : {F.Defs.begin(js, _) == b : Bool}
       eb
     case False{}:
       k(h)
@@ -180,7 +180,7 @@ def at.of(l: Tr.Defs(), +S: Tr.Defs(), +js: Tr.Names(), +p: Nat, +a: Nat, +es: {
     case Nil{}:
       K.none.some(Nat, At(S, js, a), a, h)
     case Con{+d, +t}:
-      at.if(F.Defs.begin(js, Con{d, t}), Con{d, t}, S, js, p, a, {==}, es, u => F.Defs.at(t, js, 1n+p),
+      at.if(F.Defs.begin(js, l), l, S, js, p, a, {==}, es, u => F.Defs.at(t, js, 1n+p),
         x => at.of(t, S, js, 1n+p, a, K.p2.snd({List.get(&2, Bk.Def, S, p) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+p, S) == t : Tr.Defs()}, G.get.drop(p, S, d, t, es)), x), h)
 
 def tried(+k: U32, +e: U32, +S: Tr.Defs(), +a: Nat, +n: Nat, h: {F.Defs.try(k, e, S, a, n) == True{} : Bool}) -> Ran<S, a, n>:

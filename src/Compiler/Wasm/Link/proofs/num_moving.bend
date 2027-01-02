@@ -52,7 +52,7 @@ def find.has.if(c: Cmp, +y: Lk.Func, +rest: F.Fns(), +z: Lk.Func, ec: {Lk.Func.c
     case LT{}:
       K.ff(Has(Con{y, rest}, z), h)
     case EQ{}:
-      first.r(E.In(rest, z), S.At(Lk.Func, Lk.Func.cmp(z, y), Some{y}, None{}), (%Equal.sym(Cmp, Lk.Func.cmp(z, y), EQ{}, ec) : {Is.some(S.At(Lk.Func, _, Some{y}, None{})) == True{} : Bool}; {==}))
+      first.r(E.In(rest, z), S.At(Lk.Func, Lk.Func.cmp(z, y), Some{y}, None{}), (%Equal.sym(Cmp, Lk.Func.cmp(z, y), c, ec) : {Is.some(S.At(Lk.Func, _, Some{y}, None{})) == True{} : Bool}; {==}))
     case GT{}:
       first.l(E.In(rest, z), S.At(Lk.Func, Lk.Func.cmp(z, y), Some{y}, None{}), ih(h))
 
@@ -92,7 +92,7 @@ def in.or(m: Bool, t: Bool, -G: Type, +f: Lk.Func, +rest: F.Fns(), +z: Lk.Func, 
     case False{} True{}:
       b(et)
     case False{} False{}:
-      K.ft(G, (%first.or(E.In(rest, z), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), h, (%Equal.sym(E.One(), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), None{}, E.at.no(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}, et)) : {Is.some(_) == False{} : Bool}; {==})) : {_ == False{} : Bool}; em))
+      K.ft(G, (%first.or(E.In(rest, z), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), h, (%Equal.sym(E.One(), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), None{}, E.at.no(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}, et)) : {Is.some(_) == m : Bool}; {==})) : {_ == m : Bool}; em))
 
 def here(+f: Lk.Func, +more: F.Fns(), +z: Lk.Func, g: {Cmp.is_eq(Lk.Func.cmp(z, f)) == True{} : Bool}) -> Has(Con{f, more}, z):
   first.r(E.In(more, z), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}),
@@ -103,7 +103,7 @@ def funcs.has(fs: F.Fns(), +n: U32, +c: U32, +deep: Nat, +r: F.Fns(), +z: Lk.Fun
     case Nil{}:
       K.ff(Has(r, z), h)
     case Con{+f, +rest}:
-      in.or(Is.some(E.In(rest, z)), Cmp.is_eq(Lk.Func.cmp(z, f)), Has(Lk.Funcs.leaving(Con{f, rest}, n, c, deep, r), z), f, rest, z, {==}, {==}, h,
+      in.or(Is.some(E.In(rest, z)), Cmp.is_eq(Lk.Func.cmp(z, f)), Has(Lk.Funcs.leaving(fs, n, c, deep, r), z), f, rest, z, {==}, {==}, h,
         g => leaving.more(U32.is_lt(Lk.Hash.next(deep, Lk.Func.x(f), n), c), f, Lk.Funcs.leaving(rest, n, c, deep, r), z, funcs.has(rest, n, c, deep, r, z, g, e)),
         +g => (%Equal.sym(Bool, U32.is_lt(Lk.Hash.next(deep, Lk.Func.x(f), n), c), True{}, one.next(f, z, n, c, deep, g, e)) : Has(Lk.Leaving.if(_, Lk.Funcs.leaving(rest, n, c, deep, r), q => Con{f, q}), z);
           here(f, Lk.Funcs.leaving(rest, n, c, deep, r), z, g)))
@@ -116,7 +116,7 @@ def pick.lt(b: Bool, t: Bool, +x: U32, +y: U32, +c: U32, eb: {U32.is_lt(x, y) ==
     case True{} True{}:
       et
     case True{} False{}:
-      Q.lt.trans(x, y, c, eb, (%et : {Bool.or(_, U32.is_lt(y, c)) == True{} : Bool}; h))
+      Q.lt.trans(x, y, c, eb, (%et : {Bool.or(_, U32.is_lt(y, c)) == b : Bool}; h))
     case False{} True{}:
       Q.le.lt.trans(y, x, c, Hs.not.lt(x, y, eb), et)
     case False{} False{}:
@@ -138,7 +138,7 @@ def next.low(fs: F.Fns(), +n: U32, +c: U32, +deep: Nat, +z: Lk.Func, h: Has(fs, 
     case Nil{}:
       K.ff({U32.is_lt(Ord.Page.never(), c) == True{} : Bool}, h)
     case Con{+f, +rest}:
-      in.or(Is.some(E.In(rest, z)), Cmp.is_eq(Lk.Func.cmp(z, f)), {U32.is_lt(Lk.Funcs.next(Con{f, rest}, n, deep), c) == True{} : Bool}, f, rest, z, {==}, {==}, h,
+      in.or(Is.some(E.In(rest, z)), Cmp.is_eq(Lk.Func.cmp(z, f)), {U32.is_lt(Lk.Funcs.next(fs, n, deep), c) == True{} : Bool}, f, rest, z, {==}, {==}, h,
         g => min.lt.r(Lk.Hash.next(deep, Lk.Func.x(f), n), Lk.Funcs.next(rest, n, deep), c, next.low(rest, n, c, deep, z, g, e)),
         g => min.lt.l(Lk.Hash.next(deep, Lk.Func.x(f), n), Lk.Funcs.next(rest, n, deep), c, one.next(f, z, n, c, deep, g, e)))
 
@@ -198,7 +198,7 @@ def Under(+t: Lk.Pages, +c: U32) -> Data:
 def under.pair(b: Bool, +l: Lk.Pages, +h: Lk.Pages, +c: U32, x: {b == True{} : Bool} -> Under(l, c), y: {b == False{} : Bool} -> Under(h, c)) -> Under(Lk.Pages.pair(l, h), c):
   match b:
     case True{}:
-      %Equal.sym(U32, Lk.Sum.next(Lk.Pages.sum(Lk.Pages.pair(l, h))), U32.min(Lk.Sum.next(Lk.Pages.sum(l)), Lk.Sum.next(Lk.Pages.sum(h))), pair.next(l, h)) : {U32.is_lt(_, c) == True{} : Bool}
+      %Equal.sym(U32, Lk.Sum.next(Lk.Pages.sum(Lk.Pages.pair(l, h))), U32.min(Lk.Sum.next(Lk.Pages.sum(l)), Lk.Sum.next(Lk.Pages.sum(h))), pair.next(l, h)) : {U32.is_lt(_, c) == b : Bool}
       min.lt.l(Lk.Sum.next(Lk.Pages.sum(l)), Lk.Sum.next(Lk.Pages.sum(h)), c, x({==}))
     case False{}:
       %Equal.sym(U32, Lk.Sum.next(Lk.Pages.sum(Lk.Pages.pair(l, h))), U32.min(Lk.Sum.next(Lk.Pages.sum(l)), Lk.Sum.next(Lk.Pages.sum(h))), pair.next(l, h)) : {U32.is_lt(_, c) == True{} : Bool}
@@ -250,7 +250,7 @@ def leaving.pair(+e: Nat, l: Lk.Pages, h: Lk.Pages, +a: U32, +c: U32, +deep: Nat
   {Lk.Pages.leaving(1n+e, Lk.Pages.pair(l, h), a, c, deep, r) == Lk.Leaving.if(U32.is_lt(Lk.Sum.next(Lk.Pages.sum(Lk.Pages.pair(l, h))), c), r, q => Lk.Pages.leaving(e, l, a, c, deep, Lk.Pages.leaving(e, h, U32.add(a, U32.shln(1, e)), c, deep, q))) : F.Fns()}:
   match l h:
     case Lk.Pages.none{} Lk.Pages.none{}:
-      two.pages(Lk.Pages.none{}, Lk.Pages.none{}, c, r, q => Lk.Pages.leaving(e, Lk.Pages.none{}, a, c, deep, Lk.Pages.leaving(e, Lk.Pages.none{}, U32.add(a, U32.shln(1, e)), c, deep, q)))
+      two.pages(l, l, c, r, q => Lk.Pages.leaving(e, l, a, c, deep, Lk.Pages.leaving(e, l, U32.add(a, U32.shln(1, e)), c, deep, q)))
     case Lk.Pages.none{} Lk.Pages.page{_, _}:
       {==}
     case Lk.Pages.none{} Lk.Pages.node{_, _, _}:
@@ -398,13 +398,13 @@ def beyond.pair(+e: Nat, l: Lk.Pages, h: Lk.Pages, +n: Nat, +r: F.Fns(), +z: Lk.
     case Lk.Pages.none{} Lk.Pages.none{}:
       beyond.none(e, n, r, z, g)
     case Lk.Pages.none{} Lk.Pages.page{+s, +p}:
-      beyond.if(Nat.is_lt(n, Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))), r, q => Lk.Pages.beyond(e, Lk.Pages.none{}, n, Lk.Pages.beyond(e, Lk.Pages.page{s, p}, Nat.sub(n, Lk.Pages.half(e)), q)), z, k, g)
+      beyond.if(Nat.is_lt(n, Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))), r, q => Lk.Pages.beyond(e, l, n, Lk.Pages.beyond(e, h, Nat.sub(n, Lk.Pages.half(e)), q)), z, k, g)
     case Lk.Pages.none{} Lk.Pages.node{+s, +lo, +hi}:
-      beyond.if(Nat.is_lt(n, Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))), r, q => Lk.Pages.beyond(e, Lk.Pages.none{}, n, Lk.Pages.beyond(e, Lk.Pages.node{s, lo, hi}, Nat.sub(n, Lk.Pages.half(e)), q)), z, k, g)
+      beyond.if(Nat.is_lt(n, Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))), r, q => Lk.Pages.beyond(e, l, n, Lk.Pages.beyond(e, h, Nat.sub(n, Lk.Pages.half(e)), q)), z, k, g)
     case Lk.Pages.page{+s, +p} +h2:
-      beyond.if(Nat.is_lt(n, Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))), r, q => Lk.Pages.beyond(e, Lk.Pages.page{s, p}, n, Lk.Pages.beyond(e, h2, Nat.sub(n, Lk.Pages.half(e)), q)), z, k, g)
+      beyond.if(Nat.is_lt(n, Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))), r, q => Lk.Pages.beyond(e, l, n, Lk.Pages.beyond(e, h2, Nat.sub(n, Lk.Pages.half(e)), q)), z, k, g)
     case Lk.Pages.node{+s, +lo, +hi} +h2:
-      beyond.if(Nat.is_lt(n, Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))), r, q => Lk.Pages.beyond(e, Lk.Pages.node{s, lo, hi}, n, Lk.Pages.beyond(e, h2, Nat.sub(n, Lk.Pages.half(e)), q)), z, k, g)
+      beyond.if(Nat.is_lt(n, Nat.add(Lk.Pages.half(e), Lk.Pages.half(e))), r, q => Lk.Pages.beyond(e, l, n, Lk.Pages.beyond(e, h2, Nat.sub(n, Lk.Pages.half(e)), q)), z, k, g)
 
 def sub.mono(w: Nat, c: Nat, q: Nat, h: {Nat.is_le(c, q) == True{} : Bool}) -> {Nat.is_le(Nat.sub(c, w), Nat.sub(q, w)) == True{} : Bool}:
   match w c q:
@@ -465,7 +465,7 @@ def by.false(b: Bool, h: {b == False{} : Bool} -> {True{} == False{} : Bool}) ->
     case True{}:
       {==}
     case False{}:
-      K.ft({False{} == True{} : Bool}, h({==}))
+      K.ft({b == True{} : Bool}, h({==}))
 
 def pages.eq(+deep: Nat, +b: U32, +c: U32, +z: Lk.Func, +ne: {Nat.is_eq(M.Pg(deep, b, z), M.Pg(deep, c, z)) == False{} : Bool}, e: {Lk.Page.find(deep, Lk.Func.x(z), b) == Lk.Page.find(deep, Lk.Func.x(z), c) : U32}) -> {True{} == False{} : Bool}:
   %K.eq.refl(M.Pg(deep, b, z)) : {_ == False{} : Bool}
@@ -478,7 +478,7 @@ def moving.has(m: Bool, +deep: Nat, +t: Lk.Pages, +b: U32, +c: U32, +y: Lk.Layou
   match m:
     case True{}:
       leaving.has(deep, t, U32.to_nat(b), 0n, y, deep, M.Pg(deep, b, z), z, c, Nil{}, M.few(deep, dp), good, Hs.page.small(deep, Lk.Func.x(z), b, dp), h,
-        (%Equal.sym(U32, U32.from_nat(M.Pg(deep, b, z)), Lk.Page.find(deep, Lk.Func.x(z), b), T.from.to(Lk.Page.find(deep, Lk.Func.x(z), b))) : {U32.is_lt(Lk.Hash.next(deep, Lk.Func.x(z), U32.inc(_)), c) == True{} : Bool};
+        (%Equal.sym(U32, U32.from_nat(M.Pg(deep, b, z)), Lk.Page.find(deep, Lk.Func.x(z), b), T.from.to(Lk.Page.find(deep, Lk.Func.x(z), b))) : {U32.is_lt(Lk.Hash.next(deep, Lk.Func.x(z), U32.inc(_)), c) == m : Bool};
          by.false(U32.is_lt(Lk.Hash.next(deep, Lk.Func.x(z), U32.inc(Lk.Page.find(deep, Lk.Func.x(z), b))), c),
            g => pages.eq(deep, b, c, z, ne, Equal.sym(U32, Lk.Page.find(deep, Lk.Func.x(z), c), Lk.Page.find(deep, Lk.Func.x(z), b), Hs.page.stay(deep, Lk.Func.x(z), b, c, dp, hb, Ord1.lt.le(b, c, em), g))))))
     case False{}:
@@ -585,7 +585,7 @@ def in.all.if(m: E.One(), c: Cmp, +y: Lk.Func, +z: Lk.Func, +f: Lk.Func, -p: Lk.
       ih(e)
     case None{} EQ{}:
       +q = K.some.inj(Lk.Func, y, f, e)
-      ((%q : p(_); hy), (%q : {Lk.Func.cmp(z, _) == EQ{} : Cmp}; ec))
+      ((%q : p(_); hy), (%q : {Lk.Func.cmp(z, _) == c : Cmp}; ec))
     case None{} LT{}:
       K.none.some(Lk.Func, K.P2(p(f), {Lk.Func.cmp(z, f) == EQ{} : Cmp}), f, e)
     case None{} GT{}:

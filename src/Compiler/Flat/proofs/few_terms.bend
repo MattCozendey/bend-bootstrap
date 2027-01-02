@@ -132,7 +132,7 @@ def push0(+f: Cd.Code, +c: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, hf: O.Fit
 def spine.args(ds: O.Mask(), +sf: O.Mask(), +a: Cd.Code, +sx: O.Mask(), +x: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, +q: S.Quans(xs), ha: O.Fit(a, xs, m1), hx: O.Fit(x, xs, m2)) -> O.Fit(Nv.Spine.args(ds, sf, a, sx, x), xs, 2n+Nat.add(m2, m1)):
   match ds:
     case Nil{}:
-      O.fit.le(Cd.Code.push{Nv.Spine.first(), Nil{}, x}, xs, 1n+Nat.add(0n, m2), 2n+Nat.add(m2, m1), push0(Nv.Spine.first(), x, xs, 0n, m2, (Unit{}, {==}), hx), L.le([m1, m2], [], L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, {==}))
+      O.fit.le(Cd.Code.push{Nv.Spine.first(), ds, x}, xs, 1n+Nat.add(0n, m2), 2n+Nat.add(m2, m1), push0(Nv.Spine.first(), x, xs, 0n, m2, (Unit{}, {==}), hx), L.le([m1, m2], [], L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, {==}))
     case Con{_, _}:
       O.wait(sx, sf, Nv.Code.then(Nv.Spine.next(), x), a, xs, 1n+Nat.add(0n, m2), m1, q, O.then(Nv.Spine.next(), x, xs, 0n, m2, (Unit{}, {==}), hx), ha)
 
@@ -140,9 +140,9 @@ def spine.run(ds: O.Mask(), +k: N.Key(), +d: Bool, +a: Cd.Code, +x: Cd.Code, -xs
   match ds:
     case Nil{}:
       +j = {Cd.Code.call{k, [Nv.Atom.flag(d), Cd.Atom.loc{0n}]} : Cd.Code}
-      O.fit.le(Cd.Code.push{j, Nil{}, x}, xs, 1n+Nat.add(0n, m2), 3n+Nat.add(m2, m1), push0(j, x, xs, 0n, m2, (O.and.i(Nv.Atom.flag(d), xs, Unit, O.flag(d, xs, q), Unit{}), {==}), hx), L.le([m1, m2], [], L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{0n}}}, {==}))
+      O.fit.le(Cd.Code.push{j, ds, x}, xs, 1n+Nat.add(0n, m2), 3n+Nat.add(m2, m1), push0(j, x, xs, 0n, m2, (O.and.i(Nv.Atom.flag(d), xs, Unit, O.flag(d, xs, q), Unit{}), {==}), hx), L.le([m1, m2], [], L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{0n}}}, {==}))
     case Con{+e, +rest}:
-      push0(Nv.Spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}), a, xs, 0n, 2n+Nat.add(m2, m1), O.spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}, xs, q, Unit{}, Unit{}), ha)
+      push0(Nv.Spine.call(Con{d, ds}, Nv.Atom.e(), 1n, k, Nil{}), a, xs, 0n, 2n+Nat.add(m2, m1), O.spine.call(Con{d, ds}, Nv.Atom.e(), 1n, k, Nil{}, xs, q, Unit{}, Unit{}), ha)
 
 def run.any(+dead: Bool, +sf: O.Mask(), +cf: Cd.Code, +sx: O.Mask(), +x: Cd.Code, -xs: N.Keys(), +capf: Nat, +capx: Nat, +q: S.Quans(xs), +hf: R.Good(cf, xs, capf), +hx: R.Good(x, xs, capx)) ->
   R.Res(Nv.Out.run(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x), cf)), Nil{}, xs, 9n+Nat.add(capf, capx)):
@@ -188,9 +188,9 @@ def arg.out(ds: O.Pends(), me: O.Me(), -s: O.Mask(), +c: Cd.Code, -xs: N.Keys(),
     case Nil{} None{}:
       R.run(s, Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.nil{}, Cd.Atom.nil{}], c}, xs, m, cap, h, g)
     case Nil{} Some{_}:
-      R.value(s, c, Nil{}, xs, cap, R.good(c, xs, m, cap, h, one.of(m, cap, g)))
+      R.value(s, c, ds, xs, cap, R.good(c, xs, m, cap, h, one.of(m, cap, g)))
     case Con{+d, +rest} _:
-      R.value(s, c, Con{d, rest}, xs, cap, R.good(c, xs, m, 2n+cap, h, two.of(m, cap, g)))
+      R.value(s, c, ds, xs, cap, R.good(c, xs, m, 2n+cap, h, two.of(m, cap, g)))
 
 def app(+me: O.Me(), o: Nv.Call, +dead: Bool, +ds: O.Pends(), f: Nv.Out, x: Nv.Out, -xs: N.Keys(), +capf: Nat, +capx: Nat, +q: S.Quans(xs), h: R.Res(f, Nv.Call.args(o, ds), xs, capf), g: R.Res(x, Nil{}, xs, capx)) ->
   R.Res(Nv.App.out(me, o, dead, ds, f, x), ds, xs, 9n+Nat.add(capf, capx)):
@@ -269,11 +269,11 @@ def let(b: Bk.Quan, v: Nv.Out, f: Nv.Out, -xs: N.Keys(), +capv: Nat, +capf: Nat,
     case Bk.Quan.Q1{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (i, _) = h
       (j, _) = g
-      let.code(Bk.Quan.Q1{}, sf, cf, sv, cv, xs, capv, capf, q, i, j)
+      let.code(b, sf, cf, sv, cv, xs, capv, capf, q, i, j)
     case Bk.Quan.Q2{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (i, _) = h
       (j, _) = g
-      let.code(Bk.Quan.Q2{}, sf, cf, sv, cv, xs, capv, capf, q, i, j)
+      let.code(b, sf, cf, sv, cv, xs, capv, capf, q, i, j)
 
 def Opt.only(m: Maybe<&2, Cd.Val>, +xs: N.Keys()) -> Data:
   match m:
@@ -351,31 +351,31 @@ def tup.const(b: Bk.Quan, u: Maybe<&2, Cd.Val>, v: Maybe<&2, Cd.Val>, -xs: N.Key
       match u:
         case None{}:
           Unit{}
-        case Some{value}:
+        case Some{_}:
           match v:
             case None{}:
               Unit{}
-            case Some{value1}:
+            case Some{_}:
               Unit{}
     case Bk.Quan.Q1{}:
       match u:
         case None{}:
           Unit{}
-        case Some{value}:
+        case Some{_}:
           match v:
             case None{}:
               Unit{}
-            case Some{value1}:
+            case Some{_}:
               Tuple{hu, hv}
     case Bk.Quan.Q2{}:
       match u:
         case None{}:
           Unit{}
-        case Some{value}:
+        case Some{_}:
           match v:
             case None{}:
               Unit{}
-            case Some{value1}:
+            case Some{_}:
               Tuple{hu, hv}
 
 # a frame that makes a pair

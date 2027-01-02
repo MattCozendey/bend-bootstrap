@@ -27,9 +27,9 @@ def Behind(ds: List<&2, Bk.Def>, d: Bk.Def) -> List<&2, Bk.Def>:
 def one(m: Maybe<&2, Word(8n)>, h: Is(T.Letter.is_one(m))) -> {m == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
   match m:
     case Some{+b}:
-      Af.one_some(Some{b}, h)
+      Af.one_some(m, h)
     case None{}:
-      K.ff({None{} == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)
+      K.ff({m == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)
 
 def takes_ok(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +d: Bk.Def, +h: Is(T.Core.takes(n, ds, d))) -> L.Found<Behind(ds, d), List.length(&2, Bk.Def, ds)>:
   +j = List.length(&2, Bk.Def, ds)
@@ -46,7 +46,7 @@ def typed_if(b: Bool, -rest: Unit -> Bool, h: Is(T.Goals.typed.if(b, rest))) -> 
     case True{}:
       Sp.And{{==}, h}
     case False{}:
-      K.ff(Sp.And<Is(False{}), Is(rest(Unit{}))>, h)
+      K.ff(Sp.And<Is(b), Is(rest(Unit{}))>, h)
 
 def typed_put(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +d: Bk.Def, -r: Bool, -P: Data, h: Sp.And<Is(T.Core.takes(n, ds, d)), Is(r)>, go: Is(r) -> P) -> Sp.And<L.Found<Behind(ds, d), List.length(&2, Bk.Def, ds)>, P>:
   match h:

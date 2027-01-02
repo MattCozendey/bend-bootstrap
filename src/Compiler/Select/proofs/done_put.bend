@@ -62,12 +62,12 @@ def free.two(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2,
   match r fit:
     case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{near}:
       (_, (_, (_, (_, te)))) = near
-      +rs = {Gc.Regs{hp, lim, from, to, top, full, end, next} : Gc.Regs}
+      +rs = {r : Gc.Regs}
       %Equal.sym(Nat, Hp.Regs.free(y, rs), top, Fr.free.of(y, rs, True{}, Wr.small.yes(y, rs, new, old, near))) : Gc.Le(_, Nat.add(end, end))
       K.le.trans(top, end, Nat.add(end, end), te, K.le.add(end, end))
     case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{far}:
       (_, (_, (_, (hl, le)))) = far
-      +rs = {Gc.Regs{hp, lim, from, to, top, full, end, next} : Gc.Regs}
+      +rs = {r : Gc.Regs}
       %Equal.sym(Nat, Hp.Regs.free(y, rs), Nat.add(Rt.Layout.spare(y), hp), Fr.free.of(y, rs, False{}, Wr.small.no(y, fine, rs, new, old, far))) : Gc.Le(_, Nat.add(end, end))
       L.le([Rt.Layout.spare(y), hp, lim, end], [L.F{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{3n}, L.V{3n}}, (hl, (le, (le, {==}))))
 

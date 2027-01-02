@@ -151,7 +151,7 @@ def Here(d: Nt.Fun, -fx: Ex.Wasm.Fixed, -o: Ms.Out, +n: Nu.Nums, +fs: List<&2, N
   match d:
     case Nt.Fun{+f, +k, +c}:
       +i = U32.from_nat(Sl.Num(n, f))
-      +b = {Nt.Fun{f, k, c} : Nt.Fun}
+      +b = {d : Nt.Fun}
       # its number is in each word that names it
       K.P2(Ca.Is(fx, i, Em.Type.words(k), Words(k), F.Locals.types(Body.ls(Em.Fun.put(b))), C.As.code(Code(b, n), Nil{})), K.P2(K.P2(Entry(o, i), {Re.Lw(n, Nt.Wd.fun{f}) == i : U32}),
         K.P2(Kinds(fs, fx, k), K.P2({Nt.Ins.is_valid(c, k, fs, ds, Nt.Fn.depth(f, ds)) == True{} : Bool},
@@ -189,7 +189,7 @@ def Most(k: Nat, +fs: List<&2, Nt.Fun>, +n: Nu.Nums) -> Nat:
 # only the tables of the store matter
 def here.same(d: Nt.Fun, -fx: Ex.Wasm.Fixed, -o: Ms.Out, -q: Ms.Out, +n: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, e: {Ms.Out.tables(q) == Ms.Out.tables(o) : List<&2, Ex.Wasm.Tab>}, h: Here(d, fx, o, n, fs, ds)) -> Here(d, fx, q, n, fs, ds):
   match d:
-    case Nt.Fun{+f, +k, +c}:
+    case Nt.Fun{+f, _, _}:
       (h1, h2) = h
       (h3, h4) = h2
       (h5, h6) = h3
@@ -235,7 +235,7 @@ def cost.if(b: Bool, +g: Nt.Fun, +rest: List<&2, Nt.Fun>, +f: Nt.Fn, +d: Nt.Fun,
   ih: {Nt.Fun.find(rest, f) == Some{d} : Maybe<&2, Nt.Fun>} -> {Nat.is_le(Co.Cost(Code(d, n), z), Sum(rest, n, z)) == True{} : Bool}) -> {Nat.is_le(Co.Cost(Code(d, n), z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z))) == True{} : Bool}:
   match b:
     case True{}:
-      %K.some.inj(Nt.Fun, g, d, e) : {Nat.is_le(Co.Cost(Code(_, n), z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z))) == True{} : Bool}
+      %K.some.inj(Nt.Fun, g, d, e) : {Nat.is_le(Co.Cost(Code(_, n), z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z))) == b : Bool}
       K.le.add(Co.Cost(Code(g, n), z), Sum(rest, n, z))
     case False{}:
       K.le.trans(Co.Cost(Code(d, n), z), Sum(rest, n, z), Nat.add(Co.Cost(Code(g, n), z), Sum(rest, n, z)), ih(e), Co.add.r(Co.Cost(Code(g, n), z), Sum(rest, n, z)))
@@ -244,6 +244,6 @@ def cost.if(b: Bool, +g: Nt.Fun, +rest: List<&2, Nt.Fun>, +f: Nt.Fn, +d: Nt.Fun,
 def cost(gs: List<&2, Nt.Fun>, +f: Nt.Fn, +d: Nt.Fun, +n: Nu.Nums, +z: Nat, +e: {Nt.Fun.find(gs, f) == Some{d} : Maybe<&2, Nt.Fun>}) -> {Nat.is_le(Co.Cost(Code(d, n), z), Sum(gs, n, z)) == True{} : Bool}:
   match gs:
     case Nil{}:
-      K.none.some(Nt.Fun, {Nat.is_le(Co.Cost(Code(d, n), z), Sum(Nil{}, n, z)) == True{} : Bool}, d, e)
+      K.none.some(Nt.Fun, {Nat.is_le(Co.Cost(Code(d, n), z), Sum(gs, n, z)) == True{} : Bool}, d, e)
     case Con{+g, +rest}:
       cost.if(Nt.Fun.is_at(g, f), g, rest, f, d, n, z, e, e2 => cost(rest, f, d, n, z, e2))

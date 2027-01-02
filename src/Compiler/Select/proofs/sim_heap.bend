@@ -70,13 +70,13 @@ def live.in(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -st: List<&2, Fl.Block>, -ps: 
 
 def keep(-a: Nat, h: Ss.Here, k: Ss.Here, after: Ss.Here.after(a, h, k), +z: Gc.Tree, +w: Nt.Wd, +holds: Ss.Here.holds(h, z, w)) -> Ss.Here.holds(k, z, w):
   match h k:
-    case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2}:
+    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+n, _, _, +new2, +old2}:
       (+keeps, _) = after
       Ah.keep(z, m, new, old, n, new2, old2, keeps, w, holds)
 
 def keep.all(-a: Nat, h: Ss.Here, k: Ss.Here, after: Ss.Here.after(a, h, k), +zs: Gc.Tree, +ws: List<&2, Nt.Wd>, +holds: Ss.Here.all(h, zs, ws)) -> Ss.Here.all(k, zs, ws):
   match h k:
-    case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2}:
+    case Ss.Here{+m, _, _, +new, +old} Ss.Here{+n, _, _, +new2, +old2}:
       (+keeps, _) = after
       Ah.keep.all(zs, m, new, old, n, new2, old2, keeps, ws, holds)
 
@@ -111,7 +111,7 @@ def room.sum(r: Gc.Regs, +a: Nat, +c: Nat, room: Gc.Regs.room(r, Nat.add(a, c)))
 
 def room.after(+a: Nat, h: Ss.Here, k: Ss.Here, after: Ss.Here.after(a, h, k), +b: Nat, room: Ss.Here.room(h, Nat.add(a, b))) -> Ss.Here.room(k, b):
   match h k:
-    case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2}:
+    case Ss.Here{_, +r, _, _, _} Ss.Here{_, +s, _, _, _}:
       (_, (_, (+c, (e, l)))) = after
       room.at(r, s, a, b, c, e, l, room)
 

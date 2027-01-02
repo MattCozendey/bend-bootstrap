@@ -92,7 +92,7 @@ def Good(+k: Nat, +c: Ln.Code, +t: Mm.Buffers, r: Ds.Run) -> Type:
 def Adds(l: Ln.Lane, r: Ds.Run) -> Ds.Run:
   match r:
     case Ds.Run.unsupported{}:
-      Ds.Run.unsupported{}
+      r
     case Ds.Run.on{ls, bs}:
       Ds.Run.on{Con{l, ls}, bs}
 
@@ -100,9 +100,9 @@ def after.con(s: Maybe<&2, Ln.Stepped>, -l: Ln.Lane, -xs: Lanes(), -ys: Lanes())
   match s:
     case None{}:
       {==}
-    case Some{Ln.Stepped{None{}, bs}}:
+    case Some{Ln.Stepped{None{}, _}}:
       {==}
-    case Some{Ln.Stepped{Some{m}, bs}}:
+    case Some{Ln.Stepped{Some{_}, _}}:
       {==}
 
 def lane.con(ys: Lanes(), -l: Ln.Lane, -xs: Lanes(), +c: Ln.Code, +bs: Mm.Buffers) -> {Ds.Run.lane(ys, Con{l, xs}, c, bs) == Adds(l, Ds.Run.lane(ys, xs, c, bs)) : Ds.Run}:
@@ -140,11 +140,11 @@ def turn.up(+k: Nat, +m: Nat, +c: Ln.Code, +bs: Mm.Buffers, +l: Ln.Lane, +ls: La
 def turn(ls: Lanes(), ks: List<&2, Nat>, i: Nat, +c: Ln.Code, +bs: Mm.Buffers, h: L.Le(1n+i, List.length(&2, Ln.Lane, ls)), q: Quiets(ks, c, ls)) -> Turned(c, bs, Sum(ks), At(ls, i, c, bs)):
   match ls ks i q:
     case Nil{} +ks +i _:
-      K.ff(Turned(c, bs, Sum(ks), At(Nil{}, i, c, bs)), h)
-    case Con{+l, +more} Nil{} +i e:
-      Empty.absurd(Turned(c, bs, 0n, At(Con{l, more}, i, c, bs)), e)
-    case Con{+l, +more} Con{0n, +ks} +i Tuple{e, _}:
-      Empty.absurd(Turned(c, bs, Sum(ks), At(Con{l, more}, i, c, bs)), e)
+      K.ff(Turned(c, bs, Sum(ks), At(ls, i, c, bs)), h)
+    case Con{_, _} Nil{} +i e:
+      Empty.absurd(Turned(c, bs, 0n, At(ls, i, c, bs)), e)
+    case Con{_, _} Con{0n, +ks} +i Tuple{e, _}:
+      Empty.absurd(Turned(c, bs, Sum(ks), At(ls, i, c, bs)), e)
     case Con{+l, +more} Con{1n++p, +ks} 0n Tuple{a, b}:
       turn.one(Ln.Lane.step(l, c, bs), p, ks, c, bs, more, a(bs), b)
     case Con{+l, +more} Con{1n++p, +ks} 1n++j Tuple{a, b}:
@@ -158,9 +158,9 @@ def work(s: Maybe<&2, Ln.Stepped>, +p: Nat, +q: Nat, +ks: List<&2, Nat>, +c: Ln.
   match s h:
     case None{} x:
       Empty.absurd(Empty, x)
-    case Some{Ln.Stepped{None{}, +ds}} x:
+    case Some{Ln.Stepped{None{}, _}} x:
       Inr{(ks, ((x, K.le.trans(Sum(ks), Nat.add(p, Sum(ks)), q, Dv.le.right(p, Sum(ks)), e)), g))}
-    case Some{Ln.Stepped{Some{+m}, +ds}} x:
+    case Some{Ln.Stepped{Some{_}, _}} x:
       Inl{(p, (ks, ((x, e), g)))}
 
 def works.on(+q: Nat, +c: Ln.Code, +t: Mm.Buffers, +l: Ln.Lane, +ls: Lanes(), +bs: Mm.Buffers, +i: Nat, +k0: Nat, +n: Nat, +x: L.Goes(k0, c, t, l, bs), +e: L.Le(Nat.add(k0, n), 1n+q),
@@ -236,14 +236,14 @@ def done.next(+q: Nat, +c: Ln.Code, +t: Mm.Buffers, +l: Ln.Lane, +ls: Lanes(), +
   match order h:
     case Nil{} Tuple{+s, Tuple{+ds, Tuple{p, g}}}:
       (1n+s, (ds, (p, g)))
-    case Con{+o, +rest} Tuple{+s, Tuple{+ds, Tuple{p, g}}}:
+    case Con{_, _} Tuple{+s, Tuple{+ds, Tuple{p, g}}}:
       (1n+s, (ds, (p, g)))
 
 def none.left(+c: Ln.Code, +t: Mm.Buffers, +l: Ln.Lane, +ls: Lanes(), +bs: Mm.Buffers, g: Good(0n, c, t, Ds.Run.on{Con{l, ls}, bs})) -> Empty:
   match g:
-    case Inl{(0n, (+ks, ((x, e), y)))}:
+    case Inl{(0n, (_, ((x, _), _)))}:
       x
-    case Inl{(1n+p, (+ks, ((x, e), y)))}:
+    case Inl{(1n+p, (_, ((_, e), _)))}:
       K.ff(Empty, e)
     case Inr{(Nil{}, (_, y))}:
       y
@@ -262,11 +262,11 @@ def over.end(+k: Nat, +c: Ln.Code, +t: Mm.Buffers, +bs: Mm.Buffers, g: Good(k, c
 def ends(k: Nat, +c: Ln.Code, +t: Mm.Buffers, r: Ds.Run, +order: List<&2, Nat>, g: Good(k, c, t, r)) -> Done(k, c, t, r, order):
   match k r:
     case +k Ds.Run.unsupported{}:
-      Empty.absurd(Done(k, c, t, Ds.Run.unsupported{}, order), g)
+      Empty.absurd(Done(k, c, t, r, order), g)
     case +k Ds.Run.on{Nil{}, +bs}:
       done.now(k, c, t, bs, order, over.end(k, c, t, bs, g))
     case 0n Ds.Run.on{Con{+l, +ls}, +bs}:
-      Empty.absurd(Done(0n, c, t, Ds.Run.on{Con{l, ls}, bs}, order), none.left(c, t, l, ls, bs, g))
+      Empty.absurd(Done(0n, c, t, r, order), none.left(c, t, l, ls, bs, g))
     case 1n++q Ds.Run.on{Con{+l, +ls}, +bs}:
       +i = Index(order, List.length(&2, Ln.Lane, ls))
       done.next(q, c, t, l, ls, bs, order, ends(q, c, t, At(Con{l, ls}, i, c, bs), Rest(order),

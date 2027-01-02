@@ -29,10 +29,10 @@ def run.let(n: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, 
 def res.if(-w: Maybe<&2, Bool>, b: Bool, -f: Unit -> Nt.Res, -g: Unit -> Nt.Res, e: {w == Some{b} : Maybe<&2, Bool>}) -> {Nt.Res.if(w, f, g) == Bool.pick(Nt.Res, b, f(Unit{}), g(Unit{})) : Nt.Res}:
   match b:
     case True{}:
-      %Equal.sym(Maybe<&2, Bool>, w, Some{True{}}, e) : {Nt.Res.if(_, f, g) == f(Unit{}) : Nt.Res}
+      %Equal.sym(Maybe<&2, Bool>, w, Some{b}, e) : {Nt.Res.if(_, f, g) == f(Unit{}) : Nt.Res}
       {==}
     case False{}:
-      %Equal.sym(Maybe<&2, Bool>, w, Some{False{}}, e) : {Nt.Res.if(_, f, g) == g(Unit{}) : Nt.Res}
+      %Equal.sym(Maybe<&2, Bool>, w, Some{b}, e) : {Nt.Res.if(_, f, g) == g(Unit{}) : Nt.Res}
       {==}
 
 # the branch that a test takes
@@ -47,13 +47,13 @@ def run.if(n: Nat, b: Bool, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h: Nt.Ins, +m:
   e: {Nt.State.test(s, o, x, y, ls) == Some{b} : Maybe<&2, Bool>}) -> {Nt.Ins.run(n, Nt.Ins.if{o, x, y, h, m}, ls, s, fs) == Nt.Ins.run(n, Pick(b, h, m), ls, s, fs) : Nt.Res}:
   match n b:
     case 0n True{}:
-      res.if(Nt.State.test(s, o, x, y, ls), True{}, u => Nt.Ins.run(0n, h, ls, s, fs), u => Nt.Ins.run(0n, m, ls, s, fs), e)
+      res.if(Nt.State.test(s, o, x, y, ls), b, u => Nt.Ins.run(0n, h, ls, s, fs), u => Nt.Ins.run(0n, m, ls, s, fs), e)
     case 0n False{}:
-      res.if(Nt.State.test(s, o, x, y, ls), False{}, u => Nt.Ins.run(0n, h, ls, s, fs), u => Nt.Ins.run(0n, m, ls, s, fs), e)
+      res.if(Nt.State.test(s, o, x, y, ls), b, u => Nt.Ins.run(0n, h, ls, s, fs), u => Nt.Ins.run(0n, m, ls, s, fs), e)
     case 1n+(+p) True{}:
-      res.if(Nt.State.test(s, o, x, y, ls), True{}, u => Nt.Ins.run(1n+p, h, ls, s, fs), u => Nt.Ins.run(1n+p, m, ls, s, fs), e)
+      res.if(Nt.State.test(s, o, x, y, ls), b, u => Nt.Ins.run(1n+p, h, ls, s, fs), u => Nt.Ins.run(1n+p, m, ls, s, fs), e)
     case 1n+(+p) False{}:
-      res.if(Nt.State.test(s, o, x, y, ls), False{}, u => Nt.Ins.run(1n+p, h, ls, s, fs), u => Nt.Ins.run(1n+p, m, ls, s, fs), e)
+      res.if(Nt.State.test(s, o, x, y, ls), b, u => Nt.Ins.run(1n+p, h, ls, s, fs), u => Nt.Ins.run(1n+p, m, ls, s, fs), e)
 
 def res.cell(-ws: Maybe<&2, List<&2, Nt.Wd>>, -xs: List<&2, Nt.Wd>, -t: Nt.Cell, -s: Nt.State, -w: Nt.Wd, -k: Nt.State, -f: Nt.Wd -> Nt.State -> Nt.Res,
   a: {ws == Some{xs} : Maybe<&2, List<&2, Nt.Wd>>}, b: {Nt.State.cell(s, t, xs) == Nt.Made{w, k} : Nt.Made}) ->
@@ -112,10 +112,10 @@ def res.fix(-w: Maybe<&2, Bool>, b: Bool, -a: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.
   {Nt.Res.fix(w, a, f, g) == Bool.pick(Nt.Res, b, Nt.Res.word(a, f), g(Unit{})) : Nt.Res}:
   match b:
     case True{}:
-      %Equal.sym(Maybe<&2, Bool>, w, Some{True{}}, e) : {Nt.Res.fix(_, a, f, g) == Nt.Res.word(a, f) : Nt.Res}
+      %Equal.sym(Maybe<&2, Bool>, w, Some{b}, e) : {Nt.Res.fix(_, a, f, g) == Nt.Res.word(a, f) : Nt.Res}
       {==}
     case False{}:
-      %Equal.sym(Maybe<&2, Bool>, w, Some{False{}}, e) : {Nt.Res.fix(_, a, f, g) == g(Unit{}) : Nt.Res}
+      %Equal.sym(Maybe<&2, Bool>, w, Some{b}, e) : {Nt.Res.fix(_, a, f, g) == g(Unit{}) : Nt.Res}
       {==}
 
 # a word that needs no call

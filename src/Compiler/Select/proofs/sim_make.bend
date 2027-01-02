@@ -75,7 +75,7 @@ def tree.whole(v: Fl.Val) -> Ss.T(Nd.Is.whole(Re.Tree.of(v))):
     case Fl.Val.con{+a, +b}:
       list.whole(b, Re.Tree.of(a), Re.Tree.of(b), tree.whole(a))
     case Fl.Val.ctor{+k, +vs}:
-      ctor.whole(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}))
+      ctor.whole(Fl.Val.length(vs), k, Fl.Val.is_data(v), Re.Val.tree(vs, True{}))
     case Fl.Val.fun{+f, +vs}:
       held.whole(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}), {==})
     case Fl.Val.exp{+f, +vs}:

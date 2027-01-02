@@ -49,13 +49,13 @@ def get_go(-T: Data, a: Tree<T>, +n: U32, +i: U32, z: Bool) -> {Array.get.go(T, 
     case Node{+xs, +ys} True{}:
       +h = U32.shr(n)
       +z2 = U32.is_lt(i, U32.shr(h))
-      %Equal.sym(Array<T> & T, Array.get.go(T, arr(T, xs), h, i, z2), (arr(T, xs), Look(T, xs, h, i, z2)), get_go(T, xs, h, i, z2)) : {Array.swap.lo(T, arr(T, ys), _) == (arr(T, Node{xs, ys}), Look(T, xs, h, i, z2)) : Array<T> & T}
+      %Equal.sym(Array<T> & T, Array.get.go(T, arr(T, xs), h, i, z2), (arr(T, xs), Look(T, xs, h, i, z2)), get_go(T, xs, h, i, z2)) : {Array.swap.lo(T, arr(T, ys), _) == (arr(T, a), Look(T, xs, h, i, z2)) : Array<T> & T}
       {==}
     case Node{+xs, +ys} False{}:
       +h = U32.shr(n)
       +j = U32.sub(i, h)
       +z2 = U32.is_lt(j, U32.shr(h))
-      %Equal.sym(Array<T> & T, Array.get.go(T, arr(T, ys), h, j, z2), (arr(T, ys), Look(T, ys, h, j, z2)), get_go(T, ys, h, j, z2)) : {Array.swap.hi(T, arr(T, xs), _) == (arr(T, Node{xs, ys}), Look(T, ys, h, j, z2)) : Array<T> & T}
+      %Equal.sym(Array<T> & T, Array.get.go(T, arr(T, ys), h, j, z2), (arr(T, ys), Look(T, ys, h, j, z2)), get_go(T, ys, h, j, z2)) : {Array.swap.hi(T, arr(T, xs), _) == (arr(T, a), Look(T, ys, h, j, z2)) : Array<T> & T}
       {==}
 
 # a with v on the way down of i
@@ -122,8 +122,8 @@ def Apart(-T: Data, a: Tree<T>, n: U32, +i: U32, +j: U32, y: Bool, z: Bool) -> B
 # each other element stays
 def look_put_other(-T: Data, a: Tree<T>, +n: U32, +i: U32, +j: U32, -v: T, y: Bool, z: Bool, e: {Apart(T, a, n, i, j, y, z) == True{} : Bool}) -> {Look(T, Put(T, a, n, i, v, y), n, j, z) == Look(T, a, n, j, z) : T}:
   match a y z:
-    case Leaf{x} _ _:
-      no({Look(T, Put(T, Leaf{x}, n, i, v, y), n, j, z) == Look(T, Leaf{x}, n, j, z) : T}, e)
+    case Leaf{_} _ _:
+      no({Look(T, Put(T, a, n, i, v, y), n, j, z) == Look(T, a, n, j, z) : T}, e)
     case Node{xs, _} True{} True{}:
       +h = U32.shr(n)
       +q = U32.shr(h)
@@ -158,17 +158,17 @@ type All<-T: Data, -P: T -> Data, -a: Tree<T>> is Data:
 def look_all(-T: Data, -P: T -> Data, -a: Tree<T>, p: All<T, P, a>, +n: U32, +i: U32, z: Bool) -> P(Look(T, a, n, i, z)):
   match p z:
     case All.leaf{x, px, e} True{}:
-      %Equal.sym(Tree<T>, a, Leaf{x}, e) : P(Look(T, _, n, i, True{}))
+      %Equal.sym(Tree<T>, a, Leaf{x}, e) : P(Look(T, _, n, i, z))
       px
     case All.leaf{x, px, e} False{}:
-      %Equal.sym(Tree<T>, a, Leaf{x}, e) : P(Look(T, _, n, i, False{}))
+      %Equal.sym(Tree<T>, a, Leaf{x}, e) : P(Look(T, _, n, i, z))
       px
     case All.node{xs, ys, l, _, e} True{}:
-      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : P(Look(T, _, n, i, True{}))
+      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : P(Look(T, _, n, i, z))
       +h = U32.shr(n)
       look_all(T, P, xs, l, h, i, U32.is_lt(i, U32.shr(h)))
     case All.node{xs, ys, _, r, e} False{}:
-      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : P(Look(T, _, n, i, False{}))
+      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : P(Look(T, _, n, i, z))
       +h = U32.shr(n)
       +j = U32.sub(i, h)
       look_all(T, P, ys, r, h, j, U32.is_lt(j, U32.shr(h)))
@@ -176,18 +176,18 @@ def look_all(-T: Data, -P: T -> Data, -a: Tree<T>, p: All<T, P, a>, +n: U32, +i:
 def put_all(-T: Data, -P: T -> Data, -a: Tree<T>, p: All<T, P, a>, +n: U32, +i: U32, +v: T, z: Bool, pv: P(v)) -> All<T, P, Put(T, a, n, i, v, z)>:
   match p z:
     case All.leaf{x, _, e} True{}:
-      %Equal.sym(Tree<T>, a, Leaf{x}, e) : All<T, P, Put(T, _, n, i, v, True{})>
+      %Equal.sym(Tree<T>, a, Leaf{x}, e) : All<T, P, Put(T, _, n, i, v, z)>
       All.leaf{v, pv, {==}}
     case All.leaf{x, _, e} False{}:
-      %Equal.sym(Tree<T>, a, Leaf{x}, e) : All<T, P, Put(T, _, n, i, v, False{})>
+      %Equal.sym(Tree<T>, a, Leaf{x}, e) : All<T, P, Put(T, _, n, i, v, z)>
       All.leaf{v, pv, {==}}
     case All.node{+xs, +ys, l, r, e} True{}:
-      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : All<T, P, Put(T, _, n, i, v, True{})>
+      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : All<T, P, Put(T, _, n, i, v, z)>
       +h = U32.shr(n)
       +y = U32.is_lt(i, U32.shr(h))
       All.node{Put(T, xs, h, i, v, y), ys, put_all(T, P, xs, l, h, i, v, y, pv), r, {==}}
     case All.node{+xs, +ys, l, r, e} False{}:
-      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : All<T, P, Put(T, _, n, i, v, False{})>
+      %Equal.sym(Tree<T>, a, Node{xs, ys}, e) : All<T, P, Put(T, _, n, i, v, z)>
       +h = U32.shr(n)
       +j = U32.sub(i, h)
       +y = U32.is_lt(j, U32.shr(h))

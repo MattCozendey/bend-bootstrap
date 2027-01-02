@@ -129,7 +129,7 @@ def Sh.fill(s: Sh) -> Sh:
 def Shs.fill(ss: List<&2, Sh>, i: Nat) -> List<&2, Sh>:
   match ss i:
     case Nil{} _:
-      Nil{}
+      ss
     case Con{s, rest} 0n:
       Con{Sh.fill(s), rest}
     case Con{s, rest} 1n+p:
@@ -185,7 +185,7 @@ def Shs.con(s: Maybe<&2, Sh>, ss: Maybe<&2, List<&2, Sh>>) -> Maybe<&2, List<&2,
 def Atoms.shs(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ss: List<&2, Sh>) -> Maybe<&2, List<&2, Sh>>:
   match as:
     case Nil{}:
-      Some{Nil{}}
+      Some{as}
     case Con{a, rest}:
       Shs.con(Atom.sh(a, kd, ss), Atoms.shs(rest, kd, ss))
 
@@ -211,7 +211,7 @@ def Sh.held(s: Maybe<&2, Sh>) -> Maybe<&2, Sh>:
 def Atoms.held(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ss: List<&2, Sh>) -> Maybe<&2, List<&2, Sh>>:
   match as:
     case Nil{}:
-      Some{Nil{}}
+      Some{as}
     case Con{a, rest}:
       Shs.con(Sh.held(Atom.sh(a, kd, ss)), Atoms.held(rest, kd, ss))
 
@@ -302,7 +302,7 @@ def Open(s: Maybe<&2, Sh>, f: List<&2, Sh> -> Data) -> Data:
 def Made(a: Maybe<&2, Sh>, b: Maybe<&2, Sh>, f: Sh -> Data) -> Data:
   match a b:
     case Some{+x} Some{+y}:
-      P3(True(Sh.is_term(Some{x})), True(Sh.is_list(Some{y})), f(Sh.con{x, y}))
+      P3(True(Sh.is_term(a)), True(Sh.is_list(b)), f(Sh.con{x, y}))
     case _ _:
       Empty
 

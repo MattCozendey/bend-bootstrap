@@ -73,12 +73,12 @@ def box.found(x: Ss.Fix, s: Nt.Special, boxed: Ss.T(Ss.Box.is(s))) -> {Nt.Fun.fi
       {==}
     case Ss.Fix{_, _, _, _, _} Nt.Special.u32{}:
       {==}
-    case Ss.Fix{+y, +q, +max, +st, +ps} Nt.Special.zero{}:
-      K.ff({Nt.Fun.find(Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), Nt.Fn.rt{Sl.Rt.box(Nt.Special.zero{})}) == Some{Rt.Fun.box(Nt.Special.zero{}, Nil{}, 1n)} : Maybe<&2, Nt.Fun>}, boxed)
-    case Ss.Fix{+y, +q, +max, +st, +ps} Nt.Special.wnil{}:
-      K.ff({Nt.Fun.find(Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), Nt.Fn.rt{Sl.Rt.box(Nt.Special.wnil{})}) == Some{Rt.Fun.box(Nt.Special.wnil{}, Nil{}, 1n)} : Maybe<&2, Nt.Fun>}, boxed)
-    case Ss.Fix{+y, +q, +max, +st, +ps} Nt.Special.none{}:
-      K.ff({Nt.Fun.find(Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), Nt.Fn.rt{Sl.Rt.box(Nt.Special.none{})}) == Some{Rt.Fun.box(Nt.Special.none{}, Nil{}, 1n)} : Maybe<&2, Nt.Fun>}, boxed)
+    case Ss.Fix{_, _, _, _, _} Nt.Special.zero{}:
+      K.ff({Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{Sl.Rt.box(s)}) == Some{Rt.Fun.box(s, Nil{}, 1n)} : Maybe<&2, Nt.Fun>}, boxed)
+    case Ss.Fix{_, _, _, _, _} Nt.Special.wnil{}:
+      K.ff({Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{Sl.Rt.box(s)}) == Some{Rt.Fun.box(s, Nil{}, 1n)} : Maybe<&2, Nt.Fun>}, boxed)
+    case Ss.Fix{_, _, _, _, _} Nt.Special.none{}:
+      K.ff({Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{Sl.Rt.box(s)}) == Some{Rt.Fun.box(s, Nil{}, 1n)} : Maybe<&2, Nt.Fun>}, boxed)
 
 # the numbers of fields
 def takes.few(s: Nt.Special) -> Gc.And(Gc.Le(1n, Ss.Box.takes(s)), Gc.Le(Ss.Box.takes(s), 15n)):

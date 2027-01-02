@@ -54,7 +54,7 @@ def jump.ev(ev: Maybe<&2, List<&2, Dr.Sym>>, +fu: Nat, +c: Cd.Code, +e: List<&2,
       (+hs2, q2) = q
       (+d, q3) = q2
       (b2, l) = q3
-      %Equal.sym(Bool, Dr.St.keeps.of(Some{e0}, t, Dr.Tpl.env(g, as)), Dr.Atoms.within(Dr.Tpl.env(g, as), Dr.Env.atoms(t, e0)), Fu.keeps.is(e0, t, Dr.Tpl.env(g, as))) :
+      %Equal.sym(Bool, Dr.St.keeps.of(ev, t, Dr.Tpl.env(g, as)), Dr.Atoms.within(Dr.Tpl.env(g, as), Dr.Env.atoms(t, e0)), Fu.keeps.is(e0, t, Dr.Tpl.env(g, as))) :
         A.Maybe.right(Dr.Act.if(_, u => Dr.St.end(Dr.Frs.pushes(fu, t, Dr.St.is_slow(Dr.St{Dr.Run.code{c, e}, fs, t, o}), fs2), Dr.Mode.goes(o), Dr.St{Dr.Run.code{c, e}, fs, t, o}, en)), x, env)
       jump.if(Dr.Atoms.within(Dr.Tpl.env(g, as), Dr.Env.atoms(t, e0)), fu, c, e, fs, t, o, x, env, r, n, h, w, Cd.State{c, xs, hs}, k, R.Gives(ys, hs),
         (%Ki.some.one(List<&2, Cd.Frame>, D.Frs.den(R.Cx.defs(x), r, fs, R.Cx.frames(x)), hs2, hs, b2, b) : R.Held(x, n, 4n, R.Gives(ys, _)); l), fs2, gs, a, g, as, first, en,

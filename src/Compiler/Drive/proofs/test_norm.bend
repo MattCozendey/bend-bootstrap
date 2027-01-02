@@ -33,8 +33,8 @@ def norm.tab(t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, e
   +y: Fl.Val, +ny: R.Norm(y, R.Cx.env(x), v)) -> R.TabOk(Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))), x, Fl.Val.snoc(env, y), r):
   match t:
     case Dr.Tab{+es, +m, +j}:
-      T.tab.set(Dr.Tab{es, m, 1n+j}, x, Fl.Val.snoc(env, y), r, T.tab.bind(Dr.Tab{es, m, j}, x, env, r, h, y), i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{j}}), v, g,
-        En.with.ok(e0, Dr.Node.norm{Fl.Atom.loc{j}}, x, i, env, Fl.Val.snoc(env, y), K.snoc.more(env, y), r, r, L.less.refl(r), v, ke, cl, {==}, (y, (last.val(env, y, j, Na.vals.of(Dr.Tab{es, m, j}, x, env, r, h)), ny))))
+      T.tab.set(Dr.Tab{es, m, 1n+j}, x, Fl.Val.snoc(env, y), r, T.tab.bind(t, x, env, r, h, y), i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{j}}), v, g,
+        En.with.ok(e0, Dr.Node.norm{Fl.Atom.loc{j}}, x, i, env, Fl.Val.snoc(env, y), K.snoc.more(env, y), r, r, L.less.refl(r), v, ke, cl, {==}, (y, (last.val(env, y, j, Na.vals.of(t, x, env, r, h)), ny))))
 
 def norm.ran(m: Maybe<&2, Fl.Val>, -env: Fl.Val, -x: R.Cx, -s: Dr.St, -v: Cd.Val, h: S.Norm.is(m, R.Cx.env(x), v), f: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>} -> R.Stuck(x), g: @+y: Fl.Val -> R.Norm(y, R.Cx.env(x), v) -> R.Right(s, x, Fl.Val.snoc(env, y))) ->
   R.Ran.is(R.Ran.step(Fl.Step.bind(m, Fl.Code.stuck{}, env, Nil{})), x, s):

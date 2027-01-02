@@ -66,7 +66,7 @@ def in_has(ks: Names(), +s: Nm.Trie<Bool>, +k: Name(), +hi: Is(Y.Names.in(ks, s)
 # a part that has nothing more than p
 def less_has(x: V.Part, p: V.Part, +k: Name(), m: Sp.Part.Marked(x), hl: Is(V.Part.is_less(x, p)), h: Is(V.Part.has(x, k))) -> Is(V.Part.has(p, k)):
   match x p m:
-    case V.Part{+ks, +s} V.Part{js, +r} m:
+    case V.Part{+ks, _} V.Part{_, +r} m:
       in_has(ks, r, k, hl, Equal.trans(Bool, Th.Names.has(ks, k), Y.Marks.has(k, V.Marks.of(ks)), True{}, Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(ks)), Th.Names.has(ks, k), Ck.marks(ks, k)), (%m : Is(Y.Marks.has(k, _)); h)))
 
 def swap(a: Bool, b: Bool, c: Bool, h: Is(Bool.or(a, c))) -> Is(Bool.or(a, Bool.or(b, c))):
@@ -100,7 +100,7 @@ def out_has(ps: Parts(), +p: V.Part, +k: Name(), m: Marked(ps), h: Is(V.Parts.ha
 def both_in(a: Bool, -b: Bool, -c: Bool, -d: Bool, h: Is(Bool.and(a, b)), l: Is(a) -> Is(c), r: Is(b) -> Is(d)) -> Is(Bool.and(c, d)):
   match a:
     case True{}:
-      %Equal.sym(Bool, c, True{}, l({==})) : Is(Bool.and(_, d))
+      %Equal.sym(Bool, c, a, l({==})) : Is(Bool.and(_, d))
       r(h)
     case False{}:
       K.ff(Is(Bool.and(c, d)), h)
@@ -124,7 +124,7 @@ def fine_all(js: Names(), +ks: Names(), +sure: Bool, +why: List<&2, V.Why>, +x: 
     case Nil{}:
       h
     case Con{+k, +rest}:
-      put_all(Bool.and(sure, Bool.and(Bool.not(V.Whys.meet(why, V.Marks.of(Con{k, rest}))), Y.Index.is_closed(Sh.Shelf.x(x), Con{k, rest}, V.Marks.of(Con{k, rest})))), ks, V.Part.of(Con{k, rest}), ps, m, h)
+      put_all(Bool.and(sure, Bool.and(Bool.not(V.Whys.meet(why, V.Marks.of(js))), Y.Index.is_closed(Sh.Shelf.x(x), js, V.Marks.of(js)))), ks, V.Part.of(js), ps, m, h)
 
 # What the runs told
 # ------------------
@@ -169,25 +169,25 @@ def marks(ps: Parts(), -i: D.Instance, -world: List<&2, Bk.Term>, h: Sp.Every(V.
   match ps h:
     case Nil{} _:
       Unit{}
-    case Con{p, rest} Sp.And{Sp.And{m, _}, r}:
+    case Con{_, rest} Sp.And{Sp.And{m, _}, r}:
       Sp.And{m, marks(rest, i, world, r)}
 
 def Tried.marked(-i: D.Instance, t: V.Tried, h: Sp.Tried.Ok(i, t)) -> Marked(V.Tried.parts(t)):
   match t h:
-    case V.Tried{world, x, parts, ones, fails, runs, glances} Sp.Tried.Of{_, _, ps, _, _, _, _}:
+    case V.Tried{world, _, parts, _, _, _, _} Sp.Tried.Of{_, _, ps, _, _, _, _}:
       marks(parts, i, world, ps)
 
 def heard(y: V.Heard, +j: V.Job, t: V.Tried, +m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried.heard(y, j, t)>:
   match y t:
-    case V.Heard{Nil{}, True{}} V.Tried{world, x, +parts, +ones, fails, runs, glances}:
+    case V.Heard{Nil{}, True{}} V.Tried{_, _, +parts, +ones, _, _, _}:
       Grows{{==}, {==}, +ks => h => add_all(ks, V.Job.p(j), parts, m, h), ks => c => h => h, ks => c => open => h => h,
         +ks => +h => Ok2.known_grow(ks, parts, V.Parts.add(V.Job.p(j), parts), ones, +qs => g => add_all(qs, V.Job.p(j), parts, m, g), h)}
-    case V.Heard{Nil{}, False{}} V.Tried{world, +x, +parts, +ones, +fails, runs, glances}:
+    case V.Heard{Nil{}, False{}} V.Tried{_, +x, +parts, +ones, +fails, _, _}:
       Grows{
         {==}, {==}, +ks => h => fine_all(Y.Index.free(Sh.Shelf.x(x), V.Part.ks(V.Job.p(j)), Nm.Trie.empty{}), ks, False{}, Nil{}, x, parts, m, h),
         +ks => +c => h => clear_more(fails, V.Failed{j, Nil{}, False{}}, ks, c, h), +ks => +c => +open => h => hints_more(fails, V.Failed{j, Nil{}, False{}}, ks, c, open, h),
         +ks => +h => Ok2.known_grow(ks, parts, V.Parts.fine(Y.Index.free(Sh.Shelf.x(x), V.Part.ks(V.Job.p(j)), Nm.Trie.empty{}), False{}, Nil{}, x, parts), ones, +qs => g => fine_all(Y.Index.free(Sh.Shelf.x(x), V.Part.ks(V.Job.p(j)), Nm.Trie.empty{}), qs, False{}, Nil{}, x, parts, m, g), h)}
-    case V.Heard{Con{+w, +why}, +sure} V.Tried{world, +x, +parts, +ones, +fails, runs, glances}:
+    case V.Heard{Con{+w, +why}, +sure} V.Tried{_, +x, +parts, +ones, +fails, _, _}:
       +all : List<&2, V.Why> = Con{w, why}
       Grows{
         {==}, {==}, +ks => h => fine_all(Y.Index.free(Sh.Shelf.x(x), V.Part.ks(V.Job.p(j)), V.Whys.marks(all)), ks, sure, all, x, parts, m, h),
@@ -206,7 +206,7 @@ def Work.t(w: V.Work) -> V.Tried:
 
 def taken(y: V.Taken, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: Parts(), -ones: Nm.Trie<Oo.One>, -fails: Fails(), -runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>) -> Grows<V.Tried{world, x, parts, ones, fails, runs, glances}, Work.t(V.Work.taken(y, world, x, parts, ones, fails, glances))>:
   match y:
-    case V.Taken{r, more}:
+    case V.Taken{_, _}:
       Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h, k => h => h}
 
 def want(ws: List<&2, V.Want>, +i: D.Instance, +over: Nm.Trie<Bool>, -world: List<&2, Bk.Term>, +x: Sh.Shelf, +parts: Parts(), +ones: Nm.Trie<Oo.One>, -fails: Fails(), +runs: List<&2, V.Run>, -glances: Nm.Trie<V.Glance>) ->
@@ -235,7 +235,7 @@ def work_of(t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bo
 
 def shown(+shown: List<&2, V.Shown>, t: V.Tried) -> Grows<t, V.Tried.shown(shown, t)>:
   match t:
-    case V.Tried{world, x, +parts, +ones, fails, runs, glances}:
+    case V.Tried{_, _, +parts, +ones, _, _, _}:
       Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h, +ks => +h => Ok2.known_read(ks, parts, shown, ones, h)}
 
 def told(y: V.Told, +j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried.told(y, j, t)>:
@@ -248,7 +248,7 @@ def ask(+j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried
 
 def small(+ks: Names(), t: V.Tried) -> Grows<t, V.Tried.small(ks, t)>:
   match t:
-    case V.Tried{world, +x, +parts, +ones, fails, runs, glances}:
+    case V.Tried{_, +x, +parts, +ones, _, _, _}:
       +ds = Q.Shelf.names(x, ks)
       Grows{{==}, {==}, ks => h => h, ks => c => h => h, ks => c => open => h => h,
         +qs => +h => Ok2.known_part(qs, parts, ds, True{}, x, V.Ones.part(ds, False{}, x, ones), Ok2.known_part(qs, parts, ds, False{}, x, ones, h))}
@@ -270,7 +270,7 @@ def run(j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried.
   match j:
     case V.Job{+asked, +p, +old, +step, +choices, +fit}:
       +ks = V.Names.out(V.Part.ks(p), V.Part.s(old))
-      few(V.Names.few(ks, step, V.Part.ks(p)), ks, V.Job{asked, p, old, step, choices, fit}, t, m)
+      few(V.Names.few(ks, step, V.Part.ks(p)), ks, j, t, m)
 
 def Worked.t(x: V.Worked) -> V.Tried:
   match x:
@@ -335,17 +335,17 @@ def view_of(t: V.Tried, +i: D.Instance, +ks: Names()) -> View<V.Glance.of(t, Sl.
       +open = Sl.Instance.open(i)
       +c = V.Names.part(ks, x)
       +bad = V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))
-      view_if(Of(fs, x, ks), ks, Told(fs, x, i, ks), V.Tried.hints(V.Tried{world, x, ps, ones, fs, runs, gs}, open, Sp.Names.marked(i), bad, ks, c),
+      view_if(Of(fs, x, ks), ks, Told(fs, x, i, ks), V.Tried.hints(t, open, Sp.Names.marked(i), bad, ks, c),
         last_fuel(V.Fails.told(fs, ks, c, open), Told(fs, x, i, ks), V.Part.book(c, x), open, V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, open, U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, ones, c)))))))
 
 def same_eq(a: Names(), b: Names(), +h: Is(V.Names.same(a, b))) -> {a == b : Names()}:
   match a b:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{k, +rest}:
-      K.ff({Nil{} == Con{k, rest} : Names()}, h)
-    case Con{j, +rest} Nil{}:
-      K.ff({Con{j, rest} == Nil{} : Names()}, h)
+    case Nil{} Con{_, _}:
+      K.ff({a == b : Names()}, h)
+    case Con{_, _} Nil{}:
+      K.ff({a == b : Names()}, h)
     case Con{+j, +a} Con{+k, +b}:
       %Np.name.eq(j, k, K.and.l(Sd.Name.is_eq(j, k), V.Names.same(a, b), h)) : {Con{j, a} == Con{_, b} : Names()}
       %same_eq(a, b, K.and.r(Sd.Name.is_eq(j, k), V.Names.same(a, b), h)) : {Con{j, a} == Con{j, _} : Names()}
@@ -381,7 +381,7 @@ def Got(+t: V.Tried, +i: D.Instance, +ks: Names()) -> V.Glance:
 def view_get(t: V.Tried, +i: D.Instance, +ks: Names(), h: Sp.Tried.Ok(i, t)) -> View<Got(t, i, ks), Of(V.Tried.fails(t), V.Tried.x(t), ks), Told(V.Tried.fails(t), V.Tried.x(t), i, ks)>:
   match t h:
     case V.Tried{+world, +x, +ps, +ones, +fs, +runs, +gs} Sp.Tried.Of{_, _, _, _, _, _, eg}:
-      +t0 : V.Tried = V.Tried{world, x, ps, ones, fs, runs, gs}
+      +t0 : V.Tried = t
       view_or(Nm.Trie.get(V.Glance, V.Names.key(ks), gs), ks, fs, x, i, u => V.Glance.of(t0, Sl.Instance.open(i), Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i)), ks),
         E.get(V.Glance, V.Names.key(ks), gs, g => Sp.Glance.Ok(i, x, fs, g), eg), view_of(t0, i, ks))
 
@@ -393,7 +393,7 @@ def if_more(b: Bool, b2: Bool, -room: Bool, -room2: Bool, -w: List<&2, Bk.Term>,
     case _ True{}:
       Sa.More{h => {==}, h => {==}}
     case True{} False{}:
-      K.ff(Sa.More<V.Say.if(True{}, room, w, one), V.Say.if(False{}, room2, w2, two)>, i({==}))
+      K.ff(Sa.More<V.Say.if(b, room, w, one), V.Say.if(b2, room2, w2, two)>, i({==}))
     case False{} False{}:
       go({==})
 
@@ -439,9 +439,9 @@ def twice_more(m: Maybe<&2, V.Misnamed>, -a: Hints(), -b: Hints(), h: Is(Lt.Last
   match m:
     case None{}:
       h(y)
-    case Some{V.Misnamed{True{}, k}}:
+    case Some{V.Misnamed{True{}, _}}:
       h(y)
-    case Some{V.Misnamed{False{}, k}}:
+    case Some{V.Misnamed{False{}, _}}:
       h(y)
 
 def told_more(+fs: Fails(), +gs: Fails(), +x: Sh.Shelf, +i: D.Instance, +ks: Names(), h: Is(Lt.Last(V.Fails.hints(fs, ks, V.Names.part(ks, x), Sl.Instance.open(i)))) -> Is(Lt.Last(V.Fails.hints(gs, ks, V.Names.part(ks, x), Sl.Instance.open(i)))), y: Is(Lt.Last(Told(fs, x, i, ks)))) -> Is(Lt.Last(Told(gs, x, i, ks))):
@@ -477,7 +477,7 @@ def Ok(+i: D.Instance, +whole: Bool, +ks: Names()) -> Bool:
 def goals_is(g: V.Glance, +i: D.Instance, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +ks: Names()) ->
   {V.Goals.say(g, i, Sp.Names.marked(i), whole, world, more, turns, room, ks) == V.Say.if(Glance.clear(g), room, world, u => V.Tried.say(more, ks, room, v => V.Say.unknown{Hs(Ok(i, whole, ks), i, turns, ks, g)})) : V.Say}:
   match g:
-    case V.Glance{+js, +clear, +hints}:
+    case V.Glance{_, _, _}:
       {==}
 
 def goals_say(+t: V.Tried, +u: V.Tried, +i: D.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool, +ks: Names(), +vt: View<Got(t, i, ks), Of(V.Tried.fails(t), V.Tried.x(t), ks), Told(V.Tried.fails(t), V.Tried.x(t), i, ks)>,
@@ -509,11 +509,11 @@ def known_more(-t: V.Tried, -u: V.Tried, +ks: Names(), kn: @ks: Names() -> Is(V.
 def ask_more(a: V.Ask, +t: V.Tried, +u: V.Tried, +i: D.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool, ht: Sp.Tried.Ok(i, t), hu: Sp.Tried.Ok(i, u), g: Grows<t, u>) ->
   Sa.More<V.Ask.say(a, i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i)), whole, t, more, turns, room), V.Ask.say(a, i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i)), whole, u, more, turns, room2)>:
   match a g:
-    case V.Ask.bad{+m} _:
+    case V.Ask.bad{_} _:
       Sa.More{h => h, h => h}
-    case V.Ask.open{+at, +tag} _:
+    case V.Ask.open{_, _} _:
       Sa.More{h => h, h => h}
-    case V.Ask.goals{+ks} Grows{_, ex, ps, cl, hs, kp}:
+    case V.Ask.goals{+ks} Grows{_, ex, _, cl, hs, kp}:
       +c = V.Names.part(ks, V.Tried.x(t))
       if_more(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Known.all(ks, V.Tried.parts(u), V.Tried.ones(u)), room, room2, V.Tried.world(t), V.Tried.world(u), v => V.Goals.say(Got(t, i, ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks), v => V.Goals.say(Got(u, i, ks), i, Sp.Names.marked(i), whole, V.Tried.world(u), more, turns, room2, ks),
         y => known_more(t, u, ks, kp, y), e => goals_say(t, u, i, whole, more, turns, room, room2, ks, view_get(t, i, ks, ht),

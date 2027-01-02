@@ -65,7 +65,7 @@ def says(ts: List<&2, V.Tried>, +i: D.Instance, +js: R.Names(), +ks: R.Names(), 
     case Nil{}:
       Fo.not_found(Is(False{}), hs, Some{world}, e)
     case Con{+t, +more}:
-      step(V.Tried.has(t, js), room, V.Tried.world(t), world, u => V.Tried.say(more, js, room, u => V.Say.unknown{hs}), Is(Kn.Holds(Con{t, more}, i, js, ks)), e,
+      step(V.Tried.has(t, js), room, V.Tried.world(t), world, u => V.Tried.say(more, js, room, u => V.Say.unknown{hs}), Is(Kn.Holds(ts, i, js, ks)), e,
         h => ew => here(t, i, js, ks, more, world, hc, h, ew),
         e2 => Fo.or_r(Kn.Holds.at(t, i, js, ks), Kn.Holds(more, i, js, ks), says(more, i, js, ks, room, world, hc, hs, e2)))
 
@@ -106,7 +106,7 @@ def Listed(+i: D.Instance, q: D.Question) -> Data:
 
 def known_go(+i: D.Instance, c: V.Compiled, r: Sp.Represents(c, i), +q: D.Question, +ks: R.Names(), +room: Bool, +world: World(), hq: Is(Sl.Question.within(q, ks)), hc: Closed(i, world, ks), e: Lists(V.Say.of(c, q, room), world), r2: Sp.Represents(c, i)) -> Sp.And<Listed(i, q), Kn.Known<c, i, Ka.Question.names(q), ks>>:
   match c r:
-    case V.Compiled{+j, +names, +bad, +whole, _, +t, +more, +turns} Sp.Compiled.Of{+ei, +en, _, _, _, _, +tt, _, _}:
+    case V.Compiled{_, +names, +bad, +whole, _, +t, +more, +turns} Sp.Compiled.Of{+ei, +en, _, _, _, _, +tt, _, _}:
       +ns = Sl.Defs.names(Sl.Instance.book(i))
       +js = Ka.Question.names(q)
       +e1 : Lists(V.Ask.say(V.Question.ask(q, V.Names.of(ns)), i, V.Names.of(ns), bad, whole, t, more, turns, room), world) =
@@ -129,7 +129,7 @@ def KnownKept(-X: Type, k: F.Kept<X>, i: D.Instance, js: R.Names(), ks: R.Names(
 def kept_step(~X: Type, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, k: F.Kept<X>, +i: D.Instance, +x: Sl.Change, +js: R.Names(), +ks: R.Names(), hj: Is(Th.Names.within(js, ks)), hn: {Th.Names.has(ks, Sl.Change.name(x)) == False{} : Bool}, h: KnownKept(X, k, i, js, ks)) ->
   KnownKept(X, F.Solver.edit(~X, ~edit, k, x), Sl.Instance.change(i, x), js, ks):
   match k:
-    case F.Kept{+c, held, _}:
+    case F.Kept{+c, _, _}:
       Kn.known_step(c, i, x, js, ks, hj, hn, h)
 
 def is_found(v: Contract.Verdict) -> Bool:
@@ -150,7 +150,7 @@ def found_free(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> 
 def not_has(b: Bool, h: Is(Bool.not(b))) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
     case False{}:
       {==}
 

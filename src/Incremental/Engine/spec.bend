@@ -90,7 +90,7 @@ def Host.at.if(it: Bool, p: Lk.Piece, rest: Unit -> List<&2, Word(8n)>) -> List<
 def Host.at(ps: List<&2, Lk.Piece>, +k: U32, +i: U32) -> List<&2, Word(8n)>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{+p, rest}:
       Host.at.if(Piece.is(p, k, i), p, u => Host.at(rest, k, i))
 

@@ -63,26 +63,26 @@ def locs.get(ws: Wds(), vs: Pc.Values(), i: Nat, -n: Nu.Nums, +w: Nt.Wd, h: Locs
       K.none.some(Nt.Wd, Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(vs0, i0, Ps.Value(hi, lo)), Re.Is(n, w, hi, lo))>>, w, e)
     case Con{+x, _} Con{+v, +us} 0n:
       (hv, _) = h
-      %K.some.inj(Nt.Wd, x, w, e) : Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(Con{v, us}, 0n, Ps.Value(hi, lo)), Re.Is(n, _, hi, lo))>>
+      %K.some.inj(Nt.Wd, x, w, e) : Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(vs, 0n, Ps.Value(hi, lo)), Re.Is(n, _, hi, lo))>>
       val.at(v, us, n, x, hv)
     case Con{_, rest} Con{_, us} 1n+p:
       (_, hr) = h
       locs.get(rest, us, p, n, w, hr, e)
     case Con{_, _} Nil{} +i0:
-      K.ff(Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(Nil{}, i0, Ps.Value(hi, lo)), Re.Is(n, w, hi, lo))>>, h)
+      K.ff(Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(At(vs, i0, Ps.Value(hi, lo)), Re.Is(n, w, hi, lo))>>, h)
 
 # a local past the first ones changes
 def locs.past(ws: Wds(), vs: Pc.Values(), i: Nat, -n: Nu.Nums, +v: Sx.Wasm.Value, h: Locs(ws, vs, n), l: {Nat.is_le(Len(ws), i) == True{} : Bool}) -> Locs(ws, List.set(&2, Sx.Wasm.Value, vs, i, v), n):
   match ws vs i:
     case Nil{} _ _:
       Unit{}
-    case Con{+w, +rest} Con{+x, +us} 0n:
-      K.ff(Locs(Con{w, rest}, Con{v, us}, n), l)
+    case Con{_, _} Con{_, +us} 0n:
+      K.ff(Locs(ws, Con{v, us}, n), l)
     case Con{_, rest} Con{_, us} 1n+p:
       (hv, hr) = h
       (hv, locs.past(rest, us, p, n, v, hr, l))
-    case Con{+w, +rest} Nil{} +i0:
-      K.ff(Locs(Con{w, rest}, List.set(&2, Sx.Wasm.Value, Nil{}, i0, v), n), h)
+    case Con{_, _} Nil{} +i0:
+      K.ff(Locs(ws, List.set(&2, Sx.Wasm.Value, vs, i0, v), n), h)
 
 # the next one is bound
 def locs.snoc(ws: Wds(), vs: Pc.Values(), -n: Nu.Nums, +w: Nt.Wd, +v: Sx.Wasm.Value, h: Locs(ws, vs, n), l: {Nat.is_lt(Len(ws), LenV(vs)) == True{} : Bool}, hw: Val(n, w, v)) -> Locs(Nt.Wds.snoc(ws, w), List.set(&2, Sx.Wasm.Value, vs, Len(ws), v), n):
@@ -90,12 +90,12 @@ def locs.snoc(ws: Wds(), vs: Pc.Values(), -n: Nu.Nums, +w: Nt.Wd, +v: Sx.Wasm.Va
     case Nil{} Con{_, _}:
       (hw, Unit{})
     case Nil{} Nil{}:
-      K.ff(Locs(Nt.Wds.snoc(Nil{}, w), List.set(&2, Sx.Wasm.Value, Nil{}, Len(Nil{}), v), n), l)
+      K.ff(Locs(Nt.Wds.snoc(ws, w), List.set(&2, Sx.Wasm.Value, ws, Len(ws), v), n), l)
     case Con{_, rest} Con{_, us}:
       (hv, hr) = h
       (hv, locs.snoc(rest, us, n, w, v, hr, l, hw))
-    case Con{+x, +rest} Nil{}:
-      K.ff(Locs(Nt.Wds.snoc(Con{x, rest}, w), List.set(&2, Sx.Wasm.Value, Nil{}, Len(Con{x, rest}), v), n), h)
+    case Con{_, _} Nil{}:
+      K.ff(Locs(Nt.Wds.snoc(ws, w), List.set(&2, Sx.Wasm.Value, vs, Len(ws), v), n), h)
 
 def snoc.len(ws: Wds(), -w: Nt.Wd) -> {Len(Nt.Wds.snoc(ws, w)) == 1n+Len(ws) : Nat}:
   match ws:
@@ -108,20 +108,20 @@ def snoc.len(ws: Wds(), -w: Nt.Wd) -> {Len(Nt.Wds.snoc(ws, w)) == 1n+Len(ws) : N
 def locs.set(ws: Wds(), vs: Pc.Values(), i: Nat, -n: Nu.Nums, +w: Nt.Wd, +v: Sx.Wasm.Value, h: Locs(ws, vs, n), l: {Nat.is_lt(i, Len(ws)) == True{} : Bool}, hw: Val(n, w, v)) -> Locs(Nt.Wds.set(ws, i, w), List.set(&2, Sx.Wasm.Value, vs, i, v), n):
   match ws vs i:
     case Nil{} +vs0 +i0:
-      K.lt.zero(Locs(Nt.Wds.set(Nil{}, i0, w), List.set(&2, Sx.Wasm.Value, vs0, i0, v), n), i0, l)
+      K.lt.zero(Locs(Nt.Wds.set(ws, i0, w), List.set(&2, Sx.Wasm.Value, vs0, i0, v), n), i0, l)
     case Con{_, _} Con{_, _} 0n:
       (_, hr) = h
       (hw, hr)
     case Con{_, rest} Con{_, us} 1n+p:
       (hv, hr) = h
       (hv, locs.set(rest, us, p, n, w, v, hr, l, hw))
-    case Con{+x, +rest} Nil{} +i0:
-      K.ff(Locs(Nt.Wds.set(Con{x, rest}, i0, w), List.set(&2, Sx.Wasm.Value, Nil{}, i0, v), n), h)
+    case Con{_, _} Nil{} +i0:
+      K.ff(Locs(Nt.Wds.set(ws, i0, w), List.set(&2, Sx.Wasm.Value, vs, i0, v), n), h)
 
 def set.len(ws: Wds(), i: Nat, +w: Nt.Wd, l: {Nat.is_lt(i, Len(ws)) == True{} : Bool}) -> {Len(Nt.Wds.set(ws, i, w)) == Len(ws) : Nat}:
   match ws i:
     case Nil{} +i0:
-      K.lt.zero({Len(Nt.Wds.set(Nil{}, i0, w)) == Len(Nil{}) : Nat}, i0, l)
+      K.lt.zero({Len(Nt.Wds.set(ws, i0, w)) == Len(ws) : Nat}, i0, l)
     case Con{_, _} 0n:
       {==}
     case Con{_, +rest} 1n++p:
@@ -261,9 +261,9 @@ def mems.set(ms: Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +w: Nt.Wd
       (word.new(n, w, j, mem, v, hw), Unit{})
     case Nil{} 1n++k:
       (raw.any(n, H.hi(A.Mem.word(j, A.Mem.set(1n+Nat.add(k, j), mem, v))), H.lo(A.Mem.word(j, A.Mem.set(1n+Nat.add(k, j), mem, v)))),
-        (%K.add.succ(k, j) : Mems(Nt.Wds.set(Nil{}, k, w), 1n+j, A.Mem.set(_, mem, v), n);
-         mems.set(Nil{}, k, 1n+j, p, mem, w, v, n, few, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : A.Has(p, _); hk : A.Has(p, Nat.add(k, 1n+j))), nil.in(1n+j, k, p, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : A.Has(p, _); hk : A.Has(p, Nat.add(k, 1n+j)))), Unit{}, hw)
-         : Mems(Nt.Wds.set(Nil{}, k, w), 1n+j, A.Mem.set(1n+Nat.add(k, j), mem, v), n)))
+        (%K.add.succ(k, j) : Mems(Nt.Wds.set(ms, k, w), 1n+j, A.Mem.set(_, mem, v), n);
+         mems.set(ms, k, 1n+j, p, mem, w, v, n, few, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : A.Has(p, _); hk : A.Has(p, Nat.add(k, 1n+j))), nil.in(1n+j, k, p, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : A.Has(p, _); hk : A.Has(p, Nat.add(k, 1n+j)))), Unit{}, hw)
+         : Mems(Nt.Wds.set(ms, k, w), 1n+j, A.Mem.set(1n+Nat.add(k, j), mem, v), n)))
     case Con{+x, +rest} 0n:
       (_, b) = h
       (word.new(n, w, j, mem, v, hw), mems.after(rest, 1n+j, j, p, mem, v, n, few, hk, next(j), in.rest(x, rest, j, p, q), b))
@@ -284,7 +284,7 @@ def Cells(k: Nat, +j: Nat, ws: Wds(), +mem: Mm.Wasm.Bytes, +n: Nu.Nums) -> Data:
       Unit
     case 1n+p Nil{}:
       +v = A.Mem.word(j, mem)
-      K.P2(Re.Is(n, Nt.Flat.word(), H.hi(v), H.lo(v)), Cells(p, 1n+j, Nil{}, mem, n))
+      K.P2(Re.Is(n, Nt.Flat.word(), H.hi(v), H.lo(v)), Cells(p, 1n+j, ws, mem, n))
     case 1n+p Con{+w, rest}:
       +v = A.Mem.word(j, mem)
       K.P2(Re.Is(n, w, H.hi(v), H.lo(v)), Cells(p, 1n+j, rest, mem, n))

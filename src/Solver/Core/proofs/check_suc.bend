@@ -52,7 +52,7 @@ def lab_back(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +D: Bk.Te
 # one more successor
 def round_one(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +s: Mg.Name, +u: Mg.Name, +Y: Bk.Term, +R0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, +F: Bk.Term, +U0: Bk.Term, +R2: Bk.Term, +A0: Bk.Term, +A: Bk.Term, r: Round<St.Ctx.ds(c), s, u, Y, R0, D, K0, F, U0, R2, A0>, eA: {Ev.Term.inst(U0, A0) == Ev.Term.inst(U0, A) : Bk.Term}, h: J.Holds(c, cs, A, R2)) -> J.Holds(c, cs, Mg.Suc(s, u, A), R0):
   match r:
-    case Round{r0, r1, l1, r2, l2, r3}:
+    case Round{_, r1, l1, r2, l2, r3}:
       R.back(c, so, cs, Mg.Suc(s, u, A), R0, Bk.Term.Sig{Bk.Quan.Q1{}, D, K0}, r1,
         FT.rule_tup(St.Ctx.ds(c), FT.Ctx(cs), FT.Cells.len(cs), Bk.Quan.Q1{}, Bk.Term.Lab{s}, Bk.Term.Tup{Bk.Quan.Q1{}, A, Bk.Term.Lab{u}}, D, K0, lab_back(c, so, cs, D, s, l1),
           R.back(c, so, cs, Bk.Term.Tup{Bk.Quan.Q1{}, A, Bk.Term.Lab{u}}, Ev.Term.inst(K0, Bk.Term.Lab{s}), Bk.Term.Sig{Bk.Quan.Q1{}, F, U0}, r2,
@@ -70,12 +70,12 @@ def round_all(n: Nat, +c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), 
 
 def round_top(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +s: Mg.Name, +u: Mg.Name, +Y: Bk.Term, +R0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, +F: Bk.Term, +U0: Bk.Term, +R2: Bk.Term, +A0: Bk.Term, +r: Round<St.Ctx.ds(c), s, u, Y, R0, D, K0, F, U0, R2, A0>, h: J.Holds(c, cs, A0, R2)) -> J.Holds(c, cs, Mg.Suc(s, u, A0), Y):
   match r:
-    case Round{r0, r1, l1, r2, l2, r3}:
-      R.back(c, so, cs, Mg.Suc(s, u, A0), Y, R0, r0, round_one(c, so, cs, s, u, Y, R0, D, K0, F, U0, R2, A0, A0, Round{r0, r1, l1, r2, l2, r3}, {==}, h))
+    case Round{r0, _, _, _, _, _}:
+      R.back(c, so, cs, Mg.Suc(s, u, A0), Y, R0, r0, round_one(c, so, cs, s, u, Y, R0, D, K0, F, U0, R2, A0, A0, r, {==}, h))
 
 def round_low(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +s: Mg.Name, +u: Mg.Name, +Y: Bk.Term, +R0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, +F: Bk.Term, +U0: Bk.Term, +R2: Bk.Term, +A0: Bk.Term, r: Round<St.Ctx.ds(c), s, u, Y, R0, D, K0, F, U0, R2, A0>, h: FT.Below(FT.Cells.len(cs), Y)) -> FT.Below(FT.Cells.len(cs), R2):
   match r:
-    case Round{r0, r1, l1, r2, l2, r3}:
+    case Round{r0, r1, _, r2, _, r3}:
       Fr.run_below(St.Ctx.ds(c), F, R2, r3, so, FT.Cells.len(cs),
         K.and.l(Mg.Term.below(F, FT.Cells.len(cs)), Mg.Term.below(U0, FT.Cells.len(cs)),
           Fr.run_below(St.Ctx.ds(c), Ev.Term.inst(K0, Bk.Term.Lab{s}), Bk.Term.Sig{Bk.Quan.Q1{}, F, U0}, r2, so, FT.Cells.len(cs),
@@ -88,7 +88,7 @@ def round_low(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +s: Mg.N
 
 def is_some(-c: St.Ctx, no: St.NamesOk<St.Ctx.N(c)>) -> {Mg.Names.has(St.Ctx.N(c), 5) == True{} : Bool}:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, St.Ctx.N(c), Con{k0, List.append(&2, Mg.Name, Kn.Kt.names(), more)}, eq) : {Mg.Names.has(_, 5) == True{} : Bool}
       {==}
 
@@ -100,7 +100,7 @@ def not_yes(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}
     case False{}:
       {==}
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
 
 def one_le(-n: U32, +k: Nat, e: {U32.to_nat(n) == 1n+k : Nat}) -> {Nat.is_le(U32.to_nat(1), U32.to_nat(n)) == True{} : Bool}:
   %Equal.sym(Nat, U32.to_nat(n), 1n+k, e) : {Nat.is_le(1n, _) == True{} : Bool}
@@ -306,7 +306,7 @@ def suc_unit_if(
     case False{} _:
       J.no(c, w, m, ok, Q)
     case True{} St.If.no{e0}:
-      K.ft(J.Stepped<c, w, m, Ch.Suc.unit.if(True{}, St.st(m), cx, named, n, x, t, d, e1), Q>, e0)
+      K.ft(J.Stepped<c, w, m, Ch.Suc.unit.if(b, St.st(m), cx, named, n, x, t, d, e1), Q>, e0)
     case True{} St.If.yes{l2}:
       suc_field(c, hc, ba, w, m, cx, y, cs, xs, Y, Q, n, hn, x, X, px, t, e, R0, pv, D1, K1, F, U0, Em.both_may(m, Su.Both<Su.Both<Su.Both<MF.Run<St.Ctx.ds(c), Y, R0>, MF.Run<St.Ctx.ds(c), R0, Bk.Term.Sig{Bk.Quan.Q1{}, D1, K1}>>, Wt.Labeled<St.Ctx.ds(c), D1, Mg.Names.get(St.Ctx.N(c), 5)>>, MF.Run<St.Ctx.ds(c), Ev.Term.inst(K1, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), 5)}), Bk.Term.Sig{Bk.Quan.Q1{}, F, U0}>>, Wt.Labeled<St.Ctx.ds(c), Ev.Term.inst(U0, J.At(Sl.Suced(c, U32.sub(n, 1), X), xs)), Mg.Names.get(St.Ctx.N(c), 4)>, a4, l2), named, p, e1, pk, Ch.Got.type(St.st(m), d, e1), T.got_type(c, w, m, ok, hc, ba, d, e1, F, pd), u)
 
@@ -316,8 +316,8 @@ def label_as(-ds: List<&2, Bk.Def>, -k: Mg.Name, -A: Bk.Term, -A2: Bk.Term, l: W
 
 def label_if(-b: Bool, -m: St.M, -ds: List<&2, Bk.Def>, -k: Mg.Name, -A: Bk.Term, -A2: Bk.Term, h: St.If<b, St.May<m, Wt.Labeled<ds, A, k>>>, e: St.May<m, {A == A2 : Bk.Term}>) -> St.If<b, St.May<m, Wt.Labeled<ds, A2, k>>>:
   match h:
-    case St.If.no{e0}:
-      St.If.no{e0}
+    case St.If.no{_}:
+      h
     case St.If.yes{l}:
       St.If.yes{B.may_two(m, Wt.Labeled<ds, A, k>, {A == A2 : Bk.Term}, Wt.Labeled<ds, A2, k>, l => e => label_as(ds, k, A, A2, l, e), l, e)}
 
@@ -352,9 +352,9 @@ def suc_valued(
   +D1: Bk.Term, +K1: Bk.Term, +F: Bk.Term, +U0: Bk.Term, a4: St.May<m, Su.Both<Su.Both<Su.Both<MF.Run<St.Ctx.ds(c), Y, R0>, MF.Run<St.Ctx.ds(c), R0, Bk.Term.Sig{Bk.Quan.Q1{}, D1, K1}>>, Wt.Labeled<St.Ctx.ds(c), D1, Mg.Names.get(St.Ctx.N(c), 5)>>, MF.Run<St.Ctx.ds(c), Ev.Term.inst(K1, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), 5)}), Bk.Term.Sig{Bk.Quan.Q1{}, F, U0}>>>, +named: Bool, +d: U32, +p: U32, +e1: List<&2, U32>, +pk: B.AtIs<c, w, named, p, e1, U0>, +pd: B.Valued<c, w, d, e1, F>, +i: U32, +I0: Bk.Term, pi: St.Is(c, w, i, I0), md: Sl.Made<I0, Sl.Suced(c, U32.sub(n, 1), X)>, ei: St.May<m, {I0 == Sl.Suced(c, U32.sub(n, 1), X) : Bk.Term}>, u: P.ToCheck<c, w, m, cx, y, cs, xs, Sl.Suced(c, n, X), Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Suc.value(Ch.Cx.value(named, St.st(m), cx, i), cx, named, n, x, t, d, p, e1), Q>:
   match u:
-    case P.ToCheck{+pc, +cv, +py, so, back}:
+    case P.ToCheck{+pc, +cv, +py, _, _}:
       suc_value(c, hc, ba, w, m, cx, y, cs, xs, Y, Q, n, hn, x, X, px, t, e, R0, pv, D1, K1, F, U0, a4, named, d, p, e1, pk, pd, I0, ei, Ch.Cx.value(named, St.st(m), cx, i),
-        V.cx_value(named, c, hc, w, m, ok, cx, cs, xs, pc, p, e1, U0, pk, i, I0, pi, made_covers(I0, Sl.Suced(c, U32.sub(n, 1), X), xs, md, covers_suced(c, U32.sub(n, 1), X, xs, suced_covers(c, n, X, xs, cv)))), P.ToCheck{pc, cv, py, so, back})
+        V.cx_value(named, c, hc, w, m, ok, cx, cs, xs, pc, p, e1, U0, pk, i, I0, pi, made_covers(I0, Sl.Suced(c, U32.sub(n, 1), X), xs, md, covers_suced(c, U32.sub(n, 1), X, xs, suced_covers(c, n, X, xs, cv)))), u)
 
 def suc_inner(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +n: U32, +hn: {Bool.and(Bool.not(U32.is_zero(n)), U32.is_lt(n, 2147483648)) == True{} : Bool}, +x: U32, +X: Bk.Term, +px: St.Is(c, w, x, X), +t: U32, +e: List<&2, U32>, +R0: Bk.Term, +pv: B.Valued<c, w, t, e, R0>, 
@@ -403,7 +403,7 @@ def suc_tag_if(
     case False{} _:
       J.no(c, w, m, ok, Q)
     case True{} St.If.no{e0}:
-      K.ft(J.Stepped<c, w, m, Ch.Suc.tag.if(True{}, St.st(m), cx, n, x, t, p, e1), Q>, e0)
+      K.ft(J.Stepped<c, w, m, Ch.Suc.tag.if(b, St.st(m), cx, n, x, t, p, e1), Q>, e0)
     case True{} St.If.yes{l1}:
       suc_rest(c, hc, ba, w, m, cx, y, cs, xs, Y, Q, n, hn, x, X, px, t, e, R0, pv, D1, K1, Em.both_may(m, Su.Both<MF.Run<St.Ctx.ds(c), Y, R0>, MF.Run<St.Ctx.ds(c), R0, Bk.Term.Sig{Bk.Quan.Q1{}, D1, K1}>>, Wt.Labeled<St.Ctx.ds(c), D1, Mg.Names.get(St.Ctx.N(c), 5)>, a2, l1), Ch.Sig.of(Ch.Got.type(St.st(m), p, Con{S.Lab.succ(), e1})),
         T.sig_got(c, w, m, Ch.Got.type(St.st(m), p, Con{S.Lab.succ(), e1}), Ev.Term.inst(K1, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), 5)}), T.got_type(c, w, m, ok, hc, ba, p, Con{S.Lab.succ(), e1}, Ev.Term.inst(K1, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), 5)}), V.at_valued(c, w, named, p, e1, K1, pk, S.Lab.succ(), Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), 5)}, is_succ(c, w, m, ok), {==}))), u)

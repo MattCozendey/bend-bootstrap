@@ -96,13 +96,13 @@ def pre.of(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fs: L
   Hp.Ex(Pre, p => Sp.And(Pre.is(y, lq, new, old, Regs.from(r), Regs.to(r), Regs.full(r), Sp.Regs.end(r), p), {Reserve(1n+q, n, m, r, g, fs) == From(q, n, m, Pre.regs(y, p, r), g, fs) : Nt.Res})):
   match r fit:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{Tuple{e, Tuple{fn, Tuple{ho, Tuple{fo, te}}}}}:
-      +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
-      +res = From(q, n, m, Sp.Regs{hp, lim, from, to, top, full, end, next}, g, fs)
+      +rg = {r : Sp.Regs}
+      +res = From(q, n, m, r, g, fs)
       (Pre{hp, top}, ((fn, (ho, (fo, (te, rooted.nursery(y, lq, Nat.sub(hp, Rt.Layout.start(y)), hp, lim, from, to, top, full, end, next, b, Ga.used.le(y, hp, ho, Wr.fit.le(new, Rt.Layout.start(y), hp, fn))))))), (%e : {Reserve(1n+q, n, m, rg, g, fs) == From(q, n, m, Sp.Regs{hp, _, from, to, top, full, end, next}, g, fs) : Nt.Res};
         D.fun.run(Rt.Fun.reserve(y), q, [Nt.Wd.num{n}], Hp.State.of(m, rg, g), fs, res, found, {==}, Inl{(O.some(Bool, Nat.is_eq(lim, Rt.Layout.lim(y)), True{}, Wr.small.yes(y, rg, new, old, (e, (fn, (ho, (fo, te)))))), ([Nt.Wd.num{n}], ({==}, {==})))})
           : {Reserve(1n+q, n, m, rg, g, fs) == From(q, n, m, Sp.Regs{hp, Rt.Layout.lim(y), from, to, top, full, end, next}, g, fs) : Nt.Res})))
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{Tuple{ol, Tuple{e, Tuple{fo, Tuple{x, te}}}}}:
-      +rg = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
+      +rg = {r : Sp.Regs}
       +st = Rt.Layout.start(y)
       (Pre{st, hp}, (((%Equal.sym(List<&2, Sp.Spot>, new, Nil{}, e) : Sp.Spots.fit(_, st, st); K.le.refl(st) : Sp.Spots.fit(new, st, st)), (K.le.add(st, Rt.Layout.nursery(y)), (fo, (K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), end, x, te),
           rooted.room(y, lq, Nat.sub(st, st), hp, lim, from, to, top, full, end, next, b, Ga.used.le(y, st, K.le.add(st, Rt.Layout.nursery(y)), K.le.refl(st)), x))))),

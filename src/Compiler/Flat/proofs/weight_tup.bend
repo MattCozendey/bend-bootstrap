@@ -184,29 +184,29 @@ def pair.any(q: Bk.Quan, a: Maybe<&2, Cd.Val>, b: Maybe<&2, Cd.Val>, +raw: Bool,
   Pc.Low(raw, Pc.Out.needs(Nv.Tup.out.of(Nv.Tup.const(q, a, b), q, sa, ca, ra, sb, cb, rb)), Pc.Out.of(raw, Nv.Tup.out.of(Nv.Tup.const(q, a, b), q, sa, ca, ra, sb, cb, rb)), Nat.add(576n, Nat.add(v, w)), z):
   match q a b:
     case Bk.Quan.Q1{} Some{+x} Some{+y}:
-      pair.one(raw, Bk.Quan.Q1{}, z, x, y, v, w, ha, hb)
+      pair.one(raw, q, z, x, y, v, w, ha, hb)
     case Bk.Quan.Q2{} Some{+x} Some{+y}:
-      pair.one(raw, Bk.Quan.Q2{}, z, x, y, v, w, ha, hb)
+      pair.one(raw, q, z, x, y, v, w, ha, hb)
     case Bk.Quan.Q0{} Some{_} Some{_}:
-      pair.two(raw, z, Bk.Quan.Q0{}, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
+      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
     case Bk.Quan.Q0{} Some{_} None{}:
-      pair.two(raw, z, Bk.Quan.Q0{}, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
+      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
     case Bk.Quan.Q0{} None{} Some{_}:
-      pair.two(raw, z, Bk.Quan.Q0{}, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
+      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
     case Bk.Quan.Q0{} None{} None{}:
-      pair.two(raw, z, Bk.Quan.Q0{}, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
+      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
     case Bk.Quan.Q1{} None{} None{}:
-      pair.two(raw, z, Bk.Quan.Q1{}, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
+      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
     case Bk.Quan.Q1{} None{} Some{_}:
-      pair.two(raw, z, Bk.Quan.Q1{}, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
+      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
     case Bk.Quan.Q1{} Some{_} None{}:
-      pair.two(raw, z, Bk.Quan.Q1{}, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
+      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
     case Bk.Quan.Q2{} None{} None{}:
-      pair.two(raw, z, Bk.Quan.Q2{}, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
+      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
     case Bk.Quan.Q2{} None{} Some{_}:
-      pair.two(raw, z, Bk.Quan.Q2{}, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
+      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
     case Bk.Quan.Q2{} Some{_} None{}:
-      pair.two(raw, z, Bk.Quan.Q2{}, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
+      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
 
 def Ws.tup(z, q, raw, x, y, v, w, one, two, raw_one, raw_two):
   match x y:

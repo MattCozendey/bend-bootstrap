@@ -35,7 +35,7 @@ def has.fit(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.S
   match ps h g:
     case Nil{} _ g0:
       match g0:
-    case Con{Sp.Spot{+b, +j}, +rest} Tuple{some, Tuple{le, t}} Inl{Tuple{e, f}}:
+    case Con{Sp.Spot{+b, _}, +rest} Tuple{some, Tuple{le, t}} Inl{Tuple{e, f}}:
       %e : Sp.And(Sp.Le(1n, k), Sp.And(Sp.Le(lo, _), Sp.Le(Nat.add(k, _), hi)))
       %f : Sp.And(Sp.Le(1n, _), Sp.And(Sp.Le(lo, b), Sp.Le(Nat.add(_, b), hi)))
       (some, (fit.le(rest, lo, b, t), le))
@@ -56,7 +56,7 @@ def Hp.apart.below(ps, lo, hi, fit, a, n, le):
   match ps fit:
     case Nil{} _:
       Unit{}
-    case Con{Sp.Spot{+b, +k}, +rest} Tuple{_, Tuple{_, +t}}:
+    case Con{Sp.Spot{+b, _}, +rest} Tuple{_, Tuple{_, +t}}:
       (Inl{K.le.trans(Nat.add(n, a), lo, b, le, fit.le(rest, lo, b, t))}, Hp.apart.below(rest, lo, b, t, a, n, le))
 
 def Hp.apart.above(ps, lo, hi, fit, a, n, le):
@@ -128,11 +128,11 @@ def aged.has(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, +a: Nat, +k: Na
   match ps h g:
     case Nil{} _ g0:
       match g0:
-    case Con{Sp.Spot{+c, 0n}, _} _ Inl{Tuple{_, e}}:
+    case Con{Sp.Spot{_, 0n}, _} _ Inl{Tuple{_, e}}:
       K.ff(Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), (%Equal.sym(Nat, 0n, k, e) : Sp.Le(1n, _); some : Sp.Le(1n, 0n)))
     case Con{Sp.Spot{+c, 0n}, +rest} Tuple{_, Tuple{e, f}} Inr{t}:
       has.up(rest, lo, c, hi, a, k, f, t, e)
-    case Con{Sp.Spot{+c, 1n+(+n)}, +rest} Tuple{e, f} Inl{Tuple{i, j}}:
+    case Con{Sp.Spot{+c, 1n+(_)}, +rest} Tuple{e, f} Inl{Tuple{i, j}}:
       %i : Sp.And(Sp.Le(lo, _), Sp.Le(Nat.add(k, _), hi))
       %j : Sp.And(Sp.Le(lo, c), Sp.Le(Nat.add(_, c), hi))
       (aged.le(rest, lo, c, b, f), e)
@@ -171,7 +171,7 @@ def aged.young(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.a
   match ps h:
     case Nil{} _:
       {==}
-    case Con{Sp.Spot{+c, 0n}, _} Tuple{e, _}:
+    case Con{Sp.Spot{_, 0n}, _} Tuple{e, _}:
       %e : {Nat.is_lt(a, _) == False{} : Bool}
       O.not.lt(a, b, t)
     case Con{Sp.Spot{+c, 1n+_}, +rest} Tuple{_, f}:
@@ -182,8 +182,8 @@ def below.app(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat,
   match ks h:
     case Nil{} _:
       {==}
-    case Con{Sp.Spot{+c, 0n}, +rest} Tuple{some, _}:
-      K.ff({Sp.Spots.below(Kp.app(Con{Sp.Spot{c, 0n}, rest}, ps), a) == Sp.Spots.below(ps, a) : Bool}, some)
+    case Con{Sp.Spot{_, 0n}, _} Tuple{some, _}:
+      K.ff({Sp.Spots.below(Kp.app(ks, ps), a) == Sp.Spots.below(ps, a) : Bool}, some)
     case Con{Sp.Spot{+c, 1n+_}, +rest} Tuple{_, Tuple{_, f}}:
       below.app(rest, ps, lo, c, a, f)
 
@@ -307,7 +307,7 @@ def Hp.set.next(m, r, g, w):
 # where new cells go says which of the two modes holds
 def small.yes(+y: Rt.Layout, r: Sp.Regs, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, h: Sp.Regs.in_nursery(y, r, new, old)) -> {Hp.Regs.is_small(y, r) == True{} : Bool}:
   match r:
-    case Sp.Regs{+hp, +lim, _, _, _, _, _, _}:
+    case Sp.Regs{_, +lim, _, _, _, _, _, _}:
       (e, _) = h
       %Equal.sym(Nat, lim, Rt.Layout.lim(y), e) : {Nat.is_eq(_, Rt.Layout.lim(y)) == True{} : Bool}
       K.eq.refl(Rt.Layout.lim(y))
@@ -322,10 +322,10 @@ def small.no(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, -new: List<&2,
 def fit.move(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, h: Sp.Regs.fit(y, r, new, old), +a: Nat,
   +past: Sp.Le(Sp.Regs.hp(r), a), +room: Sp.Le(a, Hp.Regs.most(y, r))) -> Sp.Regs.fit(y, Hp.Regs.at(r, a), new, old):
   match r h:
-    case Sp.Regs{+hp, +lim, _, _, +top, _, +end, _} Inl{Tuple{+e, Tuple{fn, Tuple{_, rest}}}}:
+    case Sp.Regs{+hp, +lim, _, _, _, _, _, _} Inl{Tuple{+e, Tuple{fn, Tuple{_, rest}}}}:
       Inl{(e, (fit.up(new, Rt.Layout.start(y), hp, a, fn, past),
         ((%lim.eq(y, fine) : Sp.Le(a, _); %e : Sp.Le(a, Nat.add(Rt.Layout.spare(y), _)); room : Sp.Le(a, Rt.Layout.old(y))), rest)))}
-    case Sp.Regs{+hp, +lim, +from, +to, _, _, +end, _} Inr{Tuple{le, Tuple{e, Tuple{fo, Tuple{_, last}}}}}:
+    case Sp.Regs{+hp, _, +from, +to, _, _, _, _} Inr{Tuple{le, Tuple{e, Tuple{fo, Tuple{_, last}}}}}:
       Inr{(le, (e, (old.up(from, to, old, Rt.Layout.old(y), hp, a, fo, past), (room, last))))}
 
 def Hp.up(y, fine, q, max, r, g, new, old, live, a, past, room):
@@ -337,12 +337,12 @@ def fit.cell(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2,
   match r h:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{in}:
       (e, (fn, (_, rest))) = in
-      %Equal.sym(Bool, Hp.Regs.is_small(y, Sp.Regs{hp, lim, from, to, top, full, end, next}), True{}, small.yes(y, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, in)) :
+      %Equal.sym(Bool, Hp.Regs.is_small(y, r), True{}, small.yes(y, r, new, old, in)) :
         Sp.Regs.fit(y, Sp.Regs{a, lim, from, to, top, full, end, next}, Hp.New.add(_, Sp.Spot{hp, n}, new), Hp.Old.add(_, Sp.Spot{hp, n}, old))
       Inl{(e, ((some, (past, fn)), ((%lim.eq(y, fine) : Sp.Le(a, _); %e : Sp.Le(a, Nat.add(Rt.Layout.spare(y), _)); room : Sp.Le(a, Rt.Layout.old(y))), rest)))}
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{in}:
       (le, (e, (fo, (_, last)))) = in
-      %Equal.sym(Bool, Hp.Regs.is_small(y, Sp.Regs{hp, lim, from, to, top, full, end, next}), False{}, small.no(y, fine, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, in)) :
+      %Equal.sym(Bool, Hp.Regs.is_small(y, r), False{}, small.no(y, fine, r, new, old, in)) :
         Sp.Regs.fit(y, Sp.Regs{a, lim, from, to, top, full, end, next}, Hp.New.add(_, Sp.Spot{hp, n}, new), Hp.Old.add(_, Sp.Spot{hp, n}, old))
       Inr{(le, (e, (old.con(from, to, old, Rt.Layout.old(y), a, hp, n, some, fo, past), (room, last))))}
 

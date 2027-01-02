@@ -37,7 +37,7 @@ def get.set(-V: Data, h: Nt.Home, +m: Maybe<&2, V>, ms: Lk.Homes<V>, d: {E.Def.i
     case Nt.Home.def{Nt.Side.tree{}, +k} Lk.Homes{_, _, +ts}:
       Np.get.same(V, k, m, ts)
     case Nt.Home.rt{} _:
-      K.ff({Lk.Homes.get(V, Nt.Home.rt{}, Lk.Homes.set(V, Nt.Home.rt{}, m, ms)) == m : Maybe<&2, V>}, d)
+      K.ff({Lk.Homes.get(V, h, Lk.Homes.set(V, h, m, ms)) == m : Maybe<&2, V>}, d)
 
 def name.apart(+j: O.Name(), +k: O.Name(), +r: Cmp, h: {Cmp.is_eq(Ord.Cmp.or(Lk.Name.cmp(j, k), u => r)) == False{} : Bool}, e: {r == EQ{} : Cmp}) -> {Sd.Name.is_eq(k, j) == False{} : Bool}:
   E.not.by(Sd.Name.is_eq(k, j), g => (%h : {True{} == _ : Bool};
@@ -50,29 +50,29 @@ def get.other(-V: Data, h: Nt.Home, i: Nt.Home, +m: Maybe<&2, V>, ms: Lk.Homes<V
   match h i ms:
     case Nt.Home.rt{} _ _:
       {==}
-    case Nt.Home.def{Nt.Side.call{}, +k} Nt.Home.rt{} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.rt{} Lk.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.value{}, +k} Nt.Home.rt{} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.value{}, _} Nt.Home.rt{} Lk.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.tree{}, +k} Nt.Home.rt{} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.tree{}, _} Nt.Home.rt{} Lk.Homes{_, _, _}:
       {==}
     case Nt.Home.def{Nt.Side.call{}, +k} Nt.Home.def{Nt.Side.call{}, +j} Lk.Homes{+cs, _, _}:
       Np.get.other(V, j, k, m, cs, Np.name.sym(k, j, name.apart(j, k, EQ{}, a, {==})))
-    case Nt.Home.def{Nt.Side.call{}, +k} Nt.Home.def{Nt.Side.value{}, +j} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.def{Nt.Side.value{}, _} Lk.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.call{}, +k} Nt.Home.def{Nt.Side.tree{}, +j} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.call{}, _} Nt.Home.def{Nt.Side.tree{}, _} Lk.Homes{_, _, _}:
       {==}
     case Nt.Home.def{Nt.Side.value{}, +k} Nt.Home.def{Nt.Side.value{}, +j} Lk.Homes{_, +vs, _}:
       Np.get.other(V, j, k, m, vs, Np.name.sym(k, j, name.apart(j, k, EQ{}, a, {==})))
-    case Nt.Home.def{Nt.Side.value{}, +k} Nt.Home.def{Nt.Side.call{}, +j} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.value{}, _} Nt.Home.def{Nt.Side.call{}, _} Lk.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.value{}, +k} Nt.Home.def{Nt.Side.tree{}, +j} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.value{}, _} Nt.Home.def{Nt.Side.tree{}, _} Lk.Homes{_, _, _}:
       {==}
     case Nt.Home.def{Nt.Side.tree{}, +k} Nt.Home.def{Nt.Side.tree{}, +j} Lk.Homes{_, _, +ts}:
       Np.get.other(V, j, k, m, ts, Np.name.sym(k, j, name.apart(j, k, EQ{}, a, {==})))
-    case Nt.Home.def{Nt.Side.tree{}, +k} Nt.Home.def{Nt.Side.call{}, +j} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.tree{}, _} Nt.Home.def{Nt.Side.call{}, _} Lk.Homes{_, _, _}:
       {==}
-    case Nt.Home.def{Nt.Side.tree{}, +k} Nt.Home.def{Nt.Side.value{}, +j} Lk.Homes{_, _, _}:
+    case Nt.Home.def{Nt.Side.tree{}, _} Nt.Home.def{Nt.Side.value{}, _} Lk.Homes{_, _, _}:
       {==}
 
 # One number
@@ -134,7 +134,7 @@ def Fine(+f: Lk.Func) -> Data:
 def number.is(f: Lk.Func, +i: U32, +ms: Members(), o: F.Own(f)) -> {Lk.Members.number(Lk.Put{f, i}, ms) == Lk.Homes.set(Lk.Member, F.H(f), Lk.Member.numbered(Lk.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms) : Members()}:
   match f:
     case Lk.Func{+x, +h, +u, +a, +ds, +m, +w, +b}:
-      %Equal.sym(Lk.Func, Lk.Func{x, h, u, a, ds, m, w, b}, F.Fn(h, u, b), o) : {Lk.Members.number(Lk.Put{_, i}, ms) == Lk.Homes.set(Lk.Member, h, Lk.Member.numbered(Lk.Homes.get(Lk.Member, h, ms), u, i), ms) : Members()}
+      %Equal.sym(Lk.Func, f, F.Fn(h, u, b), o) : {Lk.Members.number(Lk.Put{_, i}, ms) == Lk.Homes.set(Lk.Member, h, Lk.Member.numbered(Lk.Homes.get(Lk.Member, h, ms), u, i), ms) : Members()}
       homes.number(h, u, i, ms)
 
 def numbered.obj(m: Maybe<&2, Lk.Member>, -u: Nat, -i: U32) -> {Lk.Member.obj(Lk.Member.numbered(m, u, i)) == Lk.Member.obj(m) : G.Obj()}:
@@ -206,8 +206,8 @@ def numbered.num(m: Maybe<&2, Lk.Member>, c: Bool, +v: Nat, +u: Nat, +i: U32, +h
 def same.num(c: Bool, +h: Nt.Home, +u: Nat, +v: Nat, +a: Ob.Body, +b: Ob.Body, ec: {Nat.is_eq(u, v) == c : Bool}) -> {Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, a), F.Fn(h, v, b))) == c : Bool}:
   match c:
     case True{}:
-      %K.eq.nat(u, v, ec) : {Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, a), F.Fn(h, _, b))) == True{} : Bool}
-      %Equal.sym(Cmp, Lk.Func.cmp(F.Fn(h, u, a), F.Fn(h, u, b)), EQ{}, F.fn.refl(h, u, a, b)) : {Cmp.is_eq(_) == True{} : Bool}
+      %K.eq.nat(u, v, ec) : {Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, a), F.Fn(h, _, b))) == c : Bool}
+      %Equal.sym(Cmp, Lk.Func.cmp(F.Fn(h, u, a), F.Fn(h, u, b)), EQ{}, F.fn.refl(h, u, a, b)) : {Cmp.is_eq(_) == c : Bool}
       {==}
     case False{}:
       E.ne.u(F.Fn(h, u, a), F.Fn(h, v, b), ec)
@@ -234,7 +234,7 @@ def number.num.if(b: Bool, +f: Lk.Func, +i: U32, +ms: Members(), +h: Nt.Home, +u
       %Equal.sym(Maybe<&2, Lk.Member>, Lk.Homes.get(Lk.Member, h, Lk.Homes.set(Lk.Member, F.H(f), Lk.Member.numbered(Lk.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms)), Lk.Homes.get(Lk.Member, h, ms),
         get.other(Lk.Member, F.H(f), h, Lk.Member.numbered(Lk.Homes.get(Lk.Member, F.H(f), ms), F.U(f), i), ms, eb)) :
         {Ob.Fns.at(Lk.Member.fns(_), u) == Got(Its(ms, h), At(Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, b0), f)), i), Num(ms, h, u)) : U32}
-      %Equal.sym(Bool, Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, b0), f)), False{}, E.ne.h(F.Fn(h, u, b0), f, eb)) : {Num(ms, h, u) == Got(Its(ms, h), At(_, i), Num(ms, h, u)) : U32}
+      %Equal.sym(Bool, Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, b0), f)), b, E.ne.h(F.Fn(h, u, b0), f, eb)) : {Num(ms, h, u) == Got(Its(ms, h), At(_, i), Num(ms, h, u)) : U32}
       Equal.sym(U32, Got(Its(ms, h), None{}, Num(ms, h, u)), Num(ms, h, u), got.none(Its(ms, h), Num(ms, h, u)))
 
 # FACT: the number of a function after one new number

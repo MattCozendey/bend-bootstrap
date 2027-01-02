@@ -66,14 +66,14 @@ def exact(b: Bool, +n: U32, +M: U32, +l: Nat, e: {U32.is_lt(n, M) == b : Bool}, 
       c
     case False{}:
       %c : L.Le(U32.to_nat(M), _)
-      Rf.lt.not(U32.to_nat(n), U32.to_nat(M), lt.nat(n, M, False{}, e))
+      Rf.lt.not(U32.to_nat(n), U32.to_nat(M), lt.nat(n, M, b, e))
 
 def token.if(b: Bool, +n: U32, +M: U32, +l: Nat, +u: Room(M), +e: {U32.is_lt(n, M) == b : Bool}, c: Counts.if(b, n, M, l)) -> Counts(Bool.pick(U32, b, U32.add(n, 2), n), M, 2n+l):
   match b:
     case True{}:
       exact(U32.is_lt(U32.add(n, 2), M), U32.add(n, 2), M, 2n+l, {==}, two(n, M, l, u, e, c))
     case False{}:
-      %Equal.sym(Bool, U32.is_lt(n, M), False{}, e) : Counts.if(_, n, M, 2n+l)
+      %Equal.sym(Bool, U32.is_lt(n, M), b, e) : Counts.if(_, n, M, 2n+l)
       L.le([U32.to_nat(M), l], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{2n}, L.V{1n}}, (c, {==}))
 
 def token(+n: U32, +M: U32, +l: Nat, +u: Room(M), c: Counts(n, M, l)) -> Counts(Z.Size.token(n, M), M, 2n+l):
@@ -188,11 +188,11 @@ def few.if(b: Bool, a: Bool, +n: U32, +M: U32, +p: List<&2, Word(8n)>, +F: U32, 
     case False{} False{}:
       {==}
     case True{} False{}:
-      no(Len(p), U32.to_nat(M), {True{} == False{} : Bool},
-        (%c : {Nat.is_lt(_, U32.to_nat(M)) == True{} : Bool}; lt.nat(n, M, True{}, i)),
+      no(Len(p), U32.to_nat(M), {b == a : Bool},
+        (%c : {Nat.is_lt(_, U32.to_nat(M)) == b : Bool}; lt.nat(n, M, b, i)),
         Rf.few.no.of(p, F, M, q, o, e))
     case False{} True{}:
-      no(Len(p), U32.to_nat(M), {False{} == True{} : Bool},
+      no(Len(p), U32.to_nat(M), {b == a : Bool},
         Rf.few.yes.of(p, F, M, q, o, e), c)
 
 def under.of(+ds: List<&2, Bk.Def>, +M: U32, +F: U32, +q: {F == 67108863 : U32}, +o: {U32.to_nat(M) == 1n+U32.to_nat(F) : Nat}, +u: Room(M), z: {U32.is_lt(0, M) == True{} : Bool}) -> {Z.Size.is_under(ds, M) == Bd.Bytes.are_few(W.Write.book(ds), 0) : Bool}:

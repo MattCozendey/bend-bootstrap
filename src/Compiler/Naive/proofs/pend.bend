@@ -41,7 +41,7 @@ type Pn is Data:
 def ay(Y: List<&2, FI>) -> List<&2, AI>:
   match Y:
     case Nil{}:
-      Nil{}
+      Y
     case Con{FI{q, x}, rest}:
       Con{AI{False{}, q, x}, ay(rest)}
 
@@ -59,7 +59,7 @@ def cat(xs: List<&2, AI>, +Y: List<&2, FI>) -> List<&2, AI>:
 def sdx(xs: List<&2, AI>) -> List<&2, Nv.Pend>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{AI{t, _, _}, rest}:
       Con{Nv.Pend.arg{t}, sdx(rest)}
 
@@ -94,7 +94,7 @@ def plx(+sg: Nm.Trie<Nv.Sig>, xs: List<&2, AI>) -> Cd.Val:
 def fvs(+sg: Nm.Trie<Nv.Sig>, fs: List<&2, FI>) -> List<&2, Cd.Val>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{FI{_, a}, rest}:
       Con{Gh.val(sg, a), fvs(sg, rest)}
 
@@ -115,7 +115,7 @@ def pl(+sg: Nm.Trie<Nv.Sig>, p: Pn, +Y: List<&2, FI>) -> Cd.Val:
 def agx(xs: List<&2, AI>) -> List<&2, El.Arg>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{AI{_, q, x}, rest}:
       Con{El.Arg{q, Gh.tm(x)}, agx(rest)}
 
@@ -235,8 +235,8 @@ def apf(+sg: Nm.Trie<Nv.Sig>, xs: List<&2, AI>, kf: List<&2, Cd.Frame>) -> List<
   match xs:
     case Nil{}:
       kf
-    case Con{x, +rest}:
-      +ys = {Con{x, rest} : List<&2, AI>}
+    case Con{_, +rest}:
+      +ys = {xs : List<&2, AI>}
       Con{Cd.Frame{Cd.Code.apply{Nv.Pend.is_raw(sdx(ys)), Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, P.en1(plx(sg, ys))}, kf}
 
 # Lemmas
@@ -314,10 +314,10 @@ def flat.ok(p: Pn, +Y: List<&2, FI>, +tree: Bool, -ds: List<&2, Bk.Def>, h: POk(
     case Pn.two{+t, +q, +r, +a, +b, _}:
       (_, (+hf, ha, hb), hx) = h
       ((two.fst(r, q, tree && t, Gh.full(a), Gh.full(b), hf), ha), (two.snd(tree && t, Cd.Quan.is_dead(q), Bool.or(Cd.Quan.is_dead(r), Gh.full(a)), Gh.full(b), hf), hb), hx)
-    case Pn.fds{+t, +q, +fs, +xs}:
-      K.ff(XOk(cat(flat(Pn.fds{t, q, fs, xs}), Y), tree, ds), n)
-    case Pn.fld{+t, +q, +r, +a, +fs, +xs}:
-      K.ff(XOk(cat(flat(Pn.fld{t, q, r, a, fs, xs}), Y), tree, ds), n)
+    case Pn.fds{_, _, _, _}:
+      K.ff(XOk(cat(flat(p), Y), tree, ds), n)
+    case Pn.fld{_, _, _, _, _, _}:
+      K.ff(XOk(cat(flat(p), Y), tree, ds), n)
 
 # the pending list of the flat arguments
 def flat.pl(p: Pn, +Y: List<&2, FI>, +sg: Nm.Trie<Nv.Sig>, -tree: Bool, -ds: List<&2, Bk.Def>, h: POk(p, Y, tree, ds), n: {not.fl(p) == True{} : Bool}) -> L.ArgsOk(sd(p), pl(sg, p, Y), plx(sg, cat(flat(p), Y))):
@@ -326,17 +326,17 @@ def flat.pl(p: Pn, +Y: List<&2, FI>, +sg: Nm.Trie<Nv.Sig>, -tree: Bool, -ds: Lis
       {==}
     case Pn.args{Con{AI{_, _, _}, _}}:
       {==}
-    case Pn.two{t, +q, +r, +a, +b, +xs}:
+    case Pn.two{_, +q, +r, +a, +b, +xs}:
       (+hq, _, _) = h
       (r, Gh.val(sg, a), Gh.val(sg, b), plx(sg, cat(xs, Y)), {==},
         (%dead.fld(r, q, hq) : {N.ar(Cd.Quan.is_dead(r), Gh.val(sg, a), N.ar(False{}, Gh.val(sg, b), plx(sg, cat(xs, Y)))) == N.ar(_, Gh.val(sg, a), N.ar(Cd.Quan.is_dead(q), Gh.val(sg, b), plx(sg, cat(xs, Y)))) : Cd.Val};
           (%Equal.sym(Bool, Cd.Quan.is_dead(q), False{}, hq) : {N.ar(Cd.Quan.is_dead(r), Gh.val(sg, a), N.ar(False{}, Gh.val(sg, b), plx(sg, cat(xs, Y)))) == N.ar(Cd.Quan.is_dead(r), Gh.val(sg, a), N.ar(_, Gh.val(sg, b), plx(sg, cat(xs, Y)))) : Cd.Val}; {==}
             : {N.ar(Cd.Quan.is_dead(r), Gh.val(sg, a), N.ar(False{}, Gh.val(sg, b), plx(sg, cat(xs, Y)))) == N.ar(Cd.Quan.is_dead(r), Gh.val(sg, a), N.ar(Cd.Quan.is_dead(q), Gh.val(sg, b), plx(sg, cat(xs, Y)))) : Cd.Val})
-          : {N.ar(Cd.Quan.is_dead(r), Gh.val(sg, a), N.ar(False{}, Gh.val(sg, b), plx(sg, cat(xs, Y)))) == plx(sg, cat(flat(Pn.two{t, q, r, a, b, xs}), Y)) : Cd.Val}))
-    case Pn.fds{+t, +q, +fs, +xs}:
-      K.ff(L.ArgsOk(sd(Pn.fds{t, q, fs, xs}), pl(sg, Pn.fds{t, q, fs, xs}, Y), plx(sg, ay(Y))), n)
-    case Pn.fld{+t, +q, +r, +a, +fs, +xs}:
-      K.ff(L.ArgsOk(sd(Pn.fld{t, q, r, a, fs, xs}), pl(sg, Pn.fld{t, q, r, a, fs, xs}, Y), plx(sg, ay(Y))), n)
+          : {N.ar(Cd.Quan.is_dead(r), Gh.val(sg, a), N.ar(False{}, Gh.val(sg, b), plx(sg, cat(xs, Y)))) == plx(sg, cat(flat(p), Y)) : Cd.Val}))
+    case Pn.fds{_, _, _, _}:
+      K.ff(L.ArgsOk(sd(p), pl(sg, p, Y), plx(sg, ay(Y))), n)
+    case Pn.fld{_, _, _, _, _, _}:
+      K.ff(L.ArgsOk(sd(p), pl(sg, p, Y), plx(sg, ay(Y))), n)
 
 def flat.sd(p: Pn, n: {not.fl(p) == True{} : Bool}) -> {Nv.Pend.args(sd(p)) == sdx(flat(p)) : List<&2, Nv.Pend>}:
   match p:
@@ -346,10 +346,10 @@ def flat.sd(p: Pn, n: {not.fl(p) == True{} : Bool}) -> {Nv.Pend.args(sd(p)) == s
       {==}
     case Pn.two{_, _, _, _, _, _}:
       {==}
-    case Pn.fds{+t, +q, +fs, +xs}:
-      K.ff({Nv.Pend.args(sd(Pn.fds{t, q, fs, xs})) == Nil{} : List<&2, Nv.Pend>}, n)
-    case Pn.fld{+t, +q, +r, +a, +fs, +xs}:
-      K.ff({Nv.Pend.args(sd(Pn.fld{t, q, r, a, fs, xs})) == Nil{} : List<&2, Nv.Pend>}, n)
+    case Pn.fds{_, _, _, _}:
+      K.ff({Nv.Pend.args(sd(p)) == Nil{} : List<&2, Nv.Pend>}, n)
+    case Pn.fld{_, _, _, _, _, _}:
+      K.ff({Nv.Pend.args(sd(p)) == Nil{} : List<&2, Nv.Pend>}, n)
 
 def flat.ag(p: Pn, +Y: List<&2, FI>, n: {not.fl(p) == True{} : Bool}) -> {agx(cat(flat(p), Y)) == ag(p, Y) : List<&2, El.Arg>}:
   match p:
@@ -357,10 +357,10 @@ def flat.ag(p: Pn, +Y: List<&2, FI>, n: {not.fl(p) == True{} : Bool}) -> {agx(ca
       {==}
     case Pn.two{_, _, _, _, _, _}:
       {==}
-    case Pn.fds{+t, +q, +fs, +xs}:
-      K.ff({agx(ay(Y)) == ag(Pn.fds{t, q, fs, xs}, Y) : List<&2, El.Arg>}, n)
-    case Pn.fld{+t, +q, +r, +a, +fs, +xs}:
-      K.ff({agx(ay(Y)) == ag(Pn.fld{t, q, r, a, fs, xs}, Y) : List<&2, El.Arg>}, n)
+    case Pn.fds{_, _, _, _}:
+      K.ff({agx(ay(Y)) == ag(p, Y) : List<&2, El.Arg>}, n)
+    case Pn.fld{_, _, _, _, _, _}:
+      K.ff({agx(ay(Y)) == ag(p, Y) : List<&2, El.Arg>}, n)
 
 # no argument of Y is raw
 def raw.ay(Y: List<&2, FI>) -> {False{} == Nv.Pend.is_raw(sdx(ay(Y))) : Bool}:

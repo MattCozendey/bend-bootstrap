@@ -17,7 +17,7 @@ def sets.same(ws: List<&2, Nt.Wd>, x: Nat, +w: Nt.Wd) -> A.Is(Nt.Flat.sets(ws, x
     case Nil{} 0n:
       {==}
     case Nil{} 1n+p:
-      sets.same(Nil{}, p, w)
+      sets.same(ws, p, w)
     case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+p:
@@ -26,15 +26,15 @@ def sets.same(ws: List<&2, Nt.Wd>, x: Nat, +w: Nt.Wd) -> A.Is(Nt.Flat.sets(ws, x
 def sets.other(ws: List<&2, Nt.Wd>, x: Nat, y: Nat, +w: Nt.Wd, h: {Nat.is_eq(x, y) == False{} : Bool}) -> {A.At(Nt.Flat.sets(ws, x, w), y) == A.At(ws, y) : Nt.Wd}:
   match ws x y:
     case Nil{} 0n 0n:
-      K.ft({A.At(Nt.Flat.sets(Nil{}, 0n, w), 0n) == A.At(Nil{}, 0n) : Nt.Wd}, h)
+      K.ft({A.At(Nt.Flat.sets(ws, 0n, w), 0n) == A.At(ws, 0n) : Nt.Wd}, h)
     case Nil{} 0n 1n+_:
       {==}
     case Nil{} 1n+_ 0n:
       {==}
     case Nil{} 1n+p 1n+q:
-      sets.other(Nil{}, p, q, w, h)
-    case Con{+v, +rest} 0n 0n:
-      K.ft({A.At(Nt.Flat.sets(Con{v, rest}, 0n, w), 0n) == A.At(Con{v, rest}, 0n) : Nt.Wd}, h)
+      sets.other(ws, p, q, w, h)
+    case Con{_, _} 0n 0n:
+      K.ft({A.At(Nt.Flat.sets(ws, 0n, w), 0n) == A.At(ws, 0n) : Nt.Wd}, h)
     case Con{_, _} 0n 1n+_:
       {==}
     case Con{_, _} 1n+_ 0n:

@@ -44,7 +44,7 @@ def wk.fs(m: List<&2, Bool>) -> L.Le(M.Wk(m), Fs(M.count(m))):
     case Nil{}:
       Unit{}
     case Con{+b, +rest}:
-      list.fs(M.count(Con{b, rest}))
+      list.fs(M.count(m))
 
 # Runs of instructions
 # --------------------
@@ -139,7 +139,7 @@ def gone.none(a: List<&2, Bool>, b: List<&2, Bool>, e: {Nv.Mask.gone(a, b) == 0n
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{+y, +ys}:
-      L.nat.no({M.count(Con{y, ys}) == 0n : Nat}, 0n, e)
+      L.nat.no({M.count(b) == 0n : Nat}, 0n, e)
     case Con{_, _} Nil{}:
       {==}
     case Con{False{}, +xs} Con{True{}, +ys}:
@@ -163,7 +163,7 @@ def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.De
     case Nil{} _ 1n+_:
       tr.rebuild(xs, kd, X0, X, Cd.Atom.nil{}, n, ops, 0n, he, hn, {==}, hw)
     case Con{True{}, +a2} Nil{} 1n+(+r2):
-      zero.no(Tr(kd, X0, X, Nv.Ops.trim.go(Con{True{}, a2}, Nil{}, 1n+r2, e, n, ops, xs), Fs(O.acc(xs, 1n+M.count(a2)))), r2, er)
+      zero.no(Tr(kd, X0, X, Nv.Ops.trim.go(a, b, 1n+r2, e, n, ops, xs), Fs(O.acc(xs, 1n+M.count(a2)))), r2, er)
     case Con{True{}, +a2} Con{_, +b2} 1n+(+r2):
       +m = M.count(Nv.Mask.or(a2, b2))
       +V = Xo(m)
@@ -171,7 +171,7 @@ def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.De
         tr.trim.go(a2, b2, 1n+r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, X0, K.Shs.append(X, V), er, open.ex(kd, X0, X, e, ops, m, he, hb), O.len.app(X, V, n, hn),
           O.at.new(X, V, 1n, n, Fs(m), hn, {==}), (O.at.new(X, V, 0n, n, K.Sh.bad{}, hn, {==}), bads.app(xs, kd, X, V, hw))))
     case Con{False{}, +a2} Nil{} 1n+(+r2):
-      zero.no(Tr(kd, X0, X, Nv.Ops.trim.go(Con{False{}, a2}, Nil{}, 1n+r2, e, n, ops, xs), Fs(O.acc(xs, M.count(a2)))), r2, er)
+      zero.no(Tr(kd, X0, X, Nv.Ops.trim.go(a, b, 1n+r2, e, n, ops, xs), Fs(O.acc(xs, M.count(a2)))), r2, er)
     case Con{False{}, +a2} Con{True{}, +b2} 1n+(+r2):
       +m = M.count(Nv.Mask.or(a2, b2))
       +V = Xo(m)

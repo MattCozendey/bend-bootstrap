@@ -54,7 +54,7 @@ def Next(+ds: Fi.Defs(), +open: Fi.Names(), +all: Fi.Choices(), +new: Fi.News())
 def Rep(js: Fi.Names(), +hs: Fi.Names()) -> Fi.Names():
   match js:
     case Nil{}:
-      Nil{}
+      js
     case Con{_, rest}:
       Pl.Join(hs, Rep(rest, hs))
 
@@ -172,7 +172,7 @@ def fill_nil(ds: Fi.Defs(), +open: Fi.Names()) -> {D.Defs.fill(ds, open, Nil{}) 
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +Q, +v, +o}, +rest}:
-      %Equal.sym(Bk.Term, D.World.body(open, Nil{}, k, v), v, body_nil(open, k, v)) : {Con{Bk.Def{k, Q, _, o}, D.Defs.fill(rest, open, Nil{})} == Con{Bk.Def{k, Q, v, o}, rest} : Fi.Defs()}
+      %Equal.sym(Bk.Term, D.World.body(open, Nil{}, k, v), v, body_nil(open, k, v)) : {Con{Bk.Def{k, Q, _, o}, D.Defs.fill(rest, open, Nil{})} == ds : Fi.Defs()}
       Equal.cong(Fi.Defs(), Fi.Defs(), x => Con{Bk.Def{k, Q, v, o}, x}, D.Defs.fill(rest, open, Nil{}), rest, fill_nil(rest, open))
 
 def lt_next(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
@@ -251,7 +251,7 @@ def or_right(a: Bool, -b: Bool, h: {Bool.or(a, b) == True{} : Bool}, hb: {b == F
     case True{}:
       {==}
     case False{}:
-      Equal.trans(Bool, False{}, b, True{}, Equal.sym(Bool, b, False{}, hb), h)
+      Equal.trans(Bool, a, b, True{}, Equal.sym(Bool, b, a, hb), h)
 
 # a goal that is not new is a hole of the book
 def old_goal(+open: Fi.Names(), +own: Fi.Names(), +cs: Fi.Choices(), +new: Fi.News(), +k: Fi.Name(), +hw: Pl.In(open, own), hk: Has(Pl.Join(V.Names.left(open, Sh.Choices.names(cs)), Sh.News.names(new)), k), +en: Not(Sh.News.names(new), k)) -> Has(own, k):
@@ -316,8 +316,8 @@ def left_nil(open: Fi.Names()) -> {Pl.Join(V.Names.left(open, Nil{}), Nil{}) == 
 def hint_of(all: Fi.Choices(), new: Fi.News(), +ds: Fi.Defs(), +open: Fi.Names()) -> {T.Partial.of(D.Instance{ds, open}, all, new) == Sl.Hint.partial{Sh.Choices.names(all), Next(ds, open, all, new)} : Sl.Hint}:
   match all new:
     case Nil{} Nil{}:
-      %Equal.sym(Fi.Defs(), Sh.Defs.with(ds, Nil{}, Nil{}), ds, with_nil(ds)) : {Sl.Hint.partial{Nil{}, D.Instance{ds, open}} == Sl.Hint.partial{Nil{}, D.Instance{_, Pl.Join(V.Names.left(open, Nil{}), Nil{})}} : Sl.Hint}
-      %Equal.sym(Fi.Names(), Pl.Join(V.Names.left(open, Nil{}), Nil{}), open, left_nil(open)) : {Sl.Hint.partial{Nil{}, D.Instance{ds, open}} == Sl.Hint.partial{Nil{}, D.Instance{ds, _}} : Sl.Hint}
+      %Equal.sym(Fi.Defs(), Sh.Defs.with(ds, all, all), ds, with_nil(ds)) : {Sl.Hint.partial{all, D.Instance{ds, open}} == Sl.Hint.partial{all, D.Instance{_, Pl.Join(V.Names.left(open, all), all)}} : Sl.Hint}
+      %Equal.sym(Fi.Names(), Pl.Join(V.Names.left(open, all), all), open, left_nil(open)) : {Sl.Hint.partial{all, D.Instance{ds, open}} == Sl.Hint.partial{all, D.Instance{ds, _}} : Sl.Hint}
       {==}
     case Nil{} Con{_, _}:
       {==}

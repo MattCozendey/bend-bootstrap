@@ -42,13 +42,13 @@ def hi.zero.no(+n: Nat, +h: {N.fits(64n, n) == True{} : Bool}, +g: {N.fits(32n, 
     case False{}:
       {==}
     case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, N.fits(32n, n), False{}, Equal.sym(Bool, N.fits(32n, n), True{}, hi.zero.fits(n, h, zero.eq(H.hi(N.from(64n, n)), e))), g))
+      K.ft({c == False{} : Bool}, Equal.trans(Bool, c, N.fits(32n, n), False{}, Equal.sym(Bool, N.fits(32n, n), c, hi.zero.fits(n, h, zero.eq(H.hi(N.from(64n, n)), e))), g))
 
 def hi.zero.of(+n: Nat, +h: {N.fits(64n, n) == True{} : Bool}, b: Bool, +e: {N.fits(32n, n) == b : Bool}) -> {U32.is_zero(H.hi(N.from(64n, n))) == b : Bool}:
   match b:
     case True{}:
-      %Q.wide(n, e) : {U32.is_zero(H.hi(_)) == True{} : Bool}
-      %Equal.sym(U32, H.hi(H.W64(0, U(n))), 0, H.hi.of(0, U(n))) : {U32.is_zero(_) == True{} : Bool}
+      %Q.wide(n, e) : {U32.is_zero(H.hi(_)) == b : Bool}
+      %Equal.sym(U32, H.hi(H.W64(0, U(n))), 0, H.hi.of(0, U(n))) : {U32.is_zero(_) == b : Bool}
       {==}
     case False{}:
       hi.zero.no(n, h, e, U32.is_zero(H.hi(N.from(64n, n))), {==})
@@ -64,10 +64,10 @@ def fits.sum.of(+a: Nat, +b: Nat, +w: Nat, +ha: {N.fits(w, a) == True{} : Bool},
   match c:
     case True{}:
       N.fits.le(1n+w, Nat.add(a, b), Nat.double(b),
-        (%Equal.sym(Nat, Nat.double(b), Nat.add(b, b), Q.twice(b)) : {Nat.is_le(Nat.add(a, b), _) == True{} : Bool};
-         %K.add.comm(b, a) : {Nat.is_le(_, Nat.add(b, b)) == True{} : Bool};
+        (%Equal.sym(Nat, Nat.double(b), Nat.add(b, b), Q.twice(b)) : {Nat.is_le(Nat.add(a, b), _) == c : Bool};
+         %K.add.comm(b, a) : {Nat.is_le(_, Nat.add(b, b)) == c : Bool};
          K.le.mono(b, a, b, K.le.trans(a, 1n+a, b, K.le.succ(a, a, K.le.refl(a)), K.lt.le(a, b, e)))
-         : {Nat.is_le(Nat.add(a, b), Nat.double(b)) == True{} : Bool}),
+         : {Nat.is_le(Nat.add(a, b), Nat.double(b)) == c : Bool}),
         Q.fits.double(b, w, hb))
     case False{}:
       N.fits.le(1n+w, Nat.add(a, b), Nat.double(a),
@@ -141,27 +141,27 @@ def back(w: Nat, a: Word(w), b: Word(w), c: Bool) -> {W.out(w, Word.adc(w, a, b,
     case 0n WNil{} WNil{} _:
       {==}
     case 1n+p WCon{False{}, t} WCon{False{}, u} False{}:
-      back(p, t, u, False{})
+      back(p, t, u, c)
     case 1n+p WCon{False{}, t} WCon{False{}, u} True{}:
       back(p, t, u, False{})
     case 1n+p WCon{False{}, t} WCon{True{}, u} False{}:
-      back(p, t, u, False{})
+      back(p, t, u, c)
     case 1n+p WCon{False{}, t} WCon{True{}, u} True{}:
-      back(p, t, u, True{})
+      back(p, t, u, c)
     case 1n+p WCon{True{}, t} WCon{False{}, u} False{}:
-      back(p, t, u, False{})
+      back(p, t, u, c)
     case 1n+p WCon{True{}, t} WCon{False{}, u} True{}:
-      back(p, t, u, True{})
+      back(p, t, u, c)
     case 1n+p WCon{True{}, t} WCon{True{}, u} False{}:
       back(p, t, u, True{})
     case 1n+p WCon{True{}, t} WCon{True{}, u} True{}:
-      back(p, t, u, True{})
+      back(p, t, u, c)
 
 # a sum that is less than b did carry
 def over(a: U32, b: U32) -> {U32.is_ge(U32.add(a, b), b) == Bool.not(H.carry(a, b)) : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      %H.no_borrow(U32{Word.add(32n, x, y)}, U32{y}) : {_ == Bool.not(H.carry(U32{x}, U32{y})) : Bool}
+      %H.no_borrow(U32{Word.add(32n, x, y)}, b) : {_ == Bool.not(H.carry(a, b)) : Bool}
       back(32n, x, y, False{})
 
 # Products
@@ -217,7 +217,7 @@ def mul(+w: Nat, +x: Nat, +y: Nat, +h: {N.fits(w, x) == True{} : Bool}) -> {Word
 def mul.up(b: Bool, +h: Nat, +y: Nat) -> {Nat.is_le(Nat.mul(1n+Q.bit(b, h), y), Nat.double(Nat.mul(1n+h, y))) == True{} : Bool}:
   match b:
     case True{}:
-      %mul.even(1n+h, y) : {Nat.is_le(Nat.mul(2n+Nat.double(h), y), _) == True{} : Bool}
+      %mul.even(1n+h, y) : {Nat.is_le(Nat.mul(2n+Nat.double(h), y), _) == b : Bool}
       K.le.refl(Nat.mul(2n+Nat.double(h), y))
     case False{}:
       %mul.even(1n+h, y) : {Nat.is_le(Nat.mul(1n+Nat.double(h), y), _) == True{} : Bool}

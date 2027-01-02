@@ -136,8 +136,8 @@ def P.expect(k: U32, t: T.Tld) -> S.P(Unit):
 # the law that a def fills, when t is one that has no body yet
 def Tld.law(t: Maybe<&2, T.Tld>) -> Maybe<&2, T.Tld>:
   match t:
-    case Some{T.Def{n, x, ks, A, None{}, u, False{}, False{}, at, m}}:
-      Some{T.Def{n, x, ks, A, None{}, u, False{}, False{}, at, m}}
+    case Some{T.Def{_, _, _, A, None{}, _, False{}, False{}, _, _}}:
+      t
     case _:
       None{}
 
@@ -176,7 +176,7 @@ def Bytes.ends(k: X.Bytes, +s: String) -> Bool:
     case Nil{}:
       False{}
     case Con{+b, +r}:
-      Bool.or(Bool.and(X.Bytes.starts(s, Con{b, r}), Nat.is_eq(List.length(&2, Word(8n), Con{b, r}), X.Text.len(s))), Bytes.ends(r, s))
+      Bool.or(Bool.and(X.Bytes.starts(s, k), Nat.is_eq(List.length(&2, Word(8n), k), X.Text.len(s))), Bytes.ends(r, s))
 
 # the text up to a quote
 def P.path(n: Nat, acc: X.Bytes) -> S.P(X.Bytes):

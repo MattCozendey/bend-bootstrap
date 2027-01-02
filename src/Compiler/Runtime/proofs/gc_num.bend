@@ -41,7 +41,7 @@ def lit.fits(a: U32) -> {N.fits(32n, U32.to_nat(a)) == True{} : Bool}:
 def lit.from(a: U32) -> {U32.from_nat(U32.to_nat(a)) == a : U32}:
   match a:
     case U32{+x}:
-      Equal.trans(U32, U32.from_nat(N.to(32n, x)), U32{N.from(32n, N.to(32n, x))}, U32{x}, N.u32.from(N.to(32n, x)),
+      Equal.trans(U32, U32.from_nat(N.to(32n, x)), U32{N.from(32n, N.to(32n, x))}, a, N.u32.from(N.to(32n, x)),
         Equal.cong(Word(32n), U32, w => U32{w}, N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x)))
 
 # the number of a sum of 32 bits, when it fits

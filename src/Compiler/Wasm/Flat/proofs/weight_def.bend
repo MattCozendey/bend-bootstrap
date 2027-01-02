@@ -173,7 +173,7 @@ def take.few(n: Nat, ds: List<&2, Bool>) -> K.P2({Nat.is_le(List.length(&2, Bool
   match n ds:
     case 0n Nil{}:
       ({==}, {==})
-    case 0n Con{_, +r}:
+    case 0n Con{_, _}:
       ({==}, {==})
     case 1n+_ Nil{}:
       ({==}, {==})
@@ -363,12 +363,12 @@ def fun.of(r: Maybe<&2, List<&2, Bool>>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.I
       +n = List.length(&2, Bool, Fc.Flags.take(18n, ds))
       +h = {take.few(18n, ds) : K.P2({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool})}
       fun.some(sg, ns, nt, k, T, v, dead, Fc.Flags.take(18n, ds), K.p2.fst({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h),
-        %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e) : {Nat.is_le(1n+n, Te.Flags.count(_)) == True{} : Bool}; K.p2.snd({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h))
+        %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), r, e) : {Nat.is_le(1n+n, Te.Flags.count(_)) == True{} : Bool}; K.p2.snd({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h))
     case Some{Nil{}}:
-      %rest.none(Some{Nil{}}, {==}) : {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, _}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
+      %rest.none(r, {==}) : {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, _}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
       fun.none(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
     case None{}:
-      %rest.none(None{}, {==}) : {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, _}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
+      %rest.none(r, {==}) : {Nat.is_le(Fun(ns, nt, k, dead, Def.fun(sg, k, v), Con{dead, _}), Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
       fun.none(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
 
 def fun.le(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->
@@ -424,7 +424,7 @@ def funs.load(+a: List<&2, Fl.Block>, +b: List<&2, Fl.Block>, +c: List<&2, Fl.Bl
 def prs.weight(sg, ns, d):
   match d:
     case Bk.Def{+k, +T, +v, +o}:
-      +d0 = {Bk.Def{k, T, v, o} : Bk.Def}
+      +d0 = {d : Bk.Def}
       funs.load(Pl.Plain.blocks(Nt.Side.call{}, sg, ns, d0), Pl.Plain.blocks(Nt.Side.value{}, sg, ns, d0), Pl.Plain.blocks(Nt.Side.tree{}, sg, ns, d0), Nat.mul(64n, Pl.Def.nodes(d0)),
         Pe.plain(Nt.Side.call{}, sg, ns, d0), Pe.plain(Nt.Side.value{}, sg, ns, d0), Pe.plain(Nt.Side.tree{}, sg, ns, d0),
         total.le(Nv.Term.is_fun(v), Nv.Term.arity(v), sg, ns, ns, k, T, v))

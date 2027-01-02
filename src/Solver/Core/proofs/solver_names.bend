@@ -48,35 +48,35 @@ def named_within(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Wor
       has_eq(ks, n, k, w, h)
     case Bk.Term.Ann{+t1, +t2}:
       or_has(Sp.Term.names_it(t1, k), Sp.Term.names_it(t2, k), Has(ks, k), h, x2 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), x2), y2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), y2))
-    case Bk.Term.Let{q, +t1, +t2}:
+    case Bk.Term.Let{_, +t1, +t2}:
       or_has(Sp.Term.names_it(t1, k), Sp.Term.names_it(t2, k), Has(ks, k), h, x2 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), x2), y2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), y2))
     case Bk.Term.Typ{+t1}:
       named_within(t1, ks, k, w, h)
     case Bk.Term.Min{+t1, +t2}:
       or_has(Sp.Term.names_it(t1, k), Sp.Term.names_it(t2, k), Has(ks, k), h, x2 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), x2), y2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), y2))
-    case Bk.Term.All{q, +t1, +t2}:
+    case Bk.Term.All{_, +t1, +t2}:
       or_has(Sp.Term.names_it(t1, k), Sp.Term.names_it(t2, k), Has(ks, k), h, x2 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), x2), y2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), y2))
-    case Bk.Term.Lam{q, +t1}:
+    case Bk.Term.Lam{_, +t1}:
       named_within(t1, ks, k, w, h)
-    case Bk.Term.App{q, +t1, +t2}:
+    case Bk.Term.App{_, +t1, +t2}:
       or_has(Sp.Term.names_it(t1, k), Sp.Term.names_it(t2, k), Has(ks, k), h, x2 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), x2), y2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), y2))
-    case Bk.Term.Sig{q, +t1, +t2}:
+    case Bk.Term.Sig{_, +t1, +t2}:
       or_has(Sp.Term.names_it(t1, k), Sp.Term.names_it(t2, k), Has(ks, k), h, x2 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), x2), y2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), y2))
-    case Bk.Term.Tup{q, +t1, +t2}:
+    case Bk.Term.Tup{_, +t1, +t2}:
       or_has(Sp.Term.names_it(t1, k), Sp.Term.names_it(t2, k), Has(ks, k), h, x2 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), x2), y2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), y2))
     case Bk.Term.Prj{+t1}:
       named_within(t1, ks, k, w, h)
-    case Bk.Term.Mat{q, +t1, +t2}:
+    case Bk.Term.Mat{_, +t1, +t2}:
       or_has(Sp.Term.names_it(t1, k), Sp.Term.names_it(t2, k), Has(ks, k), h, x2 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), x2), y2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), y2))
     case Bk.Term.Eql{+t1, +t2, +t3}:
       or_has(Sp.Term.names_it(t1, k), Bool.or(Sp.Term.names_it(t2, k), Sp.Term.names_it(t3, k)), Has(ks, k), h, x3 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), K.and.l(Bool.and(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks)), Sl.Term.within(t3, ks), w)), x3), y3 => or_has(Sp.Term.names_it(t2, k), Sp.Term.names_it(t3, k), Has(ks, k), y3, x2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), K.and.l(Bool.and(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks)), Sl.Term.within(t3, ks), w)), x2), y2 => named_within(t3, ks, k, K.and.r(Bool.and(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks)), Sl.Term.within(t3, ks), w), y2)))
     case Bk.Term.Rwt{+t1, +t2, +t3}:
       or_has(Sp.Term.names_it(t1, k), Bool.or(Sp.Term.names_it(t2, k), Sp.Term.names_it(t3, k)), Has(ks, k), h, x3 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), K.and.l(Bool.and(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks)), Sl.Term.within(t3, ks), w)), x3), y3 => or_has(Sp.Term.names_it(t2, k), Sp.Term.names_it(t3, k), Has(ks, k), y3, x2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), K.and.l(Bool.and(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks)), Sl.Term.within(t3, ks), w)), x2), y2 => named_within(t3, ks, k, K.and.r(Bool.and(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks)), Sl.Term.within(t3, ks), w), y2)))
-    case Bk.Term.Var{i}:
+    case Bk.Term.Var{_}:
       K.ff(Has(ks, k), h)
-    case Bk.Term.Enu{ns}:
+    case Bk.Term.Enu{_}:
       K.ff(Has(ks, k), h)
-    case Bk.Term.Lab{n}:
+    case Bk.Term.Lab{_}:
       K.ff(Has(ks, k), h)
     case Bk.Term.Efq{}:
       K.ff(Has(ks, k), h)
@@ -87,7 +87,7 @@ def defs_named_within(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +
   match ds:
     case Nil{}:
       K.ff(Has(ks, k), h)
-    case Con{Bk.Def{n, +T, +v, o}, +rest}:
+    case Con{Bk.Def{_, +T, +v, _}, +rest}:
       +wh = K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), w)
       or_has(Bool.or(Sp.Term.names_it(T, k), Sp.Term.names_it(v, k)), Sp.Defs.name_it(rest, k), Has(ks, k), h,
         x => or_has(Sp.Term.names_it(T, k), Sp.Term.names_it(v, k), Has(ks, k), x,
@@ -102,7 +102,7 @@ def defs_named_within(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +
 def Mark(twice: Bool) -> Maybe<&2, Bool>:
   match twice:
     case True{}:
-      Some{True{}}
+      Some{twice}
     case False{}:
       None{}
 
@@ -146,8 +146,8 @@ def bad_right(-names: Nm.Trie<Bool>, a: Bool, -b: Bool, -rest: Maybe<&2, V.Misna
   match x:
     case Bad.here{e, ok}:
       Bad.here{or.r(a, b, e), ok}
-    case Bad.rest{e}:
-      Bad.rest{e}
+    case Bad.rest{_}:
+      x
 
 # a names it, or else what follows a says who does
 def bad_then(-names: Nm.Trie<Bool>, a: Bool, -b: Bool, -mid: Maybe<&2, V.Misnamed>, -rest: Maybe<&2, V.Misnamed>, -m: V.Misnamed, x: Bad<names, a, mid, m>,
@@ -165,35 +165,35 @@ def term_bad(t: Bk.Term, +names: Nm.Trie<Bool>, -rest: Maybe<&2, V.Misnamed>, +m
       name_bad(names, k, Nm.Trie.get(Bool, k, names), rest, m, {==}, h)
     case Bk.Term.Ann{+t1, +t2}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Sp.Term.names_it(t2, Misnamed.k(m)), V.Term.bad(t2, names, rest), rest, m, term_bad(t1, names, V.Term.bad(t2, names, rest), m, h), x2 => term_bad(t2, names, rest, m, x2))
-    case Bk.Term.Let{q, +t1, +t2}:
+    case Bk.Term.Let{_, +t1, +t2}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Sp.Term.names_it(t2, Misnamed.k(m)), V.Term.bad(t2, names, rest), rest, m, term_bad(t1, names, V.Term.bad(t2, names, rest), m, h), x2 => term_bad(t2, names, rest, m, x2))
     case Bk.Term.Typ{+t1}:
       term_bad(t1, names, rest, m, h)
     case Bk.Term.Min{+t1, +t2}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Sp.Term.names_it(t2, Misnamed.k(m)), V.Term.bad(t2, names, rest), rest, m, term_bad(t1, names, V.Term.bad(t2, names, rest), m, h), x2 => term_bad(t2, names, rest, m, x2))
-    case Bk.Term.All{q, +t1, +t2}:
+    case Bk.Term.All{_, +t1, +t2}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Sp.Term.names_it(t2, Misnamed.k(m)), V.Term.bad(t2, names, rest), rest, m, term_bad(t1, names, V.Term.bad(t2, names, rest), m, h), x2 => term_bad(t2, names, rest, m, x2))
-    case Bk.Term.Lam{q, +t1}:
+    case Bk.Term.Lam{_, +t1}:
       term_bad(t1, names, rest, m, h)
-    case Bk.Term.App{q, +t1, +t2}:
+    case Bk.Term.App{_, +t1, +t2}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Sp.Term.names_it(t2, Misnamed.k(m)), V.Term.bad(t2, names, rest), rest, m, term_bad(t1, names, V.Term.bad(t2, names, rest), m, h), x2 => term_bad(t2, names, rest, m, x2))
-    case Bk.Term.Sig{q, +t1, +t2}:
+    case Bk.Term.Sig{_, +t1, +t2}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Sp.Term.names_it(t2, Misnamed.k(m)), V.Term.bad(t2, names, rest), rest, m, term_bad(t1, names, V.Term.bad(t2, names, rest), m, h), x2 => term_bad(t2, names, rest, m, x2))
-    case Bk.Term.Tup{q, +t1, +t2}:
+    case Bk.Term.Tup{_, +t1, +t2}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Sp.Term.names_it(t2, Misnamed.k(m)), V.Term.bad(t2, names, rest), rest, m, term_bad(t1, names, V.Term.bad(t2, names, rest), m, h), x2 => term_bad(t2, names, rest, m, x2))
     case Bk.Term.Prj{+t1}:
       term_bad(t1, names, rest, m, h)
-    case Bk.Term.Mat{q, +t1, +t2}:
+    case Bk.Term.Mat{_, +t1, +t2}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Sp.Term.names_it(t2, Misnamed.k(m)), V.Term.bad(t2, names, rest), rest, m, term_bad(t1, names, V.Term.bad(t2, names, rest), m, h), x2 => term_bad(t2, names, rest, m, x2))
     case Bk.Term.Eql{+t1, +t2, +t3}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Bool.or(Sp.Term.names_it(t2, Misnamed.k(m)), Sp.Term.names_it(t3, Misnamed.k(m))), V.Term.bad(t2, names, V.Term.bad(t3, names, rest)), rest, m, term_bad(t1, names, V.Term.bad(t2, names, V.Term.bad(t3, names, rest)), m, h), x3 => bad_then(names, Sp.Term.names_it(t2, Misnamed.k(m)), Sp.Term.names_it(t3, Misnamed.k(m)), V.Term.bad(t3, names, rest), rest, m, term_bad(t2, names, V.Term.bad(t3, names, rest), m, x3), x2 => term_bad(t3, names, rest, m, x2)))
     case Bk.Term.Rwt{+t1, +t2, +t3}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Bool.or(Sp.Term.names_it(t2, Misnamed.k(m)), Sp.Term.names_it(t3, Misnamed.k(m))), V.Term.bad(t2, names, V.Term.bad(t3, names, rest)), rest, m, term_bad(t1, names, V.Term.bad(t2, names, V.Term.bad(t3, names, rest)), m, h), x3 => bad_then(names, Sp.Term.names_it(t2, Misnamed.k(m)), Sp.Term.names_it(t3, Misnamed.k(m)), V.Term.bad(t3, names, rest), rest, m, term_bad(t2, names, V.Term.bad(t3, names, rest), m, x3), x2 => term_bad(t3, names, rest, m, x2)))
-    case Bk.Term.Var{i}:
+    case Bk.Term.Var{_}:
       Bad.rest{h}
-    case Bk.Term.Enu{ns}:
+    case Bk.Term.Enu{_}:
       Bad.rest{h}
-    case Bk.Term.Lab{n}:
+    case Bk.Term.Lab{_}:
       Bad.rest{h}
     case Bk.Term.Efq{}:
       Bad.rest{h}

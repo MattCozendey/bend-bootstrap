@@ -104,15 +104,15 @@ def outcome.inv(e: Nt.End, +tr: Sn.Session.Trace, h: {Ls.End.outcome(e) == Sp.Ou
     case Nt.End.yield{+r}:
       said.end(Sv.Spirv.Outcome.yield{r}, tr, h)
     case Nt.End.memory{}:
-      An.end.no({Nt.End.memory{} == Nu.Trace.end(tr) : Nt.End}, tr, Nt.End.memory{}, {==}, said.end(Sv.Spirv.Outcome.out_of_memory{}, tr, h))
+      An.end.no({e == Nu.Trace.end(tr) : Nt.End}, tr, e, {==}, said.end(Sv.Spirv.Outcome.out_of_memory{}, tr, h))
     case Nt.End.none{}:
-      An.end.no({Nt.End.none{} == Nu.Trace.end(tr) : Nt.End}, tr, Nt.End.none{}, {==}, said.end(Sv.Spirv.Outcome.no_result{}, tr, h))
+      An.end.no({e == Nu.Trace.end(tr) : Nt.End}, tr, e, {==}, said.end(Sv.Spirv.Outcome.no_result{}, tr, h))
     case Nt.End.trap{}:
-      An.end.no({Nt.End.trap{} == Nu.Trace.end(tr) : Nt.End}, tr, Nt.End.none{}, {==}, said.end(Sv.Spirv.Outcome.no_result{}, tr, h))
+      An.end.no({e == Nu.Trace.end(tr) : Nt.End}, tr, Nt.End.none{}, {==}, said.end(Sv.Spirv.Outcome.no_result{}, tr, h))
     case Nt.End.wrong{}:
-      no.more({Nt.End.wrong{} == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Sv.Spirv.Outcome.not_done{}, tr, h))
+      no.more({e == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Sv.Spirv.Outcome.not_done{}, tr, h))
     case Nt.End.more{}:
-      no.more({Nt.End.more{} == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Sv.Spirv.Outcome.not_done{}, tr, h))
+      no.more({e == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Sv.Spirv.Outcome.not_done{}, tr, h))
 
 # No wrong trace
 # --------------
@@ -261,10 +261,10 @@ def when.told(-e: Nt.End, -o: Sv.Spirv.Outcome, +tr: Sn.Session.Trace, d: When(e
       Inl{Equal.trans(Sv.Spirv.Outcome, o, Ls.End.outcome(e), Sp.Outcome.of(tr), s, u)}
     case Inl{s} Inr{u}:
       Inr{Inl{Equal.trans(Sv.Spirv.Outcome, o, Ls.End.outcome(e), Sv.Spirv.Outcome.out_of_memory{}, s, u)}}
-    case Inr{Inl{g}} _:
-      Inr{Inl{g}}
-    case Inr{Inr{g}} _:
-      Inr{Inr{g}}
+    case Inr{Inl{_}} _:
+      d
+    case Inr{Inr{_}} _:
+      d
 
 def Runs(+c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace) -> Type:
   &f0: Nat -> @+m: Word(64n) -> @+oks: List<&2, Bool> -> Co.Says(Low.src(f0, c, i, rs, m, oks), tr)
@@ -577,7 +577,7 @@ def quits.at(+none: Bool, +c: Rup.Source, +most: U32, +w: Bytes(),
   h: {Sv.Spirv.run(f, w, i, rs, d) == Sp.Outcome.of(tr) : Sv.Spirv.Outcome}) -> X:
   match d:
     case Sv.Spirv.Driver{+m, +grows, +acc, +turns, +k, +order}:
-      quits.in(none, c, i, rs, m, Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, acc, turns, k, order}), tr, X,
+      quits.in(none, c, i, rs, m, Sv.Spirv.run(f, w, i, rs, d), tr, X,
         f0 => oks => only(f0, m, oks), f0 => oks => again(f0, m, oks), h,
         Ls.a_run_ends_only_as_its_program_does(c, ds, most, w, val, q, f, i, rs, m, grows, acc, turns, k, order))
 
@@ -600,8 +600,8 @@ def status.says(-e: Nt.End, +tr: Sn.Session.Trace, d: {e == Ss.Status.end(False{
   match d:
     case Inl{a}:
       Inr{a}
-    case Inr{a}:
-      Inr{a}
+    case Inr{_}:
+      d
 
 def status.runs(+c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace,
   h: &n: Nat -> @+max: Nat -> @few: Ss.Pages.fit(max) -> @+oks: List<&2, Bool> ->

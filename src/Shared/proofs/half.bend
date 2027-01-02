@@ -165,7 +165,7 @@ def ge.zero(a: U32) -> {U32.is_ge(a, 0) == True{} : Bool}:
   match a:
     case U32{+w}:
       Equal.trans(Bool, Cmp.is_ge(Word.cmp(32n, w, Word.zero(32n))), W.out(32n, w, Word.zero(32n), True{}, True{}), True{},
-        Equal.sym(Bool, W.out(32n, w, Word.zero(32n), True{}, True{}), Cmp.is_ge(Word.cmp(32n, w, Word.zero(32n))), no_borrow(U32{w}, 0)), W.bout.zero(32n, w))
+        Equal.sym(Bool, W.out(32n, w, Word.zero(32n), True{}, True{}), Cmp.is_ge(Word.cmp(32n, w, Word.zero(32n))), no_borrow(a, 0)), W.bout.zero(32n, w))
 
 # Order
 # -----

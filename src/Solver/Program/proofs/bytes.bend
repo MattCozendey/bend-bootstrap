@@ -20,7 +20,7 @@ def row_found(-at: Nat, +w: List<&2, Bk.Term>, r: Sl.Row, s: Sl.Row, eq: W.Row.S
   g: Sigma<Sl.Row.gives(r, at, Contract.Verdict.Found{}), _ => Sl.Row.world(r, at, w)>) ->
   Sigma<Sl.Row.gives(s, at, Contract.Verdict.Found{}), _ => Sl.Row.world(s, at, w)>:
   match r s eq g:
-    case Sl.Row{at1, v1, ws1, hs1} Sl.Row{at2, v2, ws2, hs2} Tuple{+ea, Tuple{ev, Tuple{Tuple{ws_sub, _}, _}}} Tuple{Tuple{e1, ev1}, Tuple{e2, lw}}:
+    case Sl.Row{at1, v1, _, _} Sl.Row{at2, v2, _, _} Tuple{+ea, Tuple{ev, Tuple{Tuple{ws_sub, _}, _}}} Tuple{Tuple{e1, ev1}, Tuple{e2, lw}}:
       Tuple{
         Tuple{Equal.trans(Nat, at2, at1, at, Equal.sym(Nat, at1, at2, ea), e1), Equal.trans(Contract.Verdict, v2, v1, Contract.Verdict.Found{}, Equal.sym(Contract.Verdict, v1, v2, ev), ev1)},
         Tuple{Equal.trans(Nat, at2, at1, at, Equal.sym(Nat, at1, at2, ea), e2), ws_sub(w, lw)}}
@@ -45,7 +45,7 @@ def match_found(-i: D.Instance, -reply: P.Bytes(), page: Maybe<&2, P.Reply>, +at
     case None{} e:
       %e : W.Page.Found(R.Reply.read(i, _), at, w)
       f
-    case Some{P.Reply{rs, left, done}} Tuple{rs2, Tuple{left2, Tuple{done2, Tuple{er, Tuple{_, Tuple{_, Tuple{sub, _}}}}}}}:
+    case Some{P.Reply{rs, _, _}} Tuple{rs2, Tuple{_, Tuple{_, Tuple{er, Tuple{_, Tuple{_, Tuple{sub, _}}}}}}}:
       rows_found(at, w, rs2, rs, sub, (%er : W.Page.Found(_, at, w); f))
 
 def of_answer(-reply: P.Bytes(), +i: D.Instance, +batch: List<&2, D.Question>, rd: W.Law.Reads(), +at: Nat, +w: List<&2, Bk.Term>, +k: List<&2, Word(8n)>, x: H.Answer(i, batch, page => W.Reply.Matches(i, reply, page)),

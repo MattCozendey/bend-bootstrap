@@ -86,56 +86,56 @@ def Drop(j: Nat, xs: Bools) -> Bools:
     case 0n xs:
       xs
     case 1n+p Nil{}:
-      Nil{}
-    case 1n+p Con{x, rest}:
+      xs
+    case 1n+p Con{_, rest}:
       Drop(p, rest)
 
 def drop_at(j: Nat, xs: Bools, -c: Bool, -r: Bools, h: {Drop(j, xs) == Con{c, r} : Bools}) -> {Lv.Cols.at(xs, j) == Some{c} : Maybe<&2, Bool>}:
   match j xs:
     case 0n Nil{}:
-      %Equal.cong(Bools, Maybe<&2, Bool>, x => Lv.Cols.at(x, 0n), Nil{}, Con{c, r}, h) : {None{} == _ : Maybe<&2, Bool>}
+      %Equal.cong(Bools, Maybe<&2, Bool>, x => Lv.Cols.at(x, 0n), xs, Con{c, r}, h) : {None{} == _ : Maybe<&2, Bool>}
       {==}
     case 0n Con{x, rest}:
       Equal.cong(Bools, Maybe<&2, Bool>, x => Lv.Cols.at(x, 0n), Con{x, rest}, Con{c, r}, h)
     case 1n+p Nil{}:
-      Equal.cong(Bools, Maybe<&2, Bool>, x => Lv.Cols.at(x, 0n), Nil{}, Con{c, r}, h)
-    case 1n+p Con{x, rest}:
+      Equal.cong(Bools, Maybe<&2, Bool>, x => Lv.Cols.at(x, 0n), xs, Con{c, r}, h)
+    case 1n+p Con{_, rest}:
       drop_at(p, rest, c, r, h)
 
 def tail(xs: Bools) -> Bools:
   match xs:
     case Nil{}:
-      Nil{}
-    case Con{x, rest}:
+      xs
+    case Con{_, rest}:
       rest
 
 def drop_next(j: Nat, xs: Bools, -c: Bool, -r: Bools, h: {Drop(j, xs) == Con{c, r} : Bools}) -> {Drop(1n+j, xs) == r : Bools}:
   match j xs:
     case 0n Nil{}:
-      Equal.cong(Bools, Bools, tail, Nil{}, Con{c, r}, h)
-    case 0n Con{x, rest}:
-      Equal.cong(Bools, Bools, tail, Con{x, rest}, Con{c, r}, h)
+      Equal.cong(Bools, Bools, tail, xs, Con{c, r}, h)
+    case 0n Con{_, _}:
+      Equal.cong(Bools, Bools, tail, xs, Con{c, r}, h)
     case 1n+p Nil{}:
-      Equal.cong(Bools, Bools, tail, Nil{}, Con{c, r}, h)
-    case 1n+p Con{x, rest}:
+      Equal.cong(Bools, Bools, tail, xs, Con{c, r}, h)
+    case 1n+p Con{_, rest}:
       drop_next(p, rest, c, r, h)
 
 def IsCon(xs: Bools) -> Bool:
   match xs:
     case Nil{}:
       False{}
-    case Con{x, rest}:
+    case Con{_, _}:
       True{}
 
 def drop_le(j: Nat, xs: Bools, -c: Bool, -r: Bools, h: {Drop(j, xs) == Con{c, r} : Bools}) -> R.Tr(Nat.is_le(1n+j, List.length(&2, Bool, xs))):
   match j xs:
     case 0n Nil{}:
-      K.ff(R.Tr(False{}), Equal.cong(Bools, Bool, IsCon, Nil{}, Con{c, r}, h))
-    case 0n Con{x, rest}:
+      K.ff(R.Tr(False{}), Equal.cong(Bools, Bool, IsCon, xs, Con{c, r}, h))
+    case 0n Con{_, rest}:
       K.le.of_zero(List.length(&2, Bool, rest))
     case 1n+p Nil{}:
-      K.ff(R.Tr(False{}), Equal.cong(Bools, Bool, IsCon, Nil{}, Con{c, r}, h))
-    case 1n+p Con{x, rest}:
+      K.ff(R.Tr(False{}), Equal.cong(Bools, Bool, IsCon, xs, Con{c, r}, h))
+    case 1n+p Con{_, rest}:
       drop_le(p, rest, c, r, h)
 
 def inc_to(+a: U32, +h: R.Tr(N.fits(32n, 1n+U32.to_nat(a)))) -> {U32.to_nat(U32.inc(a)) == 1n+U32.to_nat(a) : Nat}:
@@ -179,7 +179,7 @@ def comp_ord(-G: Lv.Guard, +j: U32, -g: L.Guard, -X: Bk.Term, -way: Nat, -bad: L
 def comp_arg(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Order, -G: Lv.Guard, +j: U32, -g: L.Guard, -X: Bk.Term, +eg: {R.pt(L.Guard.pat(g, j)) == Lv.Guard.pat(G, U32.to_nat(j)) : Lv.Pat},
   z: Cp.Compd<c, w, m, r, Lv.Pat.walk(R.pt(L.Guard.pat(g, j)), 1n, Lv.Walk.cmp{}, G, U32.to_nat(j), Nil{}, X), Cp.Md.cmp{}>) -> Argd<c, w, m, r, Lv.Pat.cmp(Lv.Guard.pat(G, U32.to_nat(j)), G, U32.to_nat(j), Nil{}, X)>:
   match z:
-    case Cp.Compd{w2, +m2, +way, bad, e, wl, ok, la, q}:
+    case Cp.Compd{w2, +m2, +way, bad, e, _, ok, la, q}:
       Argd{w2, m2, way, bad, e, ok, la, Cp.may_map(m2, Cp.We(Lv.Pat.walk(R.pt(L.Guard.pat(g, j)), 1n, Lv.Walk.cmp{}, G, U32.to_nat(j), Nil{}, X), Cp.Fit(Cp.Md.cmp{}, way, bad)), Eo(Lv.Pat.cmp(Lv.Guard.pat(G, U32.to_nat(j)), G, U32.to_nat(j), Nil{}, X), Ord(way)),
         h => comp_ord(G, j, g, X, way, bad, eg, fit_ord(way, bad), h), q)}
 
@@ -199,7 +199,7 @@ def arg_go(col: Bool, live: Bool, -c: St.Ctx, -i: Nat, +hc: Su.Checks(c), +no: S
 def arg_open(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, -k: Nat, -j: Nat, -q: Bk.Quan, -X: Bk.Term) ->
   Eo(Lv.Arg.cmp.of(Lv.Cols.at(L.Guard.cols(g), j), Ev.Quan.live(q), u => Lv.Pat.cmp(Lv.Guard.pat(R.gd(N, ds, i, g, k), j), R.gd(N, ds, i, g, k), j, Nil{}, X)), Lv.Arg.cmp(R.gd(N, ds, i, g, k), j, Ev.Arg{q, X})):
   match g:
-    case L.Guard{depth, tags, cols, n, hits}:
+    case L.Guard{_, _, _, _, _}:
       {==}
 
 # the kernel's comparison of the argument x at the column j, whose liveness is col
@@ -236,12 +236,12 @@ def dq_go(way: Nat, -V: Cmp, -ys: List<&2, Sp.Call>, -G: Lv.Guard, -j: Nat, h: E
 
 def said_if(-w: Mg.Rows, -m: St.M, -A: Data, -B: Data, -D: Data, b: Bool, f: A -> B -> D, a: St.May<m, A>, q: St.If<b, St.May<m, B>>) -> St.If<b, St.May<m, D>>:
   match a q:
-    case a St.If.no{e}:
-      St.If.no{e}
-    case St.May.dead{e} St.If.yes{q}:
-      St.If.yes{St.May.dead{e}}
-    case St.May.yes{a} St.If.yes{St.May.dead{e}}:
-      St.If.yes{St.May.dead{e}}
+    case a St.If.no{_}:
+      q
+    case St.May.dead{_} St.If.yes{_}:
+      St.If.yes{a}
+    case St.May.yes{_} St.If.yes{St.May.dead{_}}:
+      q
     case St.May.yes{a} St.If.yes{St.May.yes{b}}:
       St.If.yes{St.May.yes{f(a, b)}}
 
@@ -262,7 +262,7 @@ def down_then(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: L.Order, -V: Cmp, -xs: E.Ar
 
 def down_dead(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -Q: Data, -s: S.St, z: Sl.Halted<c, w, m, s>) -> St.Said<c, w, m, (s, False{}), Q>:
   match z:
-    case Sl.Halted{m2, e, ok, la, dead}:
+    case Sl.Halted{m2, e, ok, la, _}:
       %Equal.sym(S.St, s, St.st(m2), e) : St.Said<c, w, m, (_, False{}), Q>
       St.Said{w, m2, False{}, {==}, ok, la, St.If.no{{==}}}
 
@@ -280,35 +280,35 @@ def arg_q(xs: E.Args) -> U32:
   match xs:
     case E.Args.nil{}:
       0
-    case E.Args.arg{q, x, rest}:
+    case E.Args.arg{q, _, _}:
       q
 
 def arg_x(xs: E.Args) -> U32:
   match xs:
     case E.Args.nil{}:
       0
-    case E.Args.arg{q, x, rest}:
+    case E.Args.arg{_, x, _}:
       x
 
 def arg_rest(xs: E.Args) -> E.Args:
   match xs:
     case E.Args.nil{}:
-      E.Args.nil{}
-    case E.Args.arg{q, x, rest}:
+      xs
+    case E.Args.arg{_, _, rest}:
       rest
 
 def arg_some(xs: E.Args) -> Bool:
   match xs:
     case E.Args.nil{}:
       False{}
-    case E.Args.arg{q, x, rest}:
+    case E.Args.arg{_, _, _}:
       True{}
 
 def args_cons(-c: St.Ctx, -w: Mg.Rows, -q: U32, -x: U32, -rest: E.Args, -ys: List<&2, Sp.Call>, pa: Sp.Args.Of<c, w, False{}, E.Args.arg{q, x, rest}, ys>) -> Cons<c, w, q, x, rest, ys>:
   match pa:
-    case Sp.Args.nil{e, h}:
+    case Sp.Args.nil{e, _}:
       K.ft(Cons<c, w, q, x, rest, ys>, Equal.cong(E.Args, Bool, arg_some, E.Args.arg{q, x, rest}, E.Args.nil{}, e))
-    case Sp.Args.arg{q2, x2, rest2, X, more, +e, px, tx, hq, p, h}:
+    case Sp.Args.arg{q2, x2, rest2, X, more, +e, px, _, _, p, h}:
       %Equal.sym(U32, q, q2, Equal.cong(E.Args, U32, arg_q, E.Args.arg{q, x, rest}, E.Args.arg{q2, x2, rest2}, e)) : Cons<c, w, _, x, rest, ys>
       %Equal.sym(U32, x, x2, Equal.cong(E.Args, U32, arg_x, E.Args.arg{q, x, rest}, E.Args.arg{q2, x2, rest2}, e)) : Cons<c, w, q2, _, rest, ys>
       %Equal.sym(E.Args, rest, rest2, Equal.cong(E.Args, E.Args, arg_rest, E.Args.arg{q, x, rest}, E.Args.arg{q2, x2, rest2}, e)) : Cons<c, w, q2, x2, _, ys>
@@ -335,7 +335,7 @@ def down(n: Nat, way: Nat, xs: E.Args, cols: Bools, -c: St.Ctx, -i: Nat, +hc: Su
       St.Said{w, m, False{}, {==}, ok, Sl.later_refl(w, m), St.If.no{{==}}}
     case 1n+p 0n E.Args.nil{} cols:
       St.Said{w, m, False{}, {==}, ok, Sl.later_refl(w, m), St.If.no{{==}}}
-    case 1n+p 0n E.Args.arg{q, x, rest} Nil{}:
+    case 1n+p 0n E.Args.arg{_, _, _} Nil{}:
       St.Said{w, m, False{}, {==}, ok, Sl.later_refl(w, m), St.If.no{{==}}}
     case 1n+p 0n E.Args.arg{+q, +x, +rest} Con{+col, +more}:
       down_arg(c, w, m, q, x, rest, ys, R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, k), U32.to_nat(j), d => L.Down.go(p, d, g, l, U32.inc(j)), more,

@@ -180,7 +180,7 @@ def from.if(hit: Bool, +j: Nt.Fn, +h: Nt.Home, +lo: Nat, +u: Nat, +v: Nat, +t0: 
   e: {D.Spec.find.if(hit, t0, z => D.Spec.find(rest, Nt.Home.fn(h, v))) == Some{t} : Maybe<&2, Dr.Tpl>}, ih: Lo.Found(rest, Nt.Home.fn(h, v), t) -> T.Le(lo, v)) -> T.Le(lo, v):
   match hit:
     case True{}:
-      T.le.to(lo, u, v, l, Nu.eq.nat(u, v, (%Bs.fn.number(h, u, v) : R.True(_); (%a : {Nt.Fn.is_eq(_, Nt.Home.fn(h, v)) == True{} : Bool}; q))))
+      T.le.to(lo, u, v, l, Nu.eq.nat(u, v, (%Bs.fn.number(h, u, v) : R.True(_); (%a : {Nt.Fn.is_eq(_, Nt.Home.fn(h, v)) == hit : Bool}; q))))
     case False{}:
       ih(e)
 
@@ -230,33 +230,33 @@ def def.case(s: Nt.Side, u: Nat, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, N
     case Nt.Side.call{} 0n:
       call.zero(n, ds, hs, k, d, a, t, w, e)
     case Nt.Side.call{} 1n+(+v):
-      list.has(n, ds, hs, Nt.Side.call{}, k, d, a, 1n+v, t, T.le.zero(v), e)
+      list.has(n, ds, hs, s, k, d, a, 1n+v, t, T.le.zero(v), e)
     case Nt.Side.value{} +v:
       Lo.or.first(D.Value.tpl(Fc.Info.args(D.Info.of(ds, k)), k, v), D.Spec.find(H.Tpls(n, ds, hs), Nt.Fn.value(k, v)), t, Fi.There(Blocks(n, ds, hs), Nt.Fn.value(k, v), t), e,
-        x => value.zero(n, ds, hs, k, d, a, v, t, x), y => list.has(n, ds, hs, Nt.Side.value{}, k, d, a, v, t, T.le.zero(v), y))
+        x => value.zero(n, ds, hs, k, d, a, v, t, x), y => list.has(n, ds, hs, s, k, d, a, v, t, T.le.zero(v), y))
     case Nt.Side.tree{} +v:
-      Lo.or.first(D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, v), D.Spec.find(H.Tpls(n, ds, hs), Nt.Fn.def{Nt.Side.tree{}, k, v}), t, Fi.There(Blocks(n, ds, hs), Nt.Fn.def{Nt.Side.tree{}, k, v}, t), e,
-        x => tree.zero(n, ds, hs, k, d, a, v, t, x), y => list.has(n, ds, hs, Nt.Side.tree{}, k, d, a, v, t, T.le.zero(v), y))
+      Lo.or.first(D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, v), D.Spec.find(H.Tpls(n, ds, hs), Nt.Fn.def{s, k, v}), t, Fi.There(Blocks(n, ds, hs), Nt.Fn.def{s, k, v}, t), e,
+        x => tree.zero(n, ds, hs, k, d, a, v, t, x), y => list.has(n, ds, hs, s, k, d, a, v, t, T.le.zero(v), y))
 
 # a name without a def has no template
 def none.case(-G: Type, s: Nt.Side, +u: Nat, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +t: Dr.Tpl, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == None{} : Maybe<&2, Bk.Def>}, +f: {Cd.Def.find(Bw.Book.made(ds), k) == None{} : Maybe<&2, Cd.Def>},
   e: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.def{s, k, u}) == Some{t} : Maybe<&2, Dr.Tpl>}) -> G:
   match s:
     case Nt.Side.call{}:
-      Kn.unknown(G, n, ds, hs, Nt.Side.call{}, k, u, t, g, f, e)
+      Kn.unknown(G, n, ds, hs, s, k, u, t, g, f, e)
     case Nt.Side.value{}:
       Lo.or.first(D.Value.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u), D.Spec.find(H.Tpls(n, ds, hs), Nt.Fn.value(k, u)), t, G, e,
-        x => K.none.some(Dr.Tpl, G, t, (%g : {D.Value.tpl(Fc.Info.args(D.Info.made(_, ds)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; x)), y => Kn.unknown(G, n, ds, hs, Nt.Side.value{}, k, u, t, g, f, y))
+        x => K.none.some(Dr.Tpl, G, t, (%g : {D.Value.tpl(Fc.Info.args(D.Info.made(_, ds)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; x)), y => Kn.unknown(G, n, ds, hs, s, k, u, t, g, f, y))
     case Nt.Side.tree{}:
-      Lo.or.first(D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u), D.Spec.find(H.Tpls(n, ds, hs), Nt.Fn.def{Nt.Side.tree{}, k, u}), t, G, e,
-        x => K.none.some(Dr.Tpl, G, t, (%g : {D.Tree.tpl(Fc.Info.args(D.Info.made(_, ds)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; x)), y => Kn.unknown(G, n, ds, hs, Nt.Side.tree{}, k, u, t, g, f, y))
+      Lo.or.first(D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u), D.Spec.find(H.Tpls(n, ds, hs), Nt.Fn.def{s, k, u}), t, G, e,
+        x => K.none.some(Dr.Tpl, G, t, (%g : {D.Tree.tpl(Fc.Info.args(D.Info.made(_, ds)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; x)), y => Kn.unknown(G, n, ds, hs, s, k, u, t, g, f, y))
 
 def has.of(f: Nt.Fn, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +t: Dr.Tpl, +h: R.True(Bp.Homes.within([Bp.Fn.home(f)], Bd.Defs.of(ds), W.Parts.of(hs, n, ds))),
   +e: {D.Spec.at(B.Book.env(n, ds, hs), f) == Some{t} : Maybe<&2, Dr.Tpl>}) -> Fi.There(Blocks(n, ds, hs), f, t):
   match f:
     case Nt.Fn.def{+s, +k, +u}:
-      +w = {K.and.l(Ph.Fn.in(Nt.Fn.def{s, k, u}, Bd.Defs.of(ds), W.Parts.of(hs, n, ds)), True{}, h) : R.True(Ph.Fn.in(Nt.Fn.def{s, k, u}, Bd.Defs.of(ds), W.Parts.of(hs, n, ds)))}
-      Kn.book.case(ds, k, Fi.There(Blocks(n, ds, hs), Nt.Fn.def{s, k, u}, t), g => f0 => none.case(Fi.There(Blocks(n, ds, hs), Nt.Fn.def{s, k, u}, t), s, u, n, ds, hs, k, t, g, f0, e),
+      +w = {K.and.l(Ph.Fn.in(f, Bd.Defs.of(ds), W.Parts.of(hs, n, ds)), True{}, h) : R.True(Ph.Fn.in(f, Bd.Defs.of(ds), W.Parts.of(hs, n, ds)))}
+      Kn.book.case(ds, k, Fi.There(Blocks(n, ds, hs), f, t), g => f0 => none.case(Fi.There(Blocks(n, ds, hs), f, t), s, u, n, ds, hs, k, t, g, f0, e),
         d => at => def.case(s, u, n, ds, hs, k, d, (ok, (at, W.known.has(Maybe.is_some(&2, Bk.Def, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds))), Fs.Parts.has(W.Parts.of(hs, n, ds), Nt.Home.def{s, k}),
           Equal.cong(Maybe<&2, Bk.Def>, Bool, z => Maybe.is_some(&2, Bk.Def, z), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{d}, at), w))), t, w, e))
     case Nt.Fn.rt{+u}:

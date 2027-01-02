@@ -202,8 +202,8 @@ def later.up(+y: Rt.Layout, lq: Sp.Lim, +b: Nat, +a: Nat, +t: Nat, +end: Nat, +e
   match lq h:
     case Sp.Lim.none{} _:
       Unit{}
-    case Sp.Lim.most{_, _} Inl{e}:
-      Inl{e}
+    case Sp.Lim.most{_, _} Inl{_}:
+      h
     case Sp.Lim.most{_, _} Inr{r}:
       Inr{Rm.ready.le(y, Nat.add(a, t), Nat.add(a, t), end, end2, r, K.le.refl(Nat.add(a, t)), up)}
 
@@ -216,8 +216,8 @@ def bound.full(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +full: Nat, +xs: Sp.Tree, 
   match lq bd k:
     case Sp.Lim.none{} _ _:
       (Unit{}, Unit{})
-    case Sp.Lim.most{+l, +a0} Tuple{o, Tuple{_, r}} Tuple{hw, ha}:
-      %Equal.sym(Nat, b, Rt.Layout.old(y), eb) : Low.bound(y, Sp.Lim.most{l, a0}, g, a, _, u, Far(y, _, u), end)
+    case Sp.Lim.most{+l, _} Tuple{o, Tuple{_, r}} Tuple{hw, ha}:
+      %Equal.sym(Nat, b, Rt.Layout.old(y), eb) : Low.bound(y, lq, g, a, _, u, Far(y, _, u), end)
       ((o, (Nd.need.full(l, Rt.Layout.old(y), Rt.Layout.slack(y), u, kept.sum(u, t, top, Sp.Tree.words(xs), Sp.Tree.count(xs), l, e, le, hw, few)), r)),
         Inl{(ha, K.le.trans(Nat.add(u, Rt.Layout.old(y)), Nat.add(Nt.Nat.half(u), Nat.add(u, Rt.Layout.old(y))), Far(y, Rt.Layout.old(y), u), L.le.up(Nt.Nat.half(u), Nat.add(u, Rt.Layout.old(y))), L.le.up(Rt.Layout.slack(y), Nat.add(Nt.Nat.half(u), Nat.add(u, Rt.Layout.old(y))))))})
 
@@ -227,8 +227,8 @@ def bound.later(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +full: Nat, +a: Nat, +t: 
   match lq bd lt:
     case Sp.Lim.none{} _ _:
       (Unit{}, Unit{})
-    case Sp.Lim.most{+l, +a0} d Inl{e}:
-      K.ft(Low.bound(y, Sp.Lim.most{l, a0}, g, a, b, u, full, end), Equal.trans(Bool, True{}, Nat.is_eq(b, Rt.Layout.old(y)), False{}, (%e : {True{} == Nat.is_eq(b, _) : Bool}; Equal.sym(Bool, Nat.is_eq(b, b), True{}, K.eq.refl(b))), no))
+    case Sp.Lim.most{_, _} d Inl{e}:
+      K.ft(Low.bound(y, lq, g, a, b, u, full, end), Equal.trans(Bool, True{}, Nat.is_eq(b, Rt.Layout.old(y)), False{}, (%e : {True{} == Nat.is_eq(b, _) : Bool}; Equal.sym(Bool, Nat.is_eq(b, b), True{}, K.eq.refl(b))), no))
     case Sp.Lim.most{_, _} d Inr{r}:
       (d, Inr{Rm.ready.le(y, Nat.add(a, Nat.add(u, b)), Nat.add(a, t), end, end, r, K.le.mono(a, Nat.add(u, b), t, ub), K.le.refl(end))})
 
@@ -364,7 +364,7 @@ def dense.low(dn: Bool, +y: Rt.Layout, +b: Nat, +m: List<&2, Nt.Wd>, +cs: List<&
       Unit{}
     case True{}:
       +e = {fr : {b == Rt.Layout.old(y) : Nat}}
-      %Equal.sym(Nat, b, Rt.Layout.old(y), e) : Rm.Dense(True{}, y, m, cs, Nat.add(u, _), n, _, xs)
+      %Equal.sym(Nat, b, Rt.Layout.old(y), e) : Rm.Dense(dn, y, m, cs, Nat.add(u, _), n, _, xs)
       (zs, ((%e : Sp.Holds.list(zs, m, Nil{}, cs, _); hz), (Equal.cong(Nat, Nat, k => Nat.add(k, Rt.Layout.old(y)), Sp.Tree.count(zs), u, Equal.sym(Nat, u, Sp.Tree.count(zs), eu)), (K.le.refl(Rt.Layout.old(y)), (L.le.right(n, u, Rt.Layout.old(y), (%Equal.sym(Nat, u, Sp.Tree.count(zs), eu) : Sp.Le(n, _); nz)), pz)))))
 
 # the cells ys from b to t have moved past t: the scan is over. The cells rest stay

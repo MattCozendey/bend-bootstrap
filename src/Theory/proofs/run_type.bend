@@ -104,7 +104,7 @@ def looked(-ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, book: Cl.Defs.Typed(ds
 # the type of a def's body, where the name k has two readings
 def body_typed(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +D: Bk.Term, +u: Bk.Term, -n: List<&2, Word(8n)>, -v: Bk.Term, -o: Bool, -n2: List<&2, Word(8n)>, -D2: Bk.Term, -o2: Bool, -r: Maybe<Bk.Def>, eg: {r == Some{Bk.Def{n, D, v, o}} : Maybe<Bk.Def>}, eg2: {r == Some{Bk.Def{n2, D2, u, o2}} : Maybe<Bk.Def>}, b: Both<ds, D2, u>) -> TD.TypedD<ds, G, u, D>:
   match b:
-    case Both{pT, pv}:
+    case Both{_, pv}:
       TO.typed_closed(ds, G, u, D, (%Equal.cong(Maybe<Bk.Def>, Bk.Term, m => Def.type(Def.or(m, Bk.Def{Nil{}, D, u, False{}})), Some{Bk.Def{n2, D2, u, o2}}, Some{Bk.Def{n, D, v, o}}, Equal.trans(Maybe<Bk.Def>, Some{Bk.Def{n2, D2, u, o2}}, r, Some{Bk.Def{n, D, v, o}}, Equal.sym(Maybe<Bk.Def>, r, Some{Bk.Def{n2, D2, u, o2}}, eg2), eg)) : TD.TypedD<ds, Nil{}, u, _>; pv))
 
 # Quantities
@@ -115,53 +115,53 @@ def lam_live(r: Bk.Quan, q: Bk.Quan, p: Bk.Quan, el: {Ev.Quan.lives_as(r, q) == 
     case Bk.Quan.Q0{} Bk.Quan.Q0{} Bk.Quan.Q0{}:
       {==}
     case Bk.Quan.Q0{} Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q0{}, Bk.Quan.Q1{}) == True{} : Bool}, ep)
+      K.ff({Ev.Quan.lives_as(r, p) == True{} : Bool}, ep)
     case Bk.Quan.Q0{} Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q0{}, Bk.Quan.Q2{}) == True{} : Bool}, ep)
+      K.ff({Ev.Quan.lives_as(r, p) == True{} : Bool}, ep)
     case Bk.Quan.Q0{} Bk.Quan.Q1{} Bk.Quan.Q0{}:
       {==}
     case Bk.Quan.Q0{} Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q0{}, Bk.Quan.Q1{}) == True{} : Bool}, el)
+      K.ff({Ev.Quan.lives_as(r, q) == True{} : Bool}, el)
     case Bk.Quan.Q0{} Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q0{}, Bk.Quan.Q2{}) == True{} : Bool}, el)
+      K.ff({Ev.Quan.lives_as(r, p) == True{} : Bool}, el)
     case Bk.Quan.Q0{} Bk.Quan.Q2{} Bk.Quan.Q0{}:
       {==}
     case Bk.Quan.Q0{} Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q0{}, Bk.Quan.Q1{}) == True{} : Bool}, el)
+      K.ff({Ev.Quan.lives_as(r, p) == True{} : Bool}, el)
     case Bk.Quan.Q0{} Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q0{}, Bk.Quan.Q2{}) == True{} : Bool}, el)
+      K.ff({Ev.Quan.lives_as(r, q) == True{} : Bool}, el)
     case Bk.Quan.Q1{} Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q1{}, Bk.Quan.Q0{}) == True{} : Bool}, el)
+      K.ff({Ev.Quan.lives_as(r, q) == True{} : Bool}, el)
     case Bk.Quan.Q1{} Bk.Quan.Q0{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q0{} Bk.Quan.Q2{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q1{}, Bk.Quan.Q0{}) == True{} : Bool}, ep)
+      K.ff({Ev.Quan.lives_as(r, p) == True{} : Bool}, ep)
     case Bk.Quan.Q1{} Bk.Quan.Q1{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q1{} Bk.Quan.Q2{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q1{}, Bk.Quan.Q0{}) == True{} : Bool}, ep)
+      K.ff({Ev.Quan.lives_as(r, p) == True{} : Bool}, ep)
     case Bk.Quan.Q1{} Bk.Quan.Q2{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q2{} Bk.Quan.Q2{}:
       {==}
     case Bk.Quan.Q2{} Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q2{}, Bk.Quan.Q0{}) == True{} : Bool}, el)
+      K.ff({Ev.Quan.lives_as(r, q) == True{} : Bool}, el)
     case Bk.Quan.Q2{} Bk.Quan.Q0{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q2{} Bk.Quan.Q0{} Bk.Quan.Q2{}:
       {==}
     case Bk.Quan.Q2{} Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q2{}, Bk.Quan.Q0{}) == True{} : Bool}, ep)
+      K.ff({Ev.Quan.lives_as(r, p) == True{} : Bool}, ep)
     case Bk.Quan.Q2{} Bk.Quan.Q1{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q2{} Bk.Quan.Q1{} Bk.Quan.Q2{}:
       {==}
     case Bk.Quan.Q2{} Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({Ev.Quan.lives_as(Bk.Quan.Q2{}, Bk.Quan.Q0{}) == True{} : Bool}, ep)
+      K.ff({Ev.Quan.lives_as(r, p) == True{} : Bool}, ep)
     case Bk.Quan.Q2{} Bk.Quan.Q2{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q2{} Bk.Quan.Q2{} Bk.Quan.Q2{}:
@@ -174,13 +174,13 @@ def lam_data(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -A: Bk.Term, q: Bk.Qu
     case Bk.Quan.Q0{} Bk.Quan.Q1{}:
       Unit{}
     case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      K.ff(TD.TypedD.data(ds, G, Bk.Quan.Q2{}, A), ep)
+      K.ff(TD.TypedD.data(ds, G, p, A), ep)
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
       Unit{}
     case Bk.Quan.Q1{} Bk.Quan.Q1{}:
       Unit{}
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      K.ff(TD.TypedD.data(ds, G, Bk.Quan.Q2{}, A), ep)
+      K.ff(TD.TypedD.data(ds, G, p, A), ep)
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
       Unit{}
     case Bk.Quan.Q2{} Bk.Quan.Q1{}:
@@ -200,18 +200,18 @@ def lams_refl(q: Bk.Quan) -> {Th.Quan.lams_as(q, q) == True{} : Bool}:
 def quan_typed(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, q: Bk.Quan) -> TD.TypedD<ds, G, Th.Term.quan(q), Bk.Term.Enu{Th.Names.quans()}>:
   match q:
     case Bk.Quan.Q0{}:
-      TD.TypedD.lab{Ev.Quan.name(Bk.Quan.Q0{}), Th.Names.quans(), {==}, {==}, {==}}
+      TD.TypedD.lab{Ev.Quan.name(q), Th.Names.quans(), {==}, {==}, {==}}
     case Bk.Quan.Q1{}:
-      TD.TypedD.lab{Ev.Quan.name(Bk.Quan.Q1{}), Th.Names.quans(), {==}, {==}, {==}}
+      TD.TypedD.lab{Ev.Quan.name(q), Th.Names.quans(), {==}, {==}, {==}}
     case Bk.Quan.Q2{}:
-      TD.TypedD.lab{Ev.Quan.name(Bk.Quan.Q2{}), Th.Names.quans(), {==}, {==}, {==}}
+      TD.TypedD.lab{Ev.Quan.name(q), Th.Names.quans(), {==}, {==}, {==}}
 
 # Equations
 # ---------
 
 def rfl_sides.same(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, -A: Bk.Term, +a0: Bk.Term, +b0: Bk.Term, -A0: Bk.Term, c: TD.ConvD<ds, a0, b0>, s: RC.SameEql<ds, a, b, A, a0, b0, A0>) -> TD.ConvD<ds, a, b>:
   match s:
-    case RC.SameEql{ca, cb, cT}:
+    case RC.SameEql{ca, cb, _}:
       RC.conv(ds, a, a0, b, ca, RC.conv(ds, a0, b0, b, c, TD.ConvD.sym(ds, b, b0, cb)))
 
 def rfl_sides.gen(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, g: RG.Typed<ds, G, Bk.Term.Rfl{}, Bk.Term.Eql{a, b, A}>) -> TD.ConvD<ds, a, b>:
@@ -255,7 +255,7 @@ def keep_ref(+ds: List<&2, Bk.Def>, book: Cl.Defs.Typed(ds, ds), -G: List<&2, Bk
   match s:
     case RS.FromRef.same{eu}:
       TD.TypedD.ref{k, n, D, v, o, eg, ec, eu, {==}}
-    case RS.FromRef.delta{+n2, +D2, +o2, +eg2, ec2}:
+    case RS.FromRef.delta{+n2, +D2, +o2, +eg2, _}:
       body_typed(ds, G, D, u, n, v, o, n2, D2, o2, Ev.Book.get(ds, k), eg, eg2, looked(ds, ds, book, k, Bk.Def{n2, D2, u, o2}, eg2))
 
 def keep_ann(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +u: Bk.Term, +x: Bk.Term, +T: Bk.Term, iT: Keeps(ds, G, T, Th.Term.T1()), ix: Keeps(ds, G, x, T), s: RS.FromAnn<ds, x, T, u>) -> TD.TypedD<ds, G, u, T>:
@@ -382,26 +382,26 @@ def at_arg(+ds: List<&2, Bk.Def>, +B0: Bk.Term, +B: Bk.Term, +x: Bk.Term, +x2: B
 
 def beta.fits(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +g: Bk.Term, +x: Bk.Term, +x2: Bk.Term, +A: Bk.Term, +B: Bk.Term, -r: Bk.Quan, +A0: Bk.Term, +B0: Bk.Term, pg: TD.TypedD<ds, Con{A0, G}, g, B0>, px: TD.TypedD<ds, G, x2, A>, p: MP.Step<ds, x, x2>, y: RF.AllFits<ds, r, A0, B0, q, A, B>) -> TD.TypedD<ds, G, Ev.Term.inst(g, x2), Ev.Term.inst(B, x)>:
   match y:
-    case RF.AllFits{e, pA, pB}:
+    case RF.AllFits{_, pA, pB}:
       TD.TypedD.conv{Ev.Term.inst(B0, x2), TO.typed_inst(ds, G, A0, x2, g, B0, pg, TD.TypedD.conv{A, px, pA}), at_arg(ds, B0, B, x, x2, pB, p)}
 
 def beta.gen(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, -p0: Bk.Quan, +g: Bk.Term, +x: Bk.Term, +x2: Bk.Term, +A: Bk.Term, +B: Bk.Term, px: TD.TypedD<ds, G, x2, A>, p: MP.Step<ds, x, x2>, y: RG.Typed<ds, G, Bk.Term.Lam{p0, g}, Bk.Term.All{q, A, B}>) -> TD.TypedD<ds, G, Ev.Term.inst(g, x2), Ev.Term.inst(B, x)>:
   match y:
     case RG.Typed{+U, h, fit}:
       match h:
-        case RG.GenLam{+r, +A0, +B0, el, pd, pg, eU}:
+        case RG.GenLam{+r, +A0, +B0, _, _, pg, eU}:
           beta.fits(ds, G, q, g, x, x2, A, B, r, A0, B0, pg, px, p, RF.fits_all(ds, r, A0, B0, q, A, B, (%eU : TD.FitsD<ds, _, Bk.Term.All{q, A, B}>; fit)))
 
 def hit.fits(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -u: Bk.Term, +k: List<&2, Word(8n)>, -q: Bk.Quan, -A: Bk.Term, +B: Bk.Term, -r: Bk.Quan, -A0: Bk.Term, +B0: Bk.Term, ph: TD.TypedD<ds, G, u, Ev.Term.inst(B0, Bk.Term.Lab{k})>, y: RF.AllFits<ds, r, A0, B0, q, A, B>) -> TD.TypedD<ds, G, u, Ev.Term.inst(B, Bk.Term.Lab{k})>:
   match y:
-    case RF.AllFits{e, pA, pB}:
+    case RF.AllFits{_, _, pB}:
       TD.TypedD.conv{Ev.Term.inst(B0, Bk.Term.Lab{k}), ph, TD.FitsD.subst(ds, B0, B, pB, Con{Bk.Term.Lab{k}, Nil{}}, 0n)}
 
 def hit.gen(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -u: Bk.Term, +k: List<&2, Word(8n)>, -m: Bk.Term, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, y: RG.Typed<ds, G, Bk.Term.Mat{k, u, m}, Bk.Term.All{q, A, B}>) -> TD.TypedD<ds, G, u, Ev.Term.inst(B, Bk.Term.Lab{k})>:
   match y:
     case RG.Typed{+U, h, fit}:
       match h:
-        case RG.GenMat{+r, +ks, +B0, el, ek, ph, pm, eU}:
+        case RG.GenMat{+r, +ks, +B0, _, _, ph, _, eU}:
           hit.fits(ds, G, u, k, q, A, B, r, Bk.Term.Enu{ks}, B0, ph, RF.fits_all(ds, r, Bk.Term.Enu{ks}, B0, q, A, B, (%eU : TD.FitsD<ds, _, Bk.Term.All{q, A, B}>; fit)))
 
 def miss.fits(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +m: Bk.Term, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, ne: {Sd.Name.is_eq(j, k) == False{} : Bool}, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +r: Bk.Quan, +ks: List<&2, List<&2, Word(8n)>>, +B0: Bk.Term, pm: TD.TypedD<ds, G, m, Bk.Term.All{r, Bk.Term.Enu{Th.Names.erase(ks, k)}, B0}>, px: TD.TypedD<ds, G, Bk.Term.Lab{j}, A>, y: RF.AllFits<ds, r, Bk.Term.Enu{ks}, B0, q, A, B>) -> TD.TypedD<ds, G, Bk.Term.App{q, m, Bk.Term.Lab{j}}, Ev.Term.inst(B, Bk.Term.Lab{j})>:
@@ -413,7 +413,7 @@ def miss.gen(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -h0: Bk.Term, +m: Bk.
   match y:
     case RG.Typed{+U, h, fit}:
       match h:
-        case RG.GenMat{+r, +ks, +B0, el, ek, ph, pm, eU}:
+        case RG.GenMat{+r, +ks, +B0, _, _, _, pm, eU}:
           miss.fits(ds, G, m, j, k, ne, q, A, B, r, ks, B0, pm, px, RF.fits_all(ds, r, Bk.Term.Enu{ks}, B0, q, A, B, (%eU : TD.FitsD<ds, _, Bk.Term.All{q, A, B}>; fit)))
 
 # a pair at a pair type: its parts have the types of that pair type
@@ -451,7 +451,7 @@ def split.gen(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +h: Bk.Term, +q: Bk.
   match y:
     case RG.Typed{+U, g, fit}:
       match g:
-        case RG.GenPrj{+p0, +r0, +A0, +B0, +Q0, el, ph, eU}:
+        case RG.GenPrj{+p0, +r0, +A0, +B0, +Q0, _, ph, eU}:
           split.fits(ds, G, h, q, r, a, b, x, A, B, p0, r0, A0, B0, Q0, ph, px, p, RF.fits_all(ds, p0, Bk.Term.Sig{r0, A0, B0}, Q0, q, A, B, (%eU : TD.FitsD<ds, _, Bk.Term.All{q, A, B}>; fit)))
 
 def keep_app(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +u: Bk.Term, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +A: Bk.Term, +B: Bk.Term, px: TD.TypedD<ds, G, x, A>, iF: Keeps(ds, G, f, Bk.Term.All{q, A, B}), ix: Keeps(ds, G, x, A), s: RS.FromApp<ds, q, f, x, u>) -> TD.TypedD<ds, G, u, Ev.Term.inst(B, x)>:

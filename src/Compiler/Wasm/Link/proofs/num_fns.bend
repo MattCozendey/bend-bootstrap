@@ -29,10 +29,10 @@ def and.zero(n: Nat, w: Word(n)) -> {Word.and(n, w, Word.zero(n)) == Word.zero(n
 def zero.is(b: Bool, +t: Word(31n)) -> {Nm.Bit.is_zero(U32{WCon{b, t}}) == Bool.not(b) : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Word(31n), Word.and(31n, t, Word.zero(31n)), Word.zero(31n), and.zero(31n, t)) : {U32.is_zero(U32{WCon{True{}, _}}) == False{} : Bool}
+      %Equal.sym(Word(31n), Word.and(31n, t, Word.zero(31n)), Word.zero(31n), and.zero(31n, t)) : {U32.is_zero(U32{WCon{b, _}}) == False{} : Bool}
       {==}
     case False{}:
-      %Equal.sym(Word(31n), Word.and(31n, t, Word.zero(31n)), Word.zero(31n), and.zero(31n, t)) : {U32.is_zero(U32{WCon{False{}, _}}) == True{} : Bool}
+      %Equal.sym(Word(31n), Word.and(31n, t, Word.zero(31n)), Word.zero(31n), and.zero(31n, t)) : {U32.is_zero(U32{WCon{b, _}}) == True{} : Bool}
       {==}
 
 # a word without the highest bit
@@ -57,9 +57,9 @@ def not.inj(a: Bool, b: Bool, h: {Bool.not(a) == Bool.not(b) : Bool}) -> {a == b
     case True{} True{}:
       {==}
     case True{} False{}:
-      Equal.sym(Bool, False{}, True{}, h)
+      Equal.sym(Bool, b, a, h)
     case False{} True{}:
-      Equal.sym(Bool, True{}, False{}, h)
+      Equal.sym(Bool, b, a, h)
     case False{} False{}:
       {==}
 
@@ -71,12 +71,12 @@ def Bits(u: U32) -> Word(32n):
 def shr.bits(v: Word(32n), w: Word(32n), z: {Nm.Bit.is_zero(U32{v}) == Nm.Bit.is_zero(U32{w}) : Bool}, h: {U32.shr(U32{v}) == U32.shr(U32{w}) : U32}) -> {U32{v} == U32{w} : U32}:
   match v w:
     case WCon{+a, +s} WCon{+b, +t}:
-      +ab = not.inj(a, b, Equal.trans(Bool, Bool.not(a), Nm.Bit.is_zero(U32{WCon{a, s}}), Bool.not(b), Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{a, s}}), Bool.not(a), zero.is(a, s)),
-              Equal.trans(Bool, Nm.Bit.is_zero(U32{WCon{a, s}}), Nm.Bit.is_zero(U32{WCon{b, t}}), Bool.not(b), z, zero.is(b, t))))
+      +ab = not.inj(a, b, Equal.trans(Bool, Bool.not(a), Nm.Bit.is_zero(U32{v}), Bool.not(b), Equal.sym(Bool, Nm.Bit.is_zero(U32{v}), Bool.not(a), zero.is(a, s)),
+              Equal.trans(Bool, Nm.Bit.is_zero(U32{v}), Nm.Bit.is_zero(U32{w}), Bool.not(b), z, zero.is(b, t))))
       +st = Equal.trans(Word(31n), s, Drop(31n, Word.shr.pad(31n, s)), t, Equal.sym(Word(31n), Drop(31n, Word.shr.pad(31n, s)), s, drop.pad(31n, s)),
-              Equal.trans(Word(31n), Drop(31n, Word.shr.pad(31n, s)), Drop(31n, Word.shr.pad(31n, t)), t, Equal.cong(U32, Word(31n), u => Drop(31n, Bits(u)), U32.shr(U32{WCon{a, s}}), U32.shr(U32{WCon{b, t}}), h), drop.pad(31n, t)))
-      %ab : {U32{WCon{a, s}} == U32{WCon{_, t}} : U32}
-      %st : {U32{WCon{a, s}} == U32{WCon{a, _}} : U32}
+              Equal.trans(Word(31n), Drop(31n, Word.shr.pad(31n, s)), Drop(31n, Word.shr.pad(31n, t)), t, Equal.cong(U32, Word(31n), u => Drop(31n, Bits(u)), U32.shr(U32{v}), U32.shr(U32{w}), h), drop.pad(31n, t)))
+      %ab : {U32{v} == U32{WCon{_, t}} : U32}
+      %st : {U32{v} == U32{WCon{a, _}} : U32}
       {==}
 
 # FACT: a word is its lowest bit and the rest
@@ -104,7 +104,7 @@ def put.other.if(xo: Bool, xz: Bool, yo: Bool, yz: Bool, t: Ob.Fns, +n: U32, +s:
   {Go.if(yo, yz, s, Lk.Fns.put.if(xo, xz, n, t, go)) == Go.if(yo, yz, s, t) : U32}:
   match xo xz yo yz t:
     case True{} _ True{} _ _:
-      K.ft({Go.if(True{}, yz, s, Lk.Fns.put.if(True{}, xz, n, t, go)) == Go.if(True{}, yz, s, t) : U32}, one({==}))
+      K.ft({Go.if(xo, yz, s, Lk.Fns.put.if(xo, xz, n, t, go)) == Go.if(xo, yz, s, t) : U32}, one({==}))
     case True{} _ False{} True{} Ob.Fns.node{_, _, _}:
       {==}
     case True{} _ False{} False{} Ob.Fns.node{_, _, _}:
@@ -124,7 +124,7 @@ def put.other.if(xo: Bool, xz: Bool, yo: Bool, yz: Bool, t: Ob.Fns, +n: U32, +s:
     case False{} True{} False{} True{} Ob.Fns.node{_, +a, _}:
       ih(a, {==})
     case False{} True{} False{} True{} Ob.Fns.none{}:
-      ih(Ob.Fns.none{}, {==})
+      ih(t, {==})
     case False{} True{} False{} False{} Ob.Fns.node{_, _, _}:
       {==}
     case False{} True{} False{} False{} Ob.Fns.none{}:
@@ -136,7 +136,7 @@ def put.other.if(xo: Bool, xz: Bool, yo: Bool, yz: Bool, t: Ob.Fns, +n: U32, +s:
     case False{} False{} False{} False{} Ob.Fns.node{_, _, +b}:
       ih(b, {==})
     case False{} False{} False{} False{} Ob.Fns.none{}:
-      ih(Ob.Fns.none{}, {==})
+      ih(t, {==})
 
 def go.is(t: Ob.Fns, +y: U32) -> {Ob.Fns.go(t, y) == Go.if(U32.is_eq(y, 1), Nm.Bit.is_zero(y), U32.shr(y), t) : U32}:
   match t:
@@ -177,11 +177,11 @@ def put.same.if(xo: Bool, xz: Bool, t: Ob.Fns, +n: U32, +s: U32, go: Ob.Fns -> O
     case False{} True{} Ob.Fns.node{_, +a, _}:
       ih({==}, a)
     case False{} True{} Ob.Fns.none{}:
-      ih({==}, Ob.Fns.none{})
+      ih({==}, t)
     case False{} False{} Ob.Fns.node{_, _, +b}:
       ih({==}, b)
     case False{} False{} Ob.Fns.none{}:
-      ih({==}, Ob.Fns.none{})
+      ih({==}, t)
 
 def two.up(n: Nat, h: {Nat.is_le(1n, n) == True{} : Bool}, g: {n == 1n : Nat} -> {True{} == False{} : Bool}) -> {Nat.is_le(1n, Q.half(n)) == True{} : Bool}:
   match n:

@@ -100,10 +100,10 @@ def parts.len(ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs()) -> {F.len(Ob.Parts.b
 # the bytes of b are its code after the size, before any r
 def body.sized(b: Ob.Body, +t: Ob.Rows, +r: Bs(), h: Sized(b)) -> {Ob.Body.bytes(b, t, r) == F.Sized(Sp.Body.code(b, t), r) : Bs()}:
   match b:
-    case Ob.Body{+y, +m, +ps}:
+    case Ob.Body{_, +m, +ps}:
       +c = Ob.Parts.bytes(ps, t, Nil{})
       +e = {Equal.trans(Nat, m, Parts.size(ps), F.len(c), h, Equal.sym(Nat, F.len(c), Parts.size(ps), Equal.trans(Nat, F.len(c), Nat.add(Parts.size(ps), 0n), Parts.size(ps), parts.len(ps, t, Nil{}), Kt.add.zero(Parts.size(ps))))) : {m == F.len(c) : Nat}}
-      %e : {Ob.Body.bytes(Ob.Body{y, m, ps}, t, r) == L.Uleb(U32.from_nat(_), Pt.app(c, r)) : Bs()}
+      %e : {Ob.Body.bytes(b, t, r) == L.Uleb(U32.from_nat(_), Pt.app(c, r)) : Bs()}
       Equal.cong(Bs(), Bs(), x => L.Uleb(U32.from_nat(m), x), Ob.Parts.bytes(ps, t, r), Pt.app(c, r), Oj.parts.app(ps, t, Nil{}, r))
 
 def body.app(+b: Ob.Body, +t: Ob.Rows, +r: Bs(), +h: Sized(b)) -> {Ob.Body.bytes(b, t, r) == Pt.app(Ob.Body.bytes(b, t, Nil{}), r) : Bs()}:
@@ -117,7 +117,7 @@ def body.app(+b: Ob.Body, +t: Ob.Rows, +r: Bs(), +h: Sized(b)) -> {Ob.Body.bytes
 # how many bytes they are
 def body.room(b: Ob.Body, +t: Ob.Rows, +r: Bs(), h: Sized(b)) -> {F.len(Ob.Body.bytes(b, t, r)) == Nat.add(Ob.Body.room(b), F.len(r)) : Nat}:
   match b:
-    case Ob.Body{+y, +m, +ps}:
+    case Ob.Body{_, +m, +ps}:
       +s = Ob.Parts.bytes(ps, t, r)
       %Mp.uleb.len(m, s) : {_ == Nat.add(Nat.add(Ob.Uleb.size(m), m), F.len(r)) : Nat}
       %Equal.sym(Nat, F.len(s), Nat.add(Parts.size(ps), F.len(r)), parts.len(ps, t, r)) : {Nat.add(Ob.Uleb.size(m), _) == Nat.add(Nat.add(Ob.Uleb.size(m), m), F.len(r)) : Nat}
@@ -131,7 +131,7 @@ def body.room(b: Ob.Body, +t: Ob.Rows, +r: Bs(), h: Sized(b)) -> {F.len(Ob.Body.
 def Codes(ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked) -> List<&2, Bs()>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{+s, rest}:
       Con{Sp.Body.code(Nu.Slot.body(s), Nu.Slot.rows(s, rt, ps, l)), Codes(rest, rt, ps, l)}
 

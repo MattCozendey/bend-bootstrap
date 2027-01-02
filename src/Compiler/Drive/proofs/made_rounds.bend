@@ -33,25 +33,25 @@ def made.length(new: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, +lo
   match new td:
     case Nil{} Nil{}:
       Equal.trans(Nat, List.length(&2, Fl.Block, bs0), lo, m, l, Equal.sym(Nat, m, lo, G.nat.eq(m, lo, d)))
-    case Con{+x, +new2} Con{Dr.Todo{+v, +t}, +td2}:
+    case Con{_, +new2} Con{Dr.Todo{+v, _}, +td2}:
       (_, k) = h
       Equal.trans(Nat, 1n+List.length(&2, Fl.Block, List.append(&2, Fl.Block, new2, bs0)), 1n+v, m,
         Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Fl.Block, List.append(&2, Fl.Block, new2, bs0)), v, made.length(new2, td2, cx, lo, w, bs0, v, k, K.and.r(Nat.is_eq(m, 1n+v), W.Todos.go_down(td2, v, lo), d), l)),
         Equal.sym(Nat, m, 1n+v, G.nat.eq(m, 1n+v, K.and.l(Nat.is_eq(m, 1n+v), W.Todos.go_down(td2, v, lo), d))))
     case Nil{} Con{_, _}:
       Empty.absurd({List.length(&2, Fl.Block, bs0) == m : Nat}, h)
-    case Con{+x, +new2} Nil{}:
+    case Con{_, +new2} Nil{}:
       Empty.absurd({1n+List.length(&2, Fl.Block, List.append(&2, Fl.Block, new2, bs0)) == m : Nat}, h)
 
 def found.next(left: Bool, -bs0: List<&2, Fl.Block>, +td: List<&2, Dr.Todo>, +v: Nat, +t: Dr.Tpl, +u: Nat, -b: Fl.Block, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, +q: {Nat.is_eq(v, u) == False{} : Bool},
   h: R.Data.if(left, {L.at(bs0, u) == Some{b} : Maybe<&2, Fl.Block>}, Sigma<&2, &2, Dr.Tpl, t => R.P2(W.Block.made(b, u, t, cx, lo, w), {W.Todos.find(td, u) == Some{t} : Maybe<&2, Dr.Tpl>})>)) -> Found(bs0, Con{Dr.Todo{v, t}, td}, u, b, cx, lo, w):
   match left:
     case True{}:
-      (True{}, h)
+      (left, h)
     case False{}:
       (+t2, k) = h
       (a, e) = k
-      (False{}, (t2, (a, (%Equal.sym(Bool, Nat.is_eq(v, u), False{}, q) : {W.Todos.find.if(_, t, z => W.Todos.find(td, u)) == Some{t2} : Maybe<&2, Dr.Tpl>}; e))))
+      (left, (t2, (a, (%Equal.sym(Bool, Nat.is_eq(v, u), left, q) : {W.Todos.find.if(_, t, z => W.Todos.find(td, u)) == Some{t2} : Maybe<&2, Dr.Tpl>}; e))))
 
 def made.at(-x: Fl.Block, -b: Fl.Block, -v: Nat, -u: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, e: {x == b : Fl.Block}, g: {v == u : Nat}, h: W.Block.made(x, v, t, cx, lo, w)) -> W.Block.made(b, u, t, cx, lo, w):
   %e : W.Block.made(_, u, t, cx, lo, w)
@@ -67,7 +67,7 @@ def found.if(hit: Bool, -bs0: List<&2, Fl.Block>, +td: List<&2, Dr.Todo>, +v: Na
   match hit:
     case True{}:
       (False{}, (t, (made.at(x, b, v, u, t, cx, lo, w, Ki.some.inj(Fl.Block, x, b, e), G.nat.eq(v, u, q), h),
-        (%Equal.sym(Bool, Nat.is_eq(v, u), True{}, q) : {W.Todos.find.if(_, t, z => W.Todos.find(td, u)) == Some{t} : Maybe<&2, Dr.Tpl>}; {==}))))
+        (%Equal.sym(Bool, Nat.is_eq(v, u), hit, q) : {W.Todos.find.if(_, t, z => W.Todos.find(td, u)) == Some{t} : Maybe<&2, Dr.Tpl>}; {==}))))
     case False{}:
       found.split(bs0, td, v, t, u, b, cx, lo, w, q, ih(e))
 
@@ -78,14 +78,14 @@ def found(new: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, +lo: Nat,
       (True{}, e)
     case Con{+x, +new2} Con{Dr.Todo{+v, +t}, +td2}:
       +d2 = K.and.r(Nat.is_eq(m, 1n+v), W.Todos.go_down(td2, v, lo), d)
-      Ki.p2.use(W.Block.made(x, v, t, cx, lo, w), W.Blocks.made(new2, td2, cx, lo, w), Found(bs0, Con{Dr.Todo{v, t}, td2}, u, b, cx, lo, w), h,
+      Ki.p2.use(W.Block.made(x, v, t, cx, lo, w), W.Blocks.made(new2, td2, cx, lo, w), Found(bs0, td, u, b, cx, lo, w), h,
         a => k => found.if(Nat.is_eq(v, u), bs0, td2, v, t, u, x, b, cx, lo, w, L.at(List.append(&2, Fl.Block, new2, bs0), u), {==},
           (%made.length(new2, td2, cx, lo, w, bs0, v, k, d2, l) : {L.at.if(Nat.is_eq(_, u), x, z => L.at(List.append(&2, Fl.Block, new2, bs0), u)) == Some{b} : Maybe<&2, Fl.Block>}; e), a,
           e2 => found(new2, td2, cx, lo, w, bs0, v, u, b, k, d2, l, e2)))
     case Nil{} Con{_, _}:
       Empty.absurd(Found(bs0, td, u, b, cx, lo, w), h)
     case Con{_, _} Nil{}:
-      Empty.absurd(Found(bs0, Nil{}, u, b, cx, lo, w), h)
+      Empty.absurd(Found(bs0, td, u, b, cx, lo, w), h)
 
 # Blocks that are right
 # ---------------------

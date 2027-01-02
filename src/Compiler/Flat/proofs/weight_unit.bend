@@ -44,7 +44,7 @@ def way(path: Bool, on: Bool, z: Pc.Size, +i: Nat, +m: Nat, +t: Bool, +rest: Ma.
     case True{} False{} Pc.Size.large{}:
       L.le([m], [L.W{12n, L.V{0n}, L.C{1n}}], L.P{L.M{12n, L.V{0n}}, L.C{534n}}, L.P{L.C{576n}, L.P{L.C{320n}, L.C{0n}}}, (h, {==}))
     case False{} True{} +z0:
-      K.ff({Nat.is_le(Nat.add(Pc.Path.pay(False{}, m, z0), Ma.Big(True{}, z0)), Nat.add(576n, Nat.add(Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, False{}, s, z0), Pc.Path.pay(True{}, i, z0)))) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Nat.add(Pc.Path.pay(path, m, z0), Ma.Big(on, z0)), Nat.add(576n, Nat.add(Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z0), Pc.Path.pay(on, i, z0)))) == on : Bool}, h)
     case False{} False{} Pc.Size.small{}:
       {==}
     case False{} False{} Pc.Size.mid{}:
@@ -64,17 +64,17 @@ def own(+z: Pc.Size, +me: Pc.Me(), +t: Bool, +rest: Ma.Pends(), +path: Bool, +on
 # LAW
 def Ws.unit(z, ds, me, fs, k, path, on, i, m, raw, h, d, w, pends, tree, pays, hit):
   match ds h d:
-    case Nil{} Nv.Out{+sh, +ch, +c1, +c2, +p1} Nv.Out{+sm, +cm, +d1, +d2, +p2}:
-      K.ff(Pc.Claim(Nil{}, me, path, m, Pc.Out.needs(Nv.Mat.out(me, Nil{}, Nv.Mode.unit{}, k, Nv.Out{sh, ch, c1, c2, p1}, Nv.Out{sm, cm, d1, d2, p2})), Pc.Out.of(raw, Nv.Mat.out(me, Nil{}, Nv.Mode.unit{}, k, Nv.Out{sh, ch, c1, c2, p1}, Nv.Out{sm, cm, d1, d2, p2})), Nat.add(576n, w), z), pends)
-    case Con{Nv.Pend.arg{+t}, +rest} Nv.Out{+sh, +ch, +c1, +c2, +p1} Nv.Out{+sm, +cm, +d1, +d2, +p2}:
-      K.ff(Pc.Claim(Con{Nv.Pend.arg{t}, rest}, me, path, m, Pc.Out.needs(Nv.Mat.out(me, Con{Nv.Pend.arg{t}, rest}, Nv.Mode.unit{}, k, Nv.Out{sh, ch, c1, c2, p1}, Nv.Out{sm, cm, d1, d2, p2})), Pc.Out.of(raw, Nv.Mat.out(me, Con{Nv.Pend.arg{t}, rest}, Nv.Mode.unit{}, k, Nv.Out{sh, ch, c1, c2, p1}, Nv.Out{sm, cm, d1, d2, p2})), Nat.add(576n, w), z), pends)
-    case Con{Nv.Pend.two{+t}, +rest} Nv.Out{+sh, +ch, +c1, +c2, +p1} Nv.Out{+sm, +cm, +d1, +d2, +p2}:
-      K.ff(Pc.Claim(Con{Nv.Pend.two{t}, rest}, me, path, m, Pc.Out.needs(Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.unit{}, k, Nv.Out{sh, ch, c1, c2, p1}, Nv.Out{sm, cm, d1, d2, p2})), Pc.Out.of(raw, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.unit{}, k, Nv.Out{sh, ch, c1, c2, p1}, Nv.Out{sm, cm, d1, d2, p2})), Nat.add(576n, w), z), pends)
-    case Con{Nv.Pend.field{+t}, +rest} Nv.Out{+sh, +ch, +c1, +c2, +p1} Nv.Out{+sm, +cm, +d1, +d2, +p2}:
-      K.ff(Pc.Claim(Con{Nv.Pend.field{t}, rest}, me, path, m, Pc.Out.needs(Nv.Mat.out(me, Con{Nv.Pend.field{t}, rest}, Nv.Mode.unit{}, k, Nv.Out{sh, ch, c1, c2, p1}, Nv.Out{sm, cm, d1, d2, p2})), Pc.Out.of(raw, Nv.Mat.out(me, Con{Nv.Pend.field{t}, rest}, Nv.Mode.unit{}, k, Nv.Out{sh, ch, c1, c2, p1}, Nv.Out{sm, cm, d1, d2, p2})), Nat.add(576n, w), z), pends)
-    case Con{Nv.Pend.fields{1n+(+n), +t}, +rest} Nv.Out{+sh, +ch, +c1, +c2, +p1} Nv.Out{+sm, +cm, +d1, +d2, +p2}:
-      K.ff(Pc.Claim(Con{Nv.Pend.fields{1n+n, t}, rest}, me, path, m, Pc.Out.needs(Nv.Mat.out(me, Con{Nv.Pend.fields{1n+n, t}, rest}, Nv.Mode.unit{}, k, Nv.Out{sh, ch, c1, c2, p1}, Nv.Out{sm, cm, d1, d2, p2})), Pc.Out.of(raw, Nv.Mat.out(me, Con{Nv.Pend.fields{1n+n, t}, rest}, Nv.Mode.unit{}, k, Nv.Out{sh, ch, c1, c2, p1}, Nv.Out{sm, cm, d1, d2, p2})), Nat.add(576n, w), z), pends)
-    case Con{Nv.Pend.fields{0n, +t}, +rest} Nv.Out{+sh, +ch, +c1, +c2, +p1} Nv.Out{+sm, +cm, +d1, +d2, +p2}:
+    case Nil{} Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      K.ff(Pc.Claim(ds, me, path, m, Pc.Out.needs(Nv.Mat.out(me, ds, Nv.Mode.unit{}, k, h, d)), Pc.Out.of(raw, Nv.Mat.out(me, ds, Nv.Mode.unit{}, k, h, d)), Nat.add(576n, w), z), pends)
+    case Con{Nv.Pend.arg{_}, _} Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      K.ff(Pc.Claim(ds, me, path, m, Pc.Out.needs(Nv.Mat.out(me, ds, Nv.Mode.unit{}, k, h, d)), Pc.Out.of(raw, Nv.Mat.out(me, ds, Nv.Mode.unit{}, k, h, d)), Nat.add(576n, w), z), pends)
+    case Con{Nv.Pend.two{_}, _} Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      K.ff(Pc.Claim(ds, me, path, m, Pc.Out.needs(Nv.Mat.out(me, ds, Nv.Mode.unit{}, k, h, d)), Pc.Out.of(raw, Nv.Mat.out(me, ds, Nv.Mode.unit{}, k, h, d)), Nat.add(576n, w), z), pends)
+    case Con{Nv.Pend.field{_}, _} Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      K.ff(Pc.Claim(ds, me, path, m, Pc.Out.needs(Nv.Mat.out(me, ds, Nv.Mode.unit{}, k, h, d)), Pc.Out.of(raw, Nv.Mat.out(me, ds, Nv.Mode.unit{}, k, h, d)), Nat.add(576n, w), z), pends)
+    case Con{Nv.Pend.fields{1n+(+n), +t}, +rest} Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
+      K.ff(Pc.Claim(Con{Nv.Pend.fields{1n+n, t}, rest}, me, path, m, Pc.Out.needs(Nv.Mat.out(me, Con{Nv.Pend.fields{1n+n, t}, rest}, Nv.Mode.unit{}, k, h, d)), Pc.Out.of(raw, Nv.Mat.out(me, Con{Nv.Pend.fields{1n+n, t}, rest}, Nv.Mode.unit{}, k, h, d)), Nat.add(576n, w), z), pends)
+    case Con{Nv.Pend.fields{0n, +t}, +rest} Nv.Out{+sh, +ch, _, _, _} Nv.Out{_, _, _, _, _}:
       Fn.wait(raw, z, path, Nv.Pend.fields{0n, t}, rest, me, m, False{}, sh, Nv.Code.enter(rest, me, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}, ch), Nat.add(576n, w),
         +e => +p => +a => +l => +late => pl => Ma.placed(Nv.Pend.fields{0n, t}, rest, me, path, m, sh, Nv.Code.enter(rest, me, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}, ch), Nat.add(576n, w), z, fields.zero(z), e, p, a, l, late, pl,
           +ie => +ip => +ha => +hk => own(z, me, t, rest, path, on, i, m, sh, ch, w, pends, tree, pays, e, p, a, l, ie, ip, ha, hk, Tr.pick(z, rest, me, on, i, sh, ch, w, hit))))

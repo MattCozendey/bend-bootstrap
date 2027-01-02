@@ -22,7 +22,7 @@ def Found(m: Maybe<&2, Ob.Obj>, +l: Lk.Linked) -> Maybe<&2, Ob.Rows>:
     case Some{o}:
       Some{Lk.Linked.rows(o, l)}
     case None{}:
-      None{}
+      m
 
 # Tries
 # -----
@@ -93,7 +93,7 @@ def home(h: Nt.Home, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, run: {L
       Equal.cong(Ob.Obj, Ob.Rows, o => Lk.Linked.rows(o, l), Lk.Linked.runtime(l), rt, run)
     case Nt.Home.def{+s, +k}:
       +ms = Lk.Linked.members(l)
-      +h0 = {Nt.Home.def{s, k} : Nt.Home}
+      +h0 = {h : Nt.Home}
       %Equal.sym(Ob.Obj, Lk.Linked.runtime(l), rt, run) : {Lk.Homes.row(h0, Lk.Home.hash(h0), Lk.Homes.rows(ms, l), Lk.Linked.rows(_, l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(ps, h0), rt), l) : Ob.Rows}
       Equal.trans(Ob.Rows, Lk.Homes.row(h0, Lk.Home.hash(h0), Lk.Homes.rows(ms, l), Lk.Linked.rows(rt, l)), Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(Lk.Homes.get(Lk.Member, h0, ms)), l), Lk.Linked.rows(rt, l)),
         Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(ps, h0), rt), l), row(s, k, ms, l, Lk.Linked.rows(rt, l)),

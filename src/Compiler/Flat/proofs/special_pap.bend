@@ -43,29 +43,29 @@ def cells.con(b: Fl.Val, +v: Nat, h: Ki.Le(J.cells(b), 2n+Fs.Val.words(b, False{
     case Fl.Val.nil{}:
       Li.le([v], Nil{}, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{2n}, Li.V{0n}}, {==})
     case Fl.Val.con{+x, +z}:
-      Li.le([v, J.cells(Fl.Val.con{x, z}), Fs.Val.words(Fl.Val.con{x, z}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.lab{+r0}:
-      Li.le([v, J.cells(Fl.Val.lab{r0}), Fs.Val.words(Fl.Val.lab{r0}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.rfl{}:
-      Li.le([v, J.cells(Fl.Val.rfl{}), Fs.Val.words(Fl.Val.rfl{}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.opq{}:
-      Li.le([v, J.cells(Fl.Val.opq{}), Fs.Val.words(Fl.Val.opq{}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.tup{+r0, +r1, +r2}:
-      Li.le([v, J.cells(Fl.Val.tup{r0, r1, r2}), Fs.Val.words(Fl.Val.tup{r0, r1, r2}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.ctor{+r0, +r1}:
-      Li.le([v, J.cells(Fl.Val.ctor{r0, r1}), Fs.Val.words(Fl.Val.ctor{r0, r1}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.nat{+r0}:
-      Li.le([v, J.cells(Fl.Val.nat{r0}), Fs.Val.words(Fl.Val.nat{r0}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.u32{+r0}:
-      Li.le([v, J.cells(Fl.Val.u32{r0}), Fs.Val.words(Fl.Val.u32{r0}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.word{+r0, +r1}:
-      Li.le([v, J.cells(Fl.Val.word{r0, r1}), Fs.Val.words(Fl.Val.word{r0, r1}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.odd{+r0}:
-      Li.le([v, J.cells(Fl.Val.odd{r0}), Fs.Val.words(Fl.Val.odd{r0}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.fun{+r0, +r1}:
-      Li.le([v, J.cells(Fl.Val.fun{r0, r1}), Fs.Val.words(Fl.Val.fun{r0, r1}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
     case Fl.Val.exp{+r0, +r1}:
-      Li.le([v, J.cells(Fl.Val.exp{r0, r1}), Fs.Val.words(Fl.Val.exp{r0, r1}, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
+      Li.le([v, J.cells(b), Fs.Val.words(b, False{})], [Li.F{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{2n}}}, (h, {==}))
 
 # the values of a, and a cell for each of them
 def cells.ge(a: Fl.Val, +h: R.True(J.is_list(a))) -> Ki.Le(J.cells(a), 2n+Fs.Val.words(a, False{})):
@@ -74,50 +74,50 @@ def cells.ge(a: Fl.Val, +h: R.True(J.is_list(a))) -> Ki.Le(J.cells(a), 2n+Fs.Val
       cells.con(b, Fs.Val.words(v, False{}), cells.ge(b, K.and.r(Fl.Val.is_term(v), J.is_list(b), h)))
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.lab{+r0}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+r0, +r1, +r2}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.ctor{+r0, +r1}:
+    case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.nat{+r0}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+r0}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+r0, +r1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+r0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+r0, +r1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+r0, +r1}:
+    case Fl.Val.exp{_, _}:
       {==}
 
 # the list xs of K, with a value, when another value holds it
 def in.eq(xs: Cd.Val, h: R.True(D.Val.is_long(1n, xs))) -> {Wo.in(xs) == 2n+Wo.one(xs) : Nat}:
   match xs:
-    case Cd.Val.con{+a, +b}:
+    case Cd.Val.con{_, _}:
       {==}
     case Cd.Val.nil{}:
-      K.ff({Wo.in(Cd.Val.nil{}) == 2n+Wo.one(Cd.Val.nil{}) : Nat}, h)
-    case Cd.Val.lab{+r0}:
-      K.ff({Wo.in(Cd.Val.lab{r0}) == 2n+Wo.one(Cd.Val.lab{r0}) : Nat}, h)
+      K.ff({Wo.in(xs) == 2n+Wo.one(xs) : Nat}, h)
+    case Cd.Val.lab{_}:
+      K.ff({Wo.in(xs) == 2n+Wo.one(xs) : Nat}, h)
     case Cd.Val.rfl{}:
-      K.ff({Wo.in(Cd.Val.rfl{}) == 2n+Wo.one(Cd.Val.rfl{}) : Nat}, h)
+      K.ff({Wo.in(xs) == 2n+Wo.one(xs) : Nat}, h)
     case Cd.Val.opq{}:
-      K.ff({Wo.in(Cd.Val.opq{}) == 2n+Wo.one(Cd.Val.opq{}) : Nat}, h)
-    case Cd.Val.tup{+r0, +r1, +r2}:
-      K.ff({Wo.in(Cd.Val.tup{r0, r1, r2}) == 2n+Wo.one(Cd.Val.tup{r0, r1, r2}) : Nat}, h)
-    case Cd.Val.fun{+r0, +r1, +r2}:
-      K.ff({Wo.in(Cd.Val.fun{r0, r1, r2}) == 2n+Wo.one(Cd.Val.fun{r0, r1, r2}) : Nat}, h)
-    case Cd.Val.exp{+r0, +r1}:
-      K.ff({Wo.in(Cd.Val.exp{r0, r1}) == 2n+Wo.one(Cd.Val.exp{r0, r1}) : Nat}, h)
-    case Cd.Val.pap{+r0, +r1, +r2}:
-      K.ff({Wo.in(Cd.Val.pap{r0, r1, r2}) == 2n+Wo.one(Cd.Val.pap{r0, r1, r2}) : Nat}, h)
+      K.ff({Wo.in(xs) == 2n+Wo.one(xs) : Nat}, h)
+    case Cd.Val.tup{_, _, _}:
+      K.ff({Wo.in(xs) == 2n+Wo.one(xs) : Nat}, h)
+    case Cd.Val.fun{_, _, _}:
+      K.ff({Wo.in(xs) == 2n+Wo.one(xs) : Nat}, h)
+    case Cd.Val.exp{_, _}:
+      K.ff({Wo.in(xs) == 2n+Wo.one(xs) : Nat}, h)
+    case Cd.Val.pap{_, _, _}:
+      K.ff({Wo.in(xs) == 2n+Wo.one(xs) : Nat}, h)
 
 # all that the program has while it joins the lists: at most 4 words more than K's list and
 # the frames

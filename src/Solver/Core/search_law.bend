@@ -240,7 +240,7 @@ def Bound.on(-R: Type, r: Bound, k: K.Q -> U32 -> List<&2, U32> -> R) -> R:
 def Way.bind(w: List<&2, U32>, q: K.Q, +i: U32, +x: U32) -> Bound:
   match w:
     case Nil{}:
-      Bound{q, 0, Nil{}}
+      Bound{q, 0, w}
     case Con{+y, +rest}:
       K.If(Bound, U32.is_zero(i), q,
         q => K.On(Bound, Cl.Same(q, x, y), q => +same =>
@@ -251,7 +251,7 @@ def Way.bind(w: List<&2, U32>, q: K.Q, +i: U32, +x: U32) -> Bound:
 def Ways.bind(ws: List<&2, List<&2, U32>>, q: K.Q, +i: U32, +x: U32) -> Ways:
   match ws:
     case Nil{}:
-      Ways{q, Nil{}}
+      Ways{q, ws}
     case Con{+w, rest}:
       Ways.on(Ways, Ways.bind(rest, q, i, x), q => +more =>
       Bound.on(Ways, Way.bind(w, q, i, x), q => +ok => +w2 =>
@@ -315,7 +315,7 @@ def Match(n: Nat, q: K.Q, work: Work, +ws: List<&2, List<&2, U32>>) -> Ways:
           q => K.If(Ways, S.Ref.is(t, S.K.VAR()), q,
             q => Ways.bind(ws, q, S.Ref.at(t), x),
             q => Match(p, q, Work.ring{t, x, x, Nil{}, 48n}, ws))))
-    case 1n++p Work.ring{+t, +x, +end, +out, 0n}:
+    case 1n++p Work.ring{_, _, _, +out, 0n}:
       Ways{q, out}
     case 1n++p Work.ring{+t, +x, +end, +out, 1n++m}:
       K.On(Ways, K.Q.left(q), q => +left =>

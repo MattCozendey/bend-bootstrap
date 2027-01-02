@@ -63,8 +63,8 @@ def keep_step(b: Bool, c: Bool, +d: Bk.Def, -a: Defs(), -r: Defs(), +k: Name(), 
       K.ff({Sl.Defs.count(a, k) == Sl.Defs.count(Con{d, r}, k) : Nat}, hc({==}))
     case False{} False{}:
       match d:
-        case Bk.Def{+n, T, v, o}:
-          %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, ec) : {Sl.Defs.count(a, k) == Sl.Defs.count.if(_, Sl.Defs.count(r, k)) : Nat}
+        case Bk.Def{+n, T, _, _}:
+          %Equal.sym(Bool, Sd.Name.is_eq(n, k), b, ec) : {Sl.Defs.count(a, k) == Sl.Defs.count.if(_, Sl.Defs.count(r, k)) : Nat}
           ih
 
 def same_has(+n: Name(), +k: Name(), +ks: Names(), hk: Is(Th.Names.has(ks, k)), e: Is(Sd.Name.is_eq(n, k))) -> Is(Th.Names.has(ks, n)):
@@ -107,10 +107,10 @@ def len_step(b: Bool, c: Bool, -d: Bk.Def, -a: Defs(), -m: Nat, e: {b == c : Boo
 def turn_if(b: Bool, +a: Name(), +c: Name(), e: {Sd.Name.is_eq(a, c) == b : Bool}) -> {b == Sd.Name.is_eq(c, a) : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(a, c, e) : {True{} == Sd.Name.is_eq(_, a) : Bool}
-      Equal.sym(Bool, Sd.Name.is_eq(a, a), True{}, Np.name.refl(a))
+      %Np.name.eq(a, c, e) : {b == Sd.Name.is_eq(_, a) : Bool}
+      Equal.sym(Bool, Sd.Name.is_eq(a, a), b, Np.name.refl(a))
     case False{}:
-      Equal.sym(Bool, Sd.Name.is_eq(c, a), False{}, Np.name.sym(a, c, e))
+      Equal.sym(Bool, Sd.Name.is_eq(c, a), b, Np.name.sym(a, c, e))
 
 def or_no(b: Bool, -c: Bool, e: {b == c : Bool}) -> {Bool.or(b, False{}) == c : Bool}:
   match b:
@@ -132,7 +132,7 @@ def one_len(ds: Defs(), h: Is(V.Defs.is_one(ds))) -> {List.length(&2, Bk.Def, ds
       K.ff({0n == 1n : Nat}, h)
     case Con{_, Nil{}}:
       {==}
-    case Con{_, Con{a, b}}:
+    case Con{_, Con{_, b}}:
       K.ff({1n+(1n+List.length(&2, Bk.Def, b)) == 1n : Nat}, h)
 
 # the solver looks at the shelf to see that one def has the name
@@ -155,14 +155,14 @@ def there_more(+r: Defs(), -n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +k: N
 def there_if(b: Bool, +r: Defs(), -n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +k: Name(), +eb: {Sd.Name.is_eq(n, k) == b : Bool}, h: Is(Nat.is_lt(0n, Sl.Defs.count.if(b, Sl.Defs.count(r, k)))), go: Is(Nat.is_lt(0n, Sl.Defs.count(r, k))) -> There<r, k>) -> There<Con{Bk.Def{n, T, v, o}, r}, k>:
   match b:
     case True{}:
-      There{0n, (%Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, eb) : {Lv.Book.index.if(_, Lv.Book.index(r, k)) == Some{0n} : Maybe<&2, Nat>}; {==})}
+      There{0n, (%Equal.sym(Bool, Sd.Name.is_eq(n, k), b, eb) : {Lv.Book.index.if(_, Lv.Book.index(r, k)) == Some{0n} : Maybe<&2, Nat>}; {==})}
     case False{}:
       there_more(r, n, T, v, o, k, eb, go(h))
 
 def there(ds: Defs(), +k: Name(), h: Is(Nat.is_lt(0n, Sl.Defs.count(ds, k)))) -> There<ds, k>:
   match ds:
     case Nil{}:
-      K.ff(There<Nil{}, k>, h)
+      K.ff(There<ds, k>, h)
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
       there_if(Sd.Name.is_eq(n, k), r, n, T, v, o, k, {==}, h, y => there(r, k, y))
 
@@ -189,7 +189,7 @@ def why_marked(b: Bool, +n: Name(), +rest: Rc.Whys(), +k: Name(), e: {Sd.Name.is
   match b:
     case True{}:
       %Equal.sym(Bool, Y.Marks.has(k, Y.Marks.put(n, V.Whys.marks(rest))), Bool.or(Sd.Name.is_eq(n, k), Y.Marks.has(k, V.Whys.marks(rest))), Lf.put_is(n, V.Whys.marks(rest), k)) : Is(_)
-      %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, e) : Is(Bool.or(_, Y.Marks.has(k, V.Whys.marks(rest))))
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), b, e) : Is(Bool.or(_, Y.Marks.has(k, V.Whys.marks(rest))))
       {==}
     case False{}:
       Lf.in_put(n, V.Whys.marks(rest), k, go(h))
@@ -320,7 +320,7 @@ def put_bs(b: Maybe<&2, Word(8n)>, -x: V.Ran, -bs: Bytes(), t: Tells<x, bs>) -> 
     case Some{+b} Tells{+shown, e}:
       Tells{shown, (%Equal.sym(V.Ran, x, V.Ran{bs, shown}, e) : {V.Ran.put(Some{b}, _) == V.Ran{Con{b, bs}, shown} : V.Ran}; {==})}
     case None{} Tells{+shown, e}:
-      Tells{shown, (%Equal.sym(V.Ran, x, V.Ran{bs, shown}, e) : {V.Ran.put(None{}, _) == V.Ran{Nil{}, shown} : V.Ran}; {==})}
+      Tells{shown, (%Equal.sym(V.Ran, x, V.Ran{bs, shown}, e) : {V.Ran.put(b, _) == V.Ran{Nil{}, shown} : V.Ran}; {==})}
 
 def next_bs(r: Maybe<&2, Word(8n)> & C.Core, +k: Name(), +skip: Real(), -f: Real() -> C.Core -> V.Ran, -g: C.Core -> Bytes(), e: @+s: Real() -> @c: C.Core -> Tells<f(s, c), g(c)>) -> Tells<V.Ran.next(r, k, skip, f), V.Letters.next(r, g)>:
   match r:
@@ -348,14 +348,14 @@ def tells_bs(-x: V.Ran, -bs: Bytes(), t: Tells<x, bs>) -> {Ran.bs(x) == bs : Byt
 
 def ran_bs(+small: Bool, +n: Sl.Sizes, +ds: Defs(), old: V.Part) -> {Ran.bs(V.Part.ran(small, n, ds, old)) == V.Part.letters(n, ds, old) : Bytes()}:
   match old:
-    case V.Part{Nil{}, s}:
-      tells_bs(V.Part.ran(small, n, ds, V.Part{Nil{}, s}), V.Part.letters(n, ds, V.Part{Nil{}, s}), all_bs(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), V.Core.book(n, ds, C.Core.first())), small, ds))
+    case V.Part{Nil{}, _}:
+      tells_bs(V.Part.ran(small, n, ds, old), V.Part.letters(n, ds, old), all_bs(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), V.Core.book(n, ds, C.Core.first())), small, ds))
     case V.Part{Con{+k, +ks}, +s}:
-      tells_bs(V.Part.ran(small, n, ds, V.Part{Con{k, ks}, s}), V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), each_bs(ds, small, ds, s, s, 0, V.Core.book(n, ds, C.Core.first())))
+      tells_bs(V.Part.ran(small, n, ds, old), V.Part.letters(n, ds, old), each_bs(ds, small, ds, s, s, 0, V.Core.book(n, ds, C.Core.first())))
 
 def told_ran(x: V.Ran, -ds: Defs()) -> {Told.h(V.Told.ran(x, ds)) == V.Heard.of(ds, Ran.bs(x), 0n, Nil{}, True{}) : V.Heard}:
   match x:
-    case V.Ran{bs, shown}:
+    case V.Ran{_, _}:
       {==}
 
 def part_told(+small: Bool, +n: Sl.Sizes, +ds: Defs(), +old: V.Part) -> {Told.h(V.Told.ran(V.Part.ran(small, n, ds, old), ds)) == V.Part.heard(n, ds, old) : V.Heard}:
@@ -368,7 +368,7 @@ def told_if(all: Bool, +p: V.Part, +old: V.Part, +step: Nat, +x: Sh.Shelf) -> {T
       {==}
     case False{}:
       +part = V.Part.book(p, x)
-      part_told(False{}, V.Sizes.of(step, part), part, old)
+      part_told(all, V.Sizes.of(step, part), part, old)
 
 def job_told(j: V.Job, +x: Sh.Shelf) -> {Told.h(V.Job.told(j, x)) == V.Job.heard(j, x) : V.Heard}:
   match j:
@@ -423,7 +423,7 @@ def one_ok(m: Maybe<&2, Names()>, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +r
 def try_ok(n: Nat, ks: Names(), +sealed: Bool, +real: Real(), +x: Sh.Shelf, +ds: Defs(), +ones: Nm.Trie<One.One>, +p: Sp.Shelf.For<x, ds>, +fr: Sf.Fairs<sealed, ds, ks, real>, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.Ones.try(n, ks, sealed, real, x, ones)):
   match n ks fr:
     case 1n+m Con{+k, +rest} +fr:
-      +ks : Names() = Con{k, rest}
+      +ks : Names() = ks
       +y = V.Small.told(Q.Small.names(ks, real, x), ks, real, x)
       +miss = V.Told.miss(y, sealed, real, x)
       try_ok(m, V.Miss.ks(miss), sealed, V.Miss.real(miss), x, ds, V.Ones.told(y, ks, real, x, ones), p, Sf.next_fair(y, sealed, ks, real, x, ds, p, h => Sf.told_shows(Q.Small.names(ks, real, x), ks, real, x, ds, p, h), fr),
@@ -440,7 +440,7 @@ def group_ok(+ks: Names(), +sealed: Bool, +x: Sh.Shelf, +ds: Defs(), +ones: Nm.T
 def small_ok(n: Nat, ks: Names(), +sealed: Bool, +x: Sh.Shelf, +ds: Defs(), +ones: Nm.Trie<One.One>, +p: Sp.Shelf.For<x, ds>, hs: Is(Sf.Kinds(sealed, ds, ks)), ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.Ones.small(n, ks, sealed, x, ones)):
   match n ks hs:
     case 1n+m Con{+k, +rest} +hs:
-      +ks : Names() = Con{k, rest}
+      +ks : Names() = ks
       small_ok(m, V.Names.after(V.GROUP(), ks), sealed, x, ds, V.Ones.group(V.Names.first(V.GROUP(), ks), sealed, x, ones), p, Sf.after_kinds(sealed, V.GROUP(), ks, ds, hs),
         group_ok(V.Names.first(V.GROUP(), ks), sealed, x, ds, ones, p, Sf.first_kinds(sealed, V.GROUP(), ks, ds, hs), ok))
     case 1n+m Nil{} _:

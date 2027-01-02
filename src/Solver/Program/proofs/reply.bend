@@ -95,9 +95,9 @@ def worlds_items(ws: List<&2, World()>, +t: Bk.Term, +acc: List<&2, World()>) ->
       {==}
     case Con{+w, +rest}:
       %Equal.sym(Maybe<&2, List<&2, World()>>, R.Items.read(~World(), ~R.World.read, R.Items.term(~World(), ~R.World.term, rest, Bk.Term.Min{t, R.World.term(w)}), Some{acc}), R.Items.read(~World(), ~R.World.read, Bk.Term.Min{t, R.World.term(w)}, Some{K.app(World(), rest, acc)}), worlds_items(rest, Bk.Term.Min{t, R.World.term(w)}, acc)) :
-        {_ == R.Items.read(~World(), ~R.World.read, t, Some{K.app(World(), Con{w, rest}, acc)}) : Maybe<&2, List<&2, World()>>}
+        {_ == R.Items.read(~World(), ~R.World.read, t, Some{K.app(World(), ws, acc)}) : Maybe<&2, List<&2, World()>>}
       %Equal.sym(Maybe<&2, World()>, R.World.read(R.World.term(w)), Some{w}, world(w)) :
-        {R.Items.read(~World(), ~R.World.read, t, R.Items.put(World(), _, Some{K.app(World(), rest, acc)})) == R.Items.read(~World(), ~R.World.read, t, Some{K.app(World(), Con{w, rest}, acc)}) : Maybe<&2, List<&2, World()>>}
+        {R.Items.read(~World(), ~R.World.read, t, R.Items.put(World(), _, Some{K.app(World(), rest, acc)})) == R.Items.read(~World(), ~R.World.read, t, Some{K.app(World(), ws, acc)}) : Maybe<&2, List<&2, World()>>}
       {==}
 
 def worlds(+ws: List<&2, World()>) -> {R.Worlds.read(R.Worlds.term(ws)) == Some{ws} : Maybe<&2, List<&2, World()>>}:
@@ -116,7 +116,7 @@ def four(+x: U32) -> {R.Num.x(C.Num.next(C.Bytes.four(x, Nil{}))) == x : U32}:
 
 def defn(d: Bk.Def) -> {R.Def.read(R.Def.term(d)) == Some{d} : Maybe<&2, Bk.Def>}:
   match d:
-    case Bk.Def{k, T, v, o}:
+    case Bk.Def{_, T, _, o}:
       match o:
         case False{}:
           {==}
@@ -143,9 +143,9 @@ def run(fits: Bool, +n: Nat, e: {R.At.fits(n) == fits : Bool}) -> {R.Piece.read(
 
 def piece(x: R.Piece) -> {R.Piece.read(Piece.term(x)) == Some{x} : Maybe<&2, R.Piece>}:
   match x:
-    case R.Piece.def{Bk.Def{k, T, v, True{}}}:
+    case R.Piece.def{Bk.Def{_, T, _, True{}}}:
       {==}
-    case R.Piece.def{Bk.Def{k, T, v, False{}}}:
+    case R.Piece.def{Bk.Def{_, T, _, False{}}}:
       {==}
     case R.Piece.run{+n}:
       run(R.At.fits(n), n, {==})
@@ -221,7 +221,7 @@ def fill_gone(gs: Defs(), +old: Defs(), +ps: List<&2, R.Piece>) -> {R.Pieces.fil
   match gs:
     case Nil{}:
       {==}
-    case Con{head, tail}:
+    case Con{_, tail}:
       %Equal.sym(Defs(), R.Pieces.fill(Pieces.gone(Len(tail), ps), Joined(tail, old)), R.Pieces.fill(ps, old), fill_gone(tail, old, ps)) :
         {_ == R.Pieces.fill(ps, old) : Defs()}
       {==}
@@ -260,7 +260,7 @@ def made_def(-all: Bk.Term, +t: Bk.Term, +d: Bk.Def, +from: Defs(), +to: Defs(),
 def Drop(ds: Defs(), +m: Nm.Trie<Bool>) -> Defs():
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, T, v, o}, rest}:
       Sl.Defs.drop.if(Y.Marks.has(k, m), Bk.Def{k, T, v, o}, Drop(rest, m))
 
@@ -272,7 +272,7 @@ def Has(d: Bk.Def, +m: Nm.Trie<Bool>) -> Bool:
 
 def drop_con(d: Bk.Def, +rest: Defs(), +m: Nm.Trie<Bool>) -> {Drop(Con{d, rest}, m) == Sl.Defs.drop.if(Has(d, m), d, Drop(rest, m)) : Defs()}:
   match d:
-    case Bk.Def{k, T, v, o}:
+    case Bk.Def{_, T, _, _}:
       {==}
 
 # what a place in the old book says: the defs gs before it are gone, and none of them is without a mark
@@ -352,14 +352,14 @@ def there_if(b: Bool, c: Bool, +x: Bk.Def, +old: Defs(), +d: Bk.Def, +tail: Defs
     case False{} True{}:
       rec(e)
     case False{} False{}:
-      Equal.trans(Bool, False{}, Nm.Name.same(Name(x), Name(d)), True{}, Equal.sym(Bool, Nm.Name.same(Name(x), Name(d)), False{}, eb),
+      Equal.trans(Bool, b, Nm.Name.same(Name(x), Name(d)), True{}, Equal.sym(Bool, Nm.Name.same(Name(x), Name(d)), b, eb),
         (%heads(x, Drop(old, m), d, tail, e) : {Nm.Name.same(Name(x), Name(_)) == True{} : Bool}; same_refl(Name(x))))
 
 # the first def without a mark is found
 def there(old: Defs(), +d: Bk.Def, +tail: Defs(), +m: Nm.Trie<Bool>, +g0: Nat, e: {Drop(old, m) == Con{d, tail} : Defs()}) -> {is_at(R.Spot.of(old, Name(d), m, g0)) == True{} : Bool}:
   match old:
     case Nil{}:
-      K.ff({False{} == True{} : Bool}, Equal.cong(Defs(), Bool, l => Bool.not(Defs.is_nil(l)), Nil{}, Con{d, tail}, e))
+      K.ff({False{} == True{} : Bool}, Equal.cong(Defs(), Bool, l => Bool.not(Defs.is_nil(l)), old, Con{d, tail}, e))
     case Con{Bk.Def{+j, +T, +v, +o}, +rest}:
       there_if(Nm.Name.same(j, Name(d)), Y.Marks.has(j, m), Bk.Def{j, T, v, o}, rest, d, tail, m, g0, {==}, e, h => there(rest, d, tail, m, 1n+g0, h))
 
@@ -406,7 +406,7 @@ def step_at(k: Bool, gs: Defs(), +d: Bk.Def, +o: Bk.Def, +rest: Defs(), +old: De
       rec(old, p, t, e)
     case True{} Con{+g, +gr}:
       +u = R.Gone.put(1n+Len(gr), R.Run.put(Len(pre), t))
-      made_past(R.Changes.term(rest, old, m, 1n, u), t, pre, Con{g, gr}, Con{o, old}, Con{d, rest},
+      made_past(R.Changes.term(rest, old, m, 1n, u), t, pre, gs, Con{o, old}, Con{d, rest},
         (%is_o({==}) : Made(R.Changes.term(rest, old, m, 1n, u), u, Con{_, old}, Con{d, rest}); rec(old, [d], u, e)))
     case False{} +gs:
       +u = R.Gone.put(1n+Len(gs), R.Run.put(Len(pre), t))
@@ -445,11 +445,11 @@ def step(s: R.Spot, +d: Bk.Def, +rest: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, 
 def walk_end(old: Defs(), +pre: Defs(), +t: Bk.Term) -> Made(R.Changes.end(old, Len(pre), t), t, Joined(pre, old), Joined(pre, Nil{})):
   match old:
     case Nil{}:
-      Tuple{Nil{}, Tuple{{==}, {==}}}
+      Tuple{old, Tuple{{==}, {==}}}
     case Con{+o, +rest}:
-      +all = R.Gone.put(Len(Con{o, rest}), R.Run.put(Len(pre), t))
-      %K.app.nil(Bk.Def, Con{o, rest}) : Made(all, t, Joined(pre, _), Joined(pre, Nil{}))
-      made_past(all, t, pre, Con{o, rest}, Nil{}, Nil{}, Tuple{Nil{}, Tuple{{==}, {==}}})
+      +all = R.Gone.put(Len(old), R.Run.put(Len(pre), t))
+      %K.app.nil(Bk.Def, old) : Made(all, t, Joined(pre, _), Joined(pre, Nil{}))
+      made_past(all, t, pre, old, Nil{}, Nil{}, Tuple{Nil{}, Tuple{{==}, {==}}})
 
 # the changes make the new defs of the old ones, when these are the same but for the marked names. pre: the run so far
 def walk(ds: Defs(), +old: Defs(), +m: Nm.Trie<Bool>, +pre: Defs(), +t: Bk.Term, e: {Drop(ds, m) == Drop(old, m) : Defs()}) -> Made(R.Changes.term(ds, old, m, Len(pre), t), t, Joined(pre, old), Joined(pre, ds)):
@@ -475,7 +475,7 @@ def Marks(xs: Names(), os: Names()) -> Nm.Trie<Bool>:
 def add_same(c: Bool, +j: R.Name(), +k: R.Name(), +s: Nm.Trie<Bool>, e: {Sd.Name.is_eq(j, k) == c : Bool}, h: {Y.Marks.has(j, s) == True{} : Bool}) -> {Y.Marks.has(k, s) == Bool.or(c, Y.Marks.has(k, s)) : Bool}:
   match c:
     case True{}:
-      %Np.name.eq(j, k, e) : {Y.Marks.has(_, s) == True{} : Bool}
+      %Np.name.eq(j, k, e) : {Y.Marks.has(_, s) == c : Bool}
       h
     case False{}:
       {==}
@@ -536,11 +536,11 @@ def drop_if(b: Bool, +d: Bk.Def, +a: Defs(), +rest: Defs(), +m: Nm.Trie<Bool>, h
   match b:
     case False{}:
       match d:
-        case Bk.Def{k, T, v, o}:
-          (%e : {Sl.Defs.drop.if(Maybe.is_some(&2, Bool, Nm.Trie.get(Bool, k, m)), Bk.Def{k, T, v, o}, Drop(a, m)) == Sl.Defs.drop.if(Maybe.is_some(&2, Bool, Nm.Trie.get(Bool, k, m)), Bk.Def{k, T, v, o}, _) : Defs()}; {==})
+        case Bk.Def{k, T, _, _}:
+          (%e : {Sl.Defs.drop.if(Maybe.is_some(&2, Bool, Nm.Trie.get(Bool, k, m)), d, Drop(a, m)) == Sl.Defs.drop.if(Maybe.is_some(&2, Bool, Nm.Trie.get(Bool, k, m)), d, _) : Defs()}; {==})
     case True{}:
       %Equal.sym(Defs(), Drop(d <> rest, m), Drop(rest, m), drop_marked(d, rest, m, h({==}))) :
-        {Drop(Sl.Defs.drop.if(True{}, d, a), m) == _ : Defs()}
+        {Drop(Sl.Defs.drop.if(b, d, a), m) == _ : Defs()}
       e
 
 # without the names xs, and then without the marked names, is without the marked names
@@ -589,7 +589,7 @@ def opens_none(ks: Names(), +xs: Names(), +os: Names(), +h: {Th.Names.within(ks,
       {==}
     case Con{+k, +rest}:
       +zs = Both(xs, os)
-      Equal.trans(Defs(), Drop(R.Opens.of(Con{k, rest}), Marks(xs, os)), Drop(R.Opens.of(rest), Marks(xs, os)), Nil{},
+      Equal.trans(Defs(), Drop(R.Opens.of(ks), Marks(xs, os)), Drop(R.Opens.of(rest), Marks(xs, os)), Nil{},
         drop_marked(Bk.Def{k, Bk.Term.Efq{}, Bk.Term.Efq{}, False{}}, R.Opens.of(rest), Marks(xs, os), Equal.trans(Bool, Y.Marks.has(k, Marks(xs, os)), Th.Names.has(zs, k), True{}, marked(xs, os, k), K.and.l(Th.Names.has(zs, k), Th.Names.within(rest, zs), h))),
         opens_none(rest, xs, os, K.and.r(Th.Names.has(zs, k), Th.Names.within(rest, zs), h)))
 
@@ -647,7 +647,7 @@ def instance(i: D.Instance, next: D.Instance, +ks: Names(), near: Sl.Only(i, ks,
 
 def choice(c: Sl.Choice) -> {R.Choice.read(R.Choice.term(c)) == Some{c} : Maybe<&2, Sl.Choice>}:
   match c:
-    case Sl.Choice{k, v}:
+    case Sl.Choice{_, _}:
       {==}
 
 def choices(cs: List<&2, Sl.Choice>) -> {R.Choices.read(R.Choices.term(cs)) == Some{cs} : Maybe<&2, List<&2, Sl.Choice>>}:
@@ -675,7 +675,7 @@ def edit(c: Sl.Change) -> {R.Edit.read(R.Edit.term(c)) == Some{c} : Maybe<&2, Sl
           %Equal.sym(Maybe<&2, Bk.Def>, R.Def.read(R.Def.term(d1)), Some{d1}, defn(d1)) :
             {R.Edit.of(True{}, True{}, k, _) == Some{Sl.Change.before{d1, k, True{}}} : Maybe<&2, Sl.Change>}
           {==}
-    case Sl.Change.drop{k1}:
+    case Sl.Change.drop{_}:
       {==}
 
 def edits(+cs: List<&2, Sl.Change>) -> {R.Edits.read(R.Edits.term(cs)) == Some{cs} : Maybe<&2, List<&2, Sl.Change>>}:
@@ -692,7 +692,7 @@ def by_back(by: Maybe<&2, R.Name()>) -> {R.By.read(R.By.term(by)) == by : Maybe<
   match by:
     case None{}:
       {==}
-    case Some{value}:
+    case Some{_}:
       {==}
 
 def hint(+i: D.Instance, h: Sl.Hint, near: Hint.Near(i, h)) -> {R.Hint.read(Was(i), R.Hint.term(Was(i), Base(i), h)) == Some{h} : Maybe<&2, Sl.Hint>}:
@@ -717,17 +717,17 @@ def hint(+i: D.Instance, h: Sl.Hint, near: Hint.Near(i, h)) -> {R.Hint.read(Was(
       Equal.cong(C.Num, Maybe<&2, Sl.Hint>, r => R.Hint.fuel(r), C.Num.next(C.Bytes.four(units, k)), C.Num{units, k}, Fo.next_four(units, k))
     case Sl.Hint.guess{+chance, +cs, +see} _:
       guess(chance, cs, see)
-    case Sl.Hint.open{D.Position{k, D.Claim.Proven{}}, Contract.Ignore{}} _:
+    case Sl.Hint.open{D.Position{_, D.Claim.Proven{}}, Contract.Ignore{}} _:
       {==}
-    case Sl.Hint.open{D.Position{k, D.Claim.Proven{}}, Contract.Obey{}} _:
+    case Sl.Hint.open{D.Position{_, D.Claim.Proven{}}, Contract.Obey{}} _:
       {==}
-    case Sl.Hint.open{D.Position{k, D.Claim.Proven{}}, Contract.Break{}} _:
+    case Sl.Hint.open{D.Position{_, D.Claim.Proven{}}, Contract.Break{}} _:
       {==}
-    case Sl.Hint.open{D.Position{k, D.Claim.True{}}, Contract.Ignore{}} _:
+    case Sl.Hint.open{D.Position{_, D.Claim.True{}}, Contract.Ignore{}} _:
       {==}
-    case Sl.Hint.open{D.Position{k, D.Claim.True{}}, Contract.Obey{}} _:
+    case Sl.Hint.open{D.Position{_, D.Claim.True{}}, Contract.Obey{}} _:
       {==}
-    case Sl.Hint.open{D.Position{k, D.Claim.True{}}, Contract.Break{}} _:
+    case Sl.Hint.open{D.Position{_, D.Claim.True{}}, Contract.Break{}} _:
       {==}
 
 def hints_go(+i: D.Instance, hs: List<&2, Sl.Hint>, +t: Bk.Term, +acc: List<&2, Sl.Hint>, near: Hints.Near(i, hs)) ->
@@ -736,7 +736,7 @@ def hints_go(+i: D.Instance, hs: List<&2, Sl.Hint>, +t: Bk.Term, +acc: List<&2, 
     case Nil{} _:
       {==}
     case Con{+h, +rest} Tuple{n, more}:
-      Equal.trans(Maybe<&2, List<&2, Sl.Hint>>, R.Hints.go(Was(i), R.Hints.put(Was(i), Base(i), rest, Bk.Term.Min{t, R.Hint.term(Was(i), Base(i), h)}), Some{acc}), R.Hints.go(Was(i), Bk.Term.Min{t, R.Hint.term(Was(i), Base(i), h)}, Some{K.app(Sl.Hint, rest, acc)}), R.Hints.go(Was(i), t, Some{K.app(Sl.Hint, Con{h, rest}, acc)}),
+      Equal.trans(Maybe<&2, List<&2, Sl.Hint>>, R.Hints.go(Was(i), R.Hints.put(Was(i), Base(i), rest, Bk.Term.Min{t, R.Hint.term(Was(i), Base(i), h)}), Some{acc}), R.Hints.go(Was(i), Bk.Term.Min{t, R.Hint.term(Was(i), Base(i), h)}, Some{K.app(Sl.Hint, rest, acc)}), R.Hints.go(Was(i), t, Some{K.app(Sl.Hint, hs, acc)}),
         hints_go(i, rest, Bk.Term.Min{t, R.Hint.term(Was(i), Base(i), h)}, acc, more),
         Equal.cong(Maybe<&2, Sl.Hint>, Maybe<&2, List<&2, Sl.Hint>>, m => R.Hints.go(Was(i), t, R.Items.put(Sl.Hint, m, Some{K.app(Sl.Hint, rest, acc)})), R.Hint.read(Was(i), R.Hint.term(Was(i), Base(i), h)), Some{h}, hint(i, h, n)))
 
@@ -820,21 +820,21 @@ def take(+i: D.Instance, fits: Bool, +at: Nat, +v: Contract.Verdict, +ws: List<&
   {R.Rows.read(Was(i), Con{Row.head(fits, at, v, R.Row.kind(ws, hs)), more}, R.Row.def(Was(i), Base(i), fits, at, v, ws, hs, ds), rows) == R.Rows.read(Was(i), more, ds, Con{Sl.Row{at, v, ws, hs}, rows}) : Maybe<&2, List<&2, Sl.Row>>}:
   match fits ws hs near:
     case True{} Nil{} Nil{} _:
-      parts(i, U32.to_nat(U32.from_nat(at)), at, v, Some{Nil{}}, Nil{}, Some{Nil{}}, Nil{}, ds, more, rows, K.eq.nat(U32.to_nat(U32.from_nat(at)), at, e), {==}, {==})
+      parts(i, U32.to_nat(U32.from_nat(at)), at, v, Some{ws}, ws, Some{ws}, ws, ds, more, rows, K.eq.nat(U32.to_nat(U32.from_nat(at)), at, e), {==}, {==})
     case True{} Con{Nil{}, Nil{}} Nil{} _:
-      parts(i, U32.to_nat(U32.from_nat(at)), at, v, Some{[Nil{}]}, [Nil{}], Some{Nil{}}, Nil{}, ds, more, rows, K.eq.nat(U32.to_nat(U32.from_nat(at)), at, e), {==}, {==})
+      parts(i, U32.to_nat(U32.from_nat(at)), at, v, Some{[hs]}, [hs], Some{hs}, hs, ds, more, rows, K.eq.nat(U32.to_nat(U32.from_nat(at)), at, e), {==}, {==})
     case True{} Nil{} Con{+h, +hr} near:
-      take_full(i, at, v, Nil{}, Con{h, hr}, ds, more, rows, near, e)
+      take_full(i, at, v, ws, hs, ds, more, rows, near, e)
     case True{} Con{Nil{}, Nil{}} Con{+h, +hr} near:
-      take_full(i, at, v, [Nil{}], Con{h, hr}, ds, more, rows, near, e)
+      take_full(i, at, v, [Nil{}], hs, ds, more, rows, near, e)
     case True{} Con{Nil{}, Con{+w, +wr}} Nil{} near:
-      take_full(i, at, v, Con{Nil{}, Con{w, wr}}, Nil{}, ds, more, rows, near, e)
+      take_full(i, at, v, ws, hs, ds, more, rows, near, e)
     case True{} Con{Nil{}, Con{+w, +wr}} Con{+h, +hr} near:
-      take_full(i, at, v, Con{Nil{}, Con{w, wr}}, Con{h, hr}, ds, more, rows, near, e)
+      take_full(i, at, v, ws, hs, ds, more, rows, near, e)
     case True{} Con{Con{+b, +br}, +wr} Nil{} near:
-      take_full(i, at, v, Con{Con{b, br}, wr}, Nil{}, ds, more, rows, near, e)
+      take_full(i, at, v, ws, hs, ds, more, rows, near, e)
     case True{} Con{Con{+b, +br}, +wr} Con{+h, +hr} near:
-      take_full(i, at, v, Con{Con{b, br}, wr}, Con{h, hr}, ds, more, rows, near, e)
+      take_full(i, at, v, ws, hs, ds, more, rows, near, e)
     case False{} +ws +hs near:
       parts(i, at, at, v, R.Worlds.read(R.Worlds.term(ws)), ws, R.Hints.read(Was(i), R.Hints.term(Was(i), Base(i), hs)), hs, ds, more, rows, {==}, worlds(ws), hints(i, hs, near))
 
@@ -867,11 +867,11 @@ def read_write(+i: D.Instance, r: P.Reply, near: Reply.Near(i, r)) -> {R.Reply.r
       +ds = R.Rows.defs(Was(i), Base(i), rows, Nil{})
       +book = W.Write.book(ds)
       +rest = R.Rows.table(rows, Con{R.Byte(0), Con{R.Byte(0), C.Bytes.four(0, book)}})
-      %Equal.sym(Maybe<&2, Bool>, R.Flag.read(Sd.Byte.to_u32(R.Byte(R.Flag.byte(done)))), Some{done}, flag(done)) : {R.Reply.left(Was(i), _, C.Num.next(C.Bytes.four(left, rest))) == Some{P.Reply{rows, left, done}} : Maybe<&2, P.Reply>}
-      %Equal.sym(C.Num, C.Num.next(C.Bytes.four(left, rest)), C.Num{left, rest}, Fo.next_four(left, rest)) : {R.Reply.left(Was(i), Some{done}, _) == Some{P.Reply{rows, left, done}} : Maybe<&2, P.Reply>}
-      %Equal.sym(R.Table, R.Table.read(rest, Nil{}), R.Table{Rows.heads(rows, Nil{}), book}, table(rows, book, Nil{})) : {R.Reply.table(Was(i), Some{done}, left, _) == Some{P.Reply{rows, left, done}} : Maybe<&2, P.Reply>}
-      %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(book), Some{ds}, Pw.read_write(ds)) : {R.Reply.book(Was(i), Some{done}, left, Rows.heads(rows, Nil{}), _) == Some{P.Reply{rows, left, done}} : Maybe<&2, P.Reply>}
-      %Equal.sym(Maybe<&2, List<&2, Sl.Row>>, R.Rows.read(Was(i), Rows.heads(rows, Nil{}), ds, Nil{}), Some{K.app(Sl.Row, rows, Nil{})}, rows_back(i, rows, Nil{}, Nil{}, Nil{}, near)) : {R.Reply.of(Some{done}, left, _) == Some{P.Reply{rows, left, done}} : Maybe<&2, P.Reply>}
+      %Equal.sym(Maybe<&2, Bool>, R.Flag.read(Sd.Byte.to_u32(R.Byte(R.Flag.byte(done)))), Some{done}, flag(done)) : {R.Reply.left(Was(i), _, C.Num.next(C.Bytes.four(left, rest))) == Some{r} : Maybe<&2, P.Reply>}
+      %Equal.sym(C.Num, C.Num.next(C.Bytes.four(left, rest)), C.Num{left, rest}, Fo.next_four(left, rest)) : {R.Reply.left(Was(i), Some{done}, _) == Some{r} : Maybe<&2, P.Reply>}
+      %Equal.sym(R.Table, R.Table.read(rest, Nil{}), R.Table{Rows.heads(rows, Nil{}), book}, table(rows, book, Nil{})) : {R.Reply.table(Was(i), Some{done}, left, _) == Some{r} : Maybe<&2, P.Reply>}
+      %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(book), Some{ds}, Pw.read_write(ds)) : {R.Reply.book(Was(i), Some{done}, left, Rows.heads(rows, Nil{}), _) == Some{r} : Maybe<&2, P.Reply>}
+      %Equal.sym(Maybe<&2, List<&2, Sl.Row>>, R.Rows.read(Was(i), Rows.heads(rows, Nil{}), ds, Nil{}), Some{K.app(Sl.Row, rows, Nil{})}, rows_back(i, rows, Nil{}, Nil{}, Nil{}, near)) : {R.Reply.of(Some{done}, left, _) == Some{r} : Maybe<&2, P.Reply>}
       Equal.cong(List<&2, Sl.Row>, Maybe<&2, P.Reply>, l => Some{P.Reply{l, left, done}}, K.app(Sl.Row, rows, Nil{}), rows, K.app.nil(Sl.Row, rows))
 
 # LAW: no bytes are no page
@@ -884,33 +884,33 @@ def read_none(i: D.Instance) -> {R.Reply.read(i, R.Reply.write(i, None{})) == No
 # a true hint, of any question, is near
 def hint_near(-i: D.Instance, h: Sl.Hint, -left: U32, -q: D.Question, t: Sl.Hint.True(i, left, h, q)) -> Hint.Near(i, h):
   match h:
-    case Sl.Hint.partial{filled, next}:
+    case Sl.Hint.partial{_, _}:
       match t:
-        case Tuple{fst, snd}:
+        case Tuple{_, snd}:
           match snd:
-            case Tuple{fst1, snd1}:
+            case Tuple{fst1, _}:
               fst1
-    case Sl.Hint.fix{changed, next1}:
+    case Sl.Hint.fix{_, _}:
       match t:
-        case Tuple{fst, snd}:
+        case Tuple{fst, _}:
           fst
-    case Sl.Hint.cut{choices1}:
+    case Sl.Hint.cut{_}:
       Unit{}
-    case Sl.Hint.refused{choices2, k, b}:
+    case Sl.Hint.refused{_, _, _}:
       Unit{}
-    case Sl.Hint.missing{by, k1}:
+    case Sl.Hint.missing{_, _}:
       Unit{}
-    case Sl.Hint.twice{by1, k2}:
+    case Sl.Hint.twice{_, _}:
       Unit{}
-    case Sl.Hint.gave_up{choices3, k3, b1}:
+    case Sl.Hint.gave_up{_, _, _}:
       Unit{}
-    case Sl.Hint.headed{choices4, heads, k4, b2}:
+    case Sl.Hint.headed{_, _, _, _}:
       Unit{}
-    case Sl.Hint.fuel{k5, units}:
+    case Sl.Hint.fuel{_, _}:
       Unit{}
-    case Sl.Hint.open{at, tag}:
+    case Sl.Hint.open{_, _}:
       Unit{}
-    case Sl.Hint.guess{chance, changes, see}:
+    case Sl.Hint.guess{_, _, _}:
       Unit{}
 
 def asked_near(-i: D.Instance, h: Sl.Hint, -batch: List<&2, D.Question>, -left: U32, -at: Nat, x: Contract.Asked(D.domain(), batch, at, q => Sl.Hint.True(i, left, h, q))) -> Hint.Near(i, h):
@@ -933,7 +933,7 @@ def rows_near(+i: D.Instance, -batch: List<&2, D.Question>, -left: U32, rows: Li
       Unit{}
     case Con{head, tail}:
       match head:
-        case Sl.Row{at, v, worlds1, hints1}:
+        case Sl.Row{at, _, _, hints1}:
           match x:
             case Tuple{fst, snd}:
               Tuple{row_near(i, batch, left, at, hints1, fst), rows_near(i, batch, left, tail, snd)}
@@ -941,7 +941,7 @@ def rows_near(+i: D.Instance, -batch: List<&2, D.Question>, -left: U32, rows: Li
 # a page whose hints are true is near
 def page_near(+i: D.Instance, -batch: List<&2, D.Question>, r: P.Reply, x: Lw.Page.True(i, batch, Some{r})) -> Reply.Near(i, r):
   match r:
-    case P.Reply{rows, left, done}:
+    case P.Reply{rows, left, _}:
       rows_near(i, batch, left, rows, x)
 
 def reads_page(+i: D.Instance, -batch: List<&2, D.Question>, page: Maybe<&2, P.Reply>, x: Lw.Page.True(i, batch, page)) -> {R.Reply.read(i, R.Reply.write(i, page)) == page : Maybe<&2, P.Reply>}:

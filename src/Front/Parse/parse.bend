@@ -171,7 +171,7 @@ def Var.of.if(dot: Bool, k: U32, +q: U32, p: Bool, at: U32) -> T.Term:
     case True{}:
       T.Ref{q}
     case False{}:
-      T.Nam{k, q, False{}, p, at}
+      T.Nam{k, q, dot, p, at}
 
 def Bytes.has_dot(k: X.Bytes) -> Bool:
   Maybe.is_some(&2, Sigma<&2, &2, X.Bytes, _ => X.Bytes>, X.Bytes.split(k, 46))
@@ -325,12 +325,12 @@ def Own.fits(o: Maybe<&2, T.Own>, n: Nat) -> Bool:
 # the pattern that the term t writes. Its names become binders
 def Patt.go(n: Nat, t: T.Term) -> S.P(T.Term):
   match n t:
-    case 1n+_ T.Nam{+k, i, r, p, at}:
+    case 1n+_ T.Nam{+k, _, _, _, _}:
       do S.P<T.Term>:
         c : U32 <- S.P.reso(k, True{})
         b : T.Book <- S.P.book
         S.P.need(Maybe.is_none(&2, T.Own, T.Book.own(b, c)), "a constructor pattern with its braces")
-        +v : Bin <- P.bind(T.Nam{k, i, r, p, at})
+        +v : Bin <- P.bind(t)
         return Bin.patt(v)
     case 1n+p T.Ctr{+k, +xs}:
       do S.P<T.Term>:
@@ -344,14 +344,14 @@ def Patt.go(n: Nat, t: T.Term) -> S.P(T.Term):
         s : T.Term <- Patt.go(p, r)
         return T.Arg{y, s}
     case 1n+_ T.End{}:
-      S.P.pure(T.Term, T.End{})
+      S.P.pure(T.Term, t)
     # a literal stays one: the match takes one Succ of it at a time (Rows.take)
-    case 1n+_ T.Num{v}:
-      S.P.pure(T.Term, T.Num{v})
-    case 1n+p T.Str{cs}:
-      Patt.go(p, L.Lit.step(T.Str{cs}))
-    case 1n+p T.Wrd{k, v}:
-      Patt.go(p, L.Lit.step(T.Wrd{k, v}))
+    case 1n+_ T.Num{_}:
+      S.P.pure(T.Term, t)
+    case 1n+p T.Str{_}:
+      Patt.go(p, L.Lit.step(t))
+    case 1n+p T.Wrd{_, _}:
+      Patt.go(p, L.Lit.step(t))
     case _ _:
       S.P.fail(T.Term, "a pattern (a binder or a constructor; a successor takes no spaces: 1n+p)")
 
@@ -543,7 +543,7 @@ def Plus.named(m: Maybe<&2, U32>, t: T.Term, ty: Bool) -> S.P(T.Term):
         Plus.of(T.Book.tld(b, k), t, k)
     case Some{k} False{}:
       do S.P<T.Term>:
-        +q : U32 <- S.P.reso(k, False{})
+        +q : U32 <- S.P.reso(k, ty)
         b : T.Book <- S.P.book
         Plus.of(T.Book.tld(b, q), t, q)
 

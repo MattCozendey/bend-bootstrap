@@ -64,31 +64,31 @@ def terms.last(u: Nat, +zs: Cd.Val, +y: Cd.Val, lo: Nf.Long(u, zs), +t: R.True(K
 def same.last(ds: List<&2, Bool>, u: Nat, +zs: Cd.Val, +y: Cd.Val, lo: Nf.Long(u, zs), +l: {List.length(&2, Bool, ds) == 1n+u : Nat}) -> Ta.Same(ds, Cd.Val.snoc(zs, y)):
   match ds u:
     case Nil{} +u:
-      Mv.zero.no(Ta.Same(Nil{}, Cd.Val.snoc(zs, y)), u, l)
+      Mv.zero.no(Ta.Same(ds, Cd.Val.snoc(zs, y)), u, l)
     case Con{+e, Nil{}} 0n:
       Nf.nil.long(zs, lo, w => Ta.Same([e], Cd.Val.snoc(w, y)), Unit{})
     case Con{+e, Con{+f, +r}} 0n:
-      Mv.succ.no(Ta.Same(Con{e, Con{f, r}}, Cd.Val.snoc(zs, y)), List.length(&2, Bool, r), Equal.cong(Nat, Nat, m => Mv.pred(m), 2n+List.length(&2, Bool, r), 1n, l))
+      Mv.succ.no(Ta.Same(ds, Cd.Val.snoc(zs, y)), List.length(&2, Bool, r), Equal.cong(Nat, Nat, m => Mv.pred(m), 2n+List.length(&2, Bool, r), 1n, l))
     case Con{+e, +r} 1n+(+p):
-      Nf.con.long(p, zs, lo, w => Ta.Same(Con{e, r}, Cd.Val.snoc(w, y)), a => b => k => same.last(r, p, b, y, k, Equal.cong(Nat, Nat, m => Mv.pred(m), 1n+List.length(&2, Bool, r), 2n+p, l)))
+      Nf.con.long(p, zs, lo, w => Ta.Same(ds, Cd.Val.snoc(w, y)), a => b => k => same.last(r, p, b, y, k, Equal.cong(Nat, Nat, m => Mv.pred(m), 1n+List.length(&2, Bool, r), 2n+p, l)))
 
 def zip.nil(ds: List<&2, Bool>) -> {Ta.zip(ds, Cd.Val.nil{}) == Cd.Val.nil{} : Cd.Val}:
   match ds:
     case Nil{}:
       {==}
-    case Con{head, tail}:
+    case Con{_, _}:
       {==}
 
 # the list of all arguments. d: the flag of the last one
 def zip.last(ds: List<&2, Bool>, u: Nat, +zs: Cd.Val, +y: Cd.Val, +d: Bool, lo: Nf.Long(u, zs), +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}) -> {Cd.Val.append(Ta.zip(ds, zs), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(ds, Cd.Val.snoc(zs, y)) : Cd.Val}:
   match ds u:
     case Nil{} +u:
-      Ki.none.some(Bool, {Cd.Val.append(Ta.zip(Nil{}, zs), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(Nil{}, Cd.Val.snoc(zs, y)) : Cd.Val}, d, g)
+      Ki.none.some(Bool, {Cd.Val.append(Ta.zip(ds, zs), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(ds, Cd.Val.snoc(zs, y)) : Cd.Val}, d, g)
     case Con{+e, +r} 0n:
-      Nf.nil.long(zs, lo, w => {Cd.Val.append(Ta.zip(Con{e, r}, w), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(Con{e, r}, Cd.Val.snoc(w, y)) : Cd.Val},
+      Nf.nil.long(zs, lo, w => {Cd.Val.append(Ta.zip(ds, w), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(ds, Cd.Val.snoc(w, y)) : Cd.Val},
         (%Ki.some.inj(Bool, e, d, g) : {No.ar(_, y, Cd.Val.nil{}) == No.ar(e, y, Ta.zip(r, Cd.Val.nil{})) : Cd.Val}; Equal.cong(Cd.Val, Cd.Val, z => No.ar(e, y, z), Cd.Val.nil{}, Ta.zip(r, Cd.Val.nil{}), Equal.sym(Cd.Val, Ta.zip(r, Cd.Val.nil{}), Cd.Val.nil{}, zip.nil(r)))))
     case Con{+e, +r} 1n+(+p):
-      Nf.con.long(p, zs, lo, w => {Cd.Val.append(Ta.zip(Con{e, r}, w), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(Con{e, r}, Cd.Val.snoc(w, y)) : Cd.Val},
+      Nf.con.long(p, zs, lo, w => {Cd.Val.append(Ta.zip(ds, w), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(ds, Cd.Val.snoc(w, y)) : Cd.Val},
         a => b => l => Equal.cong(Cd.Val, Cd.Val, z => No.ar(e, a, z), Cd.Val.append(Ta.zip(r, b), No.ar(d, y, Cd.Val.nil{})), Ta.zip(r, Cd.Val.snoc(b, y)), zip.last(r, p, b, y, d, l, g)))
 
 # The atoms of the jump
@@ -117,32 +117,32 @@ def skip.at(i: Nat, e: Fl.Val, -v: Fl.Val, -q: Fl.Val, +h: {skip(i, e) == Fl.Val
       ((%Equal.sym(Fl.Val, e, Fl.Val.con{v, q}, h) : {Fl.Val.at(_, 0n) == Some{v} : Maybe<&2, Fl.Val>}; {==}), (%Equal.sym(Fl.Val, e, Fl.Val.con{v, q}, h) : {skip(1n, _) == q : Fl.Val}; {==}))
     case 1n+(+p):
       match e:
-        case Fl.Val.con{+a, +b}:
+        case Fl.Val.con{_, +b}:
           skip.at(p, b, v, q, h)
-        case Fl.Val.lab{r0}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.lab{r0}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.lab{r0}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+        case Fl.Val.lab{_}:
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
         case Fl.Val.rfl{}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.rfl{}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.rfl{}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
         case Fl.Val.opq{}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.opq{}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.opq{}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
-        case Fl.Val.tup{r0, r1, r2}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.tup{r0, r1, r2}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.tup{r0, r1, r2}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
-        case Fl.Val.ctor{r0, r1}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.ctor{r0, r1}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.ctor{r0, r1}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
-        case Fl.Val.nat{r0}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.nat{r0}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.nat{r0}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
-        case Fl.Val.u32{r0}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.u32{r0}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.u32{r0}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
-        case Fl.Val.word{r0, r1}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.word{r0, r1}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.word{r0, r1}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
-        case Fl.Val.odd{r0}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.odd{r0}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.odd{r0}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
-        case Fl.Val.fun{r0, r1}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.fun{r0, r1}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.fun{r0, r1}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
-        case Fl.Val.exp{r0, r1}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.exp{r0, r1}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.exp{r0, r1}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+        case Fl.Val.tup{_, _, _}:
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+        case Fl.Val.ctor{_, _}:
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+        case Fl.Val.nat{_}:
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+        case Fl.Val.u32{_}:
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+        case Fl.Val.word{_, _}:
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+        case Fl.Val.odd{_}:
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+        case Fl.Val.fun{_, _}:
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+        case Fl.Val.exp{_, _}:
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
         case Fl.Val.nil{}:
-          K.ff(R.P2({Fl.Val.at(Fl.Val.nil{}, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, Fl.Val.nil{}) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), Fl.Val.nil{}, Fl.Val.con{v, q}, h))
+          K.ff(R.P2({Fl.Val.at(e, 1n+p) == Some{v} : Maybe<&2, Fl.Val>}, {skip(2n+p, e) == q : Fl.Val}), Equal.cong(Fl.Val, Bool, z => is_con(z), e, Fl.Val.con{v, q}, h))
 
 # the levels from j on are the u values ws, and the level 0 is v
 def atoms.last(u: Nat, +ws: Fl.Val, +zs: Cd.Val, +E: D.Env, +env: Fl.Val, +v: Fl.Val, +j: Nat, +d: R.Is(D.Val.den(E, ws), zs), +t: R.True(Ks.Val.are_terms(zs)), +l: {Fl.Val.length(ws) == u : Nat}, +h0: {Fl.Val.at(env, 0n) == Some{v} : Maybe<&2, Fl.Val>},
@@ -174,11 +174,11 @@ def snoc.den(ds: List<&2, Bool>, u: Nat, +zs: Cd.Val, lo: Nf.Long(u, zs), +kd: L
     case Nil{} _:
       snoc.end(kd, gs, d, y, h)
     case Con{+f, +r} 0n:
-      Nf.nil.long(zs, lo, z => R.Is(D.Sym.den(kd, gs, Dr.Args.snoc(Dr.Sym.nil(), d, Dr.Sym.nam{0n})), Cd.Val.append(Ta.zip(Con{f, r}, z), No.ar(d, y, Cd.Val.nil{}))), snoc.end(kd, gs, d, y, h))
+      Nf.nil.long(zs, lo, z => R.Is(D.Sym.den(kd, gs, Dr.Args.snoc(Dr.Sym.nil(), d, Dr.Sym.nam{0n})), Cd.Val.append(Ta.zip(ds, z), No.ar(d, y, Cd.Val.nil{}))), snoc.end(kd, gs, d, y, h))
     case Con{+f, +r} 1n+(+p):
-      Nf.con.long(p, zs, lo, z => @+e: {Go.past(gs, j) == D.Rho.of(z) : D.Rho()} -> R.Is(D.Sym.den(kd, gs, Dr.Args.snoc(Dr.Args.zip(Con{f, r}, Dr.Sym.nams(1n+p, j)), d, Dr.Sym.nam{0n})), Cd.Val.append(Ta.zip(Con{f, r}, z), No.ar(d, y, Cd.Val.nil{}))),
+      Nf.con.long(p, zs, lo, z => @+e: {Go.past(gs, j) == D.Rho.of(z) : D.Rho()} -> R.Is(D.Sym.den(kd, gs, Dr.Args.snoc(Dr.Args.zip(ds, Dr.Sym.nams(1n+p, j)), d, Dr.Sym.nam{0n})), Cd.Val.append(Ta.zip(ds, z), No.ar(d, y, Cd.Val.nil{}))),
         a => b => l => e => Ki.p2.use({D.Rho.at(gs, j) == Some{a} : Maybe<&2, Cd.Val>}, {Go.past(gs, 1n+j) == D.Rho.of(b) : D.Rho()},
-          R.Is(D.Sym.den(kd, gs, Dr.Args.snoc(Dr.Args.zip(Con{f, r}, Dr.Sym.nams(1n+p, j)), d, Dr.Sym.nam{0n})), Cd.Val.append(Ta.zip(Con{f, r}, Cd.Val.con{a, b}), No.ar(d, y, Cd.Val.nil{}))), Go.past.at(gs, j, Some{a}, D.Rho.of(b), e),
+          R.Is(D.Sym.den(kd, gs, Dr.Args.snoc(Dr.Args.zip(ds, Dr.Sym.nams(1n+p, j)), d, Dr.Sym.nam{0n})), Cd.Val.append(Ta.zip(ds, Cd.Val.con{a, b}), No.ar(d, y, Cd.Val.nil{}))), Go.past.at(gs, j, Some{a}, D.Rho.of(b), e),
           x => q => Sy.con.mk(Some{Cd.Val.lab{Cd.Name.quan(f)}}, Cd.Atom.vals.con(D.Rho.at(gs, j), D.Sym.den(kd, gs, Dr.Args.snoc(Dr.Args.zip(r, Dr.Sym.nams(p, 1n+j)), d, Dr.Sym.nam{0n}))), Cd.Val.lab{Cd.Name.quan(f)},
             Cd.Val.con{a, Cd.Val.append(Ta.zip(r, b), No.ar(d, y, Cd.Val.nil{}))}, {==},
             Sy.con.mk(D.Rho.at(gs, j), D.Sym.den(kd, gs, Dr.Args.snoc(Dr.Args.zip(r, Dr.Sym.nams(p, 1n+j)), d, Dr.Sym.nam{0n})), a, Cd.Val.append(Ta.zip(r, b), No.ar(d, y, Cd.Val.nil{})), x, snoc.den(r, p, b, l, kd, gs, 1n+j, q, d, y, h)))))(e)

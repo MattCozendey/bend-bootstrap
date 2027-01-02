@@ -92,8 +92,8 @@ def Users.weight(by: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nat:
 
 def Gone.if(m: Maybe<&2, Nm.Trie<Bool>>, again: Unit -> Maybe<&2, Nm.Trie<Bool>>) -> Maybe<&2, Nm.Trie<Bool>>:
   match m:
-    case Some{s}:
-      Some{s}
+    case Some{_}:
+      m
     case None{}:
       again(Unit{})
 
@@ -105,4 +105,4 @@ def Users.gone(by: Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>, x: Y.Index,
       +k = k
       Gone.if(Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), u => Users.go(1n+Users.weight(by), [k], Nm.Trie.empty{}, by, refs))
     case None{} _:
-      None{}
+      by

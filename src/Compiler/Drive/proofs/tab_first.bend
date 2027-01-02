@@ -58,7 +58,7 @@ def right.use(e: Maybe<&2, Dr.Ent>, +es: Dr.Ix, +p: Nat, +n: Nat, -G: Maybe<&2, 
   g: @+nd: Dr.Node -> @+so: Dr.Sort -> @+a: R.True(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, p, n}))) -> @+k: R.True(D.Ents.are_right(es, p, n)) -> G(Some{Dr.Ent{None{}, nd, so, None{}}}, n)) -> G(e, n):
   match e:
     case Some{Dr.Ent{Some{Fl.Atom.loc{+j}}, Dr.Node.any{}, +so, None{}}}:
-      %Equal.sym(Nat, n, 1n+j, P.nat.eq(n, 1n+j, K.and.l(Nat.is_eq(n, 1n+j), D.Ents.are_right(es, p, j), h))) : G(Some{Dr.Ent{Some{Fl.Atom.loc{j}}, Dr.Node.any{}, so, None{}}}, _)
+      %Equal.sym(Nat, n, 1n+j, P.nat.eq(n, 1n+j, K.and.l(Nat.is_eq(n, 1n+j), D.Ents.are_right(es, p, j), h))) : G(e, _)
       f(j, so, K.and.r(Nat.is_eq(n, 1n+j), D.Ents.are_right(es, p, j), h))
     case Some{Dr.Ent{None{}, +nd, +so, None{}}}:
       g(nd, so, K.and.l(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, p, n})), D.Ents.are_right(es, p, n), h), K.and.r(Dr.Sort.is_eq(so, Dr.Node.sort(nd, so, Dr.Tab{es, p, n})), D.Ents.are_right(es, p, n), h))
@@ -235,25 +235,25 @@ def sum.con(+g: Maybe<&2, Cd.Val>, +gs: D.Rho(), n: Nat) -> {sum(Con{g, gs}, 0n,
 def sum.of(ys: Cd.Val) -> W.Le(sum(D.Rho.of(ys), 0n, D.Rho.length(D.Rho.of(ys))), W.cost(ys)):
   match ys:
     case Cd.Val.con{+a, +b}:
-      %Equal.sym(Nat, sum(Con{Some{a}, D.Rho.of(b)}, 0n, 1n+D.Rho.length(D.Rho.of(b))), Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), sum.con(Some{a}, D.Rho.of(b), D.Rho.length(D.Rho.of(b)))) : W.Le(_, W.cost(Cd.Val.con{a, b}))
-      W.le.to(Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), Nat.add(W.one(a), W.cost(b)), W.cost(Cd.Val.con{a, b}), W.le.add(W.one(a), W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b))), W.cost(b), W.le.refl(W.one(a)), sum.of(b)),
-        Equal.sym(Nat, W.cost(Cd.Val.con{a, b}), Nat.add(W.one(a), W.cost(b)), W.entry.add(a, W.own(a), W.cost(b))))
+      %Equal.sym(Nat, sum(Con{Some{a}, D.Rho.of(b)}, 0n, 1n+D.Rho.length(D.Rho.of(b))), Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), sum.con(Some{a}, D.Rho.of(b), D.Rho.length(D.Rho.of(b)))) : W.Le(_, W.cost(ys))
+      W.le.to(Nat.add(W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b)))), Nat.add(W.one(a), W.cost(b)), W.cost(ys), W.le.add(W.one(a), W.one(a), sum(D.Rho.of(b), 0n, D.Rho.length(D.Rho.of(b))), W.cost(b), W.le.refl(W.one(a)), sum.of(b)),
+        Equal.sym(Nat, W.cost(ys), Nat.add(W.one(a), W.cost(b)), W.entry.add(a, W.own(a), W.cost(b))))
     case Cd.Val.nil{}:
-      W.le.zero(W.cost(Cd.Val.nil{}))
+      W.le.zero(W.cost(ys))
     case Cd.Val.lab{+k}:
-      W.le.zero(W.cost(Cd.Val.lab{k}))
+      W.le.zero(W.cost(ys))
     case Cd.Val.rfl{}:
-      W.le.zero(W.cost(Cd.Val.rfl{}))
+      W.le.zero(W.cost(ys))
     case Cd.Val.opq{}:
-      W.le.zero(W.cost(Cd.Val.opq{}))
+      W.le.zero(W.cost(ys))
     case Cd.Val.tup{+q, +a, +b}:
-      W.le.zero(W.cost(Cd.Val.tup{q, a, b}))
+      W.le.zero(W.cost(ys))
     case Cd.Val.fun{+d, +f, +vs}:
-      W.le.zero(W.cost(Cd.Val.fun{d, f, vs}))
+      W.le.zero(W.cost(ys))
     case Cd.Val.exp{+f, +vs}:
-      W.le.zero(W.cost(Cd.Val.exp{f, vs}))
+      W.le.zero(W.cost(ys))
     case Cd.Val.pap{+k, +d, +vs}:
-      W.le.zero(W.cost(Cd.Val.pap{k, d, vs}))
+      W.le.zero(W.cost(ys))
 
 def one.if.le(b: Bool, +n: Nat) -> W.Le(one.if(b, n), n):
   match b:

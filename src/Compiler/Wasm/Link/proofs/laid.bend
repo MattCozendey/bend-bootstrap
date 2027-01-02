@@ -44,14 +44,14 @@ def Slot.of(s: Nb.Slot, +hs: Hs()) -> Sl.Slot:
 def Slots.of(ss: Ns(), +hs: Hs()) -> Hm.Ss():
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{s, rest}:
       Con{Slot.of(s, hs), Slots.of(rest, hs)}
 
 def of.get(ss: Ns(), i: Nat, +s: Nb.Slot, +hs: Hs(), e: {List.get(&2, Nb.Slot, ss, i) == Some{s} : Maybe<&2, Nb.Slot>}) -> {Sl.At(Slots.of(ss, hs), i) == Some{Slot.of(s, hs)} : Maybe<&2, Sl.Slot>}:
   match ss i:
     case Nil{} +j:
-      K.none.some(Nb.Slot, {Sl.At(Nil{}, j) == Some{Slot.of(s, hs)} : Maybe<&2, Sl.Slot>}, s, e)
+      K.none.some(Nb.Slot, {Sl.At(ss, j) == Some{Slot.of(s, hs)} : Maybe<&2, Sl.Slot>}, s, e)
     case Con{+x, _} 0n:
       Equal.cong(Nb.Slot, Maybe<&2, Sl.Slot>, y => Some{Slot.of(y, hs)}, x, s, K.some.inj(Nb.Slot, x, s, e))
     case Con{_, +rest} 1n+j:
@@ -71,7 +71,7 @@ def of.len(ss: Ns(), +hs: Hs()) -> {List.length(&2, Sl.Slot, Slots.of(ss, hs)) =
 def Given(+hs: Hs(), n: Nu.Nums, +nb: Ns()) -> Data:
   match n:
     case Nu.Nums{+rt, +ps, +l}:
-      K.P2({Nu.Homes(rt, ps) == Fd.Objs(hs) : List<&2, Nb.Part>}, K.P2({nb == Nb.Linked.slots(l) : Ns()}, Nu.Made(Nu.Nums{rt, ps, l})))
+      K.P2({Nu.Homes(rt, ps) == Fd.Objs(hs) : List<&2, Nb.Part>}, K.P2({nb == Nb.Linked.slots(l) : Ns()}, Nu.Made(n)))
 
 # the number of the function u of the home h
 def Num(n: Nu.Nums, h: Nt.Home, u: Nat) -> Nat:
@@ -119,13 +119,13 @@ def Below(-ts: Hm.Ss(), -v: Nat) -> Data:
 def below(ts: Hm.Ss(), u: Nat, v: Nat, +s: Sl.Slot, e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}, h: {Nat.is_le(v, u) == True{} : Bool}) -> Below(ts, v):
   match ts u v:
     case Nil{} _ +w:
-      K.none.some(Sl.Slot, Below(Nil{}, w), s, e)
+      K.none.some(Sl.Slot, Below(ts, w), s, e)
     case Con{+x, _} _ 0n:
       (x, {==})
     case Con{_, +rest} 1n+p 1n+q:
       below(rest, p, q, s, e, h)
-    case Con{+x, +rest} 0n 1n++q:
-      K.ff(Below(Con{x, rest}, 1n+q), h)
+    case Con{_, _} 0n 1n++q:
+      K.ff(Below(ts, 1n+q), h)
 
 def Slot.num(s: Nb.Slot) -> Nat:
   match s:

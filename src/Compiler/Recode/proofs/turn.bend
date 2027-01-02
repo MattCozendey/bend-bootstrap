@@ -80,7 +80,7 @@ def same(c: Fl.Code, +p: Js.Twin, +ok: En.Ok(p), +e: Fl.Val, +F: Y.Frs()) -> Rn.
     case Fl.Code.put{+a, +b, +b2, +x, +c, +d}:
       Rn.last.do(p, Fl.State{Fl.Code.put{a, b, b2, x, c, d}, e, F}, Fl.State{Fl.Code.put{a, b, b2, x, c, d}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.put{a, b, b2, x, c, d}, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.stuck{}:
-      Rn.last.do(p, Fl.State{Fl.Code.stuck{}, e, F}, Fl.State{Fl.Code.stuck{}, e, F}, K.le.refl(Fs.State.words(Fl.State{Fl.Code.stuck{}, e, F})), f0 => f0, Inr{Inl{{==}}})
+      Rn.last.do(p, Fl.State{c, e, F}, Fl.State{c, e, F}, K.le.refl(Fs.State.words(Fl.State{c, e, F})), f0 => f0, Inr{Inl{{==}}})
     case Fl.Code.ret{+a}:
       La.ret(p, ok, e, e, F, a, a, hold(e, a))
     case Fl.Code.eval{+a}:
@@ -98,12 +98,12 @@ def same.step(s: Fl.Step, +p: Js.Twin, +ok: En.Ok(p)) -> Rn.Seg(p, s, s):
   match s:
     case Fl.Step.next{Fl.State{+c, +e, +F}}:
       same(c, p, ok, e, F)
-    case Fl.Step.done{+v}:
+    case Fl.Step.done{_}:
       Inr{(0n, (0n, (Inl{{==}}, {==})))}
     case Fl.Step.stuck{}:
       Rn.seg.stuck(p)
     case Fl.Step.wrong{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      Rn.seg.wrong(p, s)
 
 def at(+c: Fl.Code, +d: Fl.Code, +p: Js.Twin, +ok: En.Ok(p), +vs: Fl.Val, +F: Y.Frs(), +s: Fl.Step, +t: Fl.Step, en: Rn.At(c, d, vs, F, s, t)) -> Rn.Seg(p, s, t):
   match en:
@@ -262,8 +262,8 @@ def rest(+p: Js.Twin, +m: Nat, +s: Fl.Step, +t: Fl.Step, +i: Nat, +j: Nat, +l: R
 
 def step(+p: Js.Twin, +m: Nat, +s: Fl.Step, +t: Fl.Step, k: Rn.Seg(p, s, t), go: @+s1: Fl.Step -> @+t1: Fl.Step -> @r: Rn.R(p, s1, t1) -> Goal(p, m, s1, t1)) -> Goal(p, 1n+m, s, t):
   match k:
-    case Inl{w}:
-      Inl{w}
+    case Inl{_}:
+      k
     case Inr{Tuple{+i, Tuple{+j, Tuple{r, +l}}}}:
       rest(p, m, s, t, i, j, l, go(Fl.State.run(1n+i, Js.Raw(p), s), Fl.State.run(1n+j, Js.Mid(p), t), r))
 

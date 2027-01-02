@@ -108,25 +108,25 @@ def lists(u: Fl.Val, +E: D.Env, +y: Cd.Val, +d: R.Is(D.Val.den(E, u), y), t: Bi.
     case Fl.Val.nil{}:
       (False{}, ({==}, Equal.sym(Cd.Val, Cd.Val.nil{}, y, Tk.some.inj(Cd.Val, Cd.Val.nil{}, y, d))))
     case Fl.Val.con{+a, +b}:
-      Vk.con.use(D.Val.den(E, a), D.Val.den(E, b), z => Lst(Fl.Val.con{a, b}, E, z), y, d, v => vs => i => j => (True{}, (a, (b, (v, (vs, ({==}, ({==}, (i, j)))))))))
+      Vk.con.use(D.Val.den(E, a), D.Val.den(E, b), z => Lst(u, E, z), y, d, v => vs => i => j => (True{}, (a, (b, (v, (vs, ({==}, ({==}, (i, j)))))))))
     case Fl.Val.lab{+k}:
-      list.no(y, Lst(Fl.Val.lab{k}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.lab{k}), Fo.kind(Fl.Val.lab{k}, E, y, d)), t)
+      list.no(y, Lst(u, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d)), t)
     case Fl.Val.rfl{}:
-      list.no(y, Lst(Fl.Val.rfl{}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.rfl{}), Fo.kind(Fl.Val.rfl{}, E, y, d)), t)
+      list.no(y, Lst(u, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d)), t)
     case Fl.Val.opq{}:
-      list.no(y, Lst(Fl.Val.opq{}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.opq{}), Fo.kind(Fl.Val.opq{}, E, y, d)), t)
+      list.no(y, Lst(u, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d)), t)
     case Fl.Val.tup{+q, +a, +b}:
-      list.no(y, Lst(Fl.Val.tup{q, a, b}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.tup{q, a, b}), Fo.kind(Fl.Val.tup{q, a, b}, E, y, d)), t)
+      list.no(y, Lst(u, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d)), t)
     case Fl.Val.ctor{+k, +ws}:
-      list.no(y, Lst(Fl.Val.ctor{k, ws}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.ctor{k, ws}), Fo.kind(Fl.Val.ctor{k, ws}, E, y, d)), t)
+      list.no(y, Lst(u, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d)), t)
     case Fl.Val.nat{+n}:
-      list.no(y, Lst(Fl.Val.nat{n}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.nat{n}), Fo.kind(Fl.Val.nat{n}, E, y, d)), t)
+      list.no(y, Lst(u, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d)), t)
     case Fl.Val.u32{+w}:
-      list.no(y, Lst(Fl.Val.u32{w}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.u32{w}), Fo.kind(Fl.Val.u32{w}, E, y, d)), t)
+      list.no(y, Lst(u, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d)), t)
     case Fl.Val.word{+n, +w}:
-      list.no(y, Lst(Fl.Val.word{n, w}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.word{n, w}), Fo.kind(Fl.Val.word{n, w}, E, y, d)), t)
+      list.no(y, Lst(u, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d)), t)
     case Fl.Val.odd{+k}:
-      list.no(y, Lst(Fl.Val.odd{k}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.odd{k}), Fo.kind(Fl.Val.odd{k}, E, y, d)), t)
+      list.no(y, Lst(u, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d)), t)
     case Fl.Val.fun{+f, +ws}:
       list.no(y, Lst(Fl.Val.fun{f, ws}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.fun{f, ws}), Fo.kind(Fl.Val.fun{f, ws}, E, y, d)), t)
     case Fl.Val.exp{+f, +ws}:
@@ -196,9 +196,9 @@ def plain.form(v: Fl.Val, h: R.True(Re.Imm.is_plain(v)), f: {Fo.Form.con{} == Fo
     case Fl.Val.lab{_}:
       Tk.ft(Empty, Equal.cong(Fo.Form, Bool, z => is_con(z), Fo.Form.con{}, Fo.Form.lab{}, f))
     case Fl.Val.rfl{}:
-      Tk.ft(Empty, Equal.cong(Fo.Form, Bool, z => is_con(z), Fo.Form.con{}, Fo.flow.form(Fl.Val.rfl{}), f))
+      Tk.ft(Empty, Equal.cong(Fo.Form, Bool, z => is_con(z), Fo.Form.con{}, Fo.flow.form(v), f))
     case Fl.Val.opq{}:
-      Tk.ft(Empty, Equal.cong(Fo.Form, Bool, z => is_con(z), Fo.Form.con{}, Fo.flow.form(Fl.Val.opq{}), f))
+      Tk.ft(Empty, Equal.cong(Fo.Form, Bool, z => is_con(z), Fo.Form.con{}, Fo.flow.form(v), f))
     case Fl.Val.tup{_, _, _}:
       Tk.ff(Empty, h)
     case Fl.Val.ctor{_, _}:
@@ -216,7 +216,7 @@ def plain.form(v: Fl.Val, h: R.True(Re.Imm.is_plain(v)), f: {Fo.Form.con{} == Fo
     case Fl.Val.exp{_, _}:
       Tk.ft(Empty, Equal.cong(Fo.Form, Bool, z => is_con(z), Fo.Form.con{}, Fo.Form.exp{}, f))
     case Fl.Val.nil{}:
-      Tk.ft(Empty, Equal.cong(Fo.Form, Bool, z => is_con(z), Fo.Form.con{}, Fo.flow.form(Fl.Val.nil{}), f))
+      Tk.ft(Empty, Equal.cong(Fo.Form, Bool, z => is_con(z), Fo.Form.con{}, Fo.flow.form(v), f))
     case Fl.Val.con{_, _}:
       Tk.ff(Empty, h)
 
@@ -298,7 +298,7 @@ def open.at(l: Ps.Lv, body: List<&2, Ps.Lv> -> Nat -> Fl.Code, +a: Cd.Atom, +d: 
     case Ps.Lv.list{+b, +r} Tuple{+ib, lg}:
       open.val(a, d, body([Ps.Lv.term{Fl.Atom.loc{n}}, Ps.Lv.list{Fl.Atom.loc{1n+n}, Ps.Nat.less(r)}])(2n+n), b, r, p, x, real, ls, n, g, n0, q, env, fs, m, xs, kf, le, e, i, s, b0, y, ib, lg, t, st, Se.at.val(b, R.Cx.env(x), env, y, ib), k)
     case Ps.Lv.term{+b} Tuple{_, tt}:
-      term.no(y, N.Runs(p, x, n0, q, Fl.State{C.Open.code(Ps.Lv.term{b}, n, body), env, fs}), tt, t)
+      term.no(y, N.Runs(p, x, n0, q, Fl.State{C.Open.code(l, n, body), env, fs}), tt, t)
 
 # LEMMA. body: the code after the instruction, for the levels of the head and the tail
 def open.right(body: List<&2, Ps.Lv> -> Nat -> Fl.Code, +a: Cd.Atom, +d: Cd.Code, +p: Fs.Prog, +x: R.Cx, real: N.Real(x), +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, +sa: K.Sh, +ea: {K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)) == Some{sa} : Maybe<&2, K.Sh>}, +ka: R.True(K.Sh.is_list(Some{sa})),
@@ -358,7 +358,7 @@ def more.cells(-F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +hc:
   kh: @facts: F -> @here: C.Here(h1, Ps.Atom.fill(ls, a), n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{hc, env, fs}),
   km: @facts: F -> @here: C.Here(m1, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{mc, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{Fa.Code.or(hc, mc, ch => cm => Fl.Code.more{Fl.Atom.loc{t}, ch, cm}), env, fs}):
   match h:
-    case Tuple{True{}, Tuple{+a1, Tuple{+b1, Tuple{+v, Tuple{+vs, Tuple{+eu, Tuple{ey, _}}}}}}}:
+    case Tuple{True{}, Tuple{_, Tuple{_, Tuple{+v, Tuple{+vs, Tuple{+eu, Tuple{ey, _}}}}}}}:
       +r = {kh(facts)(more.full(a, h1, m1, p, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, st, v, vs, ey)) : N.Runs(p, x, n0, q, Fl.State{hc, env, fs})}
       Sk.or.first(hc, mc, ch => cm => Fl.Code.more{Fl.Atom.loc{t}, ch, cm}, p, x, n0, q, env, fs, env, fs, r, Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}, Fl.State{hc, env, fs},
         (%eu : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}) == Fl.Step.more(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, r))
@@ -380,7 +380,7 @@ def plain.nil(+v: Fl.Val, -E: D.Env, -y: Cd.Val, -G: Type, h: R.True(Re.Imm.is_p
   match c:
     case Tuple{False{}, Tuple{_, ey}}:
       f(ey)
-    case Tuple{True{}, Tuple{+a1, Tuple{+b1, Tuple{_, Tuple{_, Tuple{+eu, _}}}}}}:
+    case Tuple{True{}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+eu, _}}}}}}:
       Tk.ff(G, (%eu : R.True(Re.Imm.is_plain(_)); h))
 
 def more.imm(+v: Fl.Val, -F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, le: R.True(Nat.is_le(n0, m)),
@@ -395,14 +395,14 @@ def more.at(l: Ps.Lv, -F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Cod
   kh: @facts: F -> @lo: Way(l, True{}) -> @here: C.Here(h1, Ps.Atom.fill(ls, a), n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{hc, env, fs}),
   km: @facts: F -> @lo: Way(l, False{}) -> @here: C.Here(m1, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{mc, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{C.More.code(l, z => hc, z => mc), env, fs}):
   match l h:
-    case Ps.Lv.con{+j, +la, +lb} Tuple{_, Tuple{_, Tuple{+v, Tuple{+vs, Tuple{ey, _}}}}}:
+    case Ps.Lv.con{_, _, _} Tuple{_, Tuple{_, Tuple{+v, Tuple{+vs, Tuple{ey, _}}}}}:
       kh(facts)(Unit{})(more.full(a, h1, m1, p, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, st, v, vs, ey))
     case Ps.Lv.list{Fl.Atom.loc{+t}, _} Tuple{ib, _}:
       more.val(F, facts, a, h1, m1, hc, mc, t, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, ty, st, Se.at.val(Fl.Atom.loc{t}, R.Cx.env(x), env, y, ib), f => kh(f)(Unit{}), f => km(f)(Unit{}))
     case Ps.Lv.list{Fl.Atom.imm{+v}, _} Tuple{ib, _}:
       more.imm(v, F, facts, a, h1, m1, hc, mc, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, ty, st, ib, f => km(f)(Unit{}))
     case Ps.Lv.term{+b} Tuple{_, tt}:
-      term.no(y, N.Runs(p, x, n0, q, Fl.State{C.More.code(Ps.Lv.term{b}, z => hc, z => mc), env, fs}), tt, ty)
+      term.no(y, N.Runs(p, x, n0, q, Fl.State{C.More.code(l, z => hc, z => mc), env, fs}), tt, ty)
 
 # LEMMA. hc, mc: the code for a list with a value, and for the empty list
 def more.right(-F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, +sa: K.Sh, +ea: {K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)) == Some{sa} : Maybe<&2, K.Sh>}, +ka: R.True(K.Sh.is_list(Some{sa})), +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>,

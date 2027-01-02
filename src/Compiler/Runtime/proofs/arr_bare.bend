@@ -20,10 +20,10 @@ def Bare(x: A.Blk) -> A.Blk:
   match x:
     case A.Blk{t, k, es, _}:
       A.Blk{t, k, es, Nil{}}
-    case A.Gap{n}:
-      A.Gap{n}
-    case A.Log{n, vs}:
-      A.Log{n, vs}
+    case A.Gap{_}:
+      x
+    case A.Log{_, _}:
+      x
 
 def Bares(ds: List<&2, A.Blk>) -> Data:
   match ds:
@@ -76,7 +76,7 @@ def len.of(-t: A.Sh, -k: Nat, -es: List<&2, A.Row()>, h: Sp.And(A.Sh.fine(t), Sp
 # the block x at b after the sweep put its first word there
 def bare.in(x: A.Blk, +b: Nat, +ws: List<&2, Nt.Wd>, fine: A.Blk.fine(x, b), in: A.Blk.in(x, ws, b)) -> Sp.And(A.Blk.fine(Bare(x), b), A.Blk.in(Bare(x), Nt.Flat.sets(ws, b, Nt.Wd.num{Head(Bare(x), b)}), b)):
   match x fine in:
-    case A.Blk{+t, +k, +es, +us} Tuple{+fi, Tuple{+fe, _}} Tuple{_, Tuple{j, Tuple{s, l}}}:
+    case A.Blk{+t, +k, +es, _} Tuple{+fi, Tuple{+fe, _}} Tuple{_, Tuple{j, Tuple{s, l}}}:
       +w = {Nt.Wd.num{2n+b} : Nt.Wd}
       +ps = {[Am.Put{b, w}] : List<&2, Am.Put>}
       +n = Nt.Flat.size(k)
@@ -126,7 +126,7 @@ def olds.of(x: A.Blk) -> List<&2, A.Old>:
 def blk.linked(x: A.Blk, +b: Nat, +ds: List<&2, A.Blk>, e: {Bare(x) == x : A.Blk}) -> A.Blk.linked(x, b, ds):
   match x:
     case A.Blk{+t, +k, +es, +us}:
-      %Equal.cong(A.Blk, List<&2, A.Old>, y => olds.of(y), A.Blk{t, k, es, Nil{}}, A.Blk{t, k, es, us}, e) : A.Olds.linked(t, _, b, ds)
+      %Equal.cong(A.Blk, List<&2, A.Old>, y => olds.of(y), A.Blk{t, k, es, Nil{}}, x, e) : A.Olds.linked(t, _, b, ds)
       Unit{}
     case A.Gap{_}:
       Unit{}
@@ -143,7 +143,7 @@ def bares.linked(xs: List<&2, A.Blk>, +ds: List<&2, A.Blk>, h: Bares(xs)) -> A.D
 def blk.vers(x: A.Blk, e: {Bare(x) == x : A.Blk}) -> {A.Blk.vers(x) == 0n : Nat}:
   match x:
     case A.Blk{+t, +k, +es, +us}:
-      %Equal.cong(A.Blk, List<&2, A.Old>, y => olds.of(y), A.Blk{t, k, es, Nil{}}, A.Blk{t, k, es, us}, e) : {A.Olds.len(_) == 0n : Nat}
+      %Equal.cong(A.Blk, List<&2, A.Old>, y => olds.of(y), A.Blk{t, k, es, Nil{}}, x, e) : {A.Olds.len(_) == 0n : Nat}
       {==}
     case A.Gap{_}:
       {==}

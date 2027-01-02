@@ -44,14 +44,14 @@ def left.arg(rest: List<&2, Nv.Pend>, -t: Bool) -> W.Le(C.cnt(rest), Ps.Nat.less
     case Nil{}:
       {==}
     case Con{+d, +r}:
-      W.le.refl(C.cnt(Con{d, r}))
+      W.le.refl(C.cnt(rest))
 
 def left.two(rest: List<&2, Nv.Pend>, -t: Bool) -> W.Le(C.cnt(rest), Ps.Nat.less(C.cnt(Con{Nv.Pend.two{t}, rest}))):
   match rest:
     case Nil{}:
       {==}
     case Con{+d, +r}:
-      W.le.refl(C.cnt(Con{d, r}))
+      W.le.refl(C.cnt(rest))
 
 # an argument taken apart is a pair in one entry
 def left.pair(rest: List<&2, Nv.Pend>, -t: Bool) -> W.Le(C.cnt(Con{Nv.Pend.two{t}, rest}), Ps.Nat.less(C.cnt(Con{Nv.Pend.arg{t}, rest}))):
@@ -59,7 +59,7 @@ def left.pair(rest: List<&2, Nv.Pend>, -t: Bool) -> W.Le(C.cnt(Con{Nv.Pend.two{t
     case Nil{}:
       {==}
     case Con{+d, +r}:
-      W.le.refl(1n+C.cnt(Con{d, r}))
+      W.le.refl(1n+C.cnt(rest))
 
 # The label of an argument
 # ------------------------
@@ -74,10 +74,10 @@ def gives.expect(dead: Bool, -a: Cd.Atom, -c: Cd.Code) -> K.False(Ps.Code.gives(
 def expect.at(dead: Bool, -a: Cd.Atom, -c: Cd.Code, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, ha: O.As(a, kd, X, K.Sh.term{}), k: K.Kd(c, kd, X, False{})) -> K.Kd(Nv.Code.expect(dead, a, c), kd, X, False{}):
   match dead:
     case True{}:
-      %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X), Some{K.Sh.term{}}, ha) : K.Mat(_, Cd.Name.quan(True{}), K.Kd(c, kd, X, False{}), Unit)
+      %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X), Some{K.Sh.term{}}, ha) : K.Mat(_, Cd.Name.quan(dead), K.Kd(c, kd, X, False{}), Unit)
       (k, Unit{})
     case False{}:
-      %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X), Some{K.Sh.term{}}, ha) : K.Mat(_, Cd.Name.quan(True{}), Unit, K.Kd(c, kd, X, False{}))
+      %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X), Some{K.Sh.term{}}, ha) : K.Mat(_, Cd.Name.quan(True{}), Unit, K.Kd(c, kd, X, dead))
       (Unit{}, k)
 
 # Lam
@@ -89,7 +89,7 @@ def wk.list(m: List<&2, Bool>) -> L.Le(K.Sh.list{M.count(m)}, M.Wk(m)):
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      W.le.refl(M.count(Con{b, rest}))
+      W.le.refl(M.count(m))
 
 # the environment list of the body, which needs the variables s
 def tr.bind(s: List<&2, Bool>, +kd: List<&2, Cd.Def>, +x: Cd.Atom, +e: Cd.Atom, +n: Nat, +X: List<&2, K.Sh>, hn: {K.Shs.length(X) == n : Nat}, hx: O.As(x, kd, X, K.Sh.term{}), hb: O.As(e, kd, X, M.Wk(Nv.Mask.tail(s)))) ->

@@ -143,12 +143,12 @@ def exec.load(o: Out, -gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Two, -gr: List<
   match o:
     case Out{+ts, +es, +ds, +xs, +bits}:
       %Equal.sym(Word(64n), Ex.Wasm.addr(Num(Q.times2(3n, x))), N.from(64n, Q.times2(3n, x)), addr(Q.times2(3n, x), hx)) :
-        {Ex.Wasm.loaded(64n, Mm.Wasm.Mem.load(8n, A.Pages(p, Two.b(m)), _, H.W64(0, U32.from_nat(Q.times2(3n, i)))), w => Sx.Wasm.Value.i64{w}, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)) ==
-          Ex.Wasm.Plain.ok{Con{S.V(Mem.word(Nat.add(x, i), m)), st}, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)} : Ex.Wasm.Plain}
+        {Ex.Wasm.loaded(64n, Mm.Wasm.Mem.load(8n, A.Pages(p, Two.b(m)), _, H.W64(0, U32.from_nat(Q.times2(3n, i)))), w => Sx.Wasm.Value.i64{w}, st, St(o, gs, p, m, gr)) ==
+          Ex.Wasm.Plain.ok{Con{S.V(Mem.word(Nat.add(x, i), m)), st}, St(o, gs, p, m, gr)} : Ex.Wasm.Plain}
       %Equal.sym(Word(64n), H.W64(0, U32.from_nat(Q.times2(3n, i))), N.from(64n, Q.times2(3n, i)), Q.wide(Q.times2(3n, i), hi)) :
-        {Ex.Wasm.loaded(64n, Mm.Wasm.Mem.load(8n, A.Pages(p, Two.b(m)), N.from(64n, Q.times2(3n, x)), _), w => Sx.Wasm.Value.i64{w}, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)) ==
-          Ex.Wasm.Plain.ok{Con{S.V(Mem.word(Nat.add(x, i), m)), st}, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)} : Ex.Wasm.Plain}
-      Equal.cong(Maybe<&2, Word(64n)>, Ex.Wasm.Plain, r => Ex.Wasm.loaded(64n, r, w => Sx.Wasm.Value.i64{w}, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)),
+        {Ex.Wasm.loaded(64n, Mm.Wasm.Mem.load(8n, A.Pages(p, Two.b(m)), N.from(64n, Q.times2(3n, x)), _), w => Sx.Wasm.Value.i64{w}, st, St(o, gs, p, m, gr)) ==
+          Ex.Wasm.Plain.ok{Con{S.V(Mem.word(Nat.add(x, i), m)), st}, St(o, gs, p, m, gr)} : Ex.Wasm.Plain}
+      Equal.cong(Maybe<&2, Word(64n)>, Ex.Wasm.Plain, r => Ex.Wasm.loaded(64n, r, w => Sx.Wasm.Value.i64{w}, st, St(o, gs, p, m, gr)),
         Mm.Wasm.Mem.load(8n, A.Pages(p, Two.b(m)), N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i))), Some{A.Mem.word(Nat.add(x, i), Two.b(m))},
         A.load.word(x, i, p, Two.b(m), hp, N.fits.more(32n, 32n, Q.times2(3n, x), hx), N.fits.more(32n, 32n, Q.times2(3n, i), hi), h))
 
@@ -159,12 +159,12 @@ def exec.store(o: Out, -gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Two, -gr: List
   match o:
     case Out{+ts, +es, +ds, +xs, +bits}:
       %Equal.sym(Word(64n), Ex.Wasm.addr(Num(Q.times2(3n, x))), N.from(64n, Q.times2(3n, x)), addr(Q.times2(3n, x), hx)) :
-        {Ex.Wasm.stored(Mm.Wasm.Mem.store(8n, A.Pages(p, Two.b(m)), _, H.W64(0, U32.from_nat(Q.times2(3n, i))), v), 0, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)) ==
-          Ex.Wasm.Plain.ok{st, St(Out{ts, es, ds, xs, bits}, gs, p, Mem.set(Nat.add(x, i), m, v), gr)} : Ex.Wasm.Plain}
+        {Ex.Wasm.stored(Mm.Wasm.Mem.store(8n, A.Pages(p, Two.b(m)), _, H.W64(0, U32.from_nat(Q.times2(3n, i))), v), 0, st, St(o, gs, p, m, gr)) ==
+          Ex.Wasm.Plain.ok{st, St(o, gs, p, Mem.set(Nat.add(x, i), m, v), gr)} : Ex.Wasm.Plain}
       %Equal.sym(Word(64n), H.W64(0, U32.from_nat(Q.times2(3n, i))), N.from(64n, Q.times2(3n, i)), Q.wide(Q.times2(3n, i), hi)) :
-        {Ex.Wasm.stored(Mm.Wasm.Mem.store(8n, A.Pages(p, Two.b(m)), N.from(64n, Q.times2(3n, x)), _, v), 0, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)) ==
-          Ex.Wasm.Plain.ok{st, St(Out{ts, es, ds, xs, bits}, gs, p, Mem.set(Nat.add(x, i), m, v), gr)} : Ex.Wasm.Plain}
-      Equal.cong(Maybe<&2, Mm.Wasm.Mem>, Ex.Wasm.Plain, r => Ex.Wasm.stored(r, 0, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)),
+        {Ex.Wasm.stored(Mm.Wasm.Mem.store(8n, A.Pages(p, Two.b(m)), N.from(64n, Q.times2(3n, x)), _, v), 0, st, St(o, gs, p, m, gr)) ==
+          Ex.Wasm.Plain.ok{st, St(o, gs, p, Mem.set(Nat.add(x, i), m, v), gr)} : Ex.Wasm.Plain}
+      Equal.cong(Maybe<&2, Mm.Wasm.Mem>, Ex.Wasm.Plain, r => Ex.Wasm.stored(r, 0, st, St(o, gs, p, m, gr)),
         Mm.Wasm.Mem.store(8n, A.Pages(p, Two.b(m)), N.from(64n, Q.times2(3n, x)), N.from(64n, Q.times2(3n, i)), v), Some{A.Pages(p, A.Mem.set(Nat.add(x, i), Two.b(m), v))},
         A.store.word(x, i, p, Two.b(m), v, hp, N.fits.more(32n, 32n, Q.times2(3n, x), hx), N.fits.more(32n, 32n, Q.times2(3n, i), hi), h))
 
@@ -235,12 +235,12 @@ def exec.load8(o: Out, -gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Two, -gr: List
   match o:
     case Out{+ts, +es, +ds, +xs, +bits}:
       %byte.wide(Mem.byte(b0, b1, b2, j, m)) :
-        {Ex.Wasm.exec.load(Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1(), Con{Num(A.Addr(b0, b1, b2, j)), st}, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)) ==
-          Ex.Wasm.Plain.ok{Con{S.V(_), st}, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)} : Ex.Wasm.Plain}
+        {Ex.Wasm.exec.load(Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1(), Con{Num(A.Addr(b0, b1, b2, j)), st}, St(o, gs, p, m, gr)) ==
+          Ex.Wasm.Plain.ok{Con{S.V(_), st}, St(o, gs, p, m, gr)} : Ex.Wasm.Plain}
       %Equal.sym(Word(64n), Ex.Wasm.addr(Num(A.Addr(b0, b1, b2, j))), N.from(64n, A.Addr(b0, b1, b2, j)), addr(A.Addr(b0, b1, b2, j), has.byte(b0, b1, b2, p, j, hp, h))) :
-        {Ex.Wasm.loaded(8n, Mm.Wasm.Mem.load(1n, A.Pages(p, Two.b(m)), _, H.W64(0, 0)), w => Sx.Wasm.Value.i64{Sd.Word.extend(8n, 56n, False{}, w)}, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)) ==
-          Ex.Wasm.Plain.ok{Con{S.V(Sd.Word.extend(8n, 56n, False{}, Mem.byte(b0, b1, b2, j, m))), st}, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)} : Ex.Wasm.Plain}
-      Equal.cong(Maybe<&2, Word(8n)>, Ex.Wasm.Plain, r => Ex.Wasm.loaded(8n, r, w => Sx.Wasm.Value.i64{Sd.Word.extend(8n, 56n, False{}, w)}, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)),
+        {Ex.Wasm.loaded(8n, Mm.Wasm.Mem.load(1n, A.Pages(p, Two.b(m)), _, H.W64(0, 0)), w => Sx.Wasm.Value.i64{Sd.Word.extend(8n, 56n, False{}, w)}, st, St(o, gs, p, m, gr)) ==
+          Ex.Wasm.Plain.ok{Con{S.V(Sd.Word.extend(8n, 56n, False{}, Mem.byte(b0, b1, b2, j, m))), st}, St(o, gs, p, m, gr)} : Ex.Wasm.Plain}
+      Equal.cong(Maybe<&2, Word(8n)>, Ex.Wasm.Plain, r => Ex.Wasm.loaded(8n, r, w => Sx.Wasm.Value.i64{Sd.Word.extend(8n, 56n, False{}, w)}, st, St(o, gs, p, m, gr)),
         Mm.Wasm.Mem.load(1n, A.Pages(p, Two.b(m)), N.from(64n, A.Addr(b0, b1, b2, j)), N.from(64n, 0n)), Some{A.Mem.byte(b0, b1, b2, j, Two.b(m))},
         A.load.byte(b0, b1, b2, j, p, Two.b(m), few.fits(p, hp), N.fits.more(32n, 32n, A.Addr(b0, b1, b2, j), has.byte(b0, b1, b2, p, j, hp, h)), h))
 
@@ -250,9 +250,9 @@ def exec.store8(o: Out, -gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Two, -gr: Lis
   match o:
     case Out{+ts, +es, +ds, +xs, +bits}:
       %Equal.sym(Word(64n), Ex.Wasm.addr(Num(A.Addr(b0, b1, b2, j))), N.from(64n, A.Addr(b0, b1, b2, j)), addr(A.Addr(b0, b1, b2, j), has.byte(b0, b1, b2, p, j, hp, h))) :
-        {Ex.Wasm.stored(Mm.Wasm.Mem.store(1n, A.Pages(p, Two.b(m)), _, H.W64(0, 0), Sd.Word.low(8n, 56n, v)), 0, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)) ==
-          Ex.Wasm.Plain.ok{st, St(Out{ts, es, ds, xs, bits}, gs, p, Mem.byte.set(b0, b1, b2, j, m, Sd.Word.low(8n, 56n, v)), gr)} : Ex.Wasm.Plain}
-      Equal.cong(Maybe<&2, Mm.Wasm.Mem>, Ex.Wasm.Plain, r => Ex.Wasm.stored(r, 0, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)),
+        {Ex.Wasm.stored(Mm.Wasm.Mem.store(1n, A.Pages(p, Two.b(m)), _, H.W64(0, 0), Sd.Word.low(8n, 56n, v)), 0, st, St(o, gs, p, m, gr)) ==
+          Ex.Wasm.Plain.ok{st, St(o, gs, p, Mem.byte.set(b0, b1, b2, j, m, Sd.Word.low(8n, 56n, v)), gr)} : Ex.Wasm.Plain}
+      Equal.cong(Maybe<&2, Mm.Wasm.Mem>, Ex.Wasm.Plain, r => Ex.Wasm.stored(r, 0, st, St(o, gs, p, m, gr)),
         Mm.Wasm.Mem.store(1n, A.Pages(p, Two.b(m)), N.from(64n, A.Addr(b0, b1, b2, j)), N.from(64n, 0n), Sd.Word.low(8n, 56n, v)), Some{A.Pages(p, A.Mem.byte.set(b0, b1, b2, j, Two.b(m), Sd.Word.low(8n, 56n, v)))},
         A.store.byte(b0, b1, b2, j, p, Two.b(m), Sd.Word.low(8n, 56n, v), few.fits(p, hp), N.fits.more(32n, 32n, A.Addr(b0, b1, b2, j), has.byte(b0, b1, b2, p, j, hp, h)), h))
 
@@ -292,9 +292,9 @@ def exec.far.load(o: Out, -gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Two, -gr: L
   match o:
     case Out{+ts, +es, +ds, +xs, +bits}:
       %Equal.sym(Word(64n), Ex.Wasm.addr(Num(Q.times2(3n, x))), N.from(64n, Q.times2(3n, x)), addr(Q.times2(3n, x), hx)) :
-        {Ex.Wasm.loaded(64n, Mm.Wasm.Mem.load(8n, A.Pages(Two.q(m), Two.f(m)), _, H.W64(0, 0)), w => Sx.Wasm.Value.i64{w}, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)) ==
-          Ex.Wasm.Plain.ok{Con{S.V(A.Mem.word(Nat.add(x, 0n), Two.f(m))), st}, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)} : Ex.Wasm.Plain}
-      Equal.cong(Maybe<&2, Word(64n)>, Ex.Wasm.Plain, r => Ex.Wasm.loaded(64n, r, w => Sx.Wasm.Value.i64{w}, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)),
+        {Ex.Wasm.loaded(64n, Mm.Wasm.Mem.load(8n, A.Pages(Two.q(m), Two.f(m)), _, H.W64(0, 0)), w => Sx.Wasm.Value.i64{w}, st, St(o, gs, p, m, gr)) ==
+          Ex.Wasm.Plain.ok{Con{S.V(A.Mem.word(Nat.add(x, 0n), Two.f(m))), st}, St(o, gs, p, m, gr)} : Ex.Wasm.Plain}
+      Equal.cong(Maybe<&2, Word(64n)>, Ex.Wasm.Plain, r => Ex.Wasm.loaded(64n, r, w => Sx.Wasm.Value.i64{w}, st, St(o, gs, p, m, gr)),
         Mm.Wasm.Mem.load(8n, A.Pages(Two.q(m), Two.f(m)), N.from(64n, Q.times2(3n, x)), N.from(64n, 0n)), Some{A.Mem.word(Nat.add(x, 0n), Two.f(m))},
         A.load.word(x, 0n, Two.q(m), Two.f(m), hp, N.fits.more(32n, 32n, Q.times2(3n, x), hx), {==}, h))
 
@@ -305,9 +305,9 @@ def exec.far.store(o: Out, -gs: List<&2, Sx.Wasm.Value>, +p: Nat, +m: Two, -gr: 
   match o:
     case Out{+ts, +es, +ds, +xs, +bits}:
       %Equal.sym(Word(64n), Ex.Wasm.addr(Num(Q.times2(3n, x))), N.from(64n, Q.times2(3n, x)), addr(Q.times2(3n, x), hx)) :
-        {Ex.Wasm.stored(Mm.Wasm.Mem.store(8n, A.Pages(Two.q(m), Two.f(m)), _, H.W64(0, 0), v), 1, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)) ==
-          Ex.Wasm.Plain.ok{st, St(Out{ts, es, ds, xs, bits}, gs, p, Two.far(m, A.Mem.set(Nat.add(x, 0n), Two.f(m), v)), gr)} : Ex.Wasm.Plain}
-      Equal.cong(Maybe<&2, Mm.Wasm.Mem>, Ex.Wasm.Plain, r => Ex.Wasm.stored(r, 1, st, St(Out{ts, es, ds, xs, bits}, gs, p, m, gr)),
+        {Ex.Wasm.stored(Mm.Wasm.Mem.store(8n, A.Pages(Two.q(m), Two.f(m)), _, H.W64(0, 0), v), 1, st, St(o, gs, p, m, gr)) ==
+          Ex.Wasm.Plain.ok{st, St(o, gs, p, Two.far(m, A.Mem.set(Nat.add(x, 0n), Two.f(m), v)), gr)} : Ex.Wasm.Plain}
+      Equal.cong(Maybe<&2, Mm.Wasm.Mem>, Ex.Wasm.Plain, r => Ex.Wasm.stored(r, 1, st, St(o, gs, p, m, gr)),
         Mm.Wasm.Mem.store(8n, A.Pages(Two.q(m), Two.f(m)), N.from(64n, Q.times2(3n, x)), N.from(64n, 0n), v), Some{A.Pages(Two.q(m), A.Mem.set(Nat.add(x, 0n), Two.f(m), v))},
         A.store.word(x, 0n, Two.q(m), Two.f(m), v, hp, N.fits.more(32n, 32n, Q.times2(3n, x), hx), {==}, h))
 

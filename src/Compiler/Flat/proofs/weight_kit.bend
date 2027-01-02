@@ -22,7 +22,7 @@ def sub.most(n: Nat, a: Nat, +m: Nat, h: {Nat.is_le(a, Nat.add(n, m)) == True{} 
     case 0n +a0:
       %Equal.sym(Nat, Nat.sub(a0, 0n), a0, K.sub.zero(a0)) : {Nat.is_le(_, m) == True{} : Bool}
       h
-    case 1n+(+p) 0n:
+    case 1n+(_) 0n:
       K.le.of_zero(m)
     case 1n+(+p) 1n+(+b):
       sub.most(p, b, m, h)

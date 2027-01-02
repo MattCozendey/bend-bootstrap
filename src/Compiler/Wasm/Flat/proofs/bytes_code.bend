@@ -71,18 +71,18 @@ def ret.slim(d: Cd.Code, e: By.Ok(By.Code.is_ret(d))) -> By.Slim(d):
   match d:
     case Cd.Code.ret{_}:
       {==}
-    case Cd.Code.lit{+v}:
-      K.ff(By.Slim(Cd.Code.lit{v}), e)
-    case Cd.Code.eval{+a}:
-      K.ff(By.Slim(Cd.Code.eval{a}), e)
-    case Cd.Code.app{+q, +f, +x}:
-      K.ff(By.Slim(Cd.Code.app{q, f, x}), e)
-    case Cd.Code.apply{+q, +f, +x}:
-      K.ff(By.Slim(Cd.Code.apply{q, f, x}), e)
-    case Cd.Code.call{+j, +as}:
-      K.ff(By.Slim(Cd.Code.call{j, as}), e)
-    case Cd.Code.jump{+j}:
-      K.ff(By.Slim(Cd.Code.jump{j}), e)
+    case Cd.Code.lit{_}:
+      K.ff(By.Slim(d), e)
+    case Cd.Code.eval{_}:
+      K.ff(By.Slim(d), e)
+    case Cd.Code.app{_, _, _}:
+      K.ff(By.Slim(d), e)
+    case Cd.Code.apply{_, _, _}:
+      K.ff(By.Slim(d), e)
+    case Cd.Code.call{_, _}:
+      K.ff(By.Slim(d), e)
+    case Cd.Code.jump{_}:
+      K.ff(By.Slim(d), e)
     case Cd.Code.push{+f, +as, +d}:
       K.ff(By.Slim(Cd.Code.push{f, as, d}), e)
     case Cd.Code.tup{+q, +a, +b, +d}:
@@ -103,37 +103,37 @@ def ret.slim(d: Cd.Code, e: By.Ok(By.Code.is_ret(d))) -> By.Slim(d):
       K.ff(By.Slim(Cd.Code.unpair{a, d}), e)
     case Cd.Code.data{+a, +d}:
       K.ff(By.Slim(Cd.Code.data{a, d}), e)
-    case Cd.Code.mat{+a, +j, +h, +m}:
-      K.ff(By.Slim(Cd.Code.mat{a, j, h, m}), e)
-    case Cd.Code.case{+a, +j, +r, +h, +m}:
-      K.ff(By.Slim(Cd.Code.case{a, j, r, h, m}), e)
+    case Cd.Code.mat{_, _, _, _}:
+      K.ff(By.Slim(d), e)
+    case Cd.Code.case{_, _, _, _, _}:
+      K.ff(By.Slim(d), e)
     case Cd.Code.rfl{+a, +d}:
       K.ff(By.Slim(Cd.Code.rfl{a, d}), e)
-    case Cd.Code.min{+a, +b}:
-      K.ff(By.Slim(Cd.Code.min{a, b}), e)
+    case Cd.Code.min{_, _}:
+      K.ff(By.Slim(d), e)
     case Cd.Code.cut{+as, +d}:
       K.ff(By.Slim(Cd.Code.cut{as, d}), e)
-    case Cd.Code.more{+a, +h, +m}:
-      K.ff(By.Slim(Cd.Code.more{a, h, m}), e)
+    case Cd.Code.more{_, _, _}:
+      K.ff(By.Slim(d), e)
     case Cd.Code.stuck{}:
-      K.ff(By.Slim(Cd.Code.stuck{}), e)
+      K.ff(By.Slim(d), e)
 
 def ret.few(d: Cd.Code, e: By.Ok(By.Code.is_ret(d))) -> Lt(By.Code.saves(d), 4n):
   match d:
     case Cd.Code.ret{_}:
       {==}
-    case Cd.Code.lit{+v}:
-      K.ff(Lt(By.Code.saves(Cd.Code.lit{v}), 4n), e)
-    case Cd.Code.eval{+a}:
-      K.ff(Lt(By.Code.saves(Cd.Code.eval{a}), 4n), e)
-    case Cd.Code.app{+q, +f, +x}:
-      K.ff(Lt(By.Code.saves(Cd.Code.app{q, f, x}), 4n), e)
-    case Cd.Code.apply{+q, +f, +x}:
-      K.ff(Lt(By.Code.saves(Cd.Code.apply{q, f, x}), 4n), e)
-    case Cd.Code.call{+j, +as}:
-      K.ff(Lt(By.Code.saves(Cd.Code.call{j, as}), 4n), e)
-    case Cd.Code.jump{+j}:
-      K.ff(Lt(By.Code.saves(Cd.Code.jump{j}), 4n), e)
+    case Cd.Code.lit{_}:
+      K.ff(Lt(By.Code.saves(d), 4n), e)
+    case Cd.Code.eval{_}:
+      K.ff(Lt(By.Code.saves(d), 4n), e)
+    case Cd.Code.app{_, _, _}:
+      K.ff(Lt(By.Code.saves(d), 4n), e)
+    case Cd.Code.apply{_, _, _}:
+      K.ff(Lt(By.Code.saves(d), 4n), e)
+    case Cd.Code.call{_, _}:
+      K.ff(Lt(By.Code.saves(d), 4n), e)
+    case Cd.Code.jump{_}:
+      K.ff(Lt(By.Code.saves(d), 4n), e)
     case Cd.Code.push{+f, +as, +d}:
       K.ff(Lt(By.Code.saves(Cd.Code.push{f, as, d}), 4n), e)
     case Cd.Code.tup{+q, +a, +b, +d}:
@@ -154,20 +154,20 @@ def ret.few(d: Cd.Code, e: By.Ok(By.Code.is_ret(d))) -> Lt(By.Code.saves(d), 4n)
       K.ff(Lt(By.Code.saves(Cd.Code.unpair{a, d}), 4n), e)
     case Cd.Code.data{+a, +d}:
       K.ff(Lt(By.Code.saves(Cd.Code.data{a, d}), 4n), e)
-    case Cd.Code.mat{+a, +j, +h, +m}:
-      K.ff(Lt(By.Code.saves(Cd.Code.mat{a, j, h, m}), 4n), e)
-    case Cd.Code.case{+a, +j, +r, +h, +m}:
-      K.ff(Lt(By.Code.saves(Cd.Code.case{a, j, r, h, m}), 4n), e)
+    case Cd.Code.mat{_, _, _, _}:
+      K.ff(Lt(By.Code.saves(d), 4n), e)
+    case Cd.Code.case{_, _, _, _, _}:
+      K.ff(Lt(By.Code.saves(d), 4n), e)
     case Cd.Code.rfl{+a, +d}:
       K.ff(Lt(By.Code.saves(Cd.Code.rfl{a, d}), 4n), e)
-    case Cd.Code.min{+a, +b}:
-      K.ff(Lt(By.Code.saves(Cd.Code.min{a, b}), 4n), e)
+    case Cd.Code.min{_, _}:
+      K.ff(Lt(By.Code.saves(d), 4n), e)
     case Cd.Code.cut{+as, +d}:
       K.ff(Lt(By.Code.saves(Cd.Code.cut{as, d}), 4n), e)
-    case Cd.Code.more{+a, +h, +m}:
-      K.ff(Lt(By.Code.saves(Cd.Code.more{a, h, m}), 4n), e)
+    case Cd.Code.more{_, _, _}:
+      K.ff(Lt(By.Code.saves(d), 4n), e)
     case Cd.Code.stuck{}:
-      K.ff(Lt(By.Code.saves(Cd.Code.stuck{}), 4n), e)
+      K.ff(Lt(By.Code.saves(d), 4n), e)
 
 def least.l(+a: Nat, +b: Nat, +c: Nat) -> {Nat.is_le(a, Nat.add(c, Nat.add(a, b))) == True{} : Bool}:
   L.le([a, b, c], Nil{}, L.V{0n}, L.P{L.V{2n}, L.P{L.V{0n}, L.V{1n}}}, {==})

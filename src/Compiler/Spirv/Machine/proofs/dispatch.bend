@@ -80,7 +80,7 @@ def Seen(+d: U32, +o: U32, +g: U32) -> Sx.Three:
 
 def lit(x: U32) -> {Sx.Val.parts{[Vl.U32.val(x), Vl.U32.val(0), Vl.U32.val(0)]} == St.Number(x, Zeros()) : Sx.Val}:
   match x:
-    case U32{w}:
+    case U32{_}:
       {==}
 
 # x, y and z when g goes 0 times into n
@@ -126,7 +126,7 @@ def number(+n: Nat, +g: U32, +h: L.Le(1n+n, U32.to_nat(g))) ->
 def Started.with(v: Maybe<&2, Sx.Val>, +c: Ln.Code, +n: U32, +turns: Nat) -> Maybe<&2, Ln.Lane>:
   match v:
     case None{}:
-      None{}
+      v
     case Some{x}:
       Maybe.bind(&2, Sx.Fun, Ln.Lane, Ln.Code.fun(c, 13),
         g => Maybe.map(&2, Ln.Lane, Ln.Lane, l => Ln.Lane.root(l), Ln.Lane.call(g, Nil{}, Ds.Lane.new(n, Tr.Tree.set(Sx.Val, Tr.Tree.none{}, 12, x), turns), 0)))
@@ -145,7 +145,7 @@ def started.of(v: Maybe<&2, Sx.Val>, +n: U32, +turns: Nat) ->
   match v:
     case None{}:
       {==}
-    case Some{x}:
+    case Some{_}:
       {==}
 
 def Begin.lane(+n: U32, +more: List<&2, Sx.Val>, +turns: Nat, +lbl: U32, +tail: Tt.Tail) -> Ln.Lane:
@@ -178,7 +178,7 @@ def begin.main(s: Sh.Shader, +n: U32, +more: List<&2, Sx.Val>, +turns: Nat) ->
     == Some{Begin.from(n, more, turns, Tt.Shader.vars(s), Ck.A(s), Tt.Shader.ids(s), Sh.Ids.var(Tt.Shader.ids(s), Tt.Shader.vars(s)))} : Maybe<&2, Ln.Lane>}:
   match s:
     case Sh.Shader{+vars, +a, +t, +b, +c}:
-      begin.blocks(vars, a, t, b, c, Tt.Shader.ids(Sh.Shader{vars, a, t, b, c}), Sh.Ids.var(Tt.Shader.ids(Sh.Shader{vars, a, t, b, c}), vars), n, more, turns)
+      begin.blocks(vars, a, t, b, c, Tt.Shader.ids(s), Sh.Ids.var(Tt.Shader.ids(s), vars), n, more, turns)
 
 def begin.fun(+s: Sh.Shader, +ks: List<&2, U32>) -> {Ln.Code.fun(Ds.Code.of(St.Mod.of(s, ks)), 13) == Some{Tt.Shader.main(s)} : Maybe<&2, Sx.Fun>}:
   {==}
@@ -297,7 +297,7 @@ def other.if(b: Bool, +w: Word(32n), e: {Cmp.is_eq(Word.cmp(32n, w, Word.zero(32
     case False{}:
       {==}
     case True{}:
-      K.ff({False{} == True{} : Bool}, (%W.eq.word(32n, w, Word.zero(32n), W.is_eq.cmp(Word.cmp(32n, w, Word.zero(32n)), e)) : Yes(U32.is_lt(0, U32{_})); h))
+      K.ff({False{} == b : Bool}, (%W.eq.word(32n, w, Word.zero(32n), W.is_eq.cmp(Word.cmp(32n, w, Word.zero(32n)), e)) : Yes(U32.is_lt(0, U32{_})); h))
 
 def other(n: U32, h: Yes(U32.is_lt(0, n))) -> Yes(As.Other(n)):
   match n:
@@ -311,15 +311,6 @@ def quiet.begin(+n: U32, +more: List<&2, Sx.Val>, +turns: Nat, +h: Yes(U32.is_lt
 
 def less.nat(+a: U32, +b: U32, h: Yes(U32.is_lt(a, b))) -> L.Le(1n+U32.to_nat(a), U32.to_nat(b)):
   K.lt.le(U32.to_nat(a), U32.to_nat(b), (%Nt.lt.to(a, b) : Yes(_); h))
-
-# LAW: each lane but the lane 0 starts, and is quiet
-def others(+words: Nat, +g: U32, +n: U32, +turns: Nat, +h: Yes(U32.is_lt(0, n)), +k: Yes(U32.is_lt(n, g)), +e: L.Le(71n, turns)) ->
-  Sigma<&2, &1, Ln.Lane, l => Od.And({Ds.Lane.start(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), n, Ds.Which.of(n, Groups(g), One()), turns) == Some{l} : Maybe<&2, Ln.Lane>},
-    Od.Quiet(71n, Ds.Code.of(Ck.Tree(words)), l))>:
-  (As.Begin(n, Zeros(), turns),
-    ((%back(n) : {Ds.Lane.start(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), _, Ds.Which.of(_, Groups(g), One()), turns) == Some{As.Begin(_, Zeros(), turns)} : Maybe<&2, Ln.Lane>};
-      start(words, U32.to_nat(n), g, turns, less.nat(n, g, k))),
-    (%Equal.sym(Ln.Code, Ds.Code.of(Ck.Tree(words)), Ck.Code(), code(words)) : Od.Quiet(71n, _, As.Begin(n, Zeros(), turns)); quiet.begin(n, Zeros(), turns, h, e))))
 
 def nought() -> {U.U(0n) == 0 : U32}:
   {==}

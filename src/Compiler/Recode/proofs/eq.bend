@@ -52,103 +52,103 @@ def Got(m: Maybe<&2, Rc.Token>, +v: Fl.Val) -> Data:
 
 def back(v: Fl.Val) -> Got(Rc.Val.token(v), v):
   match v:
-    case Fl.Val.lab{+a0}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+a0, +a1, +a2}:
+    case Fl.Val.tup{_, _, _}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.lab{+b0}}:
+    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.rfl{}}:
+    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.opq{}}:
+    case Fl.Val.ctor{_, Fl.Val.opq{}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.tup{+b0, +b1, +b2}}:
+    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.ctor{+b0, +b1}}:
+    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.nat{+b0}}:
+    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.u32{+b0}}:
+    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.word{+b0, +b1}}:
+    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.odd{+b0}}:
+    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.fun{+b0, +b1}}:
+    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.exp{+b0, +b1}}:
+    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
       Unit{}
-    case Fl.Val.ctor{+a, Fl.Val.nil{}}:
+    case Fl.Val.ctor{_, Fl.Val.nil{}}:
       {==}
-    case Fl.Val.ctor{+a, Fl.Val.con{+b0, +b1}}:
+    case Fl.Val.ctor{_, Fl.Val.con{_, _}}:
       Unit{}
-    case Fl.Val.nat{+a0}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+a0}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+a0, +a1}:
+    case Fl.Val.word{_, _}:
       Unit{}
-    case Fl.Val.odd{+a0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+a, Fl.Val.lab{+b0}}:
+    case Fl.Val.fun{_, Fl.Val.lab{_}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.rfl{}}:
+    case Fl.Val.fun{_, Fl.Val.rfl{}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.opq{}}:
+    case Fl.Val.fun{_, Fl.Val.opq{}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.tup{+b0, +b1, +b2}}:
+    case Fl.Val.fun{_, Fl.Val.tup{_, _, _}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.ctor{+b0, +b1}}:
+    case Fl.Val.fun{_, Fl.Val.ctor{_, _}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.nat{+b0}}:
+    case Fl.Val.fun{_, Fl.Val.nat{_}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.u32{+b0}}:
+    case Fl.Val.fun{_, Fl.Val.u32{_}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.word{+b0, +b1}}:
+    case Fl.Val.fun{_, Fl.Val.word{_, _}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.odd{+b0}}:
+    case Fl.Val.fun{_, Fl.Val.odd{_}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.fun{+b0, +b1}}:
+    case Fl.Val.fun{_, Fl.Val.fun{_, _}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.exp{+b0, +b1}}:
+    case Fl.Val.fun{_, Fl.Val.exp{_, _}}:
       Unit{}
-    case Fl.Val.fun{+a, Fl.Val.nil{}}:
+    case Fl.Val.fun{_, Fl.Val.nil{}}:
       {==}
-    case Fl.Val.fun{+a, Fl.Val.con{+b0, +b1}}:
+    case Fl.Val.fun{_, Fl.Val.con{_, _}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.lab{+b0}}:
+    case Fl.Val.exp{_, Fl.Val.lab{_}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.rfl{}}:
+    case Fl.Val.exp{_, Fl.Val.rfl{}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.opq{}}:
+    case Fl.Val.exp{_, Fl.Val.opq{}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.tup{+b0, +b1, +b2}}:
+    case Fl.Val.exp{_, Fl.Val.tup{_, _, _}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.ctor{+b0, +b1}}:
+    case Fl.Val.exp{_, Fl.Val.ctor{_, _}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.nat{+b0}}:
+    case Fl.Val.exp{_, Fl.Val.nat{_}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.u32{+b0}}:
+    case Fl.Val.exp{_, Fl.Val.u32{_}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.word{+b0, +b1}}:
+    case Fl.Val.exp{_, Fl.Val.word{_, _}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.odd{+b0}}:
+    case Fl.Val.exp{_, Fl.Val.odd{_}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.fun{+b0, +b1}}:
+    case Fl.Val.exp{_, Fl.Val.fun{_, _}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.exp{+b0, +b1}}:
+    case Fl.Val.exp{_, Fl.Val.exp{_, _}}:
       Unit{}
-    case Fl.Val.exp{+a, Fl.Val.nil{}}:
+    case Fl.Val.exp{_, Fl.Val.nil{}}:
       {==}
-    case Fl.Val.exp{+a, Fl.Val.con{+b0, +b1}}:
+    case Fl.Val.exp{_, Fl.Val.con{_, _}}:
       Unit{}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +a1}:
+    case Fl.Val.con{_, _}:
       Unit{}
 
 def token.eq(a: Rc.Token, b: Rc.Token, h: T(Rc.Token.same(Some{a}, Some{b}))) -> {a == b : Rc.Token}:
@@ -158,11 +158,11 @@ def token.eq(a: Rc.Token, b: Rc.Token, h: T(Rc.Token.same(Some{a}, Some{b}))) ->
       +r1 = {K.and.r(Nat.is_eq(t, u), Nm.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))), h1) : T(Nm.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))))}
       +r2 = {K.and.r(Nm.Name.same(k, j), Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)), r1) : T(Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)))}
       +r3 = {K.and.r(Nat.is_eq(n, m), U32.is_eq(x, y) && Nt.Fn.is_eq(f, g), r2) : T(U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))}
-      %K.eq.nat(t, u, K.and.l(Nat.is_eq(t, u), Nm.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))), h1)) : {Rc.Token{t, k, n, x, f} == Rc.Token{_, j, m, y, g} : Rc.Token}
-      %Np.same.eq(k, j, K.and.l(Nm.Name.same(k, j), Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)), r1)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, _, m, y, g} : Rc.Token}
-      %K.eq.nat(n, m, K.and.l(Nat.is_eq(n, m), U32.is_eq(x, y) && Nt.Fn.is_eq(f, g), r2)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, _, y, g} : Rc.Token}
-      %U321.u32.eq(x, y, K.and.l(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, n, _, g} : Rc.Token}
-      %Sam.fn.eq(f, g, K.and.r(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {Rc.Token{t, k, n, x, f} == Rc.Token{t, k, n, x, _} : Rc.Token}
+      %K.eq.nat(t, u, K.and.l(Nat.is_eq(t, u), Nm.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))), h1)) : {a == Rc.Token{_, j, m, y, g} : Rc.Token}
+      %Np.same.eq(k, j, K.and.l(Nm.Name.same(k, j), Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)), r1)) : {a == Rc.Token{t, _, m, y, g} : Rc.Token}
+      %K.eq.nat(n, m, K.and.l(Nat.is_eq(n, m), U32.is_eq(x, y) && Nt.Fn.is_eq(f, g), r2)) : {a == Rc.Token{t, k, _, y, g} : Rc.Token}
+      %U321.u32.eq(x, y, K.and.l(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {a == Rc.Token{t, k, n, _, g} : Rc.Token}
+      %Sam.fn.eq(f, g, K.and.r(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {a == Rc.Token{t, k, n, x, _} : Rc.Token}
       {==}
 
 def val.go(a: Maybe<&2, Rc.Token>, b: Maybe<&2, Rc.Token>, +v: Fl.Val, +w: Fl.Val, p: Got(a, v), q: Got(b, w), h: T(Rc.Token.same(a, b))) -> {v == w : Fl.Val}:
@@ -355,15 +355,15 @@ def prim.of(p: Nt.Prim) -> {Prim.of(Rc.Prim.tag(p), Rc.Prim.arg(p)) == p : Nt.Pr
       Equal.cong(Nt.Count, Nt.Prim, z => Nt.Prim.u32_count{z}, Count.of(Rc.Count.tag(n)), n, count.of(n))
     case Nt.Prim.u32_from_nat{}:
       {==}
-    case Nt.Prim.u32_fit{+n}:
+    case Nt.Prim.u32_fit{_}:
       {==}
-    case Nt.Prim.word_u32{+n}:
+    case Nt.Prim.word_u32{_}:
       {==}
-    case Nt.Prim.word_nat{+n}:
+    case Nt.Prim.word_nat{_}:
       {==}
     case Nt.Prim.u32_word{}:
       {==}
-    case Nt.Prim.word_tail{+n}:
+    case Nt.Prim.word_tail{_}:
       {==}
     case Nt.Prim.f32{+o}:
       Equal.cong(F32.Flo, Nt.Prim, z => Nt.Prim.f32{z}, Flo.of(Rc.Flo.tag(o)), o, flo.of(o))
@@ -380,19 +380,19 @@ def rel.eq(a: Nt.Rel, b: Nt.Rel, h: T(Rc.Rel.same(a, b))) -> {a == b : Nt.Rel}:
     case Nt.Rel.eq{} Nt.Rel.eq{}:
       {==}
     case Nt.Rel.eq{} Nt.Rel.lt{}:
-      K.ff({Nt.Rel.eq{} == Nt.Rel.lt{} : Nt.Rel}, h)
+      K.ff({a == b : Nt.Rel}, h)
     case Nt.Rel.eq{} Nt.Rel.bit{}:
-      K.ff({Nt.Rel.eq{} == Nt.Rel.bit{} : Nt.Rel}, h)
+      K.ff({a == b : Nt.Rel}, h)
     case Nt.Rel.lt{} Nt.Rel.eq{}:
-      K.ff({Nt.Rel.lt{} == Nt.Rel.eq{} : Nt.Rel}, h)
+      K.ff({a == b : Nt.Rel}, h)
     case Nt.Rel.lt{} Nt.Rel.lt{}:
       {==}
     case Nt.Rel.lt{} Nt.Rel.bit{}:
-      K.ff({Nt.Rel.lt{} == Nt.Rel.bit{} : Nt.Rel}, h)
+      K.ff({a == b : Nt.Rel}, h)
     case Nt.Rel.bit{} Nt.Rel.eq{}:
-      K.ff({Nt.Rel.bit{} == Nt.Rel.eq{} : Nt.Rel}, h)
+      K.ff({a == b : Nt.Rel}, h)
     case Nt.Rel.bit{} Nt.Rel.lt{}:
-      K.ff({Nt.Rel.bit{} == Nt.Rel.lt{} : Nt.Rel}, h)
+      K.ff({a == b : Nt.Rel}, h)
     case Nt.Rel.bit{} Nt.Rel.bit{}:
       {==}
 
@@ -401,9 +401,9 @@ def bool.eq(a: Bool, b: Bool, h: T(Nt.Bool.is_eq(a, b))) -> {a == b : Bool}:
     case True{} True{}:
       {==}
     case True{} False{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({a == b : Bool}, h)
     case False{} True{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({a == b : Bool}, h)
     case False{} False{}:
       {==}
 
@@ -414,23 +414,23 @@ def quan.eq(a: Bk.Quan, b: Bk.Quan, h: T(Nt.Quan.is_eq(a, b))) -> {a == b : Bk.Q
         case Bk.Quan.Q0{}:
           {==}
         case Bk.Quan.Q1{}:
-          Empty.absurd({Bk.Quan.Q0{} == Bk.Quan.Q1{} : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+          Empty.absurd({a == b : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
         case Bk.Quan.Q2{}:
-          Empty.absurd({Bk.Quan.Q0{} == Bk.Quan.Q2{} : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+          Empty.absurd({a == b : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
     case Bk.Quan.Q1{}:
       match b:
         case Bk.Quan.Q0{}:
-          Empty.absurd({Bk.Quan.Q1{} == Bk.Quan.Q0{} : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+          Empty.absurd({a == b : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
         case Bk.Quan.Q1{}:
           {==}
         case Bk.Quan.Q2{}:
-          Empty.absurd({Bk.Quan.Q1{} == Bk.Quan.Q2{} : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+          Empty.absurd({a == b : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
     case Bk.Quan.Q2{}:
       match b:
         case Bk.Quan.Q0{}:
-          Empty.absurd({Bk.Quan.Q2{} == Bk.Quan.Q0{} : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+          Empty.absurd({a == b : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
         case Bk.Quan.Q1{}:
-          Empty.absurd({Bk.Quan.Q2{} == Bk.Quan.Q1{} : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+          Empty.absurd({a == b : Bk.Quan}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
         case Bk.Quan.Q2{}:
           {==}
 
@@ -443,14 +443,14 @@ def num.eq(a: Nt.Num, b: Nt.Num, h: T(Nt.Num.is_eq(a, b))) -> {a == b : Nt.Num}:
     case Nt.Num.word{+m} Nt.Num.word{+n}:
       Equal.cong(Nat, Nt.Num, i => Nt.Num.word{i}, m, n, K.eq.nat(m, n, h))
     case Nt.Num.nat{} Nt.Num.u32{}:
-      K.ff({Nt.Num.nat{} == Nt.Num.u32{} : Nt.Num}, h)
-    case Nt.Num.nat{} Nt.Num.word{n}:
-      K.ff({Nt.Num.nat{} == Nt.Num.word{n} : Nt.Num}, h)
+      K.ff({a == b : Nt.Num}, h)
+    case Nt.Num.nat{} Nt.Num.word{_}:
+      K.ff({a == b : Nt.Num}, h)
     case Nt.Num.u32{} Nt.Num.nat{}:
-      K.ff({Nt.Num.u32{} == Nt.Num.nat{} : Nt.Num}, h)
-    case Nt.Num.u32{} Nt.Num.word{n}:
-      K.ff({Nt.Num.u32{} == Nt.Num.word{n} : Nt.Num}, h)
-    case Nt.Num.word{m} Nt.Num.nat{}:
-      K.ff({Nt.Num.word{m} == Nt.Num.nat{} : Nt.Num}, h)
-    case Nt.Num.word{m} Nt.Num.u32{}:
-      K.ff({Nt.Num.word{m} == Nt.Num.u32{} : Nt.Num}, h)
+      K.ff({a == b : Nt.Num}, h)
+    case Nt.Num.u32{} Nt.Num.word{_}:
+      K.ff({a == b : Nt.Num}, h)
+    case Nt.Num.word{_} Nt.Num.nat{}:
+      K.ff({a == b : Nt.Num}, h)
+    case Nt.Num.word{_} Nt.Num.u32{}:
+      K.ff({a == b : Nt.Num}, h)

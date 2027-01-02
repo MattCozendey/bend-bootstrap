@@ -35,7 +35,7 @@ def plain.put(+u: Nat, +v: Nat, +ms: Dr.Memos, +td: List<&2, Dr.Todo>, +z: Nat, 
 def plain.new(r: Dr.Placed, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Driven, -lo: Nat, -w0: Dr.World, -x: R.Cx, -q: Nat, -p: Fs.Prog, -env: Fl.Val, -fs: List<&2, Fl.Frame>, d: F.Placed.fits(r, Dr.Tpl.plain(t), t, lo, w0), k: Next(next, cx, t, lo, x, q, p, env, fs)) ->
   Do.Does(Dr.Plain.new(r, cx, t, next), cx, x, q, p, env, fs):
   match r d:
-    case Dr.Placed{+u, Dr.World{+v, +ms, +td, +z, +pl}} Tuple{Tuple{a, Tuple{b, _}}, Tuple{_, e}}:
+    case Dr.Placed{+u, Dr.World{+v, +ms, +td, +z, _}} Tuple{Tuple{a, Tuple{b, _}}, Tuple{_, e}}:
       plain.put(u, v, ms, td, z, next, cx, t, lo, x, q, p, env, fs, a, b, e, k)
 
 def plain.does(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Driven, +lo: Nat, -x: R.Cx, -q: Nat, -p: Fs.Prog, -env: Fl.Val, -fs: List<&2, Fl.Frame>, f: W.World.fits(w, t, lo), k: Next(next, cx, t, lo, x, q, p, env, fs)) ->
@@ -44,7 +44,7 @@ def plain.does(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World 
     case Dr.World{+v, +ms, +td, +z, Some{+u}} Tuple{a, Tuple{b, e}}:
       plain.put(u, v, ms, td, z, next, cx, t, lo, x, q, p, env, fs, a, b, e, k)
     case Dr.World{+v, +ms, +td, +z, None{}} +f0:
-      plain.new(Dr.World.place(Dr.World{v, ms, td, z, None{}}, Dr.Tpl.plain(t)), cx, t, next, lo, Dr.World{v, ms, td, z, None{}}, x, q, p, env, fs, F.place.go(Dr.World{v, ms, td, z, None{}}, Dr.Tpl.plain(t), t, lo, f0), k)
+      plain.new(Dr.World.place(w, Dr.Tpl.plain(t)), cx, t, next, lo, w, x, q, p, env, fs, F.place.go(w, Dr.Tpl.plain(t), t, lo, f0), k)
 
 # Guards
 # ------
@@ -158,4 +158,4 @@ def arm.paths(v: Maybe<&2, Fl.Val>, r: Dr.Driven, next: Dr.World -> Dr.Chooser -
     case Some{Fl.Val.con{+b, +c}}:
       view.paths(Fl.Val.view(Fl.Val.con{b, c}), r, next, o, t, lo, cx, x, q, p, env0, env, fs, a, k, j, y, z, s, m, n, i, l, back, yes, no)
     case None{}:
-      Empty.absurd(Do.Paths(R.Way.arm(None{}, k, n, env), r, next, o, t, lo, cx, x, q, p, env, fs), i)
+      Empty.absurd(Do.Paths(R.Way.arm(v, k, n, env), r, next, o, t, lo, cx, x, q, p, env, fs), i)

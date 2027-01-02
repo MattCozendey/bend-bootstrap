@@ -54,7 +54,7 @@ def and_false(b: Bool) -> {False{} == Bool.and(b, False{}) : Bool}:
 def put_first(x: Bool, +j: Name(), +k: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +r: Defs(), +eb: {Sd.Name.is_eq(j, k) == True{} : Bool}) -> {Th.Names.has(Sl.Defs.names(Sp.Small.put(Some{x}, j, T, v, o, r)), k) == True{} : Bool}:
   match x:
     case True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), k)) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), x, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), k)) == x : Bool}
       {==}
     case False{}:
       %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), k)) == True{} : Bool}
@@ -66,7 +66,7 @@ def put_next(x: Bool, +j: Name(), +k: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool
       %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), k)) == c : Bool}
       h
     case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), k)) == c : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), x, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), k)) == c : Bool}
       h
 
 def and_right(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
@@ -83,12 +83,12 @@ def js_put(m: Maybe<&2, Bool>, b: Bool, +j: Name(), +k: Name(), -T: Bk.Term, -v:
     case None{} False{}:
       ih
     case None{} True{}:
-      +hk : {Y.Marks.has(k, s) == False{} : Bool} = (%Np.name.eq(j, k, eb) : {Y.Marks.has(_, s) == False{} : Bool}; Equal.cong(Maybe<&2, Bool>, Bool, x => Maybe.is_some(&2, Bool, x), Nm.Trie.get(Bool, j, s), None{}, em))
+      +hk : {Y.Marks.has(k, s) == False{} : Bool} = (%Np.name.eq(j, k, eb) : {Y.Marks.has(_, s) == False{} : Bool}; Equal.cong(Maybe<&2, Bool>, Bool, x => Maybe.is_some(&2, Bool, x), Nm.Trie.get(Bool, j, s), m, em))
       %Equal.sym(Bool, Y.Marks.has(k, s), False{}, hk) : {Th.Names.has(Sl.Defs.names(r), k) == _ : Bool}
       Equal.trans(Bool, Th.Names.has(Sl.Defs.names(r), k), Bool.and(a, Y.Marks.has(k, s)), False{}, ih, (%Equal.sym(Bool, Y.Marks.has(k, s), False{}, hk) : {Bool.and(a, _) == False{} : Bool}; Equal.sym(Bool, False{}, Bool.and(a, False{}), and_false(a))))
     case Some{+x} True{}:
-      +hk : {Y.Marks.has(k, s) == True{} : Bool} = (%Np.name.eq(j, k, eb) : {Y.Marks.has(_, s) == True{} : Bool}; Equal.cong(Maybe<&2, Bool>, Bool, x => Maybe.is_some(&2, Bool, x), Nm.Trie.get(Bool, j, s), Some{x}, em))
-      %Equal.sym(Bool, Y.Marks.has(k, s), True{}, hk) : {Th.Names.has(Sl.Defs.names(Sp.Small.put(Some{x}, j, T, v, o, r)), k) == _ : Bool}
+      +hk : {Y.Marks.has(k, s) == b : Bool} = (%Np.name.eq(j, k, eb) : {Y.Marks.has(_, s) == b : Bool}; Equal.cong(Maybe<&2, Bool>, Bool, x => Maybe.is_some(&2, Bool, x), Nm.Trie.get(Bool, j, s), Some{x}, em))
+      %Equal.sym(Bool, Y.Marks.has(k, s), b, hk) : {Th.Names.has(Sl.Defs.names(Sp.Small.put(Some{x}, j, T, v, o, r)), k) == _ : Bool}
       put_first(x, j, k, T, v, o, r, eb)
     case Some{+x} False{}:
       put_next(x, j, k, T, v, o, r, Bool.and(a, Y.Marks.has(k, s)), eb, ih)
@@ -113,8 +113,8 @@ def no_put(x: Bool, -k: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -small: Defs
 
 def head_only(-k1: Name(), +k: Name(), -v1: Bk.Term, -v: Bk.Term, +ek: {k1 == k : Name()}, b: Hd.BodyOf<k1, v1, Bk.Term.Ref{k}>) -> Hd.BodyOf<k1, v1, v>:
   match b:
-    case Hd.BodyOf.head{e}:
-      Hd.BodyOf.head{e}
+    case Hd.BodyOf.head{_}:
+      b
     case Hd.BodyOf.same{e}:
       Hd.BodyOf.head{(%Equal.sym(Name(), k1, k, ek) : {v1 == Bk.Term.Ref{_} : Bk.Term}; e)}
 
@@ -124,10 +124,10 @@ def heads_step(m: Maybe<&2, Bool>, a: Defs(), +k: Name(), +T: Bk.Term, +v: Bk.Te
     case None{} +a h:
       go(a, h)
     case Some{x} Nil{} h:
-      Empty.absurd(Hd.Heads(Nil{}, Con{Bk.Def{k, T, v, o}, kept}), no_put(x, k, T, v, o, small, h))
-    case Some{True{}} Con{Bk.Def{k1, T1, v1, o1}, +r} Tuple{ek, Tuple{eT, Tuple{b, h}}}:
+      Empty.absurd(Hd.Heads(a, Con{Bk.Def{k, T, v, o}, kept}), no_put(x, k, T, v, o, small, h))
+    case Some{True{}} Con{Bk.Def{_, T1, _, _}, +r} Tuple{ek, Tuple{eT, Tuple{b, h}}}:
       (ek, (eT, (b, go(r, h))))
-    case Some{False{}} Con{Bk.Def{+k1, T1, +v1, o1}, +r} Tuple{+ek, Tuple{eT, Tuple{b, h}}}:
+    case Some{False{}} Con{Bk.Def{+k1, T1, +v1, _}, +r} Tuple{+ek, Tuple{eT, Tuple{b, h}}}:
       (ek, (eT, (head_only(k1, k, v1, v, ek, b), go(r, h))))
 
 def marked_in(+ds0: Defs(), +s: Small(), +k: Name(), +h: {Th.Names.has(Sl.Defs.names(ds0), k) == True{} : Bool}) -> {Y.Marks.has(k, s) == Th.Names.has(Js(ds0, s), k) : Bool}:
@@ -179,7 +179,7 @@ def none_there(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) =
       K.none.some(Bk.Def, Empty, d, at)
     case Con{Bk.Def{+n, T, v, o}, +r} 0n:
       one_named(n, Sl.Defs.count(r, k), k, name_first(n, T, v, o, d, k, at, nm), c)
-    case Con{Bk.Def{+n, T, v, o}, +r} 1n+p:
+    case Con{Bk.Def{+n, T, _, _}, +r} 1n+p:
       none_there(r, p, k, d, nm, at, count_none(Sd.Name.is_eq(n, k), Sl.Defs.count(r, k), c))
 
 def less_one(n: Nat) -> Nat:
@@ -195,7 +195,7 @@ def index_step(b: Bool, +r: Defs(), +p: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def
     case True{}:
       Empty.absurd({Some{0n} == Some{1n+p} : Maybe<&2, Nat>}, none_there(r, p, k, d, nm, at, Equal.cong(Nat, Nat, x => less_one(x), 1n+Sl.Defs.count(r, k), 1n, c)))
     case False{}:
-      %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(r, k), Some{p}, go(c)) : {Lv.Book.index.if(False{}, _) == Some{1n+p} : Maybe<&2, Nat>}
+      %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(r, k), Some{p}, go(c)) : {Lv.Book.index.if(b, _) == Some{1n+p} : Maybe<&2, Nat>}
       {==}
 
 def once_index(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, c: {Sl.Defs.count(ds, k) == 1n : Nat}) -> {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}:
@@ -205,7 +205,7 @@ def once_index(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) =
     case Con{Bk.Def{+n, T, v, o}, +r} 0n:
       %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, (%name_first(n, T, v, o, d, k, at, nm) : {Sd.Name.is_eq(n, _) == True{} : Bool}; Np.name.refl(n))) : {Lv.Book.index.if(_, Lv.Book.index(r, k)) == Some{0n} : Maybe<&2, Nat>}
       {==}
-    case Con{Bk.Def{+n, T, v, o}, +r} 1n++p:
+    case Con{Bk.Def{+n, T, _, _}, +r} 1n++p:
       index_step(Sd.Name.is_eq(n, k), r, p, k, d, nm, at, c, c2 => once_index(r, p, k, d, nm, at, c2))
 
 # The 1 is known
@@ -214,7 +214,7 @@ def once_index(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) =
 def kept_name(ds: Defs(), i: Nat, +ks: Names(), +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, hk: {Th.Names.has(ks, k) == True{} : Bool}) -> {Pb.kept(ds, i, ks) == True{} : Bool}:
   match ds i:
     case Nil{} i:
-      K.none.some(Bk.Def, {Pb.kept(Nil{}, i, ks) == True{} : Bool}, d, at)
+      K.none.some(Bk.Def, {Pb.kept(ds, i, ks) == True{} : Bool}, d, at)
     case Con{Bk.Def{+n, T, v, o}, _} 0n:
       %Equal.sym(Name(), n, k, name_first(n, T, v, o, d, k, at, nm)) : {Th.Names.has(ks, _) == True{} : Bool}
       hk
@@ -285,10 +285,10 @@ def heads_names(a: Defs(), b: Defs(), h: Hd.Heads(a, b)) -> {Sl.Defs.names(a) ==
     case Nil{} Nil{} _:
       {==}
     case Nil{} Con{_, _} h:
-      Empty.absurd({Nil{} == Sl.Defs.names(b) : Names()}, h)
+      Empty.absurd({a == Sl.Defs.names(b) : Names()}, h)
     case Con{_, _} Nil{} h:
-      Empty.absurd({Sl.Defs.names(a) == Nil{} : Names()}, h)
-    case Con{Bk.Def{+k, _, _, _}, +r} Con{Bk.Def{k2, _, _, _}, +r2} Tuple{ek, Tuple{_, Tuple{_, h}}}:
+      Empty.absurd({Sl.Defs.names(a) == b : Names()}, h)
+    case Con{Bk.Def{+k, _, _, _}, +r} Con{Bk.Def{_, _, _, _}, +r2} Tuple{ek, Tuple{_, Tuple{_, h}}}:
       %ek : {Con{k, Sl.Defs.names(r)} == Con{_, Sl.Defs.names(r2)} : Names()}
       Equal.cong(Names(), Names(), x => Con{k, x}, Sl.Defs.names(r), Sl.Defs.names(r2), heads_names(r, r2, h))
 
@@ -307,7 +307,7 @@ def keep_name_here(b: Bool, +n: Name(), +js: Names(), +k: Name(), +a: Defs(), eb
   go: {Th.Names.has(Sl.Defs.names(a), k) == True{} : Bool} -> {Th.Names.has(js, k) == True{} : Bool}) -> {Th.Names.has(js, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(n, k, eb) : {Th.Names.has(js, _) == True{} : Bool}
+      %Np.name.eq(n, k, eb) : {Th.Names.has(js, _) == b : Bool}
       hn
     case False{}:
       go(h)
@@ -343,7 +343,7 @@ def names_there(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) 
     case Con{Bk.Def{+n, T, v, o}, +r} 0n:
       %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, (%name_first(n, T, v, o, d, k, at, nm) : {Sd.Name.is_eq(n, _) == True{} : Bool}; Np.name.refl(n))) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), k)) == True{} : Bool}
       {==}
-    case Con{Bk.Def{+n, T, v, o}, +r} 1n+p:
+    case Con{Bk.Def{+n, T, _, _}, +r} 1n+p:
       %Equal.sym(Bool, Th.Names.has(Sl.Defs.names(r), k), True{}, names_there(r, p, k, d, nm, at)) : {Bool.or(Sd.Name.is_eq(n, k), _) == True{} : Bool}
       K.or.t(Sd.Name.is_eq(n, k))
 
@@ -366,9 +366,9 @@ def sealed_names(ds: Defs()) -> {Sl.Defs.names(Se.Sealed(ds)) == Sl.Defs.names(d
   match ds:
     case Nil{}:
       {==}
-    case Con{Bk.Def{+k, T, v, True{}}, +r}:
+    case Con{Bk.Def{+k, T, _, True{}}, +r}:
       Equal.cong(Names(), Names(), x => Con{k, x}, Sl.Defs.names(Se.Sealed(r)), Sl.Defs.names(r), sealed_names(r))
-    case Con{Bk.Def{+k, T, v, False{}}, +r}:
+    case Con{Bk.Def{+k, T, _, False{}}, +r}:
       Equal.cong(Names(), Names(), x => Con{k, x}, Sl.Defs.names(Se.Sealed(r)), Sl.Defs.names(r), sealed_names(r))
 
 def SealBody(o: Bool, k: Name(), v: Bk.Term) -> Bk.Term:
@@ -384,9 +384,9 @@ def small_sealed_put(m: Maybe<&2, Bool>, o: Bool, +k: Name(), +T: Bk.Term, +v: B
     case None{} _:
       ih
     case Some{True{}} True{}:
-      Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, x}, Se.Sealed(a), b, ih)
+      Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, Bk.Term.Ref{k}, o}, x}, Se.Sealed(a), b, ih)
     case Some{True{}} False{}:
-      Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, v, False{}}, x}, Se.Sealed(a), b, ih)
+      Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, v, o}, x}, Se.Sealed(a), b, ih)
     case Some{False{}} _:
       Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, Bk.Term.Ref{k}, True{}}, x}, Se.Sealed(a), b, ih)
 
@@ -435,7 +435,7 @@ def head_at_put(m: Maybe<&2, Bool>, r: Nat, +n: Name(), +T: Bk.Term, +v: Bk.Term
       go(r, at)
     case Some{True{}} 0n:
       +en = name_first(n, T, v, o, d, k, at, nm)
-      K.ft({Def.body(d) == Bk.Term.Ref{k} : Bk.Term}, Equal.cong(Maybe<&2, Bool>, Bool, x => is_real(x), Some{True{}}, Some{False{}}, Equal.trans(Maybe<&2, Bool>, Some{True{}}, Nm.Trie.get(Bool, n, s), Some{False{}}, Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, n, s), Some{True{}}, em),
+      K.ft({Def.body(d) == Bk.Term.Ref{k} : Bk.Term}, Equal.cong(Maybe<&2, Bool>, Bool, x => is_real(x), m, Some{False{}}, Equal.trans(Maybe<&2, Bool>, m, Nm.Trie.get(Bool, n, s), Some{False{}}, Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, n, s), m, em),
         (%Equal.sym(Name(), n, k, en) : {Nm.Trie.get(Bool, _, s) == Some{False{}} : Maybe<&2, Bool>}; ek))))
     case Some{False{}} 0n:
       +at = at
@@ -479,8 +479,8 @@ def opaque_put(m: Maybe<&2, Bool>, +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Boo
       or_map(Bool.and(Th.Names.has([k], n), o), Sl.Defs.is_opaque(small, k), Sl.Defs.is_opaque(rest, k), h, go)
     case Some{False{}}:
       or_case(Bool.and(Th.Names.has([k], n), True{}), Sl.Defs.is_opaque(small, k), {Bool.or(Bool.and(Th.Names.has([k], n), o), Sl.Defs.is_opaque(rest, k)) == True{} : Bool}, h,
-        a => K.ff({Bool.or(Bool.and(Th.Names.has([k], n), o), Sl.Defs.is_opaque(rest, k)) == True{} : Bool}, Equal.cong(Maybe<&2, Bool>, Bool, x => is_real(x), Some{False{}}, Some{True{}}, Equal.trans(Maybe<&2, Bool>, Some{False{}}, Nm.Trie.get(Bool, n, s), Some{True{}},
-          Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, n, s), Some{False{}}, em), (%Np.name.eq(k, n, is_mine(Sd.Name.is_eq(k, n), True{}, a)) : {Nm.Trie.get(Bool, _, s) == Some{True{}} : Maybe<&2, Bool>}; ek)))),
+        a => K.ff({Bool.or(Bool.and(Th.Names.has([k], n), o), Sl.Defs.is_opaque(rest, k)) == True{} : Bool}, Equal.cong(Maybe<&2, Bool>, Bool, x => is_real(x), m, Some{True{}}, Equal.trans(Maybe<&2, Bool>, m, Nm.Trie.get(Bool, n, s), Some{True{}},
+          Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, n, s), m, em), (%Np.name.eq(k, n, is_mine(Sd.Name.is_eq(k, n), True{}, a)) : {Nm.Trie.get(Bool, _, s) == Some{True{}} : Maybe<&2, Bool>}; ek)))),
         b => or_right(Bool.and(Th.Names.has([k], n), o), Sl.Defs.is_opaque(rest, k), go(b)))
 
 def opaque_small(ds: Defs(), +k: Name(), +s: Small(), +ek: {Nm.Trie.get(Bool, k, s) == Some{True{}} : Maybe<&2, Bool>}, h: {Sl.Defs.is_opaque(Sp.Small.defs(ds, s), k) == True{} : Bool}) -> {Sl.Defs.is_opaque(ds, k) == True{} : Bool}:
@@ -494,7 +494,7 @@ def none_opaque(ds: Defs(), +k: Name(), c: {Sl.Defs.count(ds, k) == 0n : Nat}, h
   match ds:
     case Nil{}:
       K.ff(Empty, h)
-    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
+    case Con{Bk.Def{+n, +T, _, +o}, +rest}:
       +c = c
       or_case(Bool.and(Th.Names.has([k], n), o), Sl.Defs.is_opaque(rest, k), Empty, h,
         a => one_named(n, Sl.Defs.count(rest, k), k, Equal.sym(Name(), k, n, Np.name.eq(k, n, is_mine(Sd.Name.is_eq(k, n), o, a))), c),
@@ -520,10 +520,10 @@ def flag_first(+n: Name(), +o: Bool, +rest: Defs(), +k: Name(), +en: {n == k : N
 def flag_once(ds: Defs(), i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, c: {Sl.Defs.count(ds, k) == 1n : Nat}, h: {Sl.Defs.is_opaque(ds, k) == True{} : Bool}) -> {Se.Def.flag(ds, i) == True{} : Bool}:
   match ds i:
     case Nil{} i:
-      K.none.some(Bk.Def, {Se.Def.flag(Nil{}, i) == True{} : Bool}, d, at)
+      K.none.some(Bk.Def, {Se.Def.flag(ds, i) == True{} : Bool}, d, at)
     case Con{Bk.Def{+n, T, v, +o}, +r} 0n:
       flag_first(n, o, r, k, name_first(n, T, v, o, d, k, at, nm), c, h)
-    case Con{Bk.Def{+n, T, v, +o}, +r} 1n++p:
+    case Con{Bk.Def{+n, T, _, +o}, +r} 1n++p:
       +at = at
       flag_later(Sd.Name.is_eq(n, k), r, p, k, d, n, o, {==}, nm, at, c, h, c2 => h2 => flag_once(r, p, k, d, nm, at, c2, h2))
 
@@ -570,7 +570,7 @@ def stood_known(+ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def, +s: Small(), +nm: 
 def mark_of(b: Bool) -> Maybe<&2, Bool>:
   match b:
     case True{}:
-      Some{True{}}
+      Some{b}
     case False{}:
       None{}
 
@@ -579,11 +579,11 @@ def mark_if(b: Bool, +j: Name(), +rest: Names(), +k: Name(), +eb: {Sd.Name.is_eq
   match b:
     case True{}:
       +ek = Np.name.eq(k, j, eb)
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, (%Equal.sym(Name(), k, j, ek) : {Sd.Name.is_eq(j, _) == True{} : Bool}; Np.name.refl(j))) : {Nm.Trie.get(Bool, k, V.Marks.of(Con{j, rest})) == mark_of(Bool.or(_, Th.Names.has(rest, k))) : Maybe<&2, Bool>}
-      %Equal.sym(Name(), k, j, ek) : {Nm.Trie.get(Bool, _, Nm.Trie.set(Bool, j, Some{True{}}, V.Marks.of(rest))) == Some{True{}} : Maybe<&2, Bool>}
-      Np.get.same(Bool, j, Some{True{}}, V.Marks.of(rest))
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, (%Equal.sym(Name(), k, j, ek) : {Sd.Name.is_eq(j, _) == b : Bool}; Np.name.refl(j))) : {Nm.Trie.get(Bool, k, V.Marks.of(Con{j, rest})) == mark_of(Bool.or(_, Th.Names.has(rest, k))) : Maybe<&2, Bool>}
+      %Equal.sym(Name(), k, j, ek) : {Nm.Trie.get(Bool, _, Nm.Trie.set(Bool, j, Some{b}, V.Marks.of(rest))) == Some{b} : Maybe<&2, Bool>}
+      Np.get.same(Bool, j, Some{b}, V.Marks.of(rest))
     case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, Np.name.sym(k, j, eb)) : {Nm.Trie.get(Bool, k, V.Marks.of(Con{j, rest})) == mark_of(Bool.or(_, Th.Names.has(rest, k))) : Maybe<&2, Bool>}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, Np.name.sym(k, j, eb)) : {Nm.Trie.get(Bool, k, V.Marks.of(Con{j, rest})) == mark_of(Bool.or(_, Th.Names.has(rest, k))) : Maybe<&2, Bool>}
       Equal.trans(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, Some{True{}}, V.Marks.of(rest))), Nm.Trie.get(Bool, k, V.Marks.of(rest)), mark_of(Th.Names.has(rest, k)),
         Np.get.other(Bool, k, j, Some{True{}}, V.Marks.of(rest), eb), ih)
 
@@ -608,7 +608,7 @@ def small_marks(ds: Defs(), +ks: Names()) -> {Sp.Small.defs(ds, V.Marks.of(ks)) 
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +r}:
-      %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, V.Marks.of(ks)), mark_of(Th.Names.has(ks, k)), get_marks(ks, k)) : {Sp.Small.put(_, k, T, v, o, Sp.Small.defs(r, V.Marks.of(ks))) == D.Defs.keep(Con{Bk.Def{k, T, v, o}, r}, ks) : Defs()}
+      %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, V.Marks.of(ks)), mark_of(Th.Names.has(ks, k)), get_marks(ks, k)) : {Sp.Small.put(_, k, T, v, o, Sp.Small.defs(r, V.Marks.of(ks))) == D.Defs.keep(ds, ks) : Defs()}
       put_mark(Th.Names.has(ks, k), k, T, v, o, Sp.Small.defs(r, V.Marks.of(ks)), D.Defs.keep(r, ks), small_marks(r, ks))
 
 # a 1 of the core that stays is a 1 of the small book of all that its def rests on
@@ -622,8 +622,8 @@ def kept_stood(+ds: Defs(), +k: Name(), x: Sp.Kept.At<ds, k>) -> Sp.Stood<ds, k,
 
 def kept_known(+ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def, +nm: {L.Def.name(d) == k : Name()}, +at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, x: Sp.Kept.At<ds, k>) -> Sp.Known<ds, i>:
   match x:
-    case Sp.Kept.At{+bs, +j, +ks, f, at2, hk, small, closed, once, sl}:
-      stood_known(ds, i, k, d, V.Marks.of(ks), nm, at, kept_stood(ds, k, Sp.Kept.At{bs, j, ks, f, at2, hk, small, closed, once, sl}))
+    case Sp.Kept.At{+bs, +j, +ks, _, _, _, _, _, _, _}:
+      stood_known(ds, i, k, d, V.Marks.of(ks), nm, at, kept_stood(ds, k, x))
 
 # The ones of a book
 # ------------------
@@ -660,7 +660,7 @@ def one_known(m: Maybe<&2, O.One>, +ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def,
   match m:
     case None{}:
       K.ff(Sp.Known<ds, i>, h)
-    case Some{O.One{+s, _, False{}}}:
+    case Some{O.One{_, _, False{}}}:
       K.ff(Sp.Known<ds, i>, h)
     case Some{O.One{+s, _, True{}}}:
       stood_known(ds, i, k, d, s, nm, at, x)
@@ -678,7 +678,7 @@ def parts_step(b: Bool, +k: Name(), +rest: Names(), +ps: List<&2, V.Part>, +os: 
   ih: {V.Parts.all(rest, ps) == True{} : Bool} -> {V.Known.all(rest, ps, os) == True{} : Bool}) -> {Bool.and(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Bool, V.Parts.has(ps, k), True{}, eb) : {Bool.and(Bool.or(_, O.Ones.has(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}
+      %Equal.sym(Bool, V.Parts.has(ps, k), b, eb) : {Bool.and(Bool.or(_, O.Ones.has(os, k)), V.Known.all(rest, ps, os)) == b : Bool}
       ih(h)
     case False{}:
       K.ff({Bool.and(Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k)), V.Known.all(rest, ps, os)) == True{} : Bool}, h)
@@ -693,7 +693,7 @@ def parts_known(ks: Names(), +ps: List<&2, V.Part>, +os: Nm.Trie<O.One>, h: {V.P
 def not_true(b: Bool, -c: Bool, f: {b == True{} : Bool} -> {c == True{} : Bool}, e: {c == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, c, False{}, Equal.sym(Bool, c, True{}, f({==})), e))
+      K.ft({b == False{} : Bool}, Equal.trans(Bool, b, c, False{}, Equal.sym(Bool, c, b, f({==})), e))
     case False{}:
       {==}
 

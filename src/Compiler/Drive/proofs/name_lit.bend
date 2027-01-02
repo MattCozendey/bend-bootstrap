@@ -83,7 +83,7 @@ def lit.const(v: Cd.Val, in: Bool, +kd: List<&2, Cd.Def>) -> Lit.is(Fc.Lit.const
     case Cd.Val.lab{_} False{}:
       {==}
     case Cd.Val.tup{Bk.Quan.Q1{}, +a, +b} True{}:
-      lit.con(Fc.Lit.const(a, False{}), Fc.Lit.const(b, True{}), kd, a, b, lit.const(a, False{}, kd), lit.const(b, True{}, kd))
+      lit.con(Fc.Lit.const(a, False{}), Fc.Lit.const(b, in), kd, a, b, lit.const(a, False{}, kd), lit.const(b, in, kd))
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+k}, +b} False{}:
       lit.ctor(Fc.Lit.const(b, True{}), k, kd, b, lit.const(b, True{}, kd))
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.rfl{}, _} False{}:
@@ -144,7 +144,7 @@ def number.if(s: Nt.Special, -m: Maybe<&2, Fl.Val>, -kd: List<&2, Cd.Def>, -v: C
 def lit.number(v: Cd.Val, +kd: List<&2, Cd.Def>) -> Lit.is(Fc.Lit.number(v), False{}, kd, v):
   match v:
     case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
-      number.if(Nt.Special.of(k), Fc.Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}), kd, Cd.Val.tup{q, Cd.Val.lab{k}, b}, lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}, kd))
+      number.if(Nt.Special.of(k), Fc.Lit.const(v, False{}), kd, v, lit.const(v, False{}, kd))
     case Cd.Val.tup{_, Cd.Val.rfl{}, _}:
       Unit{}
     case Cd.Val.tup{_, Cd.Val.opq{}, _}:
@@ -183,7 +183,7 @@ def lit.number(v: Cd.Val, +kd: List<&2, Cd.Def>) -> Lit.is(Fc.Lit.number(v), Fal
 
 def makes.grow(m: Dr.Named, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +p: D.Rho(), -v: Cd.Val, g: R.Grown(r, p), h: A.Makes(m, x, env, p, v)) -> A.Makes(m, x, env, r, v):
   match m:
-    case Dr.Named{+s, +t}:
+    case Dr.Named{_, _}:
       (+q, h1) = h
       (a, b) = h1
       (q, (N.grown.trans(r, p, q, g, a), b))
@@ -208,23 +208,23 @@ def or.makes(m: Maybe<&2, Fl.Val>, +t: Dr.Tab, -rest: Dr.Tab -> Dr.Named, +x: R.
 
 def const.term(v: Cd.Val, c: R.True(Ks.Val.is_const(v))) -> R.True(Ks.Val.is_term(v)):
   match v:
-    case Cd.Val.lab{k}:
+    case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
       {==}
-    case Cd.Val.tup{q, a, b}:
+    case Cd.Val.tup{_, _, _}:
       {==}
-    case Cd.Val.fun{d, f, vs}:
+    case Cd.Val.fun{_, _, _}:
       {==}
-    case Cd.Val.exp{f1, vs1}:
+    case Cd.Val.exp{_, _}:
       {==}
-    case Cd.Val.pap{k1, d1, vs2}:
+    case Cd.Val.pap{_, _, _}:
       {==}
     case Cd.Val.nil{}:
       c
-    case Cd.Val.con{a1, b1}:
+    case Cd.Val.con{_, _}:
       c
 
 # the constant v
@@ -233,27 +233,27 @@ def lit.named(v: Cd.Val, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.
     case Cd.Val.lab{+k}:
       N.same.makes(t, x, env, r, h, Dr.Sym.lab(k), Cd.Val.lab{k}, {==})
     case Cd.Val.rfl{}:
-      N.same.makes(t, x, env, r, h, Dr.Sym.imm{Fl.Val.rfl{}}, Cd.Val.rfl{}, {==})
+      N.same.makes(t, x, env, r, h, Dr.Sym.imm{Fl.Val.rfl{}}, v, {==})
     case Cd.Val.tup{+q, +a, +b}:
       +ca = {K.and.l(Ks.Val.is_const(a), Ks.Val.is_const(b), c) : R.True(Ks.Val.is_const(a))}
       +cb = {K.and.r(Ks.Val.is_const(a), Ks.Val.is_const(b), c) : R.True(Ks.Val.is_const(b))}
-      +w = {Cd.Val.tup{q, a, b} : Cd.Val}
+      +w = {v : Cd.Val}
       or.makes(Fc.Lit.number(w), t, t2 => Dr.Named.with(Dr.Lit.named(a, t2), y => t3 => Dr.Named.with(Dr.Lit.named(b, t3), z => t4 => Dr.Pair.named(q, t4, y, z))), x, env, r, h, w, lit.number(w, R.Cx.defs(x)),
         with.makes(Dr.Lit.named(a, t), y => t3 => Dr.Named.with(Dr.Lit.named(b, t3), z => t4 => Dr.Pair.named(q, t4, y, z)), x, env, r, a, w, lit.named(a, t, x, env, r, h, ca), +y => +t3 => +p => +g => +k => +e =>
           with.makes(Dr.Lit.named(b, t3), z => t4 => Dr.Pair.named(q, t4, y, z), x, env, p, b, w, lit.named(b, t3, x, env, p, k, cb), +z => +t4 => +p2 => +g2 => +k2 => +e2 =>
             N.named(q, t4, x, env, p2, k2, y, z, a, b, T.sym.grow(R.Cx.defs(x), p, p2, g2, y, a, e), e2, const.term(a, ca), const.term(b, cb)))))
     case Cd.Val.opq{}:
-      K.ff(A.Makes(Dr.Lit.named(Cd.Val.opq{}, t), x, env, r, Cd.Val.opq{}), c)
-    case Cd.Val.fun{+a0, +a1, +a2}:
-      K.ff(A.Makes(Dr.Lit.named(Cd.Val.fun{a0, a1, a2}, t), x, env, r, Cd.Val.fun{a0, a1, a2}), c)
-    case Cd.Val.exp{+a0, +a1}:
-      K.ff(A.Makes(Dr.Lit.named(Cd.Val.exp{a0, a1}, t), x, env, r, Cd.Val.exp{a0, a1}), c)
-    case Cd.Val.pap{+a0, +a1, +a2}:
-      K.ff(A.Makes(Dr.Lit.named(Cd.Val.pap{a0, a1, a2}, t), x, env, r, Cd.Val.pap{a0, a1, a2}), c)
+      K.ff(A.Makes(Dr.Lit.named(v, t), x, env, r, v), c)
+    case Cd.Val.fun{_, _, _}:
+      K.ff(A.Makes(Dr.Lit.named(v, t), x, env, r, v), c)
+    case Cd.Val.exp{_, _}:
+      K.ff(A.Makes(Dr.Lit.named(v, t), x, env, r, v), c)
+    case Cd.Val.pap{_, _, _}:
+      K.ff(A.Makes(Dr.Lit.named(v, t), x, env, r, v), c)
     case Cd.Val.nil{}:
-      K.ff(A.Makes(Dr.Lit.named(Cd.Val.nil{}, t), x, env, r, Cd.Val.nil{}), c)
-    case Cd.Val.con{+a0, +a1}:
-      K.ff(A.Makes(Dr.Lit.named(Cd.Val.con{a0, a1}, t), x, env, r, Cd.Val.con{a0, a1}), c)
+      K.ff(A.Makes(Dr.Lit.named(v, t), x, env, r, v), c)
+    case Cd.Val.con{_, _}:
+      K.ff(A.Makes(Dr.Lit.named(v, t), x, env, r, v), c)
 
 def A.lit.named(t, x, env, r, h, v, c):
   lit.named(v, t, x, env, r, h, c)

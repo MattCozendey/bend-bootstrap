@@ -18,17 +18,17 @@ import ../../../../Shared/proofs/bools.bend as Boo
 
 def ref.keep(+hi: U32, f: Nt.Fn, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Ref.put(hi, f, ps), s, k):
   match f:
-    case Nt.Fn.def{+t, +j, +u}:
+    case Nt.Fn.def{+t, +j, _}:
       Boo.or.r(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), N.Code.has(ps, s, k), h)
     case Nt.Fn.rt{_}:
       h
 
 def ref.has(+hi: U32, f: Nt.Fn, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Fun.Fn.is(f, s, k))) -> N.Has(Em.Ref.put(hi, f, ps), s, k):
   match f:
-    case Nt.Fn.def{+t, +j, +u}:
+    case Nt.Fn.def{+t, +j, _}:
       Boo.or.l(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), N.Code.has(ps, s, k), g)
-    case Nt.Fn.rt{+u}:
-      K.ff(N.Has(Em.Ref.put(hi, Nt.Fn.rt{u}, ps), s, k), g)
+    case Nt.Fn.rt{_}:
+      K.ff(N.Has(Em.Ref.put(hi, f, ps), s, k), g)
 
 def ptr.keep(t: Nt.Cell, +d: Bool, u: Bool, +a: U32, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Ptr.put(t, d, u, a, ps), s, k):
   match t:
@@ -73,11 +73,11 @@ def wd.keep(w: Nt.Wd, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, 
   match w:
     case Nt.Wd.ptr{+c, +d, +a, +uw1}:
       ptr.keep(c, d, uw1, Em.Eight(a), ps, s, k, h)
-    case Nt.Wd.ctor{+c}:
+    case Nt.Wd.ctor{_}:
       h
-    case Nt.Wd.odd{+c}:
+    case Nt.Wd.odd{_}:
       h
-    case Nt.Wd.lab{+c}:
+    case Nt.Wd.lab{_}:
       h
     case Nt.Wd.rfl{}:
       h
@@ -85,11 +85,11 @@ def wd.keep(w: Nt.Wd, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, 
       h
     case Nt.Wd.nil{}:
       h
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       h
-    case Nt.Wd.word{+c, +d}:
+    case Nt.Wd.word{_, _}:
       h
-    case Nt.Wd.u32{+c}:
+    case Nt.Wd.u32{_}:
       h
     case Nt.Wd.fun{+f}:
       ref.keep(Em.Hi(Em.Kind.fun(), 0), f, ps, s, k, h)
@@ -99,69 +99,69 @@ def wd.keep(w: Nt.Wd, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, 
       h
     case Nt.Wd.hdr{+c, +f}:
       ref.keep(Em.Hi(Em.Kind.hdr(c), 0), f, ps, s, k, h)
-    case Nt.Wd.fwd{+c}:
+    case Nt.Wd.fwd{_}:
       h
-    case Nt.Wd.adr{+c}:
+    case Nt.Wd.adr{_}:
       h
-    case Nt.Wd.num{+c}:
+    case Nt.Wd.num{_}:
       h
-    case Nt.Wd.slot{+c, +d}:
+    case Nt.Wd.slot{_, _}:
       h
-    case Nt.Wd.raw{+c}:
+    case Nt.Wd.raw{_}:
       h
-    case Nt.Wd.arr{+c, +d, +a, uw2}:
+    case Nt.Wd.arr{_, _, _, uw2}:
       match uw2:
         case False{}:
           h
         case True{}:
           h
-    case Nt.Wd.flat{+c, +d}:
+    case Nt.Wd.flat{_, _}:
       h
 
 def wd.has(w: Nt.Wd, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), g: Boo.True(Fun.Wd.has(w, s, k))) -> N.Has(Em.Wd.put(w, ps), s, k):
   match w:
-    case Nt.Wd.ptr{+c, +d, +a, +uw3}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.ptr{c, d, a, uw3}, ps), s, k), g)
-    case Nt.Wd.ctor{+c}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.ctor{c}, ps), s, k), g)
-    case Nt.Wd.odd{+c}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.odd{c}, ps), s, k), g)
-    case Nt.Wd.lab{+c}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.lab{c}, ps), s, k), g)
+    case Nt.Wd.ptr{_, _, _, _}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.ctor{_}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.odd{_}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.lab{_}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
     case Nt.Wd.rfl{}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.rfl{}, ps), s, k), g)
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
     case Nt.Wd.opq{}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.opq{}, ps), s, k), g)
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
     case Nt.Wd.nil{}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.nil{}, ps), s, k), g)
-    case Nt.Wd.nat{+c}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.nat{c}, ps), s, k), g)
-    case Nt.Wd.word{+c, +d}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.word{c, d}, ps), s, k), g)
-    case Nt.Wd.u32{+c}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.u32{c}, ps), s, k), g)
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.nat{_}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.word{_, _}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.u32{_}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
     case Nt.Wd.fun{+f}:
       ref.has(Em.Hi(Em.Kind.fun(), 0), f, ps, s, k, g)
     case Nt.Wd.exp{+f}:
       ref.has(Em.Hi(Em.Kind.exp(), 0), f, ps, s, k, g)
     case Nt.Wd.none{}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.none{}, ps), s, k), g)
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
     case Nt.Wd.hdr{+c, +f}:
       ref.has(Em.Hi(Em.Kind.hdr(c), 0), f, ps, s, k, g)
-    case Nt.Wd.fwd{+c}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.fwd{c}, ps), s, k), g)
-    case Nt.Wd.adr{+c}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.adr{c}, ps), s, k), g)
-    case Nt.Wd.num{+c}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.num{c}, ps), s, k), g)
-    case Nt.Wd.slot{+c, +d}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.slot{c, d}, ps), s, k), g)
-    case Nt.Wd.raw{+c}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.raw{c}, ps), s, k), g)
-    case Nt.Wd.arr{+c, +d, +a, +uw4}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.arr{c, d, a, uw4}, ps), s, k), g)
-    case Nt.Wd.flat{+c, +d}:
-      K.ff(N.Has(Em.Wd.put(Nt.Wd.flat{c, d}, ps), s, k), g)
+    case Nt.Wd.fwd{_}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.adr{_}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.num{_}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.slot{_, _}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.raw{_}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.arr{_, _, _, _}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
+    case Nt.Wd.flat{_, _}:
+      K.ff(N.Has(Em.Wd.put(w, ps), s, k), g)
 
 # Tests
 # -----
@@ -205,15 +205,15 @@ def fields.if.keep(same: Bool, +n: Nat, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: F
 def fields.keep(sp: Nt.Special, +n: Nat, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Is.fields(sp, n, t, ps), s, k):
   match sp:
     case Nt.Special.zero{}:
-      fields.if.keep(Nat.is_eq(Em.Special.count(Nt.Special.zero{}), n), n, t, ps, s, k, h)
+      fields.if.keep(Nat.is_eq(Em.Special.count(sp), n), n, t, ps, s, k, h)
     case Nt.Special.succ{}:
-      fields.if.keep(Nat.is_eq(Em.Special.count(Nt.Special.succ{}), n), n, t, ps, s, k, h)
+      fields.if.keep(Nat.is_eq(Em.Special.count(sp), n), n, t, ps, s, k, h)
     case Nt.Special.wnil{}:
-      fields.if.keep(Nat.is_eq(Em.Special.count(Nt.Special.wnil{}), n), n, t, ps, s, k, h)
+      fields.if.keep(Nat.is_eq(Em.Special.count(sp), n), n, t, ps, s, k, h)
     case Nt.Special.wcon{}:
-      fields.if.keep(Nat.is_eq(Em.Special.count(Nt.Special.wcon{}), n), n, t, ps, s, k, h)
+      fields.if.keep(Nat.is_eq(Em.Special.count(sp), n), n, t, ps, s, k, h)
     case Nt.Special.u32{}:
-      fields.if.keep(Nat.is_eq(Em.Special.count(Nt.Special.u32{}), n), n, t, ps, s, k, h)
+      fields.if.keep(Nat.is_eq(Em.Special.count(sp), n), n, t, ps, s, k, h)
     case Nt.Special.none{}:
       count.keep(n, ps, s, k, h)
 
@@ -241,30 +241,30 @@ def exact.if.keep(same: Bool, +sp: Nt.Special, +j: Fun.Name(), +n: Nat, +t: U32,
 def exact.keep(sp: Nt.Special, +j: Fun.Name(), +n: Nat, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Is.exact(sp, j, n, t, ps), s, k):
   match sp:
     case Nt.Special.zero{}:
-      exact.if.keep(Nat.is_eq(Em.Special.count(Nt.Special.zero{}), n), Nt.Special.zero{}, j, n, t, ps, s, k, h)
+      exact.if.keep(Nat.is_eq(Em.Special.count(sp), n), sp, j, n, t, ps, s, k, h)
     case Nt.Special.succ{}:
-      exact.if.keep(Nat.is_eq(Em.Special.count(Nt.Special.succ{}), n), Nt.Special.succ{}, j, n, t, ps, s, k, h)
+      exact.if.keep(Nat.is_eq(Em.Special.count(sp), n), sp, j, n, t, ps, s, k, h)
     case Nt.Special.wnil{}:
-      exact.if.keep(Nat.is_eq(Em.Special.count(Nt.Special.wnil{}), n), Nt.Special.wnil{}, j, n, t, ps, s, k, h)
+      exact.if.keep(Nat.is_eq(Em.Special.count(sp), n), sp, j, n, t, ps, s, k, h)
     case Nt.Special.wcon{}:
-      exact.if.keep(Nat.is_eq(Em.Special.count(Nt.Special.wcon{}), n), Nt.Special.wcon{}, j, n, t, ps, s, k, h)
+      exact.if.keep(Nat.is_eq(Em.Special.count(sp), n), sp, j, n, t, ps, s, k, h)
     case Nt.Special.u32{}:
-      exact.if.keep(Nat.is_eq(Em.Special.count(Nt.Special.u32{}), n), Nt.Special.u32{}, j, n, t, ps, s, k, h)
+      exact.if.keep(Nat.is_eq(Em.Special.count(sp), n), sp, j, n, t, ps, s, k, h)
     case Nt.Special.none{}:
       is_cell.keep(n, j, ps, s, k, h)
 
 def field.keep(sp: Nt.Special, +i: Nat, +t: U32, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Field.put(sp, i, t, ps), s, k):
   match sp:
     case Nt.Special.zero{}:
-      Boo.or.r(N.Code.has(Em.Special.field(Nt.Special.zero{}, i, t, Nil{}), s, k), N.Code.has(ps, s, k), h)
+      Boo.or.r(N.Code.has(Em.Special.field(sp, i, t, Nil{}), s, k), N.Code.has(ps, s, k), h)
     case Nt.Special.succ{}:
-      Boo.or.r(N.Code.has(Em.Special.field(Nt.Special.succ{}, i, t, Nil{}), s, k), N.Code.has(ps, s, k), h)
+      Boo.or.r(N.Code.has(Em.Special.field(sp, i, t, Nil{}), s, k), N.Code.has(ps, s, k), h)
     case Nt.Special.wnil{}:
-      Boo.or.r(N.Code.has(Em.Special.field(Nt.Special.wnil{}, i, t, Nil{}), s, k), N.Code.has(ps, s, k), h)
+      Boo.or.r(N.Code.has(Em.Special.field(sp, i, t, Nil{}), s, k), N.Code.has(ps, s, k), h)
     case Nt.Special.wcon{}:
-      Boo.or.r(N.Code.has(Em.Special.field(Nt.Special.wcon{}, i, t, Nil{}), s, k), N.Code.has(ps, s, k), h)
+      Boo.or.r(N.Code.has(Em.Special.field(sp, i, t, Nil{}), s, k), N.Code.has(ps, s, k), h)
     case Nt.Special.u32{}:
-      Boo.or.r(N.Code.has(Em.Special.field(Nt.Special.u32{}, i, t, Nil{}), s, k), N.Code.has(ps, s, k), h)
+      Boo.or.r(N.Code.has(Em.Special.field(sp, i, t, Nil{}), s, k), N.Code.has(ps, s, k), h)
     case Nt.Special.none{}:
       h
 
@@ -1095,18 +1095,18 @@ def exp.has(e: Nt.Exp, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), g: 
       wd.has(w, ps, s, k, g)
     case Nt.Exp.if{+o, +x, +y, +a, +b}:
       exp.keep(x, at, Test.after(o, y, at, Em.Put.if(Em.Exp.put(a, at, Nil{}), Em.Exp.put(b, at, Nil{}), ps)), s, k, test.after(o, y, at, Em.Put.if(Em.Exp.put(a, at, Nil{}), Em.Exp.put(b, at, Nil{}), ps), s, k, Boo.or.map(Fun.Exp.has(a, s, k), Fun.Exp.has(b, s, k), N.Code.has(Em.Exp.put(a, at, Nil{}), s, k), Bool.or(N.Code.has(Em.Exp.put(b, at, Nil{}), s, k), N.Code.has(ps, s, k)), g, q => exp.has(a, at, Nil{}, s, k, q), q => Boo.or.l(N.Code.has(Em.Exp.put(b, at, Nil{}), s, k), N.Code.has(ps, s, k), exp.has(b, at, Nil{}, s, k, q))), +qs => q => exp.keep(y, at, qs, s, k, q)))
-    case Nt.Exp.loc{+y0}:
-      K.ff(N.Has(Em.Exp.put(Nt.Exp.loc{y0}, at, ps), s, k), g)
-    case Nt.Exp.reg{+y0}:
-      K.ff(N.Has(Em.Exp.put(Nt.Exp.reg{y0}, at, ps), s, k), g)
-    case Nt.Exp.load{+y0, +y1}:
-      K.ff(N.Has(Em.Exp.put(Nt.Exp.load{y0, y1}, at, ps), s, k), g)
-    case Nt.Exp.field{+y0, +y1, +y2}:
-      K.ff(N.Has(Em.Exp.put(Nt.Exp.field{y0, y1, y2}, at, ps), s, k), g)
-    case Nt.Exp.byte{+y0, +y1}:
-      K.ff(N.Has(Em.Exp.put(Nt.Exp.byte{y0, y1}, at, ps), s, k), g)
-    case Nt.Exp.op{+y0, +y1, +y2}:
-      K.ff(N.Has(Em.Exp.put(Nt.Exp.op{y0, y1, y2}, at, ps), s, k), g)
+    case Nt.Exp.loc{_}:
+      K.ff(N.Has(Em.Exp.put(e, at, ps), s, k), g)
+    case Nt.Exp.reg{_}:
+      K.ff(N.Has(Em.Exp.put(e, at, ps), s, k), g)
+    case Nt.Exp.load{_, _}:
+      K.ff(N.Has(Em.Exp.put(e, at, ps), s, k), g)
+    case Nt.Exp.field{_, _, _}:
+      K.ff(N.Has(Em.Exp.put(e, at, ps), s, k), g)
+    case Nt.Exp.byte{_, _}:
+      K.ff(N.Has(Em.Exp.put(e, at, ps), s, k), g)
+    case Nt.Exp.op{_, _, _}:
+      K.ff(N.Has(Em.Exp.put(e, at, ps), s, k), g)
 
 def puts.keep(es: List<&2, Nt.Exp>, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Exp.puts(es, at, ps), s, k):
   match es:
@@ -1194,7 +1194,7 @@ def args.has(es: List<&2, Nt.Exp>, +a: U32, +at: Em.At, +ps: N.Is(), +s: Nt.Side
     case Nil{}:
       K.ff(N.Has(ps, s, k), g)
     case Con{+e, +rest}:
-      Boo.or.case(Fun.Exp.has(e, s, k), Fun.Exps.has(rest, s, k), N.Has(Em.Args.put(Con{e, rest}, a, at, ps), s, k), g, q => exp.has(e, at, Em.Args.put(rest, a, at, ps), s, k, q), q => exp.keep(e, at, Em.Args.put(rest, a, at, ps), s, k, args.has(rest, a, at, ps, s, k, q)))
+      Boo.or.case(Fun.Exp.has(e, s, k), Fun.Exps.has(rest, s, k), N.Has(Em.Args.put(es, a, at, ps), s, k), g, q => exp.has(e, at, Em.Args.put(rest, a, at, ps), s, k, q), q => exp.keep(e, at, Em.Args.put(rest, a, at, ps), s, k, args.has(rest, a, at, ps, s, k, q)))
 
 def stores.keep(es: List<&2, Nt.Exp>, +i: U32, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), h: N.Has(ps, s, k)) -> N.Has(Em.Stores.put(es, i, ps), s, k):
   match es:
@@ -1221,7 +1221,7 @@ def cell.keep(hp: Em.Hp, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: N.
 def cell.has(hp: Em.Hp, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: N.Is(), +s: Nt.Side, +k: Fun.Name(), l: Boo.True(Hp.is_local(hp)), g: Boo.True(Fun.Exps.has(es, s, k))) -> N.Has(Em.Cell.put.of(hp, t, es, at, ps), s, k):
   match hp:
     case Em.Hp.global{}:
-      K.ff(N.Has(Em.Cell.put.of(Em.Hp.global{}, t, es, at, ps), s, k), l)
+      K.ff(N.Has(Em.Cell.put.of(hp, t, es, at, ps), s, k), l)
     case Em.Hp.local{+a, +i}:
       args.has(es, a, at, Em.Stores.put(es, i, Em.New.put(Em.Cell.seen(t, es), t, es, a, i, ps)), s, k, g)
 

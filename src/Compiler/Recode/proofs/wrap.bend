@@ -32,12 +32,12 @@ def op.miss(+p: Js.Twin, +o: Fl.Op, +c: Fl.Code, ih: Sa.Ih(p, c), +v: Maybe<&2, 
 def op.out(+p: Js.Twin, +o: Fl.Op, +c: Fl.Code, ih: Sa.Ih(p, c), +v: Maybe<&2, Fl.Atom>, +got: Bool, +a: Fl.Atom, +x: Fl.Atom, +n: Nat, +s: Maybe<&2, Nat>, +i: Maybe<&2, Nat>, +l: Nat, +f: Fl.Code, +zs: Rc.Levels(), +z: Nat, +d: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +t: Fl.Step, +q: Sa.Vals4, +inv: Kn.Inv(ls, m, ks, e, g), +nw: Sa.New(q, v, a, x, g), +od: Sa.Old(q, n, s, i, l, e), +h: Q.T(Rc.Is.op(zs, o, f) && Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o), 1n+l, Rc.Code.one(f), Rc.Levels.add(zs, Some{z}), 1n+z}}, d, Rc.Levels.add(ls, None{}), m, ks)), r0: Sa.Out(v, got, q, d, f, zs, z, ks, e, g, F, t)) -> Rn.Seg(p, St.At(Fl.Code.op{o, c}, e, F), t):
   match r0:
     case Inl{+hit}:
-      In.op.old(p, o, c, e, F, t, +x1 => +r => ih(Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o), 1n+l, Rc.Code.one(f), Rc.Levels.add(zs, Some{z}), 1n+z}}, d, Rc.Levels.add(ls, None{}), m, ks, Fl.Val.snoc(e, x1), g, F, t, K.and.r(Rc.Is.op(zs, o, f), Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o), 1n+l, Rc.Code.one(f), Rc.Levels.add(zs, Some{z}), 1n+z}}, d, Rc.Levels.add(ls, None{}), m, ks), h), (q, (Kn.inv.old(None{}, x1, ls, m, ks, e, g, inv, Unit{}), (nw, (Nx.old.next(q, o, ls, v, a, x, n, s, i, l, e, g, x1, Kn.inv.ls(ls, m, ks, e, g, inv), nw, od, r), Inl{hit}))))))
+      In.op.old(p, o, c, e, F, t, +x1 => +r => ih(Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o), 1n+l, Rc.Code.one(f), Rc.Levels.add(zs, Some{z}), 1n+z}}, d, Rc.Levels.add(ls, None{}), m, ks, Fl.Val.snoc(e, x1), g, F, t, K.and.r(Rc.Is.op(zs, o, f), Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o), 1n+l, Rc.Code.one(f), Rc.Levels.add(zs, Some{z}), 1n+z}}, d, Rc.Levels.add(ls, None{}), m, ks), h), (q, (Kn.inv.old(None{}, x1, ls, m, ks, e, g, inv, Unit{}), (nw, (Nx.old.next(q, o, ls, v, a, x, n, s, i, l, e, g, x1, Kn.inv.ls(ls, m, ks, e, g, inv), nw, od, r), r0))))))
     case Inr{Inl{Tuple{+y, Tuple{+g1, Tuple{+u, Tuple{+go, Tuple{+jn, te}}}}}}}:
       %Equal.sym(Fl.Step, t, St.At(f, g1, F), te) : Rn.Seg(p, St.At(Fl.Code.op{o, c}, e, F), _)
       op.miss(p, o, c, ih, v, got, a, x, n, s, i, l, f, zs, z, d, ls, m, ks, e, g, F, q, inv, nw, od, y, g1, u, go, jn, h)
     case Inr{Inr{+bad}}:
-      In.op.old(p, o, c, e, F, t, +x1 => +r => ih(Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o), 1n+l, Rc.Code.one(f), Rc.Levels.add(zs, Some{z}), 1n+z}}, d, Rc.Levels.add(ls, None{}), m, ks, Fl.Val.snoc(e, x1), g, F, t, K.and.r(Rc.Is.op(zs, o, f), Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o), 1n+l, Rc.Code.one(f), Rc.Levels.add(zs, Some{z}), 1n+z}}, d, Rc.Levels.add(ls, None{}), m, ks), h), (q, (Kn.inv.old(None{}, x1, ls, m, ks, e, g, inv, Unit{}), (nw, (Nx.old.next(q, o, ls, v, a, x, n, s, i, l, e, g, x1, Kn.inv.ls(ls, m, ks, e, g, inv), nw, od, r), Inr{Inr{bad}}))))))
+      In.op.old(p, o, c, e, F, t, +x1 => +r => ih(Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o), 1n+l, Rc.Code.one(f), Rc.Levels.add(zs, Some{z}), 1n+z}}, d, Rc.Levels.add(ls, None{}), m, ks, Fl.Val.snoc(e, x1), g, F, t, K.and.r(Rc.Is.op(zs, o, f), Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o), 1n+l, Rc.Code.one(f), Rc.Levels.add(zs, Some{z}), 1n+z}}, d, Rc.Levels.add(ls, None{}), m, ks), h), (q, (Kn.inv.old(None{}, x1, ls, m, ks, e, g, inv, Unit{}), (nw, (Nx.old.next(q, o, ls, v, a, x, n, s, i, l, e, g, x1, Kn.inv.ls(ls, m, ks, e, g, inv), nw, od, r), r0))))))
 
 def op(+p: Js.Twin, +o: Fl.Op, +c: Fl.Code, ih: Sa.Ih(p, c), +v: Maybe<&2, Fl.Atom>, +got: Bool, +a: Fl.Atom, +x: Fl.Atom, +n: Nat, +s: Maybe<&2, Nat>, +i: Maybe<&2, Nat>, +l: Nat, +f: Fl.Code, +zs: Rc.Levels(), +z: Nat, +d: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +t: Fl.Step, +h: Q.T(Rc.Is.op(zs, o, f) && Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, Rc.Wrap.sub(n, s, l, o), Rc.Wrap.and(s, x, ls, i, l, o), 1n+l, Rc.Code.one(f), Rc.Levels.add(zs, Some{z}), 1n+z}}, d, Rc.Levels.add(ls, None{}), m, ks)), w: Sa.Wrapped(Rc.Wrap{v, got, a, x, n, s, i, l, f, zs, z}, d, ls, m, ks, e, g, F, t)) -> Rn.Seg(p, St.At(Fl.Code.op{o, c}, e, F), t):
   match w:
@@ -96,7 +96,7 @@ def size.no(q: Sa.Vals4, +e: Fl.Val, +b: Fl.Atom, +k: Fl.Atom, +j: Fl.Atom, +y: 
   match q:
     case Sa.Vals4{+A, +N, +X, +V}:
       match r:
-        case Tuple{hb, Tuple{+hk, hj}}:
+        case Tuple{_, Tuple{+hk, _}}:
           E.num.not.nil(e, k, N, hk)
 
 # the same values in the new code
@@ -115,7 +115,7 @@ def index.is(i: Maybe<&2, Nat>, +e: Fl.Val, +X: Fl.Val, +N: U32, +j: Fl.Atom, h:
     case Some{+j0}:
       match h:
         case Tuple{+y, Tuple{u, v}}:
-          (y, (u, Nx.level.has(Some{j0}, j, e, Sa.Num(Sa.Ix(y, N)), v, t)))
+          (y, (u, Nx.level.has(i, j, e, Sa.Num(Sa.Ix(y, N)), v, t)))
     case None{}:
       K.ff(Hp.Ex(U32, +y => K.P2({X == Sa.Num(y) : Fl.Val}, Sa.Is(e, j, Sa.Num(Sa.Ix(y, N))))), t)
 
@@ -182,7 +182,7 @@ def rest.miss(+p: Js.Twin, +c: Fl.Code, +c0: Fl.Code, ihd: Sa.Ih(p, c0), +f: Fl.
 
 def read.out(+p: Js.Twin, +c: Fl.Code, +c0: Fl.Code, ihc: Sa.Ih(p, c), ihd: Sa.Ih(p, c0), +b: Fl.Atom, +k: Fl.Atom, +j: Fl.Atom, +got: Bool, +f: Fl.Code, +zs: Rc.Levels(), +z: Nat, +d: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +t: Fl.Step, +q: Sa.Vals4, +inv: Kn.Inv(ls, m, ks, e, g), +y: U32, +u: {Sa.Index(q) == Sa.Num(y) : Fl.Val}, +h1: Q.T(Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.add(ls, Some{m}), 1n+m, ks)), +h2: Q.T(Rc.Same.code(c0, Rc.Mode.same{}, f, zs, z, ks)), r0: Sa.Out(None{}, got, q, d, f, zs, z, ks, e, g, F, t)) -> Rn.Seg(p, Found(Sa.Lookv(q, y), c, c0, e, F), t):
   match r0:
-    case Inl{Tuple{+y1, Tuple{+w, Tuple{+u1, Tuple{+res, Tuple{+th, te}}}}}}:
+    case Inl{Tuple{+y1, Tuple{+w, Tuple{+u1, Tuple{+res, Tuple{_, te}}}}}}:
       rest.hit(p, c, c0, ihc, d, ls, m, ks, e, g, F, t, inv, Sa.Lookv(q, y), w, (%one(Sa.Index(q), y, y1, u, u1) : {Sa.Lookv(q, _) == Some{w} : E.Mv()}; res), te, h1)
     case Inr{Inl{Tuple{+y1, Tuple{+g1, Tuple{+u1, Tuple{+go, Tuple{+jn, te}}}}}}}:
       rest.miss(p, c, c0, ihd, f, zs, z, ks, e, g1, F, t, jn, Sa.Lookv(q, y), gone.read(got, q, y, (%one(Sa.Index(q), y, y1, u, u1) : Sa.Gone(got, None{}, q, _); go)), te, h2)

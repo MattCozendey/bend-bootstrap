@@ -90,15 +90,15 @@ def none.run(b: Bool, +x: Ss.Fix, +n: Nat, +w: Nt.Wd, +c: Ss.Here, t1: {Nt.Test.
       +e = {Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(c)} : Nt.Res}
       Equal.trans(Nt.Res, Strict(x, n, w, c), Rf.Runs(x, n, Strict.code(), [w], c), e, strict.start(x, n, w, c),
         Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.code(), [w], c), Rf.Runs(x, n, Strict.two(), [w], c), e, loc.if(x, n, False{}, Nt.Test.pair{Bk.Quan.Q1{}}, 0n, Strict.lab(), Strict.two(), [w], w, c, {==}, t1),
-          Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.two(), [w], c), Rf.Runs(x, n, Strict.live(), [w], c), e, loc.if(x, n, True{}, Nt.Test.pair{Bk.Quan.Q2{}}, 0n, Strict.live(), Strict.no(), [w], w, c, {==}, t2),
+          Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.two(), [w], c), Rf.Runs(x, n, Strict.live(), [w], c), e, loc.if(x, n, b, Nt.Test.pair{Bk.Quan.Q2{}}, 0n, Strict.live(), Strict.no(), [w], w, c, {==}, t2),
             Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.live(), [w], c), Rf.Runs(x, n, Strict.no(), [w], c), e,
               Sr.run.if(n, False{}, Nt.Test.eq{}, Rt.N(1n), Rt.N(0n), Strict.lab(), Strict.no(), [w], Ss.Here.state(c), Ss.Fix.fs(x), Rk.test.two(c, Nt.Test.eq{}, Rt.N(1n), Rt.N(0n), [w], Nt.Wd.num{1n}, Nt.Wd.num{0n}, Some{False{}}, Rk.exp.imm(c, Nt.Wd.num{1n}, [w]), Rk.exp.imm(c, Nt.Wd.num{0n}, [w]), {==})),
               no.run(x, n, [w], c)))))
     case False{}:
       +e = {Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(c)} : Nt.Res}
       Equal.trans(Nt.Res, Strict(x, n, w, c), Rf.Runs(x, n, Strict.code(), [w], c), e, strict.start(x, n, w, c),
-        Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.code(), [w], c), Rf.Runs(x, n, Strict.two(), [w], c), e, loc.if(x, n, False{}, Nt.Test.pair{Bk.Quan.Q1{}}, 0n, Strict.lab(), Strict.two(), [w], w, c, {==}, t1),
-          Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.two(), [w], c), Rf.Runs(x, n, Strict.no(), [w], c), e, loc.if(x, n, False{}, Nt.Test.pair{Bk.Quan.Q2{}}, 0n, Strict.live(), Strict.no(), [w], w, c, {==}, t2), no.run(x, n, [w], c))))
+        Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.code(), [w], c), Rf.Runs(x, n, Strict.two(), [w], c), e, loc.if(x, n, b, Nt.Test.pair{Bk.Quan.Q1{}}, 0n, Strict.lab(), Strict.two(), [w], w, c, {==}, t1),
+          Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.two(), [w], c), Rf.Runs(x, n, Strict.no(), [w], c), e, loc.if(x, n, b, Nt.Test.pair{Bk.Quan.Q2{}}, 0n, Strict.live(), Strict.no(), [w], w, c, {==}, t2), no.run(x, n, [w], c))))
 
 # the code after the first component v of a pair
 def Strict.rest() -> Nt.Ins:
@@ -177,10 +177,10 @@ def ret.back(+m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +c: Maybe<&2, Fl.Val>
 
 def pack.gives(x: Ss.Fix, h: Sf.Given, c: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, -e: Nat, +r1: Nt.Res, eq: {r1 == Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Ss.Here.state(Sf.At(h, m, Sf.Here.top(h)))} : Nt.Res}, says: Sf.Pack.says(x, h, c, m, e)) -> Gives(h, Fl.Norm.of(k, c), r1):
   match h c says:
-    case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +j} Some{+vs} Tuple{Tuple{lv, Tuple{Tuple{keep, same}, hl}}, _}:
-      (m, (Equal.trans(Nt.Res, r1, Nt.Res.ret{Rf.Pack.of(Some{vs}, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)}, Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, Some{vs}), Rt.Strict.fields(), False{}), Hp.State.of(m, r, g)}, eq, ret.back(m, r, g, Some{vs}, k)), ((keep, (same, Sh.flats.top(x, m, Hp.Regs.at(r, e), g, new, old, lv))), hl)))
-    case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +j} None{} Tuple{lv, Tuple{Tuple{keep, same}, _}}:
-      (m, (Equal.trans(Nt.Res, r1, Nt.Res.ret{Rf.Pack.of(None{}, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)}, Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, None{}), Rt.Strict.fields(), False{}), Hp.State.of(m, r, g)}, eq, ret.back(m, r, g, None{}, k)), ((keep, (same, Sh.flats.top(x, m, Hp.Regs.at(r, e), g, new, old, lv))), Unit{})))
+    case Sf.Given{Ss.Here{_, +r, +g, +new, +old}, _, _} Some{+vs} Tuple{Tuple{lv, Tuple{Tuple{keep, same}, hl}}, _}:
+      (m, (Equal.trans(Nt.Res, r1, Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)}, Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, c), Rt.Strict.fields(), False{}), Hp.State.of(m, r, g)}, eq, ret.back(m, r, g, c, k)), ((keep, (same, Sh.flats.top(x, m, Hp.Regs.at(r, e), g, new, old, lv))), hl)))
+    case Sf.Given{Ss.Here{_, +r, +g, +new, +old}, +a, _} None{} Tuple{lv, Tuple{Tuple{keep, same}, _}}:
+      (m, (Equal.trans(Nt.Res, r1, Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)}, Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, c), Rt.Strict.fields(), False{}), Hp.State.of(m, r, g)}, eq, ret.back(m, r, g, c, k)), ((keep, (same, Sh.flats.top(x, m, Hp.Regs.at(r, e), g, new, old, lv))), Unit{})))
 
 # the rest of the code after a call that gives r1
 def After(+x: Ss.Fix, +n: Nat, +ls: List<&2, Nt.Wd>, +r1: Nt.Res) -> Nt.Res:
@@ -242,7 +242,7 @@ def call.says(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: S
 def Self(h: Sf.Given) -> Ss.Here:
   match h:
     case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +k}:
-      Sf.At(Sf.Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, Gc.Regs.hp(r))
+      Sf.At(h, m0, Gc.Regs.hp(r))
 
 def heap(h: Sf.Given) -> Ss.Here:
   match h:
@@ -277,7 +277,7 @@ def fields.start(+x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, +live0: Sf.Ok(x
   Sf.Packed(x, h, k, Ds.Strict.fields(15n, b0), Rf.Bound(x, 15n), n, Sf.Fields(x, n, Sv.Val.word(b0, j), Sf.Place(), 0n, k, True{}, Self(h))):
   match h:
     case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +i}:
-      +h1 = {Sf.Given{Ss.Here{m0, r, g, new, old}, a, i} : Sf.Given}
+      +h1 = {h : Sf.Given}
       +fl = {(self.live(x, h1, live0), ((Ah.keeps.refl(m0, new, old), {==}), Unit{})) : Sf.Filled(x, h1, m0, Gc.Regs.hp(r), Fl.Val.nil{})}
       %Rn.total.nil(Ds.Strict.fields(15n, b0)) : Sf.Packed(x, h1, k, _, Rf.Bound(x, 15n), n, Sf.Fields(x, n, Sv.Val.word(b0, j), Sf.Place(), 0n, k, True{}, Self(h1)))
       Sf.fields.at(15n, b0, j, n, x, fine, h1, live0, top.low(x, fine, h1, live0), k, m0, Fl.Val.nil{}, {==}, fl, {==}, tb, gb, hj)
@@ -292,7 +292,7 @@ def rest.says(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, 
 def open.run(+x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd) -> {Rf.Runs(x, n, Strict.open(), [t, Nt.Wd.lab{k}], heap(h)) == Rf.Runs(x, n, Strict.call(), Locals(t, k, h), Self(h)) : Nt.Res}:
   match h:
     case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +i}:
-      +h1 = {Sf.Given{Ss.Here{m0, r, g, new, old}, a, i} : Sf.Given}
+      +h1 = {h : Sf.Given}
       +set = {Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(2n), Rt.N(0n)), Strict.call()} : Nt.Ins}
       Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.open(), [t, Nt.Wd.lab{k}], heap(h1)), Rf.Runs(x, n, set, Locals(t, k, h1), heap(h1)), Rf.Runs(x, n, Strict.call(), Locals(t, k, h1), Self(h1)),
         Sr.run.let(n, Rt.Reg(Nt.Reg.hp()), set, [t, Nt.Wd.lab{k}], Hp.State.of(m0, r, g), Ss.Fix.fs(x), Nt.Wd.adr{Gc.Regs.hp(r)}, Rn.reg.hp(m0, r, g, [t, Nt.Wd.lab{k}])),
@@ -318,8 +318,8 @@ def steps.most(+x: Ss.Fix, -h: Sf.Given, -z: Fl.Val, +n: Nat, -r: Nt.Res, g: Say
   match g:
     case Inl{(m, lt)}:
       Inl{(m, K.lt.le.lt(n, 1n+Rf.Bound(x, 15n), Ss.Helper.steps(x), lt, Y.le.right(33n, 64n, Ss.Far(x), {==})))}
-    case Inr{o}:
-      Inr{o}
+    case Inr{_}:
+      g
 
 # the first component is no label
 def first.no(+x: Ss.Fix, +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +w: Nt.Wd, +v: Nt.Wd, no: {Nt.Test.run(Nt.Test.is_lab{}, v, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> Says(h, Fl.Val.odd{Rf.Unit.name()}, 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.rest(), [w, v], heap(h))):
@@ -336,29 +336,29 @@ def first.says(a0: Fl.Val, +i: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.
       says.eq(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.rest(), ls, heap(h)), Rf.Runs(x, n, Strict.open(), ls, heap(h)), loc.if(x, n, True{}, Nt.Test.is_lab{}, 1n, Strict.open(), Strict.no(), ls, Nt.Wd.lab{k}, heap(h), {==}, {==}),
         lab.says(x, fine, h, live0, n, k, t, b0, tb, gb, hw))
     case Fl.Val.rfl{}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.rfl{}, i), Sv.test.label(Fl.Val.rfl{}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.opq{}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.opq{}, i), Sv.test.label(Fl.Val.opq{}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.tup{+q2, +c1, +c2}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.tup{q2, c1, c2}, i), Sv.test.label(Fl.Val.tup{q2, c1, c2}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.ctor{+k0, +vs0}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.ctor{k0, vs0}, i), Sv.test.label(Fl.Val.ctor{k0, vs0}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.nat{+n0}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.nat{n0}, i), Sv.test.label(Fl.Val.nat{n0}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.u32{+u0}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.u32{u0}, i), Sv.test.label(Fl.Val.u32{u0}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.word{+n0, +w0}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.word{n0, w0}, i), Sv.test.label(Fl.Val.word{n0, w0}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.odd{+k0}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.odd{k0}, i), Sv.test.label(Fl.Val.odd{k0}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.fun{+f0, +vs0}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.fun{f0, vs0}, i), Sv.test.label(Fl.Val.fun{f0, vs0}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.exp{+f0, +vs0}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.exp{f0, vs0}, i), Sv.test.label(Fl.Val.exp{f0, vs0}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.nil{}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.nil{}, i), Sv.test.label(Fl.Val.nil{}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.con{+c1, +c2}:
-      first.no(x, h, live0, n, t, Sv.Val.word(Fl.Val.con{c1, c2}, i), Sv.test.label(Fl.Val.con{c1, c2}, i, Nt.Wd.none{}, ta))
+      first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
 
 def tup.says(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +j: Sv.Ad, +a0: Fl.Val, +b0: Fl.Val, +ta: Ss.T(Fl.Val.is_term(a0)), +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})), +hw: Ss.Here.holds(heap(h), Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j)),
   o: Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(Ss.Here.state(heap(h)), Nt.Exp.load{Rt.L(0n), 0n}, [Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j)]) == Some{v} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(heap(h), Re.Tree.of(a0), v)))) ->
@@ -379,37 +379,37 @@ def value.says(v: Fl.Val, +j: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.G
   Says(h, Ds.Val.strict(v), Ss.Helper.steps(x), n, Strict(x, n, Sv.Val.word(v, j), heap(h))):
   match v:
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
-      +w = Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j)
+      +w = Sv.Val.word(v, j)
       tup.says(x, fine, h, live0, n, j, a0, b0, Rf.tup.a(a0, b0, good), Rf.tup.b(a0, b0, good), Rf.tup.gb(a0, b0, good), hw,
-        Sh.load(x, fine, heap(h), ok.live(x, h, live0), Nt.Cell.pair{Bk.Quan.Q1{}}, {==}, Fl.Val.is_data(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), Re.Pair.trees(Re.Tree.of(a0), Re.Tree.of(b0)), w, hw, 0n, Re.Tree.of(a0), {==}, Sp.tree.value(a0), Rt.L(0n), [w], Rk.exp.loc(heap(h), 0n, [w], w, {==})))
+        Sh.load(x, fine, heap(h), ok.live(x, h, live0), Nt.Cell.pair{Bk.Quan.Q1{}}, {==}, Fl.Val.is_data(v), Re.Pair.trees(Re.Tree.of(a0), Re.Tree.of(b0)), w, hw, 0n, Re.Tree.of(a0), {==}, Sp.tree.value(a0), Rt.L(0n), [w], Rk.exp.loc(heap(h), 0n, [w], w, {==})))
     case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
-      none.says(True{}, x, h, live0, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}, j), {==}, {==})
+      none.says(True{}, x, h, live0, n, Sv.Val.word(v, j), {==}, {==})
     case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}, j), {==}, {==})
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), {==}, {==})
     case Fl.Val.lab{+k0}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.lab{k0}, j), {==}, {==})
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), {==}, {==})
     case Fl.Val.rfl{}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.rfl{}, j), Rf.quan.no(Fl.Val.rfl{}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.rfl{}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
     case Fl.Val.opq{}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.opq{}, j), Rf.quan.no(Fl.Val.opq{}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.opq{}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
     case Fl.Val.ctor{+k0, +vs0}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.ctor{k0, vs0}, j), Rf.quan.no(Fl.Val.ctor{k0, vs0}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.ctor{k0, vs0}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
     case Fl.Val.nat{+n0}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.nat{n0}, j), Rf.quan.no(Fl.Val.nat{n0}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.nat{n0}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
     case Fl.Val.u32{+u0}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.u32{u0}, j), Rf.quan.no(Fl.Val.u32{u0}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.u32{u0}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
     case Fl.Val.word{+n0, +w0}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.word{n0, w0}, j), Rf.quan.no(Fl.Val.word{n0, w0}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.word{n0, w0}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
     case Fl.Val.odd{+k0}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.odd{k0}, j), Rf.quan.no(Fl.Val.odd{k0}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.odd{k0}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
     case Fl.Val.fun{+f0, +vs0}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.fun{f0, vs0}, j), Rf.quan.no(Fl.Val.fun{f0, vs0}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.fun{f0, vs0}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
     case Fl.Val.exp{+f0, +vs0}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.exp{f0, vs0}, j), Rf.quan.no(Fl.Val.exp{f0, vs0}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.exp{f0, vs0}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
     case Fl.Val.nil{}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.nil{}, j), Rf.quan.no(Fl.Val.nil{}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.nil{}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
     case Fl.Val.con{+c1, +c2}:
-      none.says(False{}, x, h, live0, n, Sv.Val.word(Fl.Val.con{c1, c2}, j), Rf.quan.no(Fl.Val.con{c1, c2}, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(Fl.Val.con{c1, c2}, Bk.Quan.Q2{}, j, term, {==}))
+      none.says(False{}, x, h, live0, n, Sv.Val.word(v, j), Rf.quan.no(v, Bk.Quan.Q1{}, j, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, j, term, {==}))
 
 def Ds.strict(x, fine, h, live, spare, v, term, good, other, w, holds, a, past, k, n):
   Rf.by.word(v, w, h, w0 => Says(Sf.Given{h, a, k}, Ds.Val.strict(v), Ss.Helper.steps(x), n, Strict(x, n, w0, h)), Sv.tree.word(Re.Tree.of(v), h, w, Sp.tree.value(v), holds), holds,

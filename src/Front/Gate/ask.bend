@@ -26,7 +26,7 @@ def Store.most() -> U32:
 def Defs.names(ds: List<&2, Bk.Def>) -> Names():
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{k, _, _, _}, rest}:
       Con{k, Defs.names(rest)}
 
@@ -50,7 +50,7 @@ def Names.keep(k_sealed: Bool, sealed: Bool, k: List<&2, Word(8n)>, js: Names())
 def Names.part(js: Names(), +sealed: Bool, +ls: Fa.Links) -> Names():
   match js:
     case Nil{}:
-      Nil{}
+      js
     case Con{+k, rest}:
       Names.keep(Fa.Link.is_sealed(Fa.Links.get(k, ls)), sealed, k, Names.part(rest, sealed, ls))
 
@@ -177,9 +177,9 @@ def Left.put(is_left: Bool, k: List<&2, Word(8n)>, js: Names()) -> Names():
 # the names of js that have no mark 1. bs: the marks of the defs ds. Both js and ds are in the order of the book
 def Names.left(ds: List<&2, Bk.Def>, js: Names(), bs: List<&2, Word(8n)>) -> Names():
   match ds js bs:
-    case Con{Bk.Def{j, _, _, _}, rest} Con{+k, r} Con{b, s}:
+    case Con{Bk.Def{j, _, _, _}, rest} Con{+k, _} Con{b, s}:
       +same = Nm.Name.same(j, k)
-      Left.put(Bool.and(same, Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 49))), k, Names.left(rest, Left.rest(same, Con{k, r}), s))
+      Left.put(Bool.and(same, Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 49))), k, Names.left(rest, Left.rest(same, js), s))
     case _ js _:
       js
 
@@ -212,7 +212,7 @@ def Small.ask(fits: Bool, +rows: U32, +e: U32, js: Names(), +ds: List<&2, Bk.Def
     case True{}:
       Small.marked(js, ds, at, Fa.Book.marks(rows, e, ds, U32.from_nat(at), U32.from_nat(count)))
     case False{}:
-      Left{js, False{}}
+      Left{js, fits}
 
 # the store for the book ds has 2^this terms. more: 2^more times what a book of this size needs most of the time
 def Store.rows(ds: List<&2, Bk.Def>, more: U32) -> U32:
@@ -272,8 +272,8 @@ def Names.if(js: Names(), next: Unit -> Names()) -> Names():
   match js:
     case Nil{}:
       next(Unit{})
-    case Con{k, r}:
-      Con{k, r}
+    case Con{_, _}:
+      js
 
 # what the solver leaves of the defs js that are not sealed, and when it leaves none, of the sealed ones
 def Parts.left(+js: Names(), +x: Sh.Shelf, +ls: Fa.Links) -> Names():

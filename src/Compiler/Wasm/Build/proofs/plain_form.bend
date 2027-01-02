@@ -149,7 +149,7 @@ def wide.if(b: Bool, +n: Nat, +hn: {N.fits(27n, n) == True{} : Bool}, eb: {Fo.Fe
     case True{}:
       +x = Nat.add(Nat.mul(n, 28n), 511n)
       +hx = few.fits(n, hn, eb)
-      %Equal.sym(Nat, Many(n, 28, 511, 5n), Q.halved(9n, x), many.is(n, 28n, 28, 511n, 9n, 511, 5n, {==}, {==}, {==}, hn, N.fits.more(27n, 5n, x, hx))) : {N.fits(21n, _) == True{} : Bool}
+      %Equal.sym(Nat, Many(n, 28, 511, 5n), Q.halved(9n, x), many.is(n, 28n, 28, 511n, 9n, 511, 5n, {==}, {==}, {==}, hn, N.fits.more(27n, 5n, x, hx))) : {N.fits(21n, _) == b : Bool}
       N.fits.more(18n, 3n, Q.halved(9n, x), halved.fits(9n, 18n, x, hx))
     case False{}:
       +x = Nat.add(Nat.mul(n, 19n), 2047n)

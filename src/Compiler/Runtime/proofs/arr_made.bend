@@ -77,8 +77,8 @@ def born.gives(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Na
 
 def bears.tries(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree, h: Bears(ds, max, s, r, k, z)) -> Tries(ds, max, s, r, k, z):
   match h:
-    case Inl{no}:
-      Inl{no}
+    case Inl{_}:
+      h
     case Inr{g}:
       Inr{born.gives(ds, max, s, r, k, z, g)}
 

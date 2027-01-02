@@ -78,7 +78,7 @@ def con.ok(f: Dr.Take, +d: Bool, +x: Dr.Sym, +ds: List<&2, Bool>, +kd: List<&2, 
       (a, q) = p
       (e, s) = q
       (Cd.Val.con{v, vs}, (Sy.con.mk(D.Sym.den(kd, r, x), D.Syms.den(kd, r, ss), v, vs, dx, a), (Equal.cong(Cd.Val, Cd.Val, z => N.ar(d, v, z), zs, zip(ds, vs), e), s)))
-    case Dr.Take.some{+m, +p2, +e0, +y}:
+    case Dr.Take.some{+m, +p2, +e0, _}:
       (+ys, p) = h
       (+w, q) = p
       (a, q2) = q
@@ -120,13 +120,13 @@ def if.ok(ok: Bool, +q: List<&2, Word(8n)>, +d: Bool, +x: Dr.Sym, +p2: Dr.Sym, +
 def take.ok(ds: List<&2, Bool>, p: Dr.Sym, +kd: List<&2, Cd.Def>, +r: D.Rho(), +xs: Cd.Val, h: R.Is(D.Sym.den(kd, r, p), xs)) -> Took(Dr.Args.take(ds, p), ds, kd, r, xs):
   match ds p:
     case Nil{} Dr.Sym.imm{Fl.Val.nil{}}:
-      Sy.is.use(Cd.Val.nil{}, z => Took(Dr.Take.all{Nil{}}, Nil{}, kd, r, z), xs, h, (Cd.Val.nil{}, ({==}, ({==}, Unit{}))))
+      Sy.is.use(Cd.Val.nil{}, z => Took(Dr.Take.all{ds}, ds, kd, r, z), xs, h, (Cd.Val.nil{}, ({==}, ({==}, Unit{}))))
     case Con{+d, +rest} Dr.Sym.imm{Fl.Val.nil{}}:
-      Sy.is.use(Cd.Val.nil{}, z => Took(Dr.Take.end{}, Con{d, rest}, kd, r, z), xs, h, ({==}, (d, (rest, {==}))))
+      Sy.is.use(Cd.Val.nil{}, z => Took(Dr.Take.end{}, ds, kd, r, z), xs, h, ({==}, (d, (rest, {==}))))
     case Con{+d, +rest} Dr.Sym.con{Dr.Sym.imm{Fl.Val.lab{+q}}, Dr.Sym.con{+x, +p2}}:
-      Sy.con.use(Some{Cd.Val.lab{q}}, D.Sym.den(kd, r, Dr.Sym.con{x, p2}), z => Took(Dr.Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Dr.Args.take(rest, p2)), Con{d, rest}, kd, r, z), xs, h,
-        y => zs => a => b => Sy.is.use(Cd.Val.lab{q}, w => Took(Dr.Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Dr.Args.take(rest, p2)), Con{d, rest}, kd, r, Cd.Val.con{w, zs}), y, a,
-          Sy.con.use(D.Sym.den(kd, r, x), D.Sym.den(kd, r, p2), w => Took(Dr.Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Dr.Args.take(rest, p2)), Con{d, rest}, kd, r, Cd.Val.con{Cd.Val.lab{q}, w}), zs, b,
+      Sy.con.use(Some{Cd.Val.lab{q}}, D.Sym.den(kd, r, Dr.Sym.con{x, p2}), z => Took(Dr.Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Dr.Args.take(rest, p2)), ds, kd, r, z), xs, h,
+        y => zs => a => b => Sy.is.use(Cd.Val.lab{q}, w => Took(Dr.Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Dr.Args.take(rest, p2)), ds, kd, r, Cd.Val.con{w, zs}), y, a,
+          Sy.con.use(D.Sym.den(kd, r, x), D.Sym.den(kd, r, p2), w => Took(Dr.Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Dr.Args.take(rest, p2)), ds, kd, r, Cd.Val.con{Cd.Val.lab{q}, w}), zs, b,
             v => us => c => g => if.ok(Sd.Name.is_eq(q, Cd.Name.quan(d)), q, d, x, p2, rest, kd, r, v, us, c, {==}, take.ok(rest, p2, kd, r, us, g)))))
     case Nil{} Dr.Sym.nam{_}:
       Unit{}

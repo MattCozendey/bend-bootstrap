@@ -172,10 +172,10 @@ def arg_yes(
 ) -> J.Res<c, w, m, Ch.Arg.go(Bool.pick(Nat, named, 1n, 2n), St.st(m), cx, x, d, k, e), Q>:
   match named u:
     case True{} ArgIs{px, pa, cv, pd, pk, _, back}:
-      arg_type(c, ba, w, m, cs, J.At(X0, xs), F, q, D, K0, s, True{}, k, e, pk, Ch.Arg.value(E.Inst.of(St.st(m), x, Ch.Cx.e(cx)), d, e),
+      arg_type(c, ba, w, m, cs, J.At(X0, xs), F, q, D, K0, s, named, k, e, pk, Ch.Arg.value(E.Inst.of(St.st(m), x, Ch.Cx.e(cx)), d, e),
         arg_value(c, hc, w, m, cs, J.At(X0, xs), F, q, D, K0, s, d, e, pd, E.Inst.of(St.st(m), x, Ch.Cx.e(cx)), Su.inst(c, w, m, ok, hc, x, Ch.Cx.e(cx), X0, xs, pa, X.cx_env(c, w, cx, cs, xs, px), cv)), Q, back)
-    case False{} ArgIs{px, pa, cv, pd, +pk, _, back}:
-      arg_type(c, ba, w, m, cs, J.At(X0, xs), F, q, D, K0, s, False{}, k, e, pk, (St.st(m), S.RFL()),
+    case False{} ArgIs{_, _, _, _, +pk, _, back}:
+      arg_type(c, ba, w, m, cs, J.At(X0, xs), F, q, D, K0, s, named, k, e, pk, (St.st(m), S.RFL()),
         Arged{w, m, S.RFL(), Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), {==},
           B.may_map(m, Ready(c, cs, J.At(X0, xs), F, q, D, K0), Su.Both<FT.Below(FT.Cells.len(cs), Ev.Term.inst(K0, Bk.Term.Rfl{})), MF.Run<St.Ctx.ds(c), Ev.Term.inst(K0, Bk.Term.Rfl{}), Ev.Term.inst(K0, J.At(X0, xs))>>,
             s => same_run(c, cs, J.At(X0, xs), F, q, D, K0, Bk.Term.Rfl{}, s, V.at_any(c, w, k, e, K0, pk, Bk.Term.Rfl{}, J.At(X0, xs))), s)}, Q, back)
@@ -201,9 +201,9 @@ def arg_got(
     case J.NZ.no{h} _:
       %Equal.sym(U32, t, 0, h) : J.Res<c, w, m, Ch.Arg.go(Bool.pick(Nat, U32.is_zero(_), 0n, Bool.pick(Nat, named, 1n, 2n)), St.st(m), cx, x, d, k, e), Q>
       res_no(c, w, m, ok, Q)
-    case J.NZ.yes{h} ArgIs{px, pa, cv, pd, pk, +so, back}:
+    case J.NZ.yes{h} ArgIs{_, _, _, _, _, +so, _}:
       arg_some(U32.is_zero(t), named, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q,
-        B.may_two(m, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0), J.Holds(c, cs, J.At(X0, xs), D), Ready(c, cs, J.At(X0, xs), F, q, D, K0), a => b => Su.Both{a, b}, so, h), ArgIs{px, pa, cv, pd, pk, so, back})
+        B.may_two(m, Ca.Argd(c, cs, J.At(X0, xs), F, q, D, K0), J.Holds(c, cs, J.At(X0, xs), D), Ready(c, cs, J.At(X0, xs), F, q, D, K0), a => b => Su.Both{a, b}, so, h), u)
 
 # the value is needed only when the index 0 may be in the type k
 def at_lacks(b: Bool, -L: Bool, h: Ls.Imp(b, L)) -> {Bool.or(Bool.not(b), L) == True{} : Bool}:
@@ -242,7 +242,7 @@ def arg_named(
     case True{}:
       arg_at(t, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, u)
     case False{}:
-      arg_got(t, False{}, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, u)
+      arg_got(t, named, c, hc, ba, w, m, ok, cx, x, d, k, e, cs, xs, q, F, X0, D, K0, Q, p, u)
 
 def arg_next(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +x: U32, +named: Bool, +d: U32, +k: U32, +e: List<&2, U32>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: Bk.Quan, +F: Bk.Term, +X0: Bk.Term, +D: Bk.Term, +K0: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,

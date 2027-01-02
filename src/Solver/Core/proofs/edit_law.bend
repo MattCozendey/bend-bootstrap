@@ -70,12 +70,12 @@ def put_good(js: R.Names(), +i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change
     case Nil{}:
       r
     case Con{+k, +more}:
-      Sp.And{good_after(i, w, c, Con{k, more}, hn, e, g), r}
+      Sp.And{good_after(i, w, c, js, hn, e, g), r}
 
 def not_there(b: Bool, -ks: R.Names(), -gone: Lf.Gone(), -n: R.Name(), h: Lf.In(gone, n), eb: {Th.Names.has(E.Names.out(ks, gone), n) == b : Bool}, go: {Th.Names.has(E.Names.out(ks, gone), n) == True{} : Bool} -> Le.Stays<ks, gone, n>) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, (%Le.stays_not(ks, gone, n, go(eb)) : {_ == True{} : Bool}; h))
+      K.ff({b == False{} : Bool}, (%Le.stays_not(ks, gone, n, go(eb)) : {_ == b : Bool}; h))
     case False{}:
       {==}
 
@@ -98,7 +98,7 @@ def part_change(b: Bool, +ks: R.Names(), +s: Nm.Trie<Bool>, +i: D.Instance, +w: 
       +f = D.Instance.fill(i, w)
       +n = Sl.Change.name(c)
       %Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks), em) : Sp.And<Good(i, w, c, V.Part{ks, _}), Sp.Every(V.Part, rest, p => Good(i, w, c, p))>
-      Sp.And{good_after(i, w, c, ks, marked_if(False{}, ks, s, n, em, eb, Ck.marks(ks, n)), e, g), r}
+      Sp.And{good_after(i, w, c, ks, marked_if(b, ks, s, n, em, eb, Ck.marks(ks, n)), e, g), r}
 
 def parts_change(ps: List<&2, V.Part>, +i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +e: Fl.Fits(Sl.Instance.open(i), w), ok: Sp.Every(V.Part, ps, p => Sp.Part.Ok(i, w, p))) ->
   Sp.Every(V.Part, E.Parts.change(ps, D.Instance.fill(i, w), Sl.Change.name(c)), p => Good(i, w, c, p)):
@@ -122,7 +122,7 @@ def part_less(b: Bool, +ks: R.Names(), +s: Nm.Trie<Bool>, +i: D.Instance, +w: Li
     case False{} Sp.And{+em, x}:
       +n = Sl.Change.name(c)
       %Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks), em) : Sp.And<Good(i, w, c, V.Part{ks, _}), Sp.Every(V.Part, rest, p => Good(i, w, c, p))>
-      Sp.And{good_after(i, w, c, ks, marked_if(False{}, ks, s, n, em, eb, Ck.marks(ks, n)), e, x), r}
+      Sp.And{good_after(i, w, c, ks, marked_if(b, ks, s, n, em, eb, Ck.marks(ks, n)), e, x), r}
 
 def parts_less(ps: List<&2, V.Part>, +i: D.Instance, +w: List<&2, Bk.Term>, +c: Sl.Change, +g: Lf.Gone(), +e: Fl.Fits(Sl.Instance.open(i), w), +hn: Lf.In(g, Sl.Change.name(c)), +hs: Eu.Stays(D.Instance.fill(i, w), g), ok: Sp.Every(V.Part, ps, p => Sp.Part.Ok(i, w, p))) ->
   Sp.Every(V.Part, E.Parts.less(ps, Sl.Change.name(c), g), p => Good(i, w, c, p)):
@@ -215,11 +215,11 @@ def worlds_change(ts: List<&2, V.Tried>, +i: D.Instance, +c: Sl.Change, +names: 
 
 def names_change(+i: D.Instance, c: Sl.Change) -> {E.Names.change(c, H.Known(Sl.Instance.book(i)), Sl.Instance.change(i, c)) == H.Known(Sl.Instance.book(Sl.Instance.change(i, c))) : Nm.Trie<Bool>}:
   match i c:
-    case D.Instance{+ds, open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, is_open}:
+    case D.Instance{+ds, _} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, _}:
       Eb.names_same(Nm.Trie.get(Bool, n, H.Known(ds)), ds, n, T, v, o, {==})
-    case D.Instance{+ds, open} Sl.Change.before{+d, at, is_open}:
+    case D.Instance{_, _} Sl.Change.before{_, _, _}:
       {==}
-    case D.Instance{+ds, open} Sl.Change.drop{+k}:
+    case D.Instance{_, _} Sl.Change.drop{_}:
       {==}
 
 def given_change(t: V.Tried, +i: D.Instance, +c: Sl.Change, +names: Nm.Trie<Bool>, +en: {names == H.Known(Sl.Instance.book(i)) : Nm.Trie<Bool>}, +kp: Bool, ok: Sp.Tried.Ok(i, t), eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}) ->
@@ -236,7 +236,7 @@ def seen_same(m: Maybe<&2, Bool>, i: D.Instance, c: Sl.Change, em: {Nm.Trie.get(
   match m i c:
     case Some{+b} D.Instance{+ds, +open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, +is_open}:
       Equal.cong(Defs(), D.Instance, x => D.Instance{x, Sl.Names.put(open, n, is_open)}, Sl.Defs.put(ds, Bk.Def{n, T, v, o}), Sl.Defs.insert(Sl.Defs.count(ds, n), ds, Bk.Def{n, T, v, o}, at),
-        Eb.there_put(Sl.Defs.count(ds, n), b, ds, Bk.Def{n, T, v, o}, at, (%H.counted(ds, n) : {_ == Some{b} : Maybe<&2, Bool>}; em)))
+        Eb.there_put(Sl.Defs.count(ds, n), b, ds, Bk.Def{n, T, v, o}, at, (%H.counted(ds, n) : {_ == m : Maybe<&2, Bool>}; em)))
     case Some{_} i Sl.Change.put{_, _}:
       {==}
     case Some{_} i Sl.Change.drop{_}:

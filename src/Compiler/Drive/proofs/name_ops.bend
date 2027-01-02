@@ -34,7 +34,7 @@ def spread.of(m: Maybe<&2, Fl.Val>, k: Maybe<&2, Fl.Val>, +a: Fl.Atom, +bs: List
   match m k:
     case Some{+w} Some{+us}:
       K.con.use(D.Val.den(E, w), D.Val.den(E, us), G, ys, (%Equal.sym(Fl.Val, Fl.Val.con{w, us}, vs, K.some.inj(Fl.Val, Fl.Val.con{w, us}, vs, e)) : R.Is(D.Val.den(E, _), ys); d), y => zs => a1 => b1 => f(y, zs, w, em, a1, (us, (ek, b1))))
-    case Some{+w} None{}:
+    case Some{_} None{}:
       K.none.some(Fl.Val, G(ys), vs, e)
     case None{} +k0:
       K.none.some(Fl.Val, G(ys), vs, e)
@@ -51,7 +51,7 @@ def atoms.terms(as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val, +ys: Cd.Val, h: 
     case Nil{}:
       {==}
     case Con{+a, +bs}:
-      spread.con(a, bs, E, env, ys, h, z => @t2: R.True(Ks.Val.are_terms(z)) -> R.True(Fl.Atoms.are_terms(env, Con{a, bs})), y => zs => w => e => d => r => +t2 =>
+      spread.con(a, bs, E, env, ys, h, z => @t2: R.True(Ks.Val.are_terms(z)) -> R.True(Fl.Atoms.are_terms(env, as)), y => zs => w => e => d => r => +t2 =>
         K.and.i(Fl.Atom.is_term(env, a), Fl.Atoms.are_terms(env, bs), atom.term(a, env, E, w, y, e, d, K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t2)), atoms.terms(bs, E, env, zs, r, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t2))))(t)
 
 # a number is at the atom a, stored as one

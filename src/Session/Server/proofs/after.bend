@@ -29,7 +29,7 @@ def List.of() -> Data:
 def Answers(qs: List.of(), t: Nat, sv: Sv.Server) -> List.of():
   match qs:
     case Nil{}:
-      Nil{}
+      qs
     case Con{q, rest}:
       Sp.Live.replies(rest, Sv.Live.run(t, sv, q))
 
@@ -37,7 +37,7 @@ def Answers(qs: List.of(), t: Nat, sv: Sv.Server) -> List.of():
 def Empties(qs: List.of()) -> List.of():
   match qs:
     case Nil{}:
-      Nil{}
+      qs
     case Con{_, rest}:
       Sp.Live.replies(rest, Sv.End{})
 
@@ -57,14 +57,14 @@ def do.is(qs: List.of(), +m: Nat, +r: Sv.Reply, +sv: Sv.Server) -> {Sp.Live.repl
   match qs:
     case Nil{}:
       {==}
-    case Con{+q, +rest}:
+    case Con{_, _}:
       {==}
 
 def halt.is(qs: List.of(), +m: Nat, +r: Sv.Reply) -> {Sp.Live.replies(qs, Then(Sv.Turn.halt{r}, m)) == Con{Sv.Reply.put(r), Empties(qs)} : List.of()}:
   match qs:
     case Nil{}:
       {==}
-    case Con{+q, +rest}:
+    case Con{_, _}:
       {==}
 
 def turn.is(tn: Sv.Turn, +qs: List.of(), +m: Nat) -> {Sp.Live.replies(qs, Then(tn, m)) == Con{C.Turn.bytes(tn), Turn.rest(tn, qs, m)} : List.of()}:
@@ -90,15 +90,15 @@ def empties.done(qs: List.of(), +l: Sp.Bytes(), no: {Sp.Reply.is_last(l) == Fals
   match qs:
     case Nil{}:
       no
-    case Con{+q, Nil{}}:
+    case Con{_, Nil{}}:
       {==}
-    case Con{+q, Con{+x, +rest}}:
+    case Con{_, Con{+x, +rest}}:
       empties.done(Con{x, rest}, Nil{}, {==})
 
 def or.no.l(a: Bool, b: Bool, e: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
   match a:
     case True{}:
-      K.ft({True{} == False{} : Bool}, e)
+      K.ft({a == False{} : Bool}, e)
     case False{}:
       {==}
 
@@ -120,7 +120,7 @@ def end.good(ps: P.Patches(), +c: P.Pieces(), +l: Sp.Bytes(), +p: Sp.Bytes(), e:
   match ps:
     case Nil{}:
       e
-    case Con{+x, +rest}:
+    case Con{_, +rest}:
       K.ff({Is.Host.join(c) == p : Sp.Bytes()}, (%done : Yes(Bool.or(Bool.not(_), False{})); z : Yes(Bool.or(Bool.not(Sp.Reply.is_last(l)), False{}))))
 
 # the turn tn, and then the requests rest
@@ -146,18 +146,18 @@ def after.good(qs: List.of(), t: Nat, +st: En.Engine, +rev: U32, +ps: P.Patches(
     case Nil{} _:
       end.good(ps, c, l, p, e, z, done)
     case Con{+q, +rest} 0n:
-      K.ff({Module(Answers(Con{q, rest}, 0n, Sv.Server{st, rev, ps}), c) == p : Sp.Bytes()},
+      K.ff({Module(Answers(qs, 0n, Sv.Server{st, rev, ps}), c) == p : Sp.Bytes()},
         (%empties.done(rest, Nil{}, {==}) : Yes(_); (%answers.none(q, rest, Sv.Server{st, rev, ps}) : Yes(Sp.Replies.are_done(Con{l, _})); done) : Yes(Sp.Replies.are_done(Con{l, Con{Nil{}, Empties(rest)}}))))
     case Con{+q, +rest} 1n++m:
       +sv = {Sv.Server{st, rev, ps} : Sv.Server}
       +k = Sv.Cmd.read(q)
       +tn = Sv.Server.step(sv, k)
-      +a = {answers.step(q, rest, m, sv) : {Answers(Con{q, rest}, 1n+m, sv) == Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)} : List.of()}}
+      +a = {answers.step(q, rest, m, sv) : {Answers(qs, 1n+m, sv) == Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)} : List.of()}}
       +d = {(%a : Yes(Sp.Replies.are_done(Con{l, _})); done) : Yes(Sp.Replies.are_done(Con{l, Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)}}))}
       +s = {(%a : Yes(Sp.Replies.are_small(_)); small) : Yes(Sp.Replies.are_small(Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)}))}
       +f = Nt.Nat.fits(List.length(&2, Word(8n), C.Turn.bytes(tn)))
       +r = Sp.Replies.are_small(Turn.rest(tn, rest, m))
-      %Equal.sym(List.of(), Answers(Con{q, rest}, 1n+m, sv), Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)}, a) : {Module(_, c) == p : Sp.Bytes()}
+      %Equal.sym(List.of(), Answers(qs, 1n+m, sv), Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)}, a) : {Module(_, c) == p : Sp.Bytes()}
       turn.good(tn, rest, m, ps, c, p, e, C.step.goes(k, st, rev, ps, c, h, or.no.l(Sp.Cmd.is_compile(k), Sp.Requests.have_compile(rest), once), K.and.l(f, r, s)), d, K.and.r(f, r, s),
         st2 => rev2 => qs2 => c2 => l2 => e2 => h2 => z2 => d2 => s2 => after.good(rest, m, st2, rev2, qs2, c2, l2, p, e2, h2, z2, or.no.r(Sp.Cmd.is_compile(k), Sp.Requests.have_compile(rest), once), d2, s2))
 
@@ -173,13 +173,13 @@ def some(qs: List.of()) -> Bool:
 def done.tail(qs: List.of(), t: Nat, +sv: Sv.Server, +l: Sp.Bytes(), h: {some(qs) == True{} : Bool}, d: Yes(Sp.Replies.are_done(Con{l, Answers(qs, t, sv)}))) -> Yes(Sp.Replies.are_done(Answers(qs, t, sv))):
   match qs t:
     case Nil{} _:
-      K.ff(Yes(Sp.Replies.are_done(Nil{})), h)
+      K.ff(Yes(Sp.Replies.are_done(qs)), h)
     case Con{+q, +rest} 0n:
-      %Equal.sym(List.of(), Answers(Con{q, rest}, 0n, sv), Con{Nil{}, Empties(rest)}, answers.none(q, rest, sv)) : Yes(Sp.Replies.are_done(_))
+      %Equal.sym(List.of(), Answers(qs, 0n, sv), Con{Nil{}, Empties(rest)}, answers.none(q, rest, sv)) : Yes(Sp.Replies.are_done(_))
       (%answers.none(q, rest, sv) : Yes(Sp.Replies.are_done(Con{l, _})); d)
     case Con{+q, +rest} 1n++m:
       +tn = Sv.Server.step(sv, Sv.Cmd.read(q))
-      %Equal.sym(List.of(), Answers(Con{q, rest}, 1n+m, sv), Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)}, answers.step(q, rest, m, sv)) : Yes(Sp.Replies.are_done(_))
+      %Equal.sym(List.of(), Answers(qs, 1n+m, sv), Con{C.Turn.bytes(tn), Turn.rest(tn, rest, m)}, answers.step(q, rest, m, sv)) : Yes(Sp.Replies.are_done(_))
       (%answers.step(q, rest, m, sv) : Yes(Sp.Replies.are_done(Con{l, _})); d)
 
 def read.compile() -> {Sv.Cmd.read(Sp.Compile()) == Sv.Cmd.compile{} : Sv.Cmd}:

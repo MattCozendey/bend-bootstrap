@@ -44,8 +44,8 @@ def is_none.unit.t(m: Maybe<&2, Unit>, h: {Maybe.is_none(&2, Unit, m) == True{} 
   match m h:
     case None{} _:
       {==}
-    case Some{u} hf:
-      K.ff({Some{u} == None{} : Maybe<&2, Unit>}, hf)
+    case Some{_} hf:
+      K.ff({m == None{} : Maybe<&2, Unit>}, hf)
 
 def key.ne.of.some.none(+k: Re.Bs(), +j: Re.Bs(), +t: Nm.Trie<Unit>,
   +hs: {Nm.Trie.get(Unit, k, t) == Some{Unit{}} : Maybe<&2, Unit>},
@@ -198,13 +198,13 @@ def lt.one.fin(b: Bool, c: Cmp, +w: Word(7n), hge: {Cmp.is_ge(c) == True{} : Boo
   K.P2({b == False{} : Bool}, {c == EQ{} : Cmp}):
   match b c hge h:
     case _ LT{} hge0 _:
-      K.ff(K.P2({b == False{} : Bool}, {LT{} == EQ{} : Cmp}), hge0)
+      K.ff(K.P2({b == False{} : Bool}, {c == EQ{} : Cmp}), hge0)
     case _ GT{} _ h0:
-      K.ff(K.P2({b == False{} : Bool}, {GT{} == EQ{} : Cmp}), h0)
+      K.ff(K.P2({b == False{} : Bool}, {c == EQ{} : Cmp}), h0)
     case False{} EQ{} _ _:
       ({==}, {==})
     case True{} EQ{} _ h0:
-      K.ff(K.P2({True{} == False{} : Bool}, {EQ{} == EQ{} : Cmp}), h0)
+      K.ff(K.P2({b == False{} : Bool}, {c == c : Cmp}), h0)
 
 def lt.one8.of(+b: Bool, +t: Word(7n), p: K.P2({b == False{} : Bool}, {Word.cmp(7n, t, Word.zero(7n)) == EQ{} : Cmp})) ->
   {WCon{b, t} == Word.zero(8n) : Word(8n)}:
@@ -289,8 +289,8 @@ def cap.le.most.if(b: Bool, +most: U32, +lo: U32, +hi: U32,
     case True{} _:
       K.le.refl(U32.to_nat(most))
     case False{} hf:
-      +hnf : {Nat.is_lt(U32.to_nat(most), U32.to_nat(hi)) == False{} : Bool} =
-        (%Na.lt.to(most, hi) : {_ == False{} : Bool}; hf)
+      +hnf : {Nat.is_lt(U32.to_nat(most), U32.to_nat(hi)) == b : Bool} =
+        (%Na.lt.to(most, hi) : {_ == b : Bool}; hf)
       +hge : L.Le(U32.to_nat(hi), U32.to_nat(most)) = nat.not.lt.le(U32.to_nat(most), U32.to_nat(hi), hnf)
       K.le.trans(U32.to_nat(lo), U32.to_nat(hi), U32.to_nat(most),
         K.lt.weak(U32.to_nat(lo), U32.to_nat(hi), Nu.u32.lt.to_nat(lo, hi, hlt)), hge)
@@ -317,14 +317,14 @@ def pick.some.none(-A: Data, cond: Bool, +v: A, +y: A,
     case True{} h0:
       ({==}, Equal.sym(A, v, y, K.some.inj(A, v, y, h0)))
     case False{} hf:
-      K.none.some(A, K.P2({False{} == True{} : Bool}, {y == v : A}), y, hf)
+      K.none.some(A, K.P2({cond == True{} : Bool}, {y == v : A}), y, hf)
 
 def maybe.bind.some(-A: Data, -B: Data, x: Maybe<&2, A>, -f: A -> Maybe<&2, B>, +y: B,
   h: {Maybe.bind(&2, A, B, x, f) == Some{y} : Maybe<&2, B>}) ->
   Sigma<&2, &2, A, a => K.P2({x == Some{a} : Maybe<&2, A>}, {f(a) == Some{y} : Maybe<&2, B>})>:
   match x h:
     case None{} hf:
-      K.none.some(B, Sigma<&2, &2, A, a => K.P2({None{} == Some{a} : Maybe<&2, A>}, {f(a) == Some{y} : Maybe<&2, B>})>, y, hf)
+      K.none.some(B, Sigma<&2, &2, A, a => K.P2({x == Some{a} : Maybe<&2, A>}, {f(a) == Some{y} : Maybe<&2, B>})>, y, hf)
     case Some{a} h0:
       (a, ({==}, h0))
 

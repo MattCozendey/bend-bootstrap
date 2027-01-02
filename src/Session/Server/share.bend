@@ -32,27 +32,27 @@ def Names.add(ks: List<&2, List<&2, Word(8n)>>, s: Names) -> Names:
 
 def Term.add(t: Bk.Term, s: Names) -> Names:
   match t:
-    case Bk.Term.Var{i}:
+    case Bk.Term.Var{_}:
       s
     case Bk.Term.Ref{k}:
       Name.add(k, s)
     case Bk.Term.Ann{x, T}:
       Term.add(x, Term.add(T, s))
-    case Bk.Term.Let{q, v, f}:
+    case Bk.Term.Let{_, v, f}:
       Term.add(v, Term.add(f, s))
     case Bk.Term.Typ{q}:
       Term.add(q, s)
     case Bk.Term.Min{a, b}:
       Term.add(a, Term.add(b, s))
-    case Bk.Term.All{q, A, B}:
+    case Bk.Term.All{_, A, B}:
       Term.add(A, Term.add(B, s))
-    case Bk.Term.Lam{q, f}:
+    case Bk.Term.Lam{_, f}:
       Term.add(f, s)
-    case Bk.Term.App{q, f, x}:
+    case Bk.Term.App{_, f, x}:
       Term.add(f, Term.add(x, s))
-    case Bk.Term.Sig{q, A, B}:
+    case Bk.Term.Sig{_, A, B}:
       Term.add(A, Term.add(B, s))
-    case Bk.Term.Tup{q, a, b}:
+    case Bk.Term.Tup{_, a, b}:
       Term.add(a, Term.add(b, s))
     case Bk.Term.Prj{h}:
       Term.add(h, s)
@@ -85,14 +85,14 @@ def Name.of(+k: List<&2, Word(8n)>, +s: Names) -> List<&2, Word(8n)>:
 def Names.of(ks: List<&2, List<&2, Word(8n)>>, +s: Names) -> List<&2, List<&2, Word(8n)>>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{k, rest}:
       Con{Name.of(k, s), Names.of(rest, s)}
 
 def Term.share(t: Bk.Term, +s: Names) -> Bk.Term:
   match t:
-    case Bk.Term.Var{i}:
-      Bk.Term.Var{i}
+    case Bk.Term.Var{_}:
+      t
     case Bk.Term.Ref{k}:
       Bk.Term.Ref{Name.of(k, s)}
     case Bk.Term.Ann{x, T}:
@@ -122,18 +122,18 @@ def Term.share(t: Bk.Term, +s: Names) -> Bk.Term:
     case Bk.Term.Mat{k, h, m}:
       Bk.Term.Mat{Name.of(k, s), Term.share(h, s), Term.share(m, s)}
     case Bk.Term.Efq{}:
-      Bk.Term.Efq{}
+      t
     case Bk.Term.Eql{a, b, T}:
       Bk.Term.Eql{Term.share(a, s), Term.share(b, s), Term.share(T, s)}
     case Bk.Term.Rfl{}:
-      Bk.Term.Rfl{}
+      t
     case Bk.Term.Rwt{e, P, f}:
       Bk.Term.Rwt{Term.share(e, s), Term.share(P, s), Term.share(f, s)}
 
 def Defs.share(ds: List<&2, Bk.Def>, +s: Names) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{k, T, v, o}, rest}:
       Con{Bk.Def{Name.of(k, s), Term.share(T, s), Term.share(v, s), o}, Defs.share(rest, s)}
 
@@ -146,4 +146,4 @@ def Read.share(r: Maybe<List<&2, Bk.Def>>) -> Maybe<List<&2, Bk.Def>>:
     case Some{+ds}:
       Some{Book.share(ds)}
     case None{}:
-      None{}
+      r

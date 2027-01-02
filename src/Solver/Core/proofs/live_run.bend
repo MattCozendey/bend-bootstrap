@@ -53,7 +53,7 @@ def turn_asked(b: Bool, -c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.fi
     case False{} q:
       W.Turn.no{w, m, {==}, ok, Sl.later_refl(w, m)}
     case True{} St.If.no{e}:
-      K.ft(W.Step<c, d, most, i, w, m, p, L.Term.if(True{}, St.st(m), Ar.arr(U32, us), l, g, t, W.td(rest)), us, Con{W.En.term{l, g, kk, top, leaf, t, T}, rest}>, e)
+      K.ft(W.Step<c, d, most, i, w, m, p, L.Term.if(b, St.st(m), Ar.arr(U32, us), l, g, t, W.td(rest)), us, Con{W.En.term{l, g, kk, top, leaf, t, T}, rest}>, e)
     case True{} St.If.yes{q}:
       W.term_at(Mg.Knd(t), c, d, most, i, hd, w, m, ok, p, us, fu, l, g, kk, top, leaf, t, rest, gg, gr, no, T, R.u_to(S.Ref.kind(t)), Mg.Is.view.at(St.Ctx.N(c), w, t, T, pt), gt, lok, q)
 
@@ -78,7 +78,7 @@ def turn_term(-c: St.Ctx, +d: Nat, +most: Nat, +i: Nat, +hd: R.Tr(N.fits(32n, P.
 ) -> W.Step<c, d, most, i, w, m, p, L.Walk.next(W.td(Con{W.En.term{l, g, kk, top, leaf, t, T}, rest}), St.st(m), Ar.arr(U32, us), self), us, Con{W.En.term{l, g, kk, top, leaf, t, T}, rest}>:
   match gg:
     case W.GuardOk{+hu, +ho, +hn, +hm, +hl}:
-      turn_said(c, d, most, i, hd, fm, hc, no, self, ps, w, m, p, us, fu, l, g, kk, top, leaf, t, T, rest, pt, gt, W.GuardOk{hu, ho, hn, hm, hl}, lok, le, gr, L.Called.of(Bool.and(top, L.Ref.may_call(t)), St.st(m), t, g, l, self),
+      turn_said(c, d, most, i, hd, fm, hc, no, self, ps, w, m, p, us, fu, l, g, kk, top, leaf, t, T, rest, pt, gt, gg, lok, le, gr, L.Called.of(Bool.and(top, L.Ref.may_call(t)), St.st(m), t, g, l, self),
         ask(Bool.and(top, L.Ref.may_call(t)), c, i, hc, no, g, kk, l, hu, ho, cols_fit(most, g, 1n+p, hm, fm), w, m, ok, self, ps, t, T, pt, W.term_be(T, U32.to_nat(l), gt)))
 
 # a turn at the front of a todo
@@ -112,9 +112,9 @@ def walk(n: Nat, es: W.Ens, -c: St.Ctx, +d: Nat, +most: Nat, +i: Nat, +hd: R.Tr(
     case 0n es:
       W.run_halt(c, d, w, m, us, fu, W.Trail(c, d, i, us, es), S.St.halt(St.st(m)), Sl.halt(c, w, m, ok))
     case 1n+p Nil{}:
-      W.run_end(p, True{}, c, d, w, m, ok, us, fu, self, W.Trail(c, d, i, us, Nil{}), St.If.yes{St.May.yes{Ar.Both{Lt.Tr.nil{{==}}, Unit{}}}})
+      W.run_end(p, True{}, c, d, w, m, ok, us, fu, self, W.Trail(c, d, i, us, es), St.If.yes{St.May.yes{Ar.Both{Lt.Tr.nil{{==}}, Unit{}}}})
     case 1n++p Con{+en, +rest}:
-      run_turn(p, c, d, most, i, self, w, m, us, fu, L.Walk.next(W.td(Con{en, rest}), St.st(m), Ar.arr(U32, us), self), Con{en, rest}, turn(en, rest, c, d, most, i, hd, fm, hc, no, self, ps, w, m, ok, p, us, fu, ge),
+      run_turn(p, c, d, most, i, self, w, m, us, fu, L.Walk.next(W.td(es), St.st(m), Ar.arr(U32, us), self), es, turn(en, rest, c, d, most, i, hd, fm, hc, no, self, ps, w, m, ok, p, us, fu, ge),
         w2 => +m2 => +ok2 => +us2 => +fu2 => +es2 => ge2 => walk(p, es2, c, d, most, i, hd, fm, hc, no, self, ps, w2, m2, ok2, us2, fu2, ge2))
 
 # The start
@@ -147,7 +147,7 @@ def live_d(-c: St.Ctx, +d: Nat, +i: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), +hc: 
 
 def live_names(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesOk<St.Ctx.N(c)>:
   match ok:
-    case St.Ok{no, x0, dn, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       no
 
 def live_at(-c: St.Ctx, +d: Nat, +h: R.Tr(Nat.is_le(d, 24n)), +i: Nat, +hc: Su.Checks(c), +self: U32, +ps: St.Placed(St.Ctx.ds(c), self, i), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +us: Ar.Tree<U32>, +fu: P.Full(U32, d, us), +v: U32, +V: Bk.Term, pv: St.Is(c, w, v, V), cv: R.Tr(St.Closed(V))) ->

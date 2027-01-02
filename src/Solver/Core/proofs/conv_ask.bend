@@ -48,23 +48,23 @@ def mays_later(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -P: Type, la: St.
   match p:
     case Mays.dead{e}:
       mays_dead(m2, P, Sl.may_later(w, m, w2, m2, Empty, la, St.May.dead{e}))
-    case Mays.yes{q}:
-      Mays.yes{q}
+    case Mays.yes{_}:
+      p
 
 def mays_use(-m: St.M, -A: Data, -B: Data, i: Mays<m, A -> B>, q: St.May<m, A>) -> St.May<m, B>:
   match i q:
     case Mays.dead{e} _:
       St.May.dead{e}
-    case Mays.yes{f} St.May.dead{e}:
-      St.May.dead{e}
+    case Mays.yes{_} St.May.dead{_}:
+      q
     case Mays.yes{f} St.May.yes{x}:
       St.May.yes{f(x)}
 
 def mays_app(-m: St.M, -A: Data, -B: Type, i: Mays<m, A -> B>, q: St.May<m, A>) -> Mays<m, B>:
   match i q:
-    case Mays.dead{e} _:
-      Mays.dead{e}
-    case Mays.yes{f} St.May.dead{e}:
+    case Mays.dead{_} _:
+      i
+    case Mays.yes{_} St.May.dead{e}:
       Mays.dead{e}
     case Mays.yes{f} St.May.yes{x}:
       Mays.yes{f(x)}
@@ -79,26 +79,26 @@ def mays_out(-m: St.M, -B: Data, i: Mays<m, B>) -> St.May<m, B>:
 # j and then i
 def mays_then(-m: St.M, -A: Data, -B: Data, -D: Data, i: Mays<m, B -> D>, j: Mays<m, A -> B>) -> Mays<m, A -> D>:
   match i j:
-    case Mays.dead{e} _:
-      Mays.dead{e}
-    case Mays.yes{f} Mays.dead{e}:
-      Mays.dead{e}
+    case Mays.dead{_} _:
+      i
+    case Mays.yes{_} Mays.dead{_}:
+      j
     case Mays.yes{f} Mays.yes{g}:
       Mays.yes{x => f(g(x))}
 
 def may_map(-m: St.M, -A: Data, -B: Data, q: St.May<m, A>, j: A -> B) -> St.May<m, B>:
   match q:
-    case St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_}:
+      q
     case St.May.yes{x}:
       St.May.yes{j(x)}
 
 def may_zip(-m: St.M, -A: Data, -B: Data, -D: Data, p: St.May<m, A>, q: St.May<m, B>, f: A -> B -> D) -> St.May<m, D>:
   match p q:
-    case St.May.dead{e} _:
-      St.May.dead{e}
-    case St.May.yes{x} St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_} _:
+      p
+    case St.May.yes{_} St.May.dead{_}:
+      q
     case St.May.yes{x} St.May.yes{y}:
       St.May.yes{f(x, y)}
 
@@ -129,17 +129,17 @@ def one_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: S
 
 def one_p(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -a: U32, -A: Bk.Term, o: One<c, w, m, l, a, A>) -> St.Is(c, w, a, A):
   match o:
-    case One{p, t, b}:
+    case One{p, _, _}:
       p
 
 def one_t(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -a: U32, -A: Bk.Term, o: One<c, w, m, l, a, A>) -> Sl.Tight(A):
   match o:
-    case One{p, t, b}:
+    case One{_, t, _}:
       t
 
 def one_b(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -a: U32, -A: Bk.Term, o: One<c, w, m, l, a, A>) -> St.May<m, {Mg.Term.below(A, U32.to_nat(l)) == True{} : Bool}>:
   match o:
-    case One{p, t, b}:
+    case One{_, _, b}:
       b
 
 # two terms that must convert
@@ -156,8 +156,8 @@ type Goals.Of<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -gs: Cv.Goals, -es: Li
 
 def goals_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, -l: U32, -gs: Cv.Goals, -es: List<&2, Eq>, o: Goals.Of<c, w, m, l, gs, es>) -> Goals.Of<c, w2, m2, l, gs, es>:
   match o:
-    case Goals.Of.nil{e, h}:
-      Goals.Of.nil{e, h}
+    case Goals.Of.nil{_, _}:
+      o
     case Goals.Of.skip{+a, +rest, e, r}:
       Goals.Of.skip{a, rest, e, goals_later(c, w, m, w2, m2, la, l, rest, es, r)}
     case Goals.Of.eq{+a, +b, +rest, +A, +B, +more, e, oa, ob, r, h}:
@@ -208,7 +208,7 @@ def got_is(m: St.M, +a: U32, +b: U32) -> {Cv.Same.get(St.st(m), a, b) == Cv.Same
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}}:
       %Equal.sym(Array<S.Same> & S.Same, Array.get(S.Same, Ar.arr(S.Same, same), Cv.Same.slot(a, b)), (Ar.arr(S.Same, same), P.At(S.Same, same, Cv.Same.slot(a, b))), P.get_is(S.Same, same, Cv.Same.slot(a, b))) : {
         Cv.Same.near(Cv.Same.sought(Cv.Same.got(_, a, b, g, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new), a, b)
-        == Cv.Same.near(Cv.Known{St.st(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}), Cv.Same.hit(P.At(S.Same, same, Cv.Same.slot(a, b)), g, a, b)}, a, b) : Cv.Known}
+        == Cv.Same.near(Cv.Known{St.st(m), Cv.Same.hit(P.At(S.Same, same, Cv.Same.slot(a, b)), g, a, b)}, a, b) : Cv.Known}
       {==}
 
 # one number stands for one term
@@ -264,7 +264,7 @@ def fact_hit(
 ) -> Asked<c, w, m, Cv.Ask.known(Cv.Known{St.st(m), Bool.pick(Nat, U32.is_zero(Bool.pick(U32, h, r, 0)), 0n, 2n)}, l, a, b), Q>:
   match h:
     case False{}:
-      fact_val(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, 0, z => Ar.no(St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>, Equal.sym(Bool, True{}, False{}, z)))
+      fact_val(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, 0, z => Ar.no(St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>, Equal.sym(Bool, True{}, h, z)))
     case True{}:
       fact_val(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, r,
         _ => kept(c, w, m, ok, l, a, b, A, B, oa, ob, a2, b2, A2, B2, pa, pb, St.May.yes{q}, Ct.u_or_r(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)), eh)))
@@ -276,7 +276,7 @@ def fact_lost(
 ) -> Asked<c, w, m, Cv.Ask.known(Cv.Known{St.st(m), Bool.pick(Nat, U32.is_zero(Bool.pick(U32, h, r, 0)), 0n, 2n)}, l, a, b), Q>:
   match h:
     case False{}:
-      fact_val(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, 0, z => Ar.no(St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>, Equal.sym(Bool, True{}, False{}, z)))
+      fact_val(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, 0, z => Ar.no(St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>, Equal.sym(Bool, True{}, h, z)))
     case True{}:
       fact_val(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i, r,
         _ => Empty.absurd(St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>, lost_no(c, w, m, ok, l, a, b, A, B, oa, ob, a2, b2, y, u, Ct.u_or_r(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)), eh))))
@@ -292,13 +292,13 @@ def fact_at(
       +h0 = U32.is_zero(U32.or(U32.xor(0, stamp), U32.or(U32.xor(a, 0), U32.xor(b, 0))))
       fact_val(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, l, a, b, A, B, oa, ob, Q, i, Bool.pick(U32, h0, 0, 0),
         z => Ar.no(St.May<St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, TD.ConvD<St.Ctx.ds(c), A, B>>, Equal.sym(Bool, True{}, False{}, (%Fa.pick_zero(h0) : {U32.is_zero(_) == False{} : Bool}; z))))
-    case St.FactS.is{+s2, +a2, +b2, +r, e, nz, +A2, +B2, +pa, +pb, q0, +q, _}:
+    case St.FactS.is{+s2, +a2, +b2, +r, e, _, +A2, +B2, +pa, +pb, _, +q, _}:
       %Equal.sym(S.Same, x, S.Same{s2, a2, b2, r}, e) : Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got((Ar.arr(S.Same, same), _), stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)), l, a, b), Q>
       fact_hit(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, l, a, b, A, B, oa, ob, Q, i, stamp, s2, a2, b2, r, A2, B2, pa, pb, q, U32.is_zero(U32.or(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), {==})
-    case St.FactS.lost{+s2, +a2, +b2, +r, e, nz, u, _}:
+    case St.FactS.lost{+s2, +a2, +b2, +r, e, _, u, _}:
       %Equal.sym(S.Same, x, S.Same{s2, a2, b2, r}, e) : Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got((Ar.arr(S.Same, same), _), stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)), l, a, b), Q>
       fact_lost(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, l, a, b, A, B, oa, ob, Q, i, stamp, s2, a2, b2, r, True{}, u, U32.is_zero(U32.or(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), {==})
-    case St.FactS.lost_b{+s2, +a2, +b2, +r, e, nz, u, _}:
+    case St.FactS.lost_b{+s2, +a2, +b2, +r, e, _, u, _}:
       %Equal.sym(S.Same, x, S.Same{s2, a2, b2, r}, e) : Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got((Ar.arr(S.Same, same), _), stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)), l, a, b), Q>
       fact_lost(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, l, a, b, A, B, oa, ob, Q, i, stamp, s2, a2, b2, r, False{}, u, U32.is_zero(U32.or(U32.xor(s2, stamp), U32.or(U32.xor(a, a2), U32.xor(b, b2)))), {==})
 
@@ -312,10 +312,10 @@ def fact_world(
       +stamp = Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.same()))
       +j = E.Fact.slot(E.FACT.same(), a, b)
       %Equal.sym(Array<S.Same> & S.Same, Array.get(S.Same, Ar.arr(S.Same, same), j), (Ar.arr(S.Same, same), P.At(S.Same, same, j)), P.get_is(S.Same, same, j)) :
-        Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got(_, stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open),
+        Asked<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, Cv.Ask.known(Cv.Same.all(E.Fact.seen(E.Fact.got(_, stamp, a, b, Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open),
           Ar.arr(S.Row, rows), left, Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new)), l, a, b), Q>
       fact_at(c, w, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, ok, l, a, b, A, B, oa, ob, Q, i, stamp, P.At(S.Same, same, j),
-        Fa.sames_far(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, Ct.ok_same(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok), E.FACT.same(), a, b))
+        Fa.sames_far(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, x}, x, Ct.ok_same(c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, ok), E.FACT.same(), a, b))
 
 def fact_m(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: One<c, w, m, l, a, A>, +ob: One<c, w, m, l, b, B>, -Q: Data, i: Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>
@@ -378,12 +378,12 @@ def known(
 
 def min_is(a: U32, b: U32) -> {U32.min(a, b) == Bool.pick(U32, U32.is_lt(a, b), a, b) : U32}:
   match a b:
-    case U32{+x} U32{+y}:
+    case U32{_} U32{_}:
       {==}
 
 def max_is(a: U32, b: U32) -> {U32.max(a, b) == Bool.pick(U32, U32.is_lt(a, b), b, a) : U32}:
   match a b:
-    case U32{+x} U32{+y}:
+    case U32{_} U32{_}:
       {==}
 
 def known_sort(

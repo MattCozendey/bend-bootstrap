@@ -214,7 +214,7 @@ def mnamed_w(+t0: Bool, +t1: Bool, +t2: Bool, +t3: Bool, +t4: Bool, +t5: Bool, +
 def Cut(d: Nat, w: Nat, x: Word(w)) -> Word(w):
   match d w x:
     case _ 0n WNil{}:
-      WNil{}
+      x
     case 0n 1n+p WCon{_, t}:
       WCon{False{}, Cut(0n, p, t)}
     case 1n+e 1n+p WCon{b, t}:
@@ -236,8 +236,8 @@ def low_cut(d: Nat, w: Nat, x: Word(w), h: {Low(d, w, x) == True{} : Bool}) -> {
       {==}
     case 1n+_ 0n WNil{}:
       {==}
-    case 0n 1n++p WCon{True{}, +t}:
-      K.ff({WCon{True{}, t} == Cut(0n, 1n+p, WCon{True{}, t}) : Word(1n+p)}, h)
+    case 0n 1n++p WCon{True{}, _}:
+      K.ff({x == Cut(0n, 1n+p, x) : Word(1n+p)}, h)
     case 0n 1n++p WCon{False{}, +t}:
       Equal.cong(Word(p), Word(1n+p), y => WCon{False{}, y}, t, Cut(0n, p, t), low_cut(0n, p, t, h))
     case 1n++e 1n++p WCon{+b, +t}:
@@ -255,7 +255,7 @@ def zero_low(w: Nat, x: Word(w), h: {Word.to_nat(w, x) == 0n : Nat}) -> {Low(0n,
     case 0n WNil{}:
       {==}
     case 1n++p WCon{True{}, +t}:
-      K.zero.succ({Low(0n, 1n+p, WCon{True{}, t}) == True{} : Bool}, Nat.double(Word.to_nat(p, t)), Equal.sym(Nat, 1n+Nat.double(Word.to_nat(p, t)), 0n, h))
+      K.zero.succ({Low(0n, 1n+p, x) == True{} : Bool}, Nat.double(Word.to_nat(p, t)), Equal.sym(Nat, 1n+Nat.double(Word.to_nat(p, t)), 0n, h))
     case 1n++p WCon{False{}, +t}:
       zero_low(p, t, double_zero(Word.to_nat(p, t), h))
 
@@ -275,9 +275,9 @@ def bit_lt(b: Bool, n: Nat, k: Nat, h: {Nat.is_lt(n, k) == True{} : Bool}) -> {N
     case False{} 0n 1n+_:
       {==}
     case True{} 1n+n 1n+k:
-      bit_lt(True{}, n, k, h)
+      bit_lt(b, n, k, h)
     case False{} 1n+n 1n+k:
-      bit_lt(False{}, n, k, h)
+      bit_lt(b, n, k, h)
     case +b +n 0n:
       K.lt.zero({Nat.is_lt(Q.bit(b, n), 0n) == True{} : Bool}, n, h)
 
@@ -285,13 +285,13 @@ def low_lt(d: Nat, w: Nat, x: Word(w), h: {Low(d, w, x) == True{} : Bool}) -> {N
   match d w x:
     case +d 0n WNil{}:
       P.pow_pos(d)
-    case 0n 1n++p WCon{True{}, +t}:
-      K.ff({Nat.is_lt(Word.to_nat(1n+p, WCon{True{}, t}), 1n) == True{} : Bool}, h)
+    case 0n 1n++p WCon{True{}, _}:
+      K.ff({Nat.is_lt(Word.to_nat(1n+p, x), 1n) == True{} : Bool}, h)
     case 0n 1n++p WCon{False{}, +t}:
       %Equal.sym(Nat, Word.to_nat(p, t), 0n, K.lt.one(Word.to_nat(p, t), low_lt(0n, p, t, h))) : {Nat.is_lt(Nat.double(_), 1n) == True{} : Bool}
       {==}
     case 1n++e 1n++p WCon{+b, +t}:
-      %Equal.sym(Nat, Word.to_nat(1n+p, WCon{b, t}), Q.bit(b, Word.to_nat(p, t)), Q.to.bit(p, b, t)) : {Nat.is_lt(_, P.Pow(1n+e)) == True{} : Bool}
+      %Equal.sym(Nat, Word.to_nat(1n+p, x), Q.bit(b, Word.to_nat(p, t)), Q.to.bit(p, b, t)) : {Nat.is_lt(_, P.Pow(1n+e)) == True{} : Bool}
       bit_lt(b, Word.to_nat(p, t), P.Pow(e), low_lt(e, p, t, h))
 
 # x has d bits
@@ -410,7 +410,7 @@ def mquan_fits(x: U32) -> {Fits(2n, S.Quan.of(x)) == True{} : Bool}:
 
 def top_or(x: U32, y: U32) -> {Top(U32.or(x, y)) == Bool.or(Top(x), Top(y)) : Bool}:
   match x y:
-    case U32{WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WCon{+a25, WCon{+a26, WCon{+a27, WCon{+a28, WCon{+a29, WCon{+a30, WCon{+a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 # The number of a term

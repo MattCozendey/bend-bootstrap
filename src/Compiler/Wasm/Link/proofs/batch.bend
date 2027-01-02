@@ -113,19 +113,19 @@ def halt(r: Wm.Wasm.Outcome, h: Is(r)) -> {r == Turn(Wm.Wasm.turn.out_halt(r)) :
     case Wm.Wasm.Outcome.result{_}:
       {==}
     case Wm.Wasm.Outcome.out_of_memory{}:
-      K.ft({Wm.Wasm.Outcome.out_of_memory{} == Turn(Wm.Wasm.turn.out_halt(Wm.Wasm.Outcome.out_of_memory{})) : Wm.Wasm.Outcome}, h)
+      K.ft({r == Turn(Wm.Wasm.turn.out_halt(r)) : Wm.Wasm.Outcome}, h)
     case Wm.Wasm.Outcome.out_of_stack{}:
-      K.ft({Wm.Wasm.Outcome.out_of_stack{} == Turn(Wm.Wasm.turn.out_halt(Wm.Wasm.Outcome.out_of_stack{})) : Wm.Wasm.Outcome}, h)
+      K.ft({r == Turn(Wm.Wasm.turn.out_halt(r)) : Wm.Wasm.Outcome}, h)
     case Wm.Wasm.Outcome.refused{}:
-      K.ft({Wm.Wasm.Outcome.refused{} == Turn(Wm.Wasm.turn.out_halt(Wm.Wasm.Outcome.refused{})) : Wm.Wasm.Outcome}, h)
+      K.ft({r == Turn(Wm.Wasm.turn.out_halt(r)) : Wm.Wasm.Outcome}, h)
     case Wm.Wasm.Outcome.no_result{}:
-      K.ft({Wm.Wasm.Outcome.no_result{} == Turn(Wm.Wasm.turn.out_halt(Wm.Wasm.Outcome.no_result{})) : Wm.Wasm.Outcome}, h)
+      K.ft({r == Turn(Wm.Wasm.turn.out_halt(r)) : Wm.Wasm.Outcome}, h)
     case Wm.Wasm.Outcome.unsupported{}:
-      K.ft({Wm.Wasm.Outcome.unsupported{} == Turn(Wm.Wasm.turn.out_halt(Wm.Wasm.Outcome.unsupported{})) : Wm.Wasm.Outcome}, h)
+      K.ft({r == Turn(Wm.Wasm.turn.out_halt(r)) : Wm.Wasm.Outcome}, h)
     case Wm.Wasm.Outcome.trap{}:
       {==}
     case Wm.Wasm.Outcome.not_done{}:
-      K.ft({Wm.Wasm.Outcome.not_done{} == Turn(Wm.Wasm.turn.out_halt(Wm.Wasm.Outcome.not_done{})) : Wm.Wasm.Outcome}, h)
+      K.ft({r == Turn(Wm.Wasm.turn.out_halt(r)) : Wm.Wasm.Outcome}, h)
 
 def effect(r: Wm.Wasm.Outcome, -inst: Wm.Wasm.Instance, -left: Nat) -> {Wm.Wasm.Outcome.trap{} == Turn(Wm.Wasm.turn.out_effect(r, inst, left)) : Wm.Wasm.Outcome}:
   match r:

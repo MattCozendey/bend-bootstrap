@@ -42,7 +42,7 @@ def room.mark(u: Dr.Run, +fs: List<&2, Dr.Fr>, ev: Maybe<&2, List<&2, Dr.Sym>>, 
 
 def st.mark(s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(s, x, env, r, n)) -> R.StOk(Dr.St.mark.if(False{}, s), x, env, r, n):
   match s:
-    case Dr.St{+u, +fs, t, Dr.Mode{tk, sh, no, sl, pl, go, +ev}}:
+    case Dr.St{+u, +fs, _, Dr.Mode{_, _, _, _, _, _, +ev}}:
       (a, (b, (c, (d, e)))) = h
       (a, ((%Equal.sym(Maybe<&2, List<&2, Cd.Frame>>, D.Frs.den(R.Cx.defs(x), r, Dr.Frs.mark(fs), R.Cx.frames(x)), D.Frs.den(R.Cx.defs(x), r, fs, R.Cx.frames(x)), frs.mark(fs, R.Cx.defs(x), r, R.Cx.frames(x))) :
           {D.Frames.then(_, gs => D.Run.pos(u, R.Cx.defs(x), r, gs)) == Some{R.Cx.at(x, n)} : Maybe<&2, Cd.Step>}; b), (c, (room.mark(u, fs, ev, x, r, n, d), e))))

@@ -50,15 +50,15 @@ def Ended(e: Nt.End, +k: Nat, +g: Nat, +b: Nat, +cs: Do.Asks(), -x: Out()) -> Da
     case Nt.End.more{}:
       Either<&2, &2, {Nat.is_le(g, k) == False{} : Bool}, Either<&2, &2, Refused(cs, x), {x == Wm.Wasm.SessionOutcome.not_done{} : Out()}>>
     case Nt.End.halt{+reqs, +out}:
-      Known(Nt.End.halt{reqs, out}, g, b, cs, x)
+      Known(e, g, b, cs, x)
     case Nt.End.yield{+reqs}:
-      Known(Nt.End.yield{reqs}, g, b, cs, x)
+      Known(e, g, b, cs, x)
     case Nt.End.memory{}:
-      Known(Nt.End.memory{}, g, b, cs, x)
+      Known(e, g, b, cs, x)
     case Nt.End.none{}:
-      Known(Nt.End.none{}, g, b, cs, x)
+      Known(e, g, b, cs, x)
     case Nt.End.trap{}:
-      Known(Nt.End.trap{}, g, b, cs, x)
+      Known(e, g, b, cs, x)
 
 def early(e: Nt.End, -k: Nat, -g: Nat, -b: Nat, -cs: Do.Asks(), -x: Out(), h: Early(g, b, x)) -> Ended(e, k, g, b, cs, x):
   match e:
@@ -113,7 +113,7 @@ def more.after(b: Bool, +k: Nat, +g: Nat, +l: Nat, +eb: {Nat.is_le(g, k) == b : 
     case False{}:
       {==}
     case True{}:
-      Equal.trans(Bool, True{}, Nat.is_le(l, k), False{}, Equal.sym(Bool, Nat.is_le(l, k), True{}, K.le.trans(l, g, k, l1, eb)), h)
+      Equal.trans(Bool, b, Nat.is_le(l, k), False{}, Equal.sym(Bool, Nat.is_le(l, k), b, K.le.trans(l, g, k, l1, eb)), h)
 
 # e is the end of the turns after a request, y the end with it
 def known.after(+e: Nt.End, +y: Nt.End, +req: Bs(), +g: Nat, +l: Nat, +a: Nat, +b: Nat, +cs: Do.Asks(), +ds: Do.Asks(), -x: Out(), +p: Do.Keeps(cs, ds), +l2: {Nat.is_le(g, Nat.add(a, l)) == True{} : Bool}, +ey: {Wm.Wasm.session.cons(req, Ls.End.session(e)) == Ls.End.session(y) : Out()},
@@ -126,15 +126,15 @@ def after(e: Nt.End, +req: Bs(), +k: Nat, +g: Nat, +l: Nat, +a: Nat, +b: Nat, +c
   h: Ended(e, k, l, b, ds, x)) -> Ended(Nt.End.after(req, e), k, g, Nat.add(a, b), cs, Wm.Wasm.session.cons(req, x)):
   match e:
     case Nt.End.halt{+reqs, +out}:
-      known.after(Nt.End.halt{reqs, out}, Nt.End.halt{Con{req, reqs}, out}, req, g, l, a, b, cs, ds, x, p, l2, {==}, h)
+      known.after(e, Nt.End.halt{Con{req, reqs}, out}, req, g, l, a, b, cs, ds, x, p, l2, {==}, h)
     case Nt.End.yield{+reqs}:
-      known.after(Nt.End.yield{reqs}, Nt.End.yield{Con{req, reqs}}, req, g, l, a, b, cs, ds, x, p, l2, {==}, h)
+      known.after(e, Nt.End.yield{Con{req, reqs}}, req, g, l, a, b, cs, ds, x, p, l2, {==}, h)
     case Nt.End.memory{}:
-      known.after(Nt.End.memory{}, Nt.End.memory{}, req, g, l, a, b, cs, ds, x, p, l2, {==}, h)
+      known.after(e, e, req, g, l, a, b, cs, ds, x, p, l2, {==}, h)
     case Nt.End.none{}:
-      known.after(Nt.End.none{}, Nt.End.none{}, req, g, l, a, b, cs, ds, x, p, l2, {==}, h)
+      known.after(e, e, req, g, l, a, b, cs, ds, x, p, l2, {==}, h)
     case Nt.End.trap{}:
-      known.after(Nt.End.trap{}, Nt.End.trap{}, req, g, l, a, b, cs, ds, x, p, l2, {==}, h)
+      known.after(e, e, req, g, l, a, b, cs, ds, x, p, l2, {==}, h)
     case Nt.End.wrong{}:
       Unit{}
     case Nt.End.more{}:
@@ -239,38 +239,38 @@ def turns(rs: List<&2, Bs()>, t: Nt.Turn, +k: Nat, +g: Nat, +ps: List<&2, Nt.Par
   +md: Nu.Made(n), x: Tu.Turned(t, k, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u)) -> Ended(Nt.Program.turns(rs, t, k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}), k, g, Total(rs, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(rs, u)):
   match rs t:
     case Nil{} Nt.Turn.halt{+out}:
-      over(Nt.End.halt{Nil{}, out}, Wm.Wasm.Turn.halt{out}, Nil{}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
+      over(Nt.End.halt{rs, out}, Wm.Wasm.Turn.halt{out}, rs, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
     case Nil{} Nt.Turn.memory{}:
-      over(Nt.End.memory{}, Wm.Wasm.Turn.out_of_memory{}, Nil{}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
+      over(Nt.End.memory{}, Wm.Wasm.Turn.out_of_memory{}, rs, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
     case Nil{} Nt.Turn.none{}:
-      over(Nt.End.none{}, Wm.Wasm.Turn.no_result{}, Nil{}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
+      over(Nt.End.none{}, Wm.Wasm.Turn.no_result{}, rs, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
     case Nil{} Nt.Turn.trap{}:
-      over(Nt.End.trap{}, Wm.Wasm.Turn.trap{}, Nil{}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
+      over(Nt.End.trap{}, Wm.Wasm.Turn.trap{}, rs, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
     case Nil{} Nt.Turn.wrong{}:
       Unit{}
     case Nil{} Nt.Turn.more{}:
-      over.more(Nil{}, k, g, cs, u, x)
+      over.more(rs, k, g, cs, u, x)
     case Con{+i, +rest} Nt.Turn.halt{+out}:
-      over(Nt.End.halt{Nil{}, out}, Wm.Wasm.Turn.halt{out}, Con{i, rest}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
+      over(Nt.End.halt{Nil{}, out}, Wm.Wasm.Turn.halt{out}, rs, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
     case Con{+i, +rest} Nt.Turn.memory{}:
-      over(Nt.End.memory{}, Wm.Wasm.Turn.out_of_memory{}, Con{i, rest}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
+      over(Nt.End.memory{}, Wm.Wasm.Turn.out_of_memory{}, rs, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
     case Con{+i, +rest} Nt.Turn.none{}:
-      over(Nt.End.none{}, Wm.Wasm.Turn.no_result{}, Con{i, rest}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
+      over(Nt.End.none{}, Wm.Wasm.Turn.no_result{}, rs, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
     case Con{+i, +rest} Nt.Turn.trap{}:
-      over(Nt.End.trap{}, Wm.Wasm.Turn.trap{}, Con{i, rest}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
+      over(Nt.End.trap{}, Wm.Wasm.Turn.trap{}, rs, g, Tu.Cost(k, Nt.Parts.funs(ps), n), cs, u, {==}, x)
     case Con{_, _} Nt.Turn.wrong{}:
       Unit{}
     case Con{+i, +rest} Nt.Turn.more{}:
-      over.more(Con{i, rest}, k, g, cs, u, x)
+      over.more(rs, k, g, cs, u, x)
     case Nil{} Nt.Turn.ask{+req, +s}:
-      Tu.later.of(Tu.Early(g, Tu.Cost(k, Nt.Parts.funs(ps), n), u), Tu.Refused(cs, u), Tu.Asks(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u), Early(g, Tu.Cost(k, Nt.Parts.funs(ps), n), Wm.Wasm.run_session.turn(Nil{}, u)), Refused(cs, Wm.Wasm.run_session.turn(Nil{}, u)), {Wm.Wasm.run_session.turn(Nil{}, u) == Wm.Wasm.SessionOutcome.yield{[req]} : Out()},
-        v => early.last(Nil{}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), u, v), v => refused.last(Nil{}, cs, u, v), v => asked(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u, v), x)
+      Tu.later.of(Tu.Early(g, Tu.Cost(k, Nt.Parts.funs(ps), n), u), Tu.Refused(cs, u), Tu.Asks(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u), Early(g, Tu.Cost(k, Nt.Parts.funs(ps), n), Wm.Wasm.run_session.turn(rs, u)), Refused(cs, Wm.Wasm.run_session.turn(rs, u)), {Wm.Wasm.run_session.turn(rs, u) == Wm.Wasm.SessionOutcome.yield{[req]} : Out()},
+        v => early.last(rs, g, Tu.Cost(k, Nt.Parts.funs(ps), n), u, v), v => refused.last(rs, cs, u, v), v => asked(req, s, g, Tu.Cost(k, Nt.Parts.funs(ps), n), fx, o, n, cs, u, v), x)
     case Con{+i, +rest} Nt.Turn.ask{+req, +s}:
       match x:
         case Inl{z}:
-          early(Nt.End.after(req, Nt.Program.turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages})), k, g, Total(Con{i, rest}, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(Con{i, rest}, u), early.last(Con{i, rest}, g, Tu.Cost(k, Nt.Parts.funs(ps), n), u, z))
+          early(Nt.End.after(req, Nt.Program.turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages})), k, g, Total(rs, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(rs, u), early.last(rs, g, Tu.Cost(k, Nt.Parts.funs(ps), n), u, z))
         case Inr{Inl{z}}:
-          refused(Nt.End.after(req, Nt.Program.turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages})), k, g, Total(Con{i, rest}, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(Con{i, rest}, u), refused.last(Con{i, rest}, cs, u, z))
+          refused(Nt.End.after(req, Nt.Program.turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages})), k, g, Total(rs, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session.turn(rs, u), refused.last(rs, cs, u, z))
         case Inr{Inr{z}}:
           next(i, rest, req, s, k, g, ps, r0, pages, fx, a, r, h, o, n, bs, w, cs, u, md, z, l => ds => v => y => turns(rest, Nt.Program.turn(k, Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), r0, pages}, i, s), k, l, ps, r0, pages, fx, a, r, h, o, n, bs, w, ds, v, md, y))
 

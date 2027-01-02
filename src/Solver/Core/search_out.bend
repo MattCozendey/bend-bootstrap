@@ -144,8 +144,8 @@ def Out.view(-R: Type, o: Out, t: U32, k: Out -> U32 -> U32 -> U32 -> U32 -> R) 
 # with the nodes that are left
 def Out.left(-R: Type, o: Out, k: Out -> U32 -> R) -> R:
   match o:
-    case Out{s, ns, inv, +left}:
-      k(Out{s, ns, inv, left}, left)
+    case Out{_, _, _, +left}:
+      k(o, left)
 
 # the labels of the list ks, which come out from the last to the first
 def Out.labels(n: Nat, end: Bool, o: Out, ks: U32, acc: List<&2, List<&2, Word(8n)>>) -> Out & List<&2, List<&2, Word(8n)>>:

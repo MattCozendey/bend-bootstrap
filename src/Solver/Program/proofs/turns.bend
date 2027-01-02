@@ -25,7 +25,7 @@ def Fed(~A: Type, ~start: A, ~take: A -> P.Bytes() -> A, ps: List<&2, P.Bytes()>
 def Joined(ps: List<&2, P.Bytes()>) -> P.Bytes():
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{p, before}:
       List.append(&2, Word(8n), Joined(before), p)
 

@@ -290,17 +290,17 @@ def change.funcs(d: Nat, +t: Lk.Pages, cs: Lk.Changes, +n: Nat, +a: U32, +y: Lk.
   {Fs(d, Lk.Pages.change(d, t, cs, n, a, y, deep), p) == Lk.Funcs.edit(Ch(d, cs, p), Fs(d, t, p)) : Fns()}:
   match d cs:
     case +d0 Lk.Changes.none{}:
-      %Equal.sym(Changes(), Ch(d0, Lk.Changes.none{}, p), Nil{}, none.ch(d0, p)) : {Fs(d0, Lk.Pages.change(d0, t, Lk.Changes.none{}, n, a, y, deep), p) == Lk.Funcs.edit(_, Fs(d0, t, p)) : Fns()}
+      %Equal.sym(Changes(), Ch(d0, cs, p), Nil{}, none.ch(d0, p)) : {Fs(d0, Lk.Pages.change(d0, t, cs, n, a, y, deep), p) == Lk.Funcs.edit(_, Fs(d0, t, p)) : Fns()}
       change.none(d0, t, n, a, y, deep, p)
     case 0n Lk.Changes.page{+xs}:
       leaf.funcs(n, Lk.Funcs.edit(xs, Lk.Pages.funcs(t)), a, y, deep, p, h)
     case 0n Lk.Changes.node{_, _}:
       leaf.funcs(n, Lk.Pages.funcs(t), a, y, deep, p, h)
     case 1n++e Lk.Changes.page{+xs}:
-      change.node(e, t, Lk.Changes.page{xs}, n, a, y, deep, p, h, change.funcs(e, Lk.Pages.lo(t), Lk.Changes.none{}, n, a, y, deep, p, h),
+      change.node(e, t, cs, n, a, y, deep, p, h, change.funcs(e, Lk.Pages.lo(t), Lk.Changes.none{}, n, a, y, deep, p, h),
         g => change.funcs(e, Lk.Pages.hi(t), Lk.Changes.none{}, Nat.sub(n, Lk.Pages.half(e)), U32.add(a, U32.shln(1, e)), y, deep, Nat.sub(p, Lk.Pages.half(e)), g))
     case 1n++e Lk.Changes.node{+cl, +cr}:
-      change.node(e, t, Lk.Changes.node{cl, cr}, n, a, y, deep, p, h, change.funcs(e, Lk.Pages.lo(t), cl, n, a, y, deep, p, h),
+      change.node(e, t, cs, n, a, y, deep, p, h, change.funcs(e, Lk.Pages.lo(t), cl, n, a, y, deep, p, h),
         g => change.funcs(e, Lk.Pages.hi(t), cr, Nat.sub(n, Lk.Pages.half(e)), U32.add(a, U32.shln(1, e)), y, deep, Nat.sub(p, Lk.Pages.half(e)), g))
 
 # The form of a tree
@@ -400,8 +400,8 @@ def range.succ.cover(b: Bool, +e: Nat, +o: Nat, +n: Nat, +cs: Lk.Changes, +hd: {
   match b:
     case True{}:
       cover.same(1n+e, o, n, cs, hd, K.eq.nat(Nat.min(o, Two(1n+e)), Nat.min(n, Two(1n+e)),
-        (%Equal.sym(Nat, Two(1n+e), Nat.add(Two(e), Two(e)), two.step(e)) : {Nat.is_eq(Nat.min(o, _), Nat.min(n, _)) == True{} : Bool};
-         %half.two(e, hd) : {Nat.is_eq(Nat.min(o, Nat.add(_, _)), Nat.min(n, Nat.add(_, _))) == True{} : Bool}; h : {Nat.is_eq(Nat.min(o, Nat.add(Two(e), Two(e))), Nat.min(n, Nat.add(Two(e), Two(e)))) == True{} : Bool})))
+        (%Equal.sym(Nat, Two(1n+e), Nat.add(Two(e), Two(e)), two.step(e)) : {Nat.is_eq(Nat.min(o, _), Nat.min(n, _)) == b : Bool};
+         %half.two(e, hd) : {Nat.is_eq(Nat.min(o, Nat.add(_, _)), Nat.min(n, Nat.add(_, _))) == b : Bool}; h : {Nat.is_eq(Nat.min(o, Nat.add(Two(e), Two(e))), Nat.min(n, Nat.add(Two(e), Two(e)))) == b : Bool})))
     case False{}:
       (cl, cr)
 
@@ -441,7 +441,7 @@ def change.good(d: Nat, +t: Lk.Pages, cs: Lk.Changes, +o: Nat, +n: Nat, +a: Nat,
       leaf.good(n, Lk.Funcs.edit(xs, Lk.Pages.funcs(t)), U32.from_nat(a), y, deep)
     case 0n Lk.Changes.node{_, _}:
       leaf.good(n, Lk.Pages.funcs(t), U32.from_nat(a), y, deep)
-    case 1n++e Lk.Changes.page{+xs}:
+    case 1n++e Lk.Changes.page{_}:
       (_, q) = g
       (gl, gr) = q
       (cl, cr) = c

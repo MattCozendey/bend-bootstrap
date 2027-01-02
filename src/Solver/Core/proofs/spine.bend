@@ -52,8 +52,8 @@ def Args.Is(-c: St.Ctx, -w: Mg.Rows, -xs: E.Args, -ys: List<&2, Call>) -> Data:
 
 def args_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St.Later<w, m, w2, m2>, -tight: Bool, -xs: E.Args, -ys: List<&2, Call>, p: Args.Of<c, w, tight, xs, ys>) -> Args.Of<c, w2, tight, xs, ys>:
   match p:
-    case Args.nil{e, h}:
-      Args.nil{e, h}
+    case Args.nil{_, _}:
+      p
     case Args.arg{+q, +x, +rest, +X, +more, e, px, tx, hq, p, h}:
       Args.arg{q, x, rest, X, more, e, Sl.is_later(c, w, m, w2, m2, a, x, X, px), tx, hq, args_later(c, w, m, w2, m2, a, tight, rest, more, p), h}
 
@@ -75,14 +75,14 @@ def spine_of(
 def tights_l(tight: Bool, -q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, h: Tights(tight, Bk.Term.App{q, A, B})) -> Tights(tight, A):
   match tight:
     case True{}:
-      K.le.zero(Mg.Term.loose(A), Tm.most_l(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Mg.Most(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}; {==})))
+      K.le.zero(Mg.Term.loose(A), Tm.most_l(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Mg.Most(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h) : {Nat.is_le(_, 0n) == tight : Bool}; {==})))
     case False{}:
       Unit{}
 
 def tights_r(tight: Bool, -q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, h: Tights(tight, Bk.Term.App{q, A, B})) -> Tights(tight, B):
   match tight:
     case True{}:
-      K.le.zero(Mg.Term.loose(B), Tm.most_r(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Mg.Most(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h) : {Nat.is_le(_, 0n) == True{} : Bool}; {==})))
+      K.le.zero(Mg.Term.loose(B), Tm.most_r(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Mg.Most(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h) : {Nat.is_le(_, 0n) == tight : Bool}; {==})))
     case False{}:
       Unit{}
 
@@ -195,10 +195,10 @@ def app_tight(-T: Bk.Term, -q: Bk.Quan, -F: Bk.Term, -X: Bk.Term, tf: Sl.Tight(F
 
 def app_eq(-m: St.M, -T: Bk.Term, -q: Bk.Quan, -F: Bk.Term, -H: Bk.Term, -X: Bk.Term, a: St.May<m, {F == H : Bk.Term}>, b: St.May<m, {T == Bk.Term.App{q, F, X} : Bk.Term}>) -> St.May<m, {T == Bk.Term.App{q, H, X} : Bk.Term}>:
   match a b:
-    case St.May.dead{e} _:
-      St.May.dead{e}
-    case St.May.yes{_} St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_} _:
+      a
+    case St.May.yes{_} St.May.dead{_}:
+      b
     case St.May.yes{e} St.May.yes{f}:
       St.May.yes{%e : {T == Bk.Term.App{q, _, X} : Bk.Term}; f}
 
@@ -218,7 +218,7 @@ def close_go(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), -xs: E.Args, 
       %Equal.sym(E.Args, xs, E.Args.nil{}, e) : St.Ran<c, w, m, E.Spine.close(_, r), R => Sl.Tight(R), R => {R == Calls(ys, H) : Bk.Term}>
       %Equal.sym(List<&2, Call>, ys, Nil{}, h) : St.Ran<c, w, m, r, R => Sl.Tight(R), R => {R == Calls(_, H) : Bk.Term}>
       g
-    case Args.arg{+q, +x, rest, +X, more, e, +px, +tx, +hq, p, h} St.Ran{w1, +m1, +t, +F, er, +ok, +la, pt, ol, tf, a}:
+    case Args.arg{+q, +x, rest, +X, more, e, +px, +tx, +hq, p, h} St.Ran{w1, +m1, +t, +F, er, +ok, +la, pt, _, tf, a}:
       %Equal.sym(E.Args, xs, E.Args.arg{q, x, rest}, e) : St.Ran<c, w, m, E.Spine.close(_, r), R => Sl.Tight(R), R => {R == Calls(ys, H) : Bk.Term}>
       %Equal.sym(List<&2, Call>, ys, Con{Call{Mg.Quan.of(q), X}, more}, h) : St.Ran<c, w, m, E.Spine.close(E.Args.arg{q, x, rest}, r), R => Sl.Tight(R), R => {R == Calls(_, H) : Bk.Term}>
       %Equal.sym(S.St & U32, r, (St.st(m1), t), er) : St.Ran<c, w, m, E.Spine.close(E.Args.arg{q, x, rest}, _), R => Sl.Tight(R), R => {R == Calls(more, Bk.Term.App{Mg.Quan.of(q), H, X}) : Bk.Term}>

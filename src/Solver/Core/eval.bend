@@ -162,8 +162,8 @@ def Peek.if(over: Bool, sub: Sub, s: S.St, t: U32, d: U32) -> Peek:
 
 def Peek.of(sub: Sub, s: S.St, t: U32, d: U32) -> Peek:
   match s:
-    case S.St{rows, +left, o}:
-      Peek.if(U32.is_zero(left), sub, S.St{rows, left, o}, t, d)
+    case S.St{_, +left, _}:
+      Peek.if(U32.is_zero(left), sub, s, t, d)
 
 def Env.get.go(e: List<&2, U32>, z: Bool, +i: U32) -> U32:
   match e z:
@@ -404,8 +404,8 @@ def Spine.open(n: Nat, sp: Spine) -> Spine:
   match n sp:
     case 0n sp:
       sp
-    case 1n+_ Spine{s, h, xs, False{}}:
-      Spine{s, h, xs, False{}}
+    case 1n+_ Spine{_, _, _, False{}}:
+      sp
     case 1n+p Spine{s, h, xs, True{}}:
       Spine.open(p, Spine.next(S.Row.view(s, h), xs))
 
@@ -441,8 +441,8 @@ def Fact.is_far(+t: U32) -> Bool:
 # is 0: the book of the search and of the parser can change, and there no fact is kept
 def World.stamp(w: S.World, +k: U32) -> S.World & U32:
   match w:
-    case S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, +era, +open}:
-      (S.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, Bool.pick(U32, Bool.or(open, U32.is_zero(era)), 0, U32.add(U32.shln(era, 2n), k)))
+    case S.World{_, _, _, _, _, _, _, _, _, _, +era, +open}:
+      (w, Bool.pick(U32, Bool.or(open, U32.is_zero(era)), 0, U32.add(U32.shln(era, 2n), k)))
 
 def Fact.slot(+k: U32, a: U32, b: U32) -> U32:
   U32.or(U32.and(S.Hash.of(U32.add(9, k), a, b, 0), 524286), 524288)
@@ -965,10 +965,10 @@ def Fast.one.suc(f: Nat, s: S.St, t0: U32, +h: U32, xs: Args, body: U32, +k: U32
       Fast.add(U32.is_eq(x, S.ZERO()), s, t0, h, k, x, y, rest)
     case 2n Args.arg{_, _, rest}:
       Fast.double(U32.is_lt(k, 1073741824), s, t0, h, k, x, rest)
-    case 6n Args.arg{q, z, rest}:
-      Job.count{s, t0, h, Args.arg{q, z, rest}, body, k, x}
-    case 7n Args.arg{q, z, Args.arg{q2, +y, rest}}:
-      Fast.wnat(Bool.and(U32.is_eq(x, S.ZERO()), U32.is_lt(k, 1025)), s, t0, h, Args.arg{q, z, Args.arg{q2, y, rest}}, body, k, y)
+    case 6n Args.arg{_, _, _}:
+      Job.count{s, t0, h, xs, body, k, x}
+    case 7n Args.arg{_, _, Args.arg{_, +y, _}}:
+      Fast.wnat(Bool.and(U32.is_eq(x, S.ZERO()), U32.is_lt(k, 1025)), s, t0, h, xs, body, k, y)
     case 1n ys:
       Fast.none(s, t0, h, ys, body)
     case 2n ys:
@@ -977,8 +977,8 @@ def Fast.one.suc(f: Nat, s: S.St, t0: U32, +h: U32, xs: Args, body: U32, +k: U32
       Fast.none(s, t0, h, ys, body)
     case 7n ys:
       Fast.none(s, t0, h, ys, body)
-    case g Args.arg{q, z, Args.arg{q2, y, rest}}:
-      Job.fast2{s, t0, h, Args.arg{q, z, Args.arg{q2, y, rest}}, g, body, k, x}
+    case g Args.arg{_, _, Args.arg{_, _, _}}:
+      Job.fast2{s, t0, h, xs, g, body, k, x}
     case _ ys:
       Fast.none(s, t0, h, ys, body)
 
@@ -1445,21 +1445,21 @@ def Tree.lam(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys:
     case S.View{s, _, a, _, _} Args.arg{_, x, rest}:
       Job.tree{s, t0, h, xs, a, Con{x, e}, rest}
     case S.View{s, _, _, _, _} Args.nil{}:
-      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
+      Stuck.of(s, t0, h, xs, t, e, ys)
 
 def Tree.prj(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
   match v ys:
     case S.View{s, _, a, _, _} Args.arg{q, +y, rest}:
       Need.of(S.Ref.can_step(y), s, t0, h, xs, 0, a, 0, e, q, y, rest, t)
     case S.View{s, _, _, _, _} Args.nil{}:
-      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
+      Stuck.of(s, t0, h, xs, t, e, ys)
 
 def Tree.mat(v: S.View, t0: U32, h: U32, xs: Args, t: U32, e: List<&2, U32>, ys: Args) -> Job:
   match v ys:
     case S.View{s, _, k, a, b} Args.arg{q, +y, rest}:
       Need.of(S.Ref.can_step(y), s, t0, h, xs, k, a, b, e, q, y, rest, t)
     case S.View{s, _, _, _, _} Args.nil{}:
-      Stuck.of(s, t0, h, xs, t, e, Args.nil{})
+      Stuck.of(s, t0, h, xs, t, e, ys)
 
 def Var.value(is_var: Bool, x: U32, e: List<&2, U32>) -> U32:
   match is_var:

@@ -43,29 +43,29 @@ def den.at(ys: Cd.Val, env: Fl.Val, j: Nat, +E: D.Env, +v: Cd.Val, d: R.Is(D.Val
             case 1n+i:
               den.at(zs, b, i, E, v, B.snd(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs), Sy.cons.at(D.Val.den(E, a), D.Val.den(E, b), y, zs, d)), h)
         case Fl.Val.nil{}:
-          Sy.nil.con(R.Is(D.Vals.den(Fl.Val.at(Fl.Val.nil{}, j), E), v), y, zs, d)
-        case Fl.Val.odd{k}:
-          B.no(R.Is(D.Vals.den(Fl.Val.at(Fl.Val.odd{k}, j), E), v), Cd.Val.con{y, zs}, d)
+          Sy.nil.con(R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), y, zs, d)
+        case Fl.Val.odd{_}:
+          B.no(R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), ys, d)
         case Fl.Val.lab{+k}:
-          Tr.not.con(Fl.Val.lab{k}, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(Fl.Val.lab{k}, j), E), v), d, {==})
+          Tr.not.con(env, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), d, {==})
         case Fl.Val.rfl{}:
-          Tr.not.con(Fl.Val.rfl{}, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(Fl.Val.rfl{}, j), E), v), d, {==})
+          Tr.not.con(env, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), d, {==})
         case Fl.Val.opq{}:
-          Tr.not.con(Fl.Val.opq{}, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(Fl.Val.opq{}, j), E), v), d, {==})
+          Tr.not.con(env, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), d, {==})
         case Fl.Val.tup{+q, +a, +b}:
-          Tr.not.con(Fl.Val.tup{q, a, b}, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(Fl.Val.tup{q, a, b}, j), E), v), d, {==})
+          Tr.not.con(env, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), d, {==})
         case Fl.Val.ctor{+k, +vs}:
-          Tr.not.con(Fl.Val.ctor{k, vs}, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(Fl.Val.ctor{k, vs}, j), E), v), d, {==})
+          Tr.not.con(env, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), d, {==})
         case Fl.Val.nat{+n}:
-          Tr.not.con(Fl.Val.nat{n}, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(Fl.Val.nat{n}, j), E), v), d, {==})
+          Tr.not.con(env, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), d, {==})
         case Fl.Val.u32{+z}:
-          Tr.not.con(Fl.Val.u32{z}, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(Fl.Val.u32{z}, j), E), v), d, {==})
+          Tr.not.con(env, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), d, {==})
         case Fl.Val.word{+n, +w}:
-          Tr.not.con(Fl.Val.word{n, w}, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(Fl.Val.word{n, w}, j), E), v), d, {==})
+          Tr.not.con(env, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), d, {==})
         case Fl.Val.fun{+f, +vs}:
-          Tr.not.con(Fl.Val.fun{f, vs}, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(Fl.Val.fun{f, vs}, j), E), v), d, {==})
+          Tr.not.con(env, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), d, {==})
         case Fl.Val.exp{+f, +vs}:
-          Tr.not.con(Fl.Val.exp{f, vs}, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(Fl.Val.exp{f, vs}, j), E), v), d, {==})
+          Tr.not.con(env, E, y, zs, R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), d, {==})
     case Cd.Val.nil{}:
       B.no(R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), v, h)
     case Cd.Val.lab{_}:
@@ -112,42 +112,42 @@ def no.con(-G: Type, -v: Cd.Val, -y: Cd.Val, -z: Cd.Val, h: {False{} == is_con(v
 def drop.first(i: Nat, ys: Cd.Val, +y: Cd.Val, +z: Cd.Val, e: {drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}) -> First(ys, i, y, z):
   match i ys:
     case 0n Cd.Val.con{+a, +b}:
-      +p = {Sy.cons.at(Some{a}, Some{b}, y, z, Equal.cong(Cd.Val, Maybe<&2, Cd.Val>, v => Some{v}, Cd.Val.con{a, b}, Cd.Val.con{y, z}, e)) : R.P2(R.Is(Some{a}, y), R.Is(Some{b}, z))}
+      +p = {Sy.cons.at(Some{a}, Some{b}, y, z, Equal.cong(Cd.Val, Maybe<&2, Cd.Val>, v => Some{v}, ys, Cd.Val.con{y, z}, e)) : R.P2(R.Is(Some{a}, y), R.Is(Some{b}, z))}
       (B.fst(R.Is(Some{a}, y), R.Is(Some{b}, z), p), B.some.inj(Cd.Val, b, z, B.snd(R.Is(Some{a}, y), R.Is(Some{b}, z), p)))
     case 1n+(+p) Cd.Val.con{_, b}:
       drop.first(p, b, y, z, e)
     case 0n Cd.Val.nil{}:
-      no.con(First(Cd.Val.nil{}, 0n, y, z), Cd.Val.nil{}, y, z, {==}, e)
+      no.con(First(ys, 0n, y, z), ys, y, z, {==}, e)
     case 0n Cd.Val.lab{+k}:
-      no.con(First(Cd.Val.lab{k}, 0n, y, z), Cd.Val.lab{k}, y, z, {==}, e)
+      no.con(First(ys, 0n, y, z), ys, y, z, {==}, e)
     case 0n Cd.Val.rfl{}:
-      no.con(First(Cd.Val.rfl{}, 0n, y, z), Cd.Val.rfl{}, y, z, {==}, e)
+      no.con(First(ys, 0n, y, z), ys, y, z, {==}, e)
     case 0n Cd.Val.opq{}:
-      no.con(First(Cd.Val.opq{}, 0n, y, z), Cd.Val.opq{}, y, z, {==}, e)
+      no.con(First(ys, 0n, y, z), ys, y, z, {==}, e)
     case 0n Cd.Val.tup{+q, +a, +b}:
-      no.con(First(Cd.Val.tup{q, a, b}, 0n, y, z), Cd.Val.tup{q, a, b}, y, z, {==}, e)
+      no.con(First(ys, 0n, y, z), ys, y, z, {==}, e)
     case 0n Cd.Val.fun{+d, +f, +vs}:
-      no.con(First(Cd.Val.fun{d, f, vs}, 0n, y, z), Cd.Val.fun{d, f, vs}, y, z, {==}, e)
+      no.con(First(ys, 0n, y, z), ys, y, z, {==}, e)
     case 0n Cd.Val.exp{+f, +vs}:
-      no.con(First(Cd.Val.exp{f, vs}, 0n, y, z), Cd.Val.exp{f, vs}, y, z, {==}, e)
+      no.con(First(ys, 0n, y, z), ys, y, z, {==}, e)
     case 0n Cd.Val.pap{+k, +d, +vs}:
-      no.con(First(Cd.Val.pap{k, d, vs}, 0n, y, z), Cd.Val.pap{k, d, vs}, y, z, {==}, e)
+      no.con(First(ys, 0n, y, z), ys, y, z, {==}, e)
     case 1n+(+p) Cd.Val.nil{}:
-      no.con(First(Cd.Val.nil{}, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
+      no.con(First(ys, 1n+p, y, z), ys, y, z, {==}, e)
     case 1n+(+p) Cd.Val.lab{+k}:
-      no.con(First(Cd.Val.lab{k}, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
+      no.con(First(ys, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
     case 1n+(+p) Cd.Val.rfl{}:
-      no.con(First(Cd.Val.rfl{}, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
+      no.con(First(ys, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
     case 1n+(+p) Cd.Val.opq{}:
-      no.con(First(Cd.Val.opq{}, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
+      no.con(First(ys, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
     case 1n+(+p) Cd.Val.tup{+q, +a, +b}:
-      no.con(First(Cd.Val.tup{q, a, b}, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
+      no.con(First(ys, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
     case 1n+(+p) Cd.Val.fun{+d, +f, +vs}:
-      no.con(First(Cd.Val.fun{d, f, vs}, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
+      no.con(First(ys, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
     case 1n+(+p) Cd.Val.exp{+f, +vs}:
-      no.con(First(Cd.Val.exp{f, vs}, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
+      no.con(First(ys, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
     case 1n+(+p) Cd.Val.pap{+k, +d, +vs}:
-      no.con(First(Cd.Val.pap{k, d, vs}, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
+      no.con(First(ys, 1n+p, y, z), Cd.Val.nil{}, y, z, {==}, e)
 
 # What the values are
 # -------------------
@@ -158,21 +158,21 @@ def fit.first(v: Cd.Val, +n: Nat, +ns: List<&2, Nat>, +h: R.True(D.Vals.fit.of(C
     case Cd.Val.con{+a, +b}:
       (a, (b, ({==}, (B.and.l(D.Val.fits(n, a), D.Vals.fit.of(ns, b), h), B.and.r(D.Val.fits(n, a), D.Vals.fit.of(ns, b), h)))))
     case Cd.Val.nil{}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.nil{} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.lab{+k}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.lab{k} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.rfl{}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.rfl{} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.opq{}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.opq{} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.tup{+q, +a, +b}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.tup{q, a, b} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.fun{+d, +f, +vs}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.fun{d, f, vs} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.exp{+f, +vs}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.exp{f, vs} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.pap{+k, +d, +vs}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({Cd.Val.pap{k, d, vs} == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
 
 # the value j is the first one after i values
 def loc.step(+n: Nat, +ns: List<&2, Nat>, +i: Nat, +j: Nat, +ys: Cd.Val, +x: Cd.Val, ej: {j == i : Nat}, a: R.Is(D.Rho.at(D.Rho.of(ys), j), x),
@@ -224,29 +224,29 @@ def caught.are(xs: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, +env: Fl.Val, +ys: Cd.Va
   e: R.Is(D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(xs)), X)) -> Re.Lvs.are(xs, E, env, X):
   match xs:
     case Nil{}:
-      %B.some.inj(Cd.Val, Cd.Val.nil{}, X, e) : Re.Lvs.are(Nil{}, E, env, _)
+      %B.some.inj(Cd.Val, Cd.Val.nil{}, X, e) : Re.Lvs.are(xs, E, env, _)
       Unit{}
     case Con{Ps.Lv.term{Fl.Atom.loc{+j}}, +rest}:
       (+ej, +k) = hc
       +kd = D.Env.defs(E)
       +r = D.Rho.of(ys)
       +f = {fit.first(drop(i, ys), 0n, Ps.Held.sizes(rest), t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(0n, y)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), z)))>>}
-      Cy.con.use(D.Rho.at(r, j), D.Syms.den(kd, r, Ps.Syms.of(rest)), Z => Re.Lvs.are(Con{Ps.Lv.term{Fl.Atom.loc{j}}, rest}, E, env, Z), X, e,
+      Cy.con.use(D.Rho.at(r, j), D.Syms.den(kd, r, Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
         x => Y => a => b => loc.done(x, Y, rest, i, j, 0n, E, env, ys, d, a, loc.step(0n, Ps.Held.sizes(rest), i, j, ys, x, ej, a, f), g => caught.are(rest, 1n+i, E, env, ys, Y, d, g, k, b)))
     case Con{Ps.Lv.term{Fl.Atom.imm{+v}}, +rest}:
       ((hp, ht), +k) = hc
-      Cy.con.use(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(rest)), Z => Re.Lvs.are(Con{Ps.Lv.term{Fl.Atom.imm{v}}, rest}, E, env, Z), X, e,
+      Cy.con.use(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
         x => Y => a => b => (((a, hp), imm.term(E, v, x, a, ht)), caught.are(rest, i, E, env, ys, Y, d, t, k, b)))
     case Con{Ps.Lv.list{Fl.Atom.loc{+j}, +n}, +rest}:
       (+ej, (hn, +k)) = hc
       +kd = D.Env.defs(E)
       +r = D.Rho.of(ys)
       +f = {fit.first(drop(i, ys), n, Ps.Held.sizes(rest), t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), z)))>>}
-      Cy.con.use(D.Rho.at(r, j), D.Syms.den(kd, r, Ps.Syms.of(rest)), Z => Re.Lvs.are(Con{Ps.Lv.list{Fl.Atom.loc{j}, n}, rest}, E, env, Z), X, e,
+      Cy.con.use(D.Rho.at(r, j), D.Syms.den(kd, r, Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
         x => Y => a => b => list.done(x, Y, rest, i, j, n, E, env, ys, d, hn, a, loc.step(n, Ps.Held.sizes(rest), i, j, ys, x, ej, a, f), g => caught.are(rest, 1n+i, E, env, ys, Y, d, g, k, b)))
     case Con{Ps.Lv.list{Fl.Atom.imm{+v}, +n}, +rest}:
       (+ev, (+en, +k)) = hc
-      Cy.con.use(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(rest)), Z => Re.Lvs.are(Con{Ps.Lv.list{Fl.Atom.imm{v}, n}, rest}, E, env, Z), X, e,
+      Cy.con.use(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
         x => Y => a => b => (((a, nil.plain(v, ev)), nil.long(v, n, x, D.Env.defs(E), ev, en, a)), caught.are(rest, i, E, env, ys, Y, d, t, k, b)))
     case Con{Ps.Lv.con{+j, +a, +b}, +rest}:
       Empty.absurd(Re.Lvs.are(Con{Ps.Lv.con{j, a, b}, rest}, E, env, X), hc)

@@ -173,7 +173,7 @@ def num.ok(u: Nt.Num, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +
   +m1: Cd.Code) -> R.Act.is(Dr.St.case.num(u, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env):
   match u:
     case Nt.Num.nat{}:
-      Nu.nat.use(z, fz, w => @g: R.Is(D.Rho.at(r, i), D.K.num(w)) -> R.EntOk(e0, x, i, env, r, D.K.num(w)) -> R.Stored(Ac.Ent.at(e0), env, w) -> R.Few(w, x, i) -> R.Act.is(Dr.St.case.num(Nt.Num.nat{}, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env),
+      Nu.nat.use(z, fz, w => @g: R.Is(D.Rho.at(r, i), D.K.num(w)) -> R.EntOk(e0, x, i, env, r, D.K.num(w)) -> R.Stored(Ac.Ent.at(e0), env, w) -> R.Few(w, x, i) -> R.Act.is(Dr.St.case.num(u, Sp.at(c, e, fs, t, o), i, e0, t, m1), x, env),
         +q => +g => +ke => +sz => +fw => nat.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, q, g, e0, ke, cl, sz, fw, m1))(g, ke, sz, fw)
     case Nt.Num.u32{}:
       u32.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, z, g, e0, ke, cl, fz, m1)

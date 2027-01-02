@@ -34,8 +34,8 @@ import ./gc_olds.bend as Gw
 # the runs of a law, from those with a large number of steps
 def runs(+p: Nat, +k: Nat, +max: Nat, +r: Nt.Res, +e: Nt.Res, +le: Sp.Le(k, Sp.Steps(max)), h: St.Later(p, k, r, e)) -> Sp.Runs(p, max, r, e):
   match h:
-    case Inl{x}:
-      Inl{x}
+    case Inl{_}:
+      h
     case Inr{(x, lt)}:
       Inr{(x, K.lt.le.lt(p, k, Sp.Steps(max), lt, le))}
 
@@ -46,7 +46,7 @@ def bound.of(+y: Rt.Layout, lq: Sp.Lim, +m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.
   match lq r fits:
     case Sp.Lim.none{} _ _:
       Unit{}
-    case Sp.Lim.most{+l, +a0} Sp.Regs{_, _, _, _, _, _, _, _} Tuple{Tuple{e, need}, Tuple{f, _}}:
+    case Sp.Lim.most{+l, _} Sp.Regs{_, _, _, _, _, _, _, _} Tuple{Tuple{e, need}, Tuple{f, _}}:
       (e, (f, (Fe.half.le(Nat.add(40n, l)), need)))
 
 def bounds.of(+y: Rt.Layout, +lq: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, fits: Sp.Lim.fits(y, lq, Hp.State.of(m, r, g), r)) -> Sp.Lim.bounds(y, lq, r):
@@ -75,10 +75,10 @@ def stop.of(+y: Rt.Layout, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +pages2
 # there is no more memory: only for want of it
 def passed(+y: Rt.Layout, lq: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, g: Hp.Eng, t: Nt.State, +h: Hp.Eng, e: {Rs.State.eng(t) == h : Hp.Eng}, gr: En.Grown(g, h), no: {Hp.Lim.is_none(lq) == True{} : Bool}, why: En.Stopped(y, g, h)) -> Sp.Lim.passed(y, lq, Hp.State.of(m, r, g), t):
   match lq g t e gr no why:
-    case Sp.Lim.most{+l, +a0} Hp.Eng{+pages, +max, +oks} Nt.State{+m2, +gs, +pages2, +max2, +oks2} _ _ no0 _:
+    case Sp.Lim.most{_, _} Hp.Eng{_, _, _} Nt.State{_, _, _, _, _} _ _ no0 _:
       K.ff(Empty, no0)
-    case Sp.Lim.none{} Hp.Eng{+pages, +max, +oks} Nt.State{_, _, +pages2, +max2, +oks2} e0 gr0 _ Inl{x}:
-      Inl{x}
+    case Sp.Lim.none{} Hp.Eng{_, _, _} Nt.State{_, _, _, _, _} e0 gr0 _ Inl{_}:
+      why
     case Sp.Lim.none{} Hp.Eng{+pages, +max, +oks} Nt.State{_, _, +pages2, +max2, +oks2} +e0 gr0 _ Inr{x}:
       Inr{K.le.lt(max2, Nat.add(Rt.Layout.grow(y), pages2), stop.of(y, pages, max, oks, pages2, max2, oks2, h, e0, gr0, x))}
 
@@ -206,9 +206,9 @@ def from.reserved(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2
   +holds: Sp.Holds.all(xs, m, new, old, ws), +valid: Ke.Valid(xs, ds), +k: Nat, +ok: En.Engine(g), +much: Ti.Much(g, k), +steps: Sp.Le(4n+k, Sp.Steps(Hp.Eng.max(g))), +b: Re.Bound(y, lq, g, Rs.Regs.full(r)), +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)),
   p: Rs.Pre, +pre: Rs.Pre.is(y, lq, new, old, Rs.Regs.from(r), Rs.Regs.to(r), Rs.Regs.full(r), Sp.Regs.end(r), p), +kept: Rs.Kept(y, lq, p, Sp.Tree.count(xs), m, r, g, Rs.Reserve(2n+k, Sp.Tree.count(xs), m, r, g, fs))) -> Ended(y, lq, fs, m, r, g, ws, xs, a, f, ds):
   match r good p pre kept:
-    case Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{fine, Tuple{linked, Tuple{few, rest}}} Rs.Pre{+hp, +top} Tuple{fn, Tuple{ho, Tuple{fo, Tuple{te, rt}}}} Inl{Tuple{h, Tuple{end1, Tuple{run, Tuple{pg1, Tuple{gr, Tuple{up, le}}}}}}}:
+    case Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{fine, Tuple{linked, Tuple{few, rest}}} Rs.Pre{+hp, +top} Tuple{fn, Tuple{ho, Tuple{fo, Tuple{_, rt}}}} Inl{Tuple{h, Tuple{end1, Tuple{run, Tuple{pg1, Tuple{gr, Tuple{up, le}}}}}}}:
       +n = Sp.Tree.count(xs)
-      +r0 = {Sp.Regs{hp0, lim0, from, to, top0, full, end, next} : Sp.Regs}
+      +r0 = {r : Sp.Regs}
       +r1 = {Sp.Regs{hp, Rt.Layout.lim(y), from, to, Nat.add(n, top), full, end1, next} : Sp.Regs}
       +nt = K.le.trans(Nat.add(n, top), Ga.Gather.arg(y, hp, n, top), end1, L.le.up(Nat.sub(hp, Rt.Layout.start(y)), Nat.add(n, top)), le)
       from.gathered(y, lq, fs, m, r0, g, ws, xs, a, f, k, top, r1, h, end1, (linked, (few, (Hp.holds.count(xs, m, new, old, ws, holds), (pg1, (nt, (roots.two(y, fine, old, top, from, to, fo), (run, steps))))))), grants, gr, ds,

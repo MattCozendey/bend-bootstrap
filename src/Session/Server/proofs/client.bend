@@ -65,7 +65,7 @@ def cut.sized(ps: P.Patches(), room: Nat, +r: P.Patches(), h: P.All.sized(ps), g
   match ps room:
     case Nil{} _:
       (g, h)
-    case Con{+p, +rest} 0n:
+    case Con{_, _} 0n:
       (g, h)
     case Con{+p, +rest} 1n++m:
       (a, b) = h
@@ -121,7 +121,7 @@ def upsert.goes(ds: Maybe<List<&2, Bk.Def>>, +st: En.Engine, +rev: U32, +ps: P.P
 
 def log.goes(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +c: P.Pieces(), h: P.All.sized(ps)) -> Same(Sv.Reply.of(lg), st, rev, ps, c):
   match lg:
-    case Some{Some{+cs}}:
+    case Some{Some{_}}:
       ({==}, (h, {==}))
     case Some{None{}}:
       ({==}, (h, {==}))
@@ -138,7 +138,7 @@ def step.goes(c: Sv.Cmd, +st: En.Engine, +rev: U32, +ps: P.Patches(), +cl: P.Pie
     case Sv.Cmd.remove{+k}:
       ack.goes(U32.inc(rev), En.Engine.edit([Inc.DefDelta.remove{k}], st), U32.inc(rev), ps, cl, h)
     case Sv.Cmd.compile{}:
-      K.ft(Goes(Sv.Server.step(Sv.Server{st, rev, ps}, Sv.Cmd.compile{}), ps, cl), no)
+      K.ft(Goes(Sv.Server.step(Sv.Server{st, rev, ps}, c), ps, cl), no)
     case Sv.Cmd.next{}:
       cut.goes(ps, Sv.Reply.room(), st, rev, cl, h, f)
     case Sv.Cmd.log{+s, +k}:

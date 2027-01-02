@@ -34,7 +34,7 @@ def Prog.start() -> Nat:
 def Parts.blocks(ps: List<&2, Part>) -> List<&2, Fl.Block>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Part{_, bs}, rest}:
       List.append(&2, Fl.Block, bs, Parts.blocks(rest))
 
@@ -63,7 +63,7 @@ def Nat.term(n: Nat) -> Bk.Term:
 def Val.term(v: Fl.Val, in: Bool) -> Bk.Term:
   match v in:
     case Fl.Val.con{a, b} True{}:
-      Bk.Term.Tup{Bk.Quan.Q1{}, Val.term(a, False{}), Val.term(b, True{})}
+      Bk.Term.Tup{Bk.Quan.Q1{}, Val.term(a, False{}), Val.term(b, in)}
     case Fl.Val.nil{} True{}:
       Bk.Term.Lab{Pg.Program.name.unit()}
     case Fl.Val.lab{k} False{}:
@@ -71,7 +71,7 @@ def Val.term(v: Fl.Val, in: Bool) -> Bk.Term:
     case Fl.Val.rfl{} False{}:
       Bk.Term.Rfl{}
     case Fl.Val.tup{q, a, b} False{}:
-      Bk.Term.Tup{q, Val.term(a, False{}), Val.term(b, False{})}
+      Bk.Term.Tup{q, Val.term(a, in), Val.term(b, in)}
     case Fl.Val.ctor{k, vs} False{}:
       Fields.term(Val.term(vs, True{}), k)
     case Fl.Val.nat{n} False{}:
@@ -256,9 +256,9 @@ def List.words(b: Fl.Val, n: Nat, r: Nat) -> Nat:
 def Val.words(v: Fl.Val, in: Bool) -> Nat:
   match v in:
     case Fl.Val.con{a, b} True{}:
-      Nat.add(Val.words(a, False{}), Val.words(b, True{}))
+      Nat.add(Val.words(a, False{}), Val.words(b, in))
     case Fl.Val.con{a, +b} False{}:
-      List.words(b, Val.words(a, False{}), Val.words(b, False{}))
+      List.words(b, Val.words(a, in), Val.words(b, in))
     case Fl.Val.tup{_, a, b} _:
       2n+Nat.add(Val.words(a, False{}), Val.words(b, False{}))
     case Fl.Val.ctor{_, +vs} _:
@@ -478,7 +478,7 @@ def Prog.is_ok.of(+st: List<&2, Fl.Block>, +ps: List<&2, Part>, +bs: List<&2, Fl
 def Prog.is_ok(+p: Prog) -> Bool:
   match p:
     case Prog{+st, +ps}:
-      Prog.is_ok.of(st, ps, Prog.blocks(Prog{st, ps}))
+      Prog.is_ok.of(st, ps, Prog.blocks(p))
 
 # Laws
 # ----

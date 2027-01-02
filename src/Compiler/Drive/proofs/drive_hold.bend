@@ -104,13 +104,13 @@ def exp.den(+h: Dr.Tpl, +g: Nt.Fn, +vs: Fl.Val, +xs: Cd.Val, +E: D.Env, +v: Cd.V
 def clo.den(h: Dr.Tpl, +g: Nt.Fn, +vs: Fl.Val, +xs: Cd.Val, +E: D.Env, +v: Cd.Val, own: W.Own(E, g, h), d: R.Is(D.Val.den(E, vs), xs), k: R.Is(R.Clo.den(h, D.Env.defs(E), vs, xs), v)) -> R.Is(D.Val.den(E, Clo.val(h, g, vs)), v):
   match h:
     case Dr.Tpl{Fl.Way.fun{+z}, +b, +t, +sl}:
-      fun.den(Dr.Tpl{Fl.Way.fun{z}, b, t, sl}, g, vs, xs, E, v, own, d, k)
+      fun.den(h, g, vs, xs, E, v, own, d, k)
     case Dr.Tpl{Fl.Way.exp{}, +b, +t, +sl}:
-      exp.den(Dr.Tpl{Fl.Way.exp{}, b, t, sl}, g, vs, xs, E, v, own, d, k)
+      exp.den(h, g, vs, xs, E, v, own, d, k)
     case Dr.Tpl{Fl.Way.run{}, +b, +t, +sl}:
-      exp.den(Dr.Tpl{Fl.Way.run{}, b, t, sl}, g, vs, xs, E, v, own, d, k)
+      exp.den(h, g, vs, xs, E, v, own, d, k)
     case Dr.Tpl{Fl.Way.frame{}, +b, +t, +sl}:
-      exp.den(Dr.Tpl{Fl.Way.frame{}, b, t, sl}, g, vs, xs, E, v, own, d, k)
+      exp.den(h, g, vs, xs, E, v, own, d, k)
 
 # The name
 # --------
@@ -167,31 +167,31 @@ def node.says(nd: Dr.Node, -E: D.Env, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, -w:
     case Dr.Node.exp{_, _}:
       (d, (Unit{}, Unit{}))
     case Dr.Node.any{}:
-      Tk.ff(Says(Dr.Node.any{}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.tup{+x1, +x2, +x3}:
-      Tk.ff(Says(Dr.Node.tup{x1, x2, x3}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.row{+x1}:
-      Tk.ff(Says(Dr.Node.row{x1}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.ctor{+x1, +x2}:
-      Tk.ff(Says(Dr.Node.ctor{x1, x2}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.norm{+x1}:
-      Tk.ff(Says(Dr.Node.norm{x1}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.view{+x1, +x2}:
-      Tk.ff(Says(Dr.Node.view{x1, x2}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.two{+x1, +x2, +x3}:
-      Tk.ff(Says(Dr.Node.two{x1, x2, x3}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.part{+x1, +x2, +x3}:
-      Tk.ff(Says(Dr.Node.part{x1, x2, x3}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.rest{+x1, +x2}:
-      Tk.ff(Says(Dr.Node.rest{x1, x2}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.tail{+x1, +x2, +x3}:
-      Tk.ff(Says(Dr.Node.tail{x1, x2, x3}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.open{+x1}:
-      Tk.ff(Says(Dr.Node.open{x1}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.prim{+x1, +x2, +x3}:
-      Tk.ff(Says(Dr.Node.prim{x1, x2, x3}, E, env, r, v, w, a, env2), c)
-    case Dr.Node.pick{+x1, +x2, +x3, +x4, +x5}:
-      Tk.ff(Says(Dr.Node.pick{x1, x2, x3, x4, x5}, E, env, r, v, w, a, env2), c)
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.tup{_, _, _}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.row{_}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.ctor{_, _}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.norm{_}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.view{_, _}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.two{_, _, _}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.part{_, _, _}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.rest{_, _}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.tail{_, _, _}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.open{_}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.prim{_, _, _}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
+    case Dr.Node.pick{_, _, _, _, _}:
+      Tk.ff(Says(nd, E, env, r, v, w, a, env2), c)
 
 # e: the entry of the name so far. Its sort is not that of a number
 def Sorts(-e: Dr.Ent, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env2: Fl.Val, -v: Cd.Val, -w: Fl.Val) -> Data:
@@ -202,7 +202,7 @@ def ent.sorts(e: Dr.Ent, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env: Fl.Va
     case Dr.Ent{+a, +nd, +so, +up}:
       match so h:
         case Dr.Sort.num{+t} Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+z, Tuple{q, _}}, _}}}}:
-          Ho.pair.no(Sorts(Dr.Ent{a, nd, Dr.Sort.num{t}, up}, at, x, i, env2, v, w), z, v, p, q, Np.num.ctor(z))
+          Ho.pair.no(Sorts(e, at, x, i, env2, v, w), z, v, p, q, Np.num.ctor(z))
         case Dr.Sort.data{} Tuple{_, Tuple{_, Tuple{_, Tuple{s, _}}}}:
           (s, Unit{})
         case Dr.Sort.any{} _:
@@ -296,4 +296,4 @@ def held.of(as: List<&2, Fl.Atom>, +h: Dr.Tpl, +g: Nt.Fn, +i: Nat, +nd: Dr.Node,
     case Nil{}:
       j(Dr.St.done(s, Dr.Tab.put(Dr.St.tab(s), i, Fl.Atom.imm{Dr.Hold.val(h, g)}, nd)))(env)(m)(hold.imm(h, g, i, nd, s, x, env, own, k))
     case Con{+a, +rest}:
-      held.bind(h, Con{a, rest}, g, Dr.St.held(s, i, nd), next(Dr.St.held(s, i, nd), w), cx, x, q, p, env0, env, fs, hold.loc(h, Con{a, rest}, g, i, nd, s, x, env, own, k), m, j(Dr.St.held(s, i, nd)))
+      held.bind(h, as, g, Dr.St.held(s, i, nd), next(Dr.St.held(s, i, nd), w), cx, x, q, p, env0, env, fs, hold.loc(h, as, g, i, nd, s, x, env, own, k), m, j(Dr.St.held(s, i, nd)))

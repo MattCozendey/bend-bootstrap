@@ -234,11 +234,11 @@ def both_not(a: Bool, b: Bool, c: Bool, ha: {a == True{} : Bool}, hb: {b == True
     case True{} True{} True{}:
       {==}
     case False{} _ _:
-      Equal.sym(Bool, False{}, True{}, ha)
+      Equal.sym(Bool, a, True{}, ha)
     case True{} False{} _:
-      Equal.sym(Bool, False{}, True{}, hb)
+      Equal.sym(Bool, b, a, hb)
     case True{} True{} False{}:
-      Equal.sym(Bool, False{}, True{}, hc)
+      Equal.sym(Bool, c, a, hc)
 
 def lacks_no(-G: Data, -w: Mg.Rows, -i: U32, +m: U32, +a: U32, +b: U32, p: Mg.In<w, Mg.Ent{i, m, a, b, 0}>, +h: {Lacks(w, m, a, b) == True{} : Bool}) -> G:
   match p:
@@ -248,7 +248,7 @@ def lacks_no(-G: Data, -w: Mg.Rows, -i: U32, +m: U32, +a: U32, +b: U32, p: Mg.In
       K.ff(G, Equal.trans(Bool, False{}, Bool.not(Bool.and(U32.is_eq(m, m), Bool.and(U32.is_eq(a, a), Bool.and(U32.is_eq(b, b), True{})))), True{},
         Equal.sym(Bool, Bool.not(Bool.and(U32.is_eq(m, m), Bool.and(U32.is_eq(a, a), Bool.and(U32.is_eq(b, b), True{})))), False{}, e),
         Mk.and_l(Bool.not(Bool.and(U32.is_eq(m, m), Bool.and(U32.is_eq(a, a), Bool.and(U32.is_eq(b, b), True{})))), Lacks(t, m, a, b), h2)))
-    case Mg.In.there{Mg.Ent{+i2, +m2, +a2, +b2, +c2}, +t, p, eq}:
+    case Mg.In.there{Mg.Ent{_, +m2, +a2, +b2, +c2}, +t, p, eq}:
       lacks_no(G, t, i, m, a, b, p,
         Mk.and_r(Bool.not(Bool.and(U32.is_eq(m2, m), Bool.and(U32.is_eq(a2, a), Bool.and(U32.is_eq(b2, b), U32.is_eq(c2, 0))))), Lacks(t, m, a, b), (%eq : {Lacks(_, m, a, b) == True{} : Bool}; h)))
 
@@ -264,11 +264,11 @@ def More(+W: Mg.Rows, m: U32, a: U32, b: U32) -> Mg.Rows:
 def go_more(-M: Nat, -w: Mg.Rows, -W: Mg.Rows, -w2: Mg.Rows, -m2: St.M, -t: U32, +m: U32, -k: U32, -l: U32, +a: U32, +b: U32, +h: {Lacks(W, m, a, b) == True{} : Bool}, +e: {w == W : Mg.Rows}, g: Rw.Gave<w2, m2, t, m, k, l, a, b, 0>, gr: Rw.Grew<False{}, M, w, w2, m, a, b, 0>) ->
   St.May<m2, {w2 == More(W, m, a, b) : Mg.Rows}>:
   match g gr:
-    case Rw.Gave.dead{et, el} _:
+    case Rw.Gave.dead{_, el} _:
       St.May.dead{el}
-    case Rw.Gave.yes{nz, in, km, lm, nw} Rw.Grew.same{e2}:
+    case Rw.Gave.yes{_, in, _, _, _} Rw.Grew.same{e2}:
       lacks_no(St.May<m2, {w2 == More(W, m, a, b) : Mg.Rows}>, W, Mg.Idx(t), m, a, b, (%e : Mg.In<_, Mg.Ent{Mg.Idx(t), m, a, b, 0}>; (%e2 : Mg.In<_, Mg.Ent{Mg.Idx(t), m, a, b, 0}>; in)), h)
-    case Rw.Gave.yes{nz, in, km, lm, nw} Rw.Grew.more{+i, e2, ep, nk}:
+    case Rw.Gave.yes{_, _, _, _, _} Rw.Grew.more{+i, e2, ep, nk}:
       +ni : {Mg.Ref.is_new(i) == False{} : Bool} = Rs.not_true(Mg.Ref.is_new(i), nk)
       +ei : {i == U.U(1n+St.Nb(w)) : U32} = (%ni : {i == St.Place(M, _, w) : U32}; ep)
       St.May.yes{(%e : {w2 == More(_, m, a, b) : Mg.Rows}; %ei : {w2 == Con{Mg.Ent{_, m, a, b, 0}, w} : Mg.Rows}; e2)}
@@ -276,20 +276,20 @@ def go_more(-M: Nat, -w: Mg.Rows, -W: Mg.Rows, -w2: Mg.Rows, -m2: St.M, -t: U32,
 def go_next(-w: Mg.Rows, -m1: St.M, -W: Mg.Rows, -w2: Mg.Rows, -m2: St.M, -t: U32, +m: U32, -k: U32, -l: U32, +a: U32, +b: U32, +h: {Lacks(W, m, a, b) == True{} : Bool}, la: St.Later<w, m1, w2, m2>, go: St.May<m1, {w == W : Mg.Rows}>, g: Rw.Gave<w2, m2, t, m, k, l, a, b, 0>, gr: Rw.Grew<False{}, St.Mark(m1), w, w2, m, a, b, 0>) ->
   St.May<m2, {w2 == More(W, m, a, b) : Mg.Rows}>:
   match go:
-    case St.May.dead{e}:
-      Si.may(w, m1, w2, m2, {w2 == More(W, m, a, b) : Mg.Rows}, la, St.May.dead{e})
+    case St.May.dead{_}:
+      Si.may(w, m1, w2, m2, {w2 == More(W, m, a, b) : Mg.Rows}, la, go)
     case St.May.yes{e}:
       go_more(St.Mark(m1), w, W, w2, m2, t, m, k, l, a, b, h, e, g, gr)
 
 def later_plain(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, pl: Rr.Plain(m)) -> Rr.Plain(m2):
   match la:
-    case St.Later{x, dd, em, eo, ed}:
+    case St.Later{x, _, _, _, ed}:
       %Equal.sym(Ar.Tree<S.Def>, St.World.defs(St.M.w(m2)), St.World.defs(St.M.w(m)), ed) : Ar.All<S.Def, x => {Rr.Def.rule(x) == 0 : U32}, _>
       pl
 
 def later_full(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -dn: Nat, la: St.Later<w, m, w2, m2>, fd: P.Full(S.Def, dn, St.World.defs(St.M.w(m)))) -> P.Full(S.Def, dn, St.World.defs(St.M.w(m2))):
   match la:
-    case St.Later{x, dd, em, eo, ed}:
+    case St.Later{_, _, _, _, ed}:
       %Equal.sym(Ar.Tree<S.Def>, St.World.defs(St.M.w(m2)), St.World.defs(St.M.w(m)), ed) : P.Full(S.Def, dn, _)
       fd
 
@@ -298,7 +298,7 @@ def next_raw(
   h: {Lacks(W, m, a, b) == True{} : Bool}, q: Rw.Raw<Rr.Cx(Rr.N0(), Nil{}, d), w, m1, r, m, k, 0, a, b, 0>
 ) -> Run<d, dn, r, More(W, m, a, b)>:
   match q:
-    case Rw.Raw{w2, +m2, +t, e, ok, +la, ol, g, gr}:
+    case Rw.Raw{w2, +m2, +t, e, ok, +la, _, g, gr}:
       Run{w2, m2, t, e, ok, go_next(w, m1, W, w2, m2, t, m, k, 0, a, b, h, la, go, g, gr), later_plain(w, m1, w2, m2, la, pl), later_full(w, m1, w2, m2, dn, la, fd)}
 
 def next(

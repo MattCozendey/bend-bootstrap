@@ -130,21 +130,21 @@ def entry.le(y: Cd.Val, +n: Nat, +r: Nat, +s: Nat, h: Le(n, Sp.Val.words(y, Fals
       %Equal.sym(Nat, n, 0n, Q.le.zero(n, h)) : Le(Nat.add(_, r), s)
       g
     case Cd.Val.lab{+k}:
-      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(Cd.Val.lab{k}, False{}), s), le.sum(n, r, Sp.Val.words(Cd.Val.lab{k}, False{}), s, h, g))
+      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(y, False{}), s), le.sum(n, r, Sp.Val.words(y, False{}), s, h, g))
     case Cd.Val.rfl{}:
-      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(Cd.Val.rfl{}, False{}), s), le.sum(n, r, Sp.Val.words(Cd.Val.rfl{}, False{}), s, h, g))
+      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(y, False{}), s), le.sum(n, r, Sp.Val.words(y, False{}), s, h, g))
     case Cd.Val.opq{}:
-      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(Cd.Val.opq{}, False{}), s), le.sum(n, r, Sp.Val.words(Cd.Val.opq{}, False{}), s, h, g))
+      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(y, False{}), s), le.sum(n, r, Sp.Val.words(y, False{}), s, h, g))
     case Cd.Val.tup{+q, +a, +b}:
-      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(Cd.Val.tup{q, a, b}, False{}), s), le.sum(n, r, Sp.Val.words(Cd.Val.tup{q, a, b}, False{}), s, h, g))
+      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(y, False{}), s), le.sum(n, r, Sp.Val.words(y, False{}), s, h, g))
     case Cd.Val.fun{+d, +f, +vs}:
-      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(Cd.Val.fun{d, f, vs}, False{}), s), le.sum(n, r, Sp.Val.words(Cd.Val.fun{d, f, vs}, False{}), s, h, g))
+      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(y, False{}), s), le.sum(n, r, Sp.Val.words(y, False{}), s, h, g))
     case Cd.Val.exp{+f, +vs}:
-      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(Cd.Val.exp{f, vs}, False{}), s), le.sum(n, r, Sp.Val.words(Cd.Val.exp{f, vs}, False{}), s, h, g))
+      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(y, False{}), s), le.sum(n, r, Sp.Val.words(y, False{}), s, h, g))
     case Cd.Val.pap{+k, +d, +vs}:
-      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(Cd.Val.pap{k, d, vs}, False{}), s), le.sum(n, r, Sp.Val.words(Cd.Val.pap{k, d, vs}, False{}), s, h, g))
+      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(y, False{}), s), le.sum(n, r, Sp.Val.words(y, False{}), s, h, g))
     case Cd.Val.con{+a, +b}:
-      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(Cd.Val.con{a, b}, False{}), s), le.sum(n, r, Sp.Val.words(Cd.Val.con{a, b}, False{}), s, h, g))
+      Q.le.succ(Nat.add(n, r), Nat.add(Sp.Val.words(y, False{}), s), le.sum(n, r, Sp.Val.words(y, False{}), s, h, g))
 
 # only nil{} stands for nil{}
 def nil.not(b: Fl.Val, +E: D.Env, -y: Cd.Val, h: S.Is(E, b, y), e: {Fl.Val.is_nil(b) == False{} : Bool}) -> {is_nil(y) == False{} : Bool}:
@@ -235,15 +235,15 @@ def row.size(ys: Cd.Val, +t: R.True(Ks.Val.are_terms(ys))) -> Le(D.Held.size(ys)
     case Cd.Val.lab{+k}:
       K.ff(Le(D.Held.size(Cd.Val.lab{k}), 0n), t)
     case Cd.Val.rfl{}:
-      K.ff(Le(D.Held.size(Cd.Val.rfl{}), 0n), t)
+      K.ff(Le(D.Held.size(ys), 0n), t)
     case Cd.Val.opq{}:
-      K.ff(Le(D.Held.size(Cd.Val.opq{}), 0n), t)
-    case Cd.Val.tup{+q, +a, +b}:
-      K.ff(Le(D.Held.size(Cd.Val.tup{q, a, b}), 0n), t)
-    case Cd.Val.fun{+d, +f, +vs}:
-      K.ff(Le(D.Held.size(Cd.Val.fun{d, f, vs}), 0n), t)
-    case Cd.Val.exp{+f, +vs}:
-      K.ff(Le(D.Held.size(Cd.Val.exp{f, vs}), 0n), t)
+      K.ff(Le(D.Held.size(ys), 0n), t)
+    case Cd.Val.tup{_, _, _}:
+      K.ff(Le(D.Held.size(ys), 0n), t)
+    case Cd.Val.fun{_, _, _}:
+      K.ff(Le(D.Held.size(ys), 0n), t)
+    case Cd.Val.exp{_, _}:
+      K.ff(Le(D.Held.size(ys), 0n), t)
     case Cd.Val.pap{+k, +d, +vs}:
       K.ff(Le(D.Held.size(Cd.Val.pap{k, d, vs}), 0n), t)
 
@@ -328,9 +328,9 @@ def small(+v: Fl.Val, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x)) -> Small(v, x):
     case Fl.Val.odd{_}:
       small.none(x)
     case Fl.Val.nat{+n}:
-      K.is.use(D.K.nat(n), z => Small(Fl.Val.nat{n}, z), x, h, nat.small(n))
+      K.is.use(D.K.nat(n), z => Small(v, z), x, h, nat.small(n))
     case Fl.Val.tup{+q, +a, +b}:
-      K.pair.use(q, D.Val.den(E, a), D.Val.den(E, b), z => Small(Fl.Val.tup{q, a, b}, z), x, h, +y => +z => i => j => t =>
+      K.pair.use(q, D.Val.den(E, a), D.Val.den(E, b), z => Small(v, z), x, h, +y => +z => i => j => t =>
         thrice(Le(Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, False{})), Nat.add(Sp.Val.words(y, False{}), Sp.Val.words(z, False{}))),
           le.sum(Fs.Val.words(a, False{}), Fs.Val.words(b, False{}), Sp.Val.words(y, False{}), Sp.Val.words(z, False{}), small.one(a, y, small(a, E, y, i)), small.one(b, z, small(b, E, z, j)))))
     case Fl.Val.ctor{+k, +vs}:
@@ -338,14 +338,14 @@ def small(+v: Fl.Val, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x)) -> Small(v, x):
         thrice(Le(Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{})), 2n+Sp.Val.words(D.K.row(ys), False{})),
           fields.le(vs, ys, small(vs, E, ys, i), t)))
     case Fl.Val.fun{+f, +vs}:
-      V.fun.parts(E, f, vs, z => Small(Fl.Val.fun{f, vs}, z), x, h,
+      V.fun.parts(E, f, vs, z => Small(v, z), x, h,
         +ys => i => +d => +c => +xs => r => thrice(Le(Fs.Held.words(Fl.Val.length(vs), Fs.Val.words(vs, True{})), Sp.Val.words(Cd.Val.fun{d, c, xs}, False{})), cell.le(vs, ys, Cd.Val.fun{d, c, xs}, small(vs, E, ys, i), r)),
         +ys => i => +k => +e => +xs => r => thrice(Le(Fs.Held.words(Fl.Val.length(vs), Fs.Val.words(vs, True{})), Sp.Val.words(Cd.Val.pap{k, e, xs}, False{})), cell.le(vs, ys, Cd.Val.pap{k, e, xs}, small(vs, E, ys, i), r)))
     case Fl.Val.exp{+f, +vs}:
-      V.exp.parts(E, f, vs, z => Small(Fl.Val.exp{f, vs}, z), x, h,
+      V.exp.parts(E, f, vs, z => Small(v, z), x, h,
         +ys => i => +c => +xs => r => thrice(Le(Fs.Held.words(Fl.Val.length(vs), Fs.Val.words(vs, True{})), Sp.Val.words(Cd.Val.exp{c, xs}, False{})), cell.le(vs, ys, Cd.Val.exp{c, xs}, small(vs, E, ys, i), r)))
     case Fl.Val.con{+a, +b}:
-      K.con.use(D.Val.den(E, a), D.Val.den(E, b), z => Small(Fl.Val.con{a, b}, z), x, h, +y => +z => i => +j => con.small(a, b, E, y, z, j, small(a, E, y, i), small(b, E, z, j)))
+      K.con.use(D.Val.den(E, a), D.Val.den(E, b), z => Small(v, z), x, h, +y => +z => i => +j => con.small(a, b, E, y, z, j, small(a, E, y, i), small(b, E, z, j)))
 
 def S.val.words(E, v, x, h):
   small.one(v, x, small(v, E, x, h))
@@ -373,7 +373,7 @@ def frames.when(ok: Bool, -v: Unit -> Maybe<&2, Frames()>, -G: Type, -gs: Frames
 def frames.holds(v: Maybe<&2, Frames()>, +ys: Cd.Val, +fs: Frames(), -gs: Frames(), h: {D.Holds.frames(v, ys, fs) == Some{gs} : Maybe<&2, Frames()>}) -> FrameRoom(ys, fs, gs):
   match v:
     case Some{+hs}:
-      frames.when(Nat.is_le(2n+Nat.add(D.Held.size(ys), Sp.Frames.words(fs)), Sp.Frames.words(hs)), u => Some{hs}, FrameRoom(ys, fs, gs), gs, h,
+      frames.when(Nat.is_le(2n+Nat.add(D.Held.size(ys), Sp.Frames.words(fs)), Sp.Frames.words(hs)), u => v, FrameRoom(ys, fs, gs), gs, h,
         t => e => (%K.some.inj(Frames(), hs, gs, e) : FrameRoom(ys, fs, _); t))
     case None{}:
       K.none.some(Frames(), FrameRoom(ys, fs, gs), gs, h)
@@ -405,8 +405,8 @@ def stack.le(fs: List<&2, Fl.Frame>, +E: D.Env, +kf: Frames(), h: {D.Stack.den(E
     case Nil{}:
       Q.le.of_zero(Sp.Frames.words(kf))
     case Con{Fl.Frame{+f, +vs}, +rest}:
-      frame.use(D.Spec.at(E, f), D.Env.defs(E), D.Fn.gets(E, f), vs, D.Val.den(E, vs), D.Stack.den(E, rest), Le(Fs.Frames.words(Con{Fl.Frame{f, vs}, rest}), Sp.Frames.words(kf)), kf, h, +ys => i => +gs => j => c =>
-        Q.le.trans(Fs.Frames.words(Con{Fl.Frame{f, vs}, rest}), 2n+Nat.add(D.Held.size(ys), Sp.Frames.words(gs)), Sp.Frames.words(kf),
+      frame.use(D.Spec.at(E, f), D.Env.defs(E), D.Fn.gets(E, f), vs, D.Val.den(E, vs), D.Stack.den(E, rest), Le(Fs.Frames.words(fs), Sp.Frames.words(kf)), kf, h, +ys => i => +gs => j => c =>
+        Q.le.trans(Fs.Frames.words(fs), 2n+Nat.add(D.Held.size(ys), Sp.Frames.words(gs)), Sp.Frames.words(kf),
           le.sum(Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{})), Fs.Frames.words(rest), D.Held.size(ys), Sp.Frames.words(gs), small.cell(vs, ys, small(vs, E, ys, i)), stack.le(rest, E, gs, j)), c))
 
 def S.stack.words(E, fs, kf, h):

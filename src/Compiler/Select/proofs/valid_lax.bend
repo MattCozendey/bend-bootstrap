@@ -105,7 +105,7 @@ def Exps.lax(es: List<&2, Nt.Exp>, +n: Nat) -> Bool:
 def Exps.nums(es: List<&2, Nt.Exp>) -> List<&2, Nat>:
   match es:
     case Nil{}:
-      Nil{}
+      es
     case Con{e, rest}:
       List.append(&2, Nat, Exp.nums(e), Exps.nums(rest))
 
@@ -120,48 +120,48 @@ def wd.num(w: Nt.Wd, e: V.T(Wd.is_num(w)), g: Nums.fit(Wd.nums(w))) -> V.T(Nt.Wd
   match w:
     case Nt.Wd.num{+n}:
       (h, _) = g
-      fit.some(Nt.Nat.fits(n), Nt.Wd.num{n}, h)
+      fit.some(Nt.Nat.fits(n), w, h)
     case Nt.Wd.adr{+a}:
       (h, _) = g
-      fit.some(Nt.Nat.fits(a), Nt.Wd.adr{a}, h)
-    case Nt.Wd.ptr{+t, +d, +a, +uw1781}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.ptr{t, d, a, uw1781})), e)
-    case Nt.Wd.ctor{+k}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.ctor{k})), e)
-    case Nt.Wd.odd{+k}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.odd{k})), e)
-    case Nt.Wd.lab{+k}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.lab{k})), e)
+      fit.some(Nt.Nat.fits(a), w, h)
+    case Nt.Wd.ptr{_, _, _, _}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.ctor{_}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.odd{_}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.lab{_}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
     case Nt.Wd.rfl{}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.rfl{})), e)
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
     case Nt.Wd.opq{}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.opq{})), e)
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
     case Nt.Wd.nil{}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.nil{})), e)
-    case Nt.Wd.arr{+a, +s, +k, +uw1782}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.arr{a, s, k, uw1782})), e)
-    case Nt.Wd.flat{+ws, +pages}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.flat{ws, pages})), e)
-    case Nt.Wd.nat{+n}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.nat{n})), e)
-    case Nt.Wd.word{+n, +x}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.word{n, x})), e)
-    case Nt.Wd.u32{+x}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.u32{x})), e)
-    case Nt.Wd.fun{+f}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.fun{f})), e)
-    case Nt.Wd.exp{+f}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.exp{f})), e)
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.arr{_, _, _, _}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.flat{_, _}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.nat{_}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.word{_, _}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.u32{_}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.fun{_}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.exp{_}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
     case Nt.Wd.none{}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.none{})), e)
-    case Nt.Wd.hdr{+n, +f}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.hdr{n, f})), e)
-    case Nt.Wd.fwd{+a}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.fwd{a})), e)
-    case Nt.Wd.slot{+a, +n}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.slot{a, n})), e)
-    case Nt.Wd.raw{+bs}:
-      K.ff(V.T(Nt.Wd.is_const(Nt.Wd.raw{bs})), e)
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.hdr{_, _}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.fwd{_}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.slot{_, _}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
+    case Nt.Wd.raw{_}:
+      K.ff(V.T(Nt.Wd.is_const(w)), e)
 
 def wd.strict(b: Bool, +w: Nt.Wd, e: {Wd.is_num(w) == b : Bool}, h: V.T(Bool.or(b, Nt.Wd.is_const(w))), g: Nums.fit(Wd.nums(w))) -> V.T(Nt.Wd.is_const(w)):
   match b:
@@ -172,11 +172,11 @@ def wd.strict(b: Bool, +w: Nt.Wd, e: {Wd.is_num(w) == b : Bool}, h: V.T(Bool.or(
 
 def exp.strict(e: Nt.Exp, +n: Nat, +h: V.T(Exp.lax(e, n)), +g: Nums.fit(Exp.nums(e))) -> V.T(Nt.Exp.is_valid(e, n)):
   match e:
-    case Nt.Exp.loc{+i}:
+    case Nt.Exp.loc{_}:
       h
     case Nt.Exp.imm{+w}:
       wd.strict(Wd.is_num(w), w, {==}, h, g)
-    case Nt.Exp.reg{+i}:
+    case Nt.Exp.reg{_}:
       h
     case Nt.Exp.load{+x, _}:
       exp.strict(x, n, h, g)

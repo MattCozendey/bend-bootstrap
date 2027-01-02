@@ -32,7 +32,7 @@ def Bs() -> Data:
 
 def byte.back(b: Word(8n)) -> {Sd.Byte.from_u32(Sd.Byte.to_u32(b)) == b : Word(8n)}:
   match b:
-    case WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WNil{}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
 
 def byte.eq(+a: Word(8n), +b: Word(8n), h: {U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)) == EQ{} : Cmp}) -> {a == b : Word(8n)}:
@@ -52,9 +52,9 @@ def both.eq(c: Cmp, -d: Unit -> Cmp, h: {Ord.Cmp.or(c, d) == EQ{} : Cmp}) -> K.P
     case EQ{}:
       ({==}, h)
     case LT{}:
-      lt.no(K.P2({LT{} == EQ{} : Cmp}, {d(Unit{}) == EQ{} : Cmp}), h)
+      lt.no(K.P2({c == EQ{} : Cmp}, {d(Unit{}) == EQ{} : Cmp}), h)
     case GT{}:
-      gt.no(K.P2({GT{} == EQ{} : Cmp}, {d(Unit{}) == EQ{} : Cmp}), h)
+      gt.no(K.P2({c == EQ{} : Cmp}, {d(Unit{}) == EQ{} : Cmp}), h)
 
 def con.eq(+a: Word(8n), +b: Word(8n), +r: Bs(), +s: Bs(), h: K.P2({U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)) == EQ{} : Cmp}, {Lk.Name.cmp(r, s) == EQ{} : Cmp}), f: @e: {Lk.Name.cmp(r, s) == EQ{} : Cmp} -> {r == s : Bs()}) -> {Con{a, r} == Con{b, s} : Bs()}:
   (x, y) = h
@@ -66,9 +66,9 @@ def name.eq(j: Bs(), k: Bs(), h: {Lk.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k :
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{+b, +s}:
-      lt.no({Nil{} == Con{b, s} : Bs()}, h)
+      lt.no({j == k : Bs()}, h)
     case Con{+a, +r} Nil{}:
-      gt.no({Con{a, r} == Nil{} : Bs()}, h)
+      gt.no({j == k : Bs()}, h)
     case Con{+a, +r} Con{+b, +s}:
       con.eq(a, b, r, s, both.eq(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), u => Lk.Name.cmp(r, s), h), e => name.eq(r, s, e))
 
@@ -81,26 +81,26 @@ def rank.eq(s: Nt.Side, t: Nt.Side, h: {Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)
     case Nt.Side.tree{} Nt.Side.tree{}:
       {==}
     case Nt.Side.call{} Nt.Side.value{}:
-      lt.no({Nt.Side.call{} == Nt.Side.value{} : Nt.Side}, h)
+      lt.no({s == t : Nt.Side}, h)
     case Nt.Side.call{} Nt.Side.tree{}:
-      lt.no({Nt.Side.call{} == Nt.Side.tree{} : Nt.Side}, h)
+      lt.no({s == t : Nt.Side}, h)
     case Nt.Side.value{} Nt.Side.tree{}:
-      lt.no({Nt.Side.value{} == Nt.Side.tree{} : Nt.Side}, h)
+      lt.no({s == t : Nt.Side}, h)
     case Nt.Side.value{} Nt.Side.call{}:
-      gt.no({Nt.Side.value{} == Nt.Side.call{} : Nt.Side}, h)
+      gt.no({s == t : Nt.Side}, h)
     case Nt.Side.tree{} Nt.Side.call{}:
-      gt.no({Nt.Side.tree{} == Nt.Side.call{} : Nt.Side}, h)
+      gt.no({s == t : Nt.Side}, h)
     case Nt.Side.tree{} Nt.Side.value{}:
-      gt.no({Nt.Side.tree{} == Nt.Side.value{} : Nt.Side}, h)
+      gt.no({s == t : Nt.Side}, h)
 
 def cmp.is(c: Cmp, h: {Cmp.is_eq(c) == True{} : Bool}) -> {c == EQ{} : Cmp}:
   match c:
     case EQ{}:
       {==}
     case LT{}:
-      K.ff({LT{} == EQ{} : Cmp}, h)
+      K.ff({c == EQ{} : Cmp}, h)
     case GT{}:
-      K.ff({GT{} == EQ{} : Cmp}, h)
+      K.ff({c == EQ{} : Cmp}, h)
 
 def def.eq(+s: Nt.Side, +t: Nt.Side, +j: Bs(), +k: Bs(), h: K.P2({Lk.Name.cmp(j, k) == EQ{} : Cmp}, {Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)) == EQ{} : Cmp})) -> {Nt.Home.def{s, j} == Nt.Home.def{t, k} : Nt.Home}:
   (x, y) = h
@@ -112,17 +112,17 @@ def home.eq(h: Nt.Home, i: Nt.Home, e: Boo.True(Nu.Home.is_eq(h, i))) -> {h == i
   match h i:
     case Nt.Home.rt{} Nt.Home.rt{}:
       {==}
-    case Nt.Home.rt{} Nt.Home.def{+t, +k}:
-      K.ff({Nt.Home.rt{} == Nt.Home.def{t, k} : Nt.Home}, e)
-    case Nt.Home.def{+s, +j} Nt.Home.rt{}:
-      K.ff({Nt.Home.def{s, j} == Nt.Home.rt{} : Nt.Home}, e)
+    case Nt.Home.rt{} Nt.Home.def{_, _}:
+      K.ff({h == i : Nt.Home}, e)
+    case Nt.Home.def{_, _} Nt.Home.rt{}:
+      K.ff({h == i : Nt.Home}, e)
     case Nt.Home.def{+s, +j} Nt.Home.def{+t, +k}:
-      def.eq(s, t, j, k, both.eq(Lk.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), cmp.is(Lk.Home.cmp(Nt.Home.def{s, j}, Nt.Home.def{t, k}), e)))
+      def.eq(s, t, j, k, both.eq(Lk.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), cmp.is(Lk.Home.cmp(h, i), e)))
 
 def ne.if(b: Bool, +h: Nt.Home, +i: Nt.Home, e: {Nu.Home.is_eq(h, i) == b : Bool}, n: {Nt.Home.is_eq(i, h) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Nt.Home.is_eq(i, h), False{}, Equal.sym(Bool, Nt.Home.is_eq(i, h), True{}, (%home.eq(h, i, e) : {Nt.Home.is_eq(_, h) == True{} : Bool}; H.home.refl(h))), n))
+      K.ft({b == False{} : Bool}, Equal.trans(Bool, b, Nt.Home.is_eq(i, h), False{}, Equal.sym(Bool, Nt.Home.is_eq(i, h), b, (%home.eq(h, i, e) : {Nt.Home.is_eq(_, h) == b : Bool}; H.home.refl(h))), n))
     case False{}:
       {==}
 

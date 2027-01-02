@@ -37,7 +37,7 @@ def take(b: Bool, -v: Nt.Wd, -w: Nt.Wd, e: {Nt.Op.fit(b, v) == Some{w} : Maybe<&
     case True{}:
       ({==}, e)
     case False{}:
-      K.none.some(Nt.Wd, K.P2({False{} == True{} : Bool}, {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
+      K.none.some(Nt.Wd, K.P2({b == True{} : Bool}, {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
 
 def ok(-b: Bool, -v: Nt.Wd, -w: Nt.Wd, e: K.P2({b == True{} : Bool}, {Some{v} == Some{w} : Maybe<&2, Nt.Wd>})) -> {b == True{} : Bool}:
   (x, _) = e
@@ -50,7 +50,7 @@ def it(-b: Bool, -v: Nt.Wd, -w: Nt.Wd, e: K.P2({b == True{} : Bool}, {Some{v} ==
 def same(v: Nt.Wd, -w: Nt.Wd, e: {Nt.Wd.fit(v) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}:
   match v:
     case Nt.Wd.ptr{+t, +d, +a, +uw654}:
-      it(Nt.Nat.fits8(a), Nt.Wd.ptr{t, d, a, uw654}, w, take(Nt.Nat.fits8(a), Nt.Wd.ptr{t, d, a, uw654}, w, e))
+      it(Nt.Nat.fits8(a), v, w, take(Nt.Nat.fits8(a), v, w, e))
     case Nt.Wd.ctor{_}:
       e
     case Nt.Wd.odd{_}:
@@ -64,9 +64,9 @@ def same(v: Nt.Wd, -w: Nt.Wd, e: {Nt.Wd.fit(v) == Some{w} : Maybe<&2, Nt.Wd>}) -
     case Nt.Wd.nil{}:
       e
     case Nt.Wd.nat{+c}:
-      it(Nt.Nat.fits(c), Nt.Wd.nat{c}, w, take(Nt.Nat.fits(c), Nt.Wd.nat{c}, w, e))
+      it(Nt.Nat.fits(c), v, w, take(Nt.Nat.fits(c), v, w, e))
     case Nt.Wd.word{+c, +x0}:
-      it(Nat.is_le(c, 32n), Nt.Wd.word{c, x0}, w, take(Nat.is_le(c, 32n), Nt.Wd.word{c, x0}, w, e))
+      it(Nat.is_le(c, 32n), v, w, take(Nat.is_le(c, 32n), v, w, e))
     case Nt.Wd.u32{_}:
       e
     case Nt.Wd.fun{_}:
@@ -78,28 +78,28 @@ def same(v: Nt.Wd, -w: Nt.Wd, e: {Nt.Wd.fit(v) == Some{w} : Maybe<&2, Nt.Wd>}) -
     case Nt.Wd.hdr{_, _}:
       e
     case Nt.Wd.fwd{+a}:
-      it(Nt.Nat.fits8(a), Nt.Wd.fwd{a}, w, take(Nt.Nat.fits8(a), Nt.Wd.fwd{a}, w, e))
+      it(Nt.Nat.fits8(a), v, w, take(Nt.Nat.fits8(a), v, w, e))
     case Nt.Wd.adr{+a}:
-      it(Nt.Nat.fits(a), Nt.Wd.adr{a}, w, take(Nt.Nat.fits(a), Nt.Wd.adr{a}, w, e))
+      it(Nt.Nat.fits(a), v, w, take(Nt.Nat.fits(a), v, w, e))
     case Nt.Wd.num{+c}:
-      it(Nt.Nat.fits(c), Nt.Wd.num{c}, w, take(Nt.Nat.fits(c), Nt.Wd.num{c}, w, e))
+      it(Nt.Nat.fits(c), v, w, take(Nt.Nat.fits(c), v, w, e))
     case Nt.Wd.slot{+a, +c}:
-      it(Nt.Nat.fits8(a) && Nt.Nat.fits(c), Nt.Wd.slot{a, c}, w, take(Nt.Nat.fits8(a) && Nt.Nat.fits(c), Nt.Wd.slot{a, c}, w, e))
+      it(Nt.Nat.fits8(a) && Nt.Nat.fits(c), v, w, take(Nt.Nat.fits8(a) && Nt.Nat.fits(c), v, w, e))
     case Nt.Wd.raw{_}:
       e
     case Nt.Wd.flat{_, _}:
       e
     case Nt.Wd.arr{+ax, +sx, +kx, +uw655}:
-      it(Nt.Nat.fits8(ax) && Nt.Flat.fits(sx, kx), Nt.Wd.arr{ax, sx, kx, uw655}, w, take(Nt.Nat.fits8(ax) && Nt.Flat.fits(sx, kx), Nt.Wd.arr{ax, sx, kx, uw655}, w, e))
+      it(Nt.Nat.fits8(ax) && Nt.Flat.fits(sx, kx), v, w, take(Nt.Nat.fits8(ax) && Nt.Flat.fits(sx, kx), v, w, e))
 
 def calc.if(c: Maybe<&2, Nt.Wd>, +w: Nt.Wd, e: {Maybe.bind(&2, Nt.Wd, Nt.Wd, c, x => Nt.Wd.fit(x)) == Some{w} : Maybe<&2, Nt.Wd>}) -> K.P2({c == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}):
   match c:
     case Some{+v}:
       +ee = {e : {Nt.Wd.fit(v) == Some{w} : Maybe<&2, Nt.Wd>}}
-      +s = {same(v, w, ee) : {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}}
+      +s = {same(v, w, ee) : {c == Some{w} : Maybe<&2, Nt.Wd>}}
       (s, (%K.some.inj(Nt.Wd, v, w, s) : {Nt.Wd.fit(_) == Some{w} : Maybe<&2, Nt.Wd>}; ee : {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}))
     case None{}:
-      K.none.some(Nt.Wd, K.P2({None{} == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
+      K.none.some(Nt.Wd, K.P2({c == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
 
 def calc(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, e: {Nt.Op.run(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> K.P2({Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}):
   calc.if(Nt.Op.calc(o, x, y), w, e)

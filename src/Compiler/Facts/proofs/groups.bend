@@ -47,9 +47,9 @@ def or.no(a: Bool, b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> K.P2({a == 
     case False{} False{}:
       ({==}, {==})
     case False{} True{}:
-      K.ff(K.P2({False{} == False{} : Bool}, {True{} == False{} : Bool}), Equal.sym(Bool, True{}, False{}, h))
+      K.ff(K.P2({a == a : Bool}, {b == a : Bool}), Equal.sym(Bool, b, a, h))
     case True{} +b:
-      K.ff(K.P2({True{} == False{} : Bool}, {b == False{} : Bool}), Equal.sym(Bool, True{}, False{}, h))
+      K.ff(K.P2({a == False{} : Bool}, {b == False{} : Bool}), Equal.sym(Bool, a, False{}, h))
 
 def once.next(-rest: Tr.Defs(), +s: Nm.Trie<Bool>, -q: Nat, +j: Tr.Name(), +k: Tr.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, x: Once(rest, Y.Marks.put(j, s), q, k)) -> Once(Con{Bk.Def{j, T, v, o}, rest}, s, 1n+q, k):
   (e, n) = x
@@ -64,13 +64,13 @@ def once.next(-rest: Tr.Defs(), +s: Nm.Trie<Bool>, -q: Nat, +j: Tr.Name(), +k: T
 def once(ds: Tr.Defs(), +s: Nm.Trie<Bool>, p: Nat, +d: Bk.Def, h: {F.Defs.are_new(ds, s) == True{} : Bool}, g: {List.get(&2, Bk.Def, ds, p) == Some{d} : Maybe<&2, Bk.Def>}) -> Once(ds, s, p, La.Def.name(d)):
   match ds p:
     case Nil{} +p:
-      K.none.some(Bk.Def, Once(Nil{}, s, p, La.Def.name(d)), d, g)
+      K.none.some(Bk.Def, Once(ds, s, p, La.Def.name(d)), d, g)
     case Con{Bk.Def{+k, +T, +v, +o}, +rest} 0n:
-      %K.some.inj(Bk.Def, Bk.Def{k, T, v, o}, d, g) : Once(Con{Bk.Def{k, T, v, o}, rest}, s, 0n, La.Def.name(_))
-      and.then(Bool.not(Y.Marks.has(k, s)), u => F.Defs.are_new(rest, Y.Marks.put(k, s)), Once(Con{Bk.Def{k, T, v, o}, rest}, s, 0n, k),
+      %K.some.inj(Bk.Def, Bk.Def{k, T, v, o}, d, g) : Once(ds, s, 0n, La.Def.name(_))
+      and.then(Bool.not(Y.Marks.has(k, s)), u => F.Defs.are_new(rest, Y.Marks.put(k, s)), Once(ds, s, 0n, k),
         a => _ => ((%Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Lv.Book.index.if(_, Lv.Book.index(rest, k)) == Some{0n} : Maybe<&2, Nat>}; {==}), K.not.t(Y.Marks.has(k, s), a)), h)
     case Con{Bk.Def{+k, +T, +v, +o}, +rest} 1n++q:
-      and.then(Bool.not(Y.Marks.has(k, s)), u => F.Defs.are_new(rest, Y.Marks.put(k, s)), Once(Con{Bk.Def{k, T, v, o}, rest}, s, 1n+q, La.Def.name(d)),
+      and.then(Bool.not(Y.Marks.has(k, s)), u => F.Defs.are_new(rest, Y.Marks.put(k, s)), Once(ds, s, 1n+q, La.Def.name(d)),
         _ => b => once.next(rest, s, q, k, La.Def.name(d), T, v, o, once(rest, Y.Marks.put(k, s), q, d, b, g)), h)
 
 def distinct(+ds: Tr.Defs(), +h: {F.Defs.are_new(ds, Nm.Trie.empty{}) == True{} : Bool}) -> La.Defs.Distinct(ds):
@@ -102,7 +102,7 @@ def all.join(js: Tr.Names(), -ks: Tr.Names(), -ds: Tr.Defs(), a: All(js, ds), b:
 def Named(gs: List<&2, F.Group>) -> Tr.Names():
   match gs:
     case Nil{}:
-      Nil{}
+      gs
     case Con{F.Group{_, js}, rest}:
       List.append(&2, Tr.Name(), js, Named(rest))
 
@@ -136,12 +136,12 @@ def named(ds: Tr.Defs()) -> {Named(F.Groups.of(ds)) == Sl.Defs.names(ds) : Tr.Na
 def get.drop(p: Nat, ds: Tr.Defs(), -d: Bk.Def, -t: Tr.Defs(), h: {Lp.drop(p, ds) == Con{d, t} : Tr.Defs()}) -> K.P2({List.get(&2, Bk.Def, ds, p) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+p, ds) == t : Tr.Defs()}):
   match p ds:
     case 0n Nil{}:
-      K.none.some(Bk.Def, K.P2({List.get(&2, Bk.Def, Nil{}, 0n) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n, Nil{}) == t : Tr.Defs()}), d, Equal.cong(Tr.Defs(), Maybe<&2, Bk.Def>, l => List.get(&2, Bk.Def, l, 0n), Nil{}, Con{d, t}, h))
+      K.none.some(Bk.Def, K.P2({List.get(&2, Bk.Def, ds, 0n) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n, ds) == t : Tr.Defs()}), d, Equal.cong(Tr.Defs(), Maybe<&2, Bk.Def>, l => List.get(&2, Bk.Def, l, 0n), ds, Con{d, t}, h))
     case 1n++p Nil{}:
-      K.none.some(Bk.Def, K.P2({List.get(&2, Bk.Def, Nil{}, 1n+p) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(2n+p, Nil{}) == t : Tr.Defs()}), d, Equal.cong(Tr.Defs(), Maybe<&2, Bk.Def>, l => List.get(&2, Bk.Def, l, 0n), Nil{}, Con{d, t}, h))
+      K.none.some(Bk.Def, K.P2({List.get(&2, Bk.Def, ds, 1n+p) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(2n+p, ds) == t : Tr.Defs()}), d, Equal.cong(Tr.Defs(), Maybe<&2, Bk.Def>, l => List.get(&2, Bk.Def, l, 0n), ds, Con{d, t}, h))
     case 0n Con{+x, +r}:
       +h = h
-      (Equal.cong(Tr.Defs(), Maybe<&2, Bk.Def>, l => List.get(&2, Bk.Def, l, 0n), Con{x, r}, Con{d, t}, h), Equal.cong(Tr.Defs(), Tr.Defs(), l => Lp.drop(1n, l), Con{x, r}, Con{d, t}, h))
+      (Equal.cong(Tr.Defs(), Maybe<&2, Bk.Def>, l => List.get(&2, Bk.Def, l, 0n), ds, Con{d, t}, h), Equal.cong(Tr.Defs(), Tr.Defs(), l => Lp.drop(1n, l), ds, Con{d, t}, h))
     case 1n+p Con{_, r}:
       get.drop(p, r, d, t, h)
 
@@ -154,7 +154,7 @@ def held.at(+ds: Tr.Defs(), +p: Nat, -k: Tr.Name(), e: {Lv.Book.index(ds, k) == 
 def good.go(rest: Tr.Defs(), +ds: Tr.Defs(), +p: Nat, +n: {F.Defs.are_new(ds, Nm.Trie.empty{}) == True{} : Bool}, +e: {Lp.drop(p, ds) == rest : Tr.Defs()}, a: All(Sl.Defs.names(rest), ds)) -> D.Defs.Good(ds, p, Lp.drop(p, ds)):
   match rest:
     case Nil{}:
-      %Equal.sym(Tr.Defs(), Lp.drop(p, ds), Nil{}, e) : D.Defs.Good(ds, p, _)
+      %Equal.sym(Tr.Defs(), Lp.drop(p, ds), rest, e) : D.Defs.Good(ds, p, _)
       Unit{}
     case Con{+d, +t}:
       (h, a) = a

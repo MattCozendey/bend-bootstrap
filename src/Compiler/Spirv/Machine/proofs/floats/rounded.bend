@@ -1,16 +1,11 @@
 import Base
-import ../../../../../Shared/shared.bend as Sd
 import ../../../../../Shared/num/float.bend as Fl
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
-import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/half.bend as H
 import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/divide.bend as Dv
-import ../../../../../Shared/proofs/amount.bend as Am
 import ../../../../../Shared/proofs/sums.bend as Su
-import ../../../Shader/proofs/meaning.bend as Me
 import ../operand.bend as O
 import ../words.bend as Wo
 import ../../../../../Shared/proofs/u32.bend as Uu
@@ -22,9 +17,7 @@ import ./numbers.bend as Nu
 import ./nearest.bend as Ne
 import ./finish.bend as Fi
 import ./length.bend as Le
-import ./half.bend as Ha
 
-import ../../../../../Shared/proofs/nat.bend as Na
 import ./round.bend as Ro
 import ./put.bend as Pu
 
@@ -67,7 +60,7 @@ def below.if(c: Bool, +y: Nat, +d: Nat, +fy: Nu.Fits(y), +fd: Ne.Fits(31n, d), +
       {==}
     case False{}:
       +s = {(%Equal.sym(Nat, 0n, Nat.add(y, d), zero.of(Nat.add(y, d), Su.fits.sum(y, d, 31n, high.fits(y, fy, e), fd), z)) : L.Le(d, _); Dv.le.right(y, d)) : L.Le(d, 0n)}
-      Pu.le.not(1n, 0n, {False{} == True{} : Bool}, {==}, K.le.trans(1n, d, 0n, l, s))
+      Pu.le.not(1n, 0n, {c == True{} : Bool}, {==}, K.le.trans(1n, d, 0n, l, s))
 
 def below(+u: U32, +d: Nat, +fd: Ne.Fits(31n, d), +l: L.Le(1n, d), +z: {0 == U32.add(u, Gr.U(d)) : U32}) -> {U32.is_ge(u, 2147483648) == True{} : Bool}:
   %Equal.sym(U32, u, Gr.U(U32.to_nat(u)), Nu.of(u)) : {U32.is_ge(_, 2147483648) == True{} : Bool}
@@ -117,11 +110,11 @@ def same.false(+k: Nat, +d: Nat, +f: Nat, +h: Dg.Top(31n, f), +l: L.Le(26n, d), 
 def same.if(c: Bool, +d: Nat, +f: Nat, +h: Dg.Top(31n, f), +e: {Nat.is_lt(d, 26n) == c : Bool}) -> Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(Bool.pick(Nat, c, d, 26n), Dg.Lose(6n, f))):
   match c:
     case True{}:
-      %least.true(d, e) : Dg.Eq(Dg.Lose(6n, Dg.Lose(_, f)), Dg.Lose(Bool.pick(Nat, True{}, d, 26n), Dg.Lose(6n, f)))
-      %{{==} : Dg.Eq(d, Bool.pick(Nat, True{}, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(d, f)), Dg.Lose(_, Dg.Lose(6n, f)))
+      %least.true(d, e) : Dg.Eq(Dg.Lose(6n, Dg.Lose(_, f)), Dg.Lose(Bool.pick(Nat, c, d, 26n), Dg.Lose(6n, f)))
+      %{{==} : Dg.Eq(d, Bool.pick(Nat, c, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(d, f)), Dg.Lose(_, Dg.Lose(6n, f)))
       lose.swap(6n, d, f)
     case False{}:
-      %{{==} : Dg.Eq(26n, Bool.pick(Nat, False{}, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(_, Dg.Lose(6n, f)))
+      %{{==} : Dg.Eq(26n, Bool.pick(Nat, c, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(_, Dg.Lose(6n, f)))
       same.false(26n, d, f, h, K.lt.not(d, 26n, e), {==})
 
 # Last
@@ -239,10 +232,3 @@ def round.of(+s: Bool, +q: U32, +m: Nat, +k: Nat, +j: Nat, +x: Nat, +c: Nat, +h:
 def round(+s: Bool, +q: U32, +m: Nat, +k: Nat, +x: Nat, +h: Dg.Top(k, m), +l: L.Le(k, 31n), +fx: Ne.Fits(31n, x), +e: {U32.add(q, Gr.U(k)) == Gr.U(x) : U32}) ->
   {Ro.Round(Ro.Sign(s), U32.sub(q, 65378), Gr.U(m)) == U32{Ne.Near(s, k, m, q)} : U32}:
   round.of(s, q, m, k, Nat.sub(31n, k), x, U32.to_nat(65410), h, sum.is(k, Nat.sub(31n, k), 31n, K.le.sub(k, 31n, l)), fx, e, {==})
-
-def zero(+s: Bool, +e: U32) -> {Ro.Round(Ro.Sign(s), e, 0) == U32{Fl.Float.zero(23n, 8n, s)} : U32}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}

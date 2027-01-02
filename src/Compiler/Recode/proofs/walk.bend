@@ -170,109 +170,109 @@ def rel.same(+p: Js.Twin, +c0: Fl.Code, +d0: Fl.Code, +ls: Rc.Levels(), +m: Nat,
 def walk(c0: Fl.Code, t: Rc.Mode, +p: Js.Twin, +ok: En.Ok(p), +d0: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +s0: Fl.Step, +h: Q.T(Rc.Same.code(c0, t, d0, ls, m, ks)), +rr: Sa.Rel(t, d0, ls, m, ks, e, g, F, s0)) -> Rn.Seg(p, St.At(c0, e, F), s0):
   match c0 t:
     case Fl.Code.op{+o0, +c} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.op{o0, c}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.op(Rc.Is.op(ls, o0, d0), p, ls, m, ks, e, g, F, inv, o0, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), {==}, h))
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.op(Rc.Is.op(ls, o0, d0), p, ls, m, ks, e, g, F, inv, o0, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), {==}, h))
     case Fl.Code.op{+o0, +c} Rc.Mode.wrap{Rc.Wrap{+v9, +got, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       Wr.op(p, o0, c, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), v9, got, a9, x9, n9, s9, i9, l9, f9, zs, z, d0, ls, m, ks, e, g, F, s0, h, rr)
     case Fl.Code.push{+f, +l, +c} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.push{f, l, c}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.push(p, ls, m, ks, e, g, F, inv, f, l, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.push{+f, +l, +c} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.push{f, l, c}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.push(p, ls, m, ks, e, g, F, inv, f, l, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.push{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.open{+a, +c} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.open{a, c}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.open(p, ls, m, ks, e, g, F, inv, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.open{+a, +c} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.open{a, c}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.open(p, ls, m, ks, e, g, F, inv, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.open{_, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.split{+q, +a, +c} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.split{q, a, c}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.split(p, ls, m, ks, e, g, F, inv, q, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.split{+q, +a, +c} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.split{q, a, c}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.split(p, ls, m, ks, e, g, F, inv, q, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.split{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.unpair{+a, +c} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.unpair{a, c}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.unpair(p, ls, m, ks, e, g, F, inv, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.unpair{+a, +c} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.unpair{a, c}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.unpair(p, ls, m, ks, e, g, F, inv, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.unpair{_, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.pair{+q, +a, +c} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.pair{q, a, c}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.pair(p, ls, m, ks, e, g, F, inv, q, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.pair{+q, +a, +c} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.pair{q, a, c}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.pair(p, ls, m, ks, e, g, F, inv, q, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.pair{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.data{+a, +c} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.data{a, c}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.data(p, ls, m, ks, e, g, F, inv, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.data{+a, +c} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.data{a, c}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.data(p, ls, m, ks, e, g, F, inv, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.data{_, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.rfl{+a, +c} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.rfl{a, c}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.rfl(p, ls, m, ks, e, g, F, inv, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.rfl{+a, +c} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.rfl{a, c}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.rfl(p, ls, m, ks, e, g, F, inv, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.rfl{_, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.mat{+a, +k, +c, +d} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.mat{a, k, c, d}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.mat(p, ls, m, ks, e, g, F, inv, a, k, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.mat{+a, +k, +c, +d} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.mat{a, k, c, d}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.mat(p, ls, m, ks, e, g, F, inv, a, k, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.mat{_, _, _, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.norm{+a, +c} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.norm{a, c}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.norm(p, ls, m, ks, e, g, F, inv, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.norm{+a, +c} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.norm{a, c}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.norm(p, ls, m, ks, e, g, F, inv, a, c, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.norm{_, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.arm{+a, +k, +n0, +c, +o, +d} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.arm{a, k, n0, c, o, d}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.arm(p, ls, m, ks, e, g, F, inv, a, k, n0, c, o, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(o, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.arm{+a, +k, +n0, +c, +o, +d} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.arm{a, k, n0, c, o, d}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.arm(p, ls, m, ks, e, g, F, inv, a, k, n0, c, o, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(o, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.arm{_, _, _, _, _, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.more{+a, +c, +d} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.more{a, c, d}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.more(p, ls, m, ks, e, g, F, inv, a, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.more{+a, +c, +d} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.more{a, c, d}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.more(p, ls, m, ks, e, g, F, inv, a, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.more{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.num{+t, +a, +c, +d} Rc.Mode.same{}:
       rel.same(p, Fl.Code.num{t, a, c, d}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.num(p, ls, m, ks, e, g, F, inv, t, a, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
     case Fl.Code.num{+t, +a, +c, +d} Rc.Mode.wrap{_}:
       K.ff(Rn.Seg(p, St.At(Fl.Code.num{t, a, c, d}, e, F), s0), h)
     case Fl.Code.test{+r, +a, +b, +c, +d} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.test{r, a, b, c, d}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.test(p, ls, m, ks, e, g, F, inv, r, a, b, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
-    case Fl.Code.test{+r, +a, +b, +c, +d} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.test{r, a, b, c, d}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.test(p, ls, m, ks, e, g, F, inv, r, a, b, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+    case Fl.Code.test{_, _, _, _, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.len{+a, +c, +d} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.len{a, c, d}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.len(Rc.Mode.near(ls, a, d0, m), p, ls, m, ks, e, g, F, inv, a, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), {==}, h))
-    case Fl.Code.len{+a, +c, +d} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.len{a, c, d}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.len(Rc.Mode.near(ls, a, d0, m), p, ls, m, ks, e, g, F, inv, a, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), {==}, h))
+    case Fl.Code.len{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.at{a, b, b2, c, d}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.at(p, ls, m, ks, e, g, F, inv, a, b, b2, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.at(p, ls, m, ks, e, g, F, inv, a, b, b2, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
     case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.wrap{Rc.Wrap{None{}, +got, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       Wr.read(p, c, d, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), a, b, b2, got, a9, x9, n9, s9, i9, l9, f9, zs, z, d0, ls, m, ks, e, g, F, s0, h, rr)
     case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, False{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       Wt.look(p, c, d, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), a, b, b2, v9, a9, x9, n9, s9, i9, l9, f9, zs, z, d0, ls, m, ks, e, g, F, s0, h, rr)
-    case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.at{a, b, b2, c, d}, e, F), s0), h)
+    case Fl.Code.at{_, _, _, _, _} Rc.Mode.wrap{Rc.Wrap{Some{_}, True{}, _, _, _, _, _, _, _, _, _}}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.put{a, b, b2, x, c, d}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.put(p, ls, m, ks, e, g, F, inv, a, b, b2, x, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.put(p, ls, m, ks, e, g, F, inv, a, b, b2, x, c, d, d0, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), h))
     case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       Wt.put(p, c, d, (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(c, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), (+t => +d9 => +l9 => +m9 => +k9 => +e9 => +g9 => +F9 => +s9 => +h9 => +r9 => walk(d, t, p, ok, d9, l9, m9, k9, e9, g9, F9, s9, h9, r9)), a, b, b2, x, v9, a9, x9, n9, s9, i9, l9, f9, zs, z, d0, ls, m, ks, e, g, F, s0, h, rr)
-    case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{None{}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.put{a, b, b2, x, c, d}, e, F), s0), K.and.l(False{}, Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks), K.and.r(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), False{} && (Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks)), h)))
-    case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{+v9, False{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.put{a, b, b2, x, c, d}, e, F), s0), h)
+    case Fl.Code.put{+a, +b, +b2, _, +c, +d} Rc.Mode.wrap{Rc.Wrap{None{}, True{}, +a9, _, +n9, _, +i9, _, +f9, +zs, +z}}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), K.and.l(False{}, Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks), K.and.r(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), False{} && (Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks)), h)))
+    case Fl.Code.put{_, _, _, _, _, _} Rc.Mode.wrap{Rc.Wrap{_, False{}, _, _, _, _, _, _, _, _, _}}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.ret{+a} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.ret{a}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.ret(p, ls, m, ks, e, g, F, inv, ok, a, d0, h))
-    case Fl.Code.ret{+a} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.ret{a}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.ret(p, ls, m, ks, e, g, F, inv, ok, a, d0, h))
+    case Fl.Code.ret{_} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.eval{+a} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.eval{a}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.eval(p, ls, m, ks, e, g, F, inv, ok, a, d0, h))
-    case Fl.Code.eval{+a} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.eval{a}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.eval(p, ls, m, ks, e, g, F, inv, ok, a, d0, h))
+    case Fl.Code.eval{_} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.app{+q, +a, +b} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.app{q, a, b}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.app(p, ls, m, ks, e, g, F, inv, ok, q, a, b, d0, h))
-    case Fl.Code.app{+q, +a, +b} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.app{q, a, b}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.app(p, ls, m, ks, e, g, F, inv, ok, q, a, b, d0, h))
+    case Fl.Code.app{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.apply{+q, +a, +b} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.apply{q, a, b}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.apply(p, ls, m, ks, e, g, F, inv, ok, q, a, b, d0, h))
-    case Fl.Code.apply{+q, +a, +b} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.apply{q, a, b}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.apply(p, ls, m, ks, e, g, F, inv, ok, q, a, b, d0, h))
+    case Fl.Code.apply{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.jump{+f, +l} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.jump{f, l}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.jump(p, ls, m, ks, e, g, F, inv, ok, f, l, d0, h))
-    case Fl.Code.jump{+f, +l} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.jump{f, l}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.jump(p, ls, m, ks, e, g, F, inv, ok, f, l, d0, h))
+    case Fl.Code.jump{_, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.min{+a, +b} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.min{a, b}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.min(p, ls, m, ks, e, g, F, inv, ok, a, b, d0, h))
-    case Fl.Code.min{+a, +b} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.min{a, b}, e, F), s0), h)
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.min(p, ls, m, ks, e, g, F, inv, ok, a, b, d0, h))
+    case Fl.Code.min{_, _} Rc.Mode.wrap{_}:
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
     case Fl.Code.stuck{} Rc.Mode.same{}:
-      rel.same(p, Fl.Code.stuck{}, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.stuck(p, ls, m, ks, e, g, F, inv, d0, h))
+      rel.same(p, c0, d0, ls, m, ks, e, g, F, s0, rr, +inv => i.stuck(p, ls, m, ks, e, g, F, inv, d0, h))
     case Fl.Code.stuck{} Rc.Mode.wrap{_}:
-      K.ff(Rn.Seg(p, St.At(Fl.Code.stuck{}, e, F), s0), h)
+      K.ff(Rn.Seg(p, St.At(c0, e, F), s0), h)
 
 # a better block from the same values
 def block(+p: Js.Twin, +ok: En.Ok(p), +c: Fl.Code, +d: Fl.Code, +vs: Fl.Val, +F: Y.Frs(), +h: Js.Good(c, d, Fl.Val.length(vs))) -> Rn.Seg(p, St.At(c, vs, F), St.At(d, vs, F)):

@@ -82,7 +82,7 @@ def moved(a: Defs(), b: Defs(), +S: Defs(), +ds: Defs(), +hd: Hd.Heads(S, ds), +
       Empty.absurd(Facts(ds, hs, i, b), h)
     case Con{_, _} Nil{} h _:
       Empty.absurd(Unit, h)
-    case Con{Bk.Def{+k, _, _, _}, +r} Con{Bk.Def{+k2, _, _, _}, +r2} Tuple{ek, Tuple{_, Tuple{_, h}}} Sp.And{x, more}:
+    case Con{Bk.Def{+k, _, _, _}, +r} Con{Bk.Def{_, _, _, _}, +r2} Tuple{ek, Tuple{_, Tuple{_, h}}} Sp.And{x, more}:
       %ek : Sp.And<Fact(Th.Names.has(hs, _), ds, i), Facts(ds, hs, 1n+i, r2)>
       Sp.And{moved_one(Th.Names.has(hs, k), S, ds, hd, i, x), moved(r, r2, S, ds, hd, hs, 1n+i, h, more)}
 
@@ -153,7 +153,7 @@ def pick_if(b: Bool, +ds: Defs(), +c: Names(), +hs: Names(), +i: Nat, +k: Name()
   match b:
     case True{}:
       +en : {n == k : Name()} = Np.name.eq(n, k, eb)
-      +g : FactIn(True{}, False{}, ds, i) = (%hc : FactIn(_, False{}, ds, i); %hh : FactIn(Th.Names.has(c, k), _, ds, i); %en : FactIn(Th.Names.has(c, _), Th.Names.has(hs, _), ds, i); x)
+      +g : FactIn(b, False{}, ds, i) = (%hc : FactIn(_, False{}, ds, i); %hh : FactIn(Th.Names.has(c, k), _, ds, i); %en : FactIn(Th.Names.has(c, _), Th.Names.has(hs, _), ds, i); x)
       of_at(ds, i, k, n, T, v, o, Pp.drop_get(ds, i, Bk.Def{n, T, v, o}, r, e), en, La.good_of(ds, i, g))
     case False{}:
       go(m)
@@ -204,7 +204,7 @@ def knowns_facts(+ds: Defs(), rest: Defs(), +i: Nat, xs: Sp.Knowns(ds, i, rest))
   match rest xs:
     case Nil{} _:
       Unit{}
-    case Con{Bk.Def{+k, T, v, o}, r} Sp.And{x, more}:
+    case Con{Bk.Def{_, T, _, _}, r} Sp.And{x, more}:
       Sp.And{of_known(ds, i, x), knowns_facts(ds, r, 1n+i, more)}
 
 # a name of a good part is proven

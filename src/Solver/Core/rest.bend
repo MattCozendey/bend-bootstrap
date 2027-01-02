@@ -251,7 +251,7 @@ type Free is Data:
 def Free.if(hit: Bool, +k: List<&2, Word(8n)>, x: Free) -> Free:
   match hit x:
     case True{} Free{free, s, _}:
-      Free{free, Marks.put(k, s), True{}}
+      Free{free, Marks.put(k, s), hit}
     case False{} Free{free, s, more}:
       Free{Con{k, free}, s, more}
 

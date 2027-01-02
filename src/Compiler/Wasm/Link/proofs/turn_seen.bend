@@ -209,8 +209,8 @@ def long.if(l: Bool, +k: Nat, +g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +cs: Do.As
 
 def both(-A: Data, -B: Data, -C: Data, h: Either<&2, &2, A, B>) -> Either<&2, &2, A, Either<&2, &2, B, C>>:
   match h:
-    case Inl{x}:
-      Inl{x}
+    case Inl{_}:
+      h
     case Inr{x}:
       Inr{Inl{x}}
 
@@ -252,7 +252,7 @@ def seen(r: Nt.Res, +k: Nat, +g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +o
 # ds are the answers of cs that are left
 def gets.before(r: Nt.Res, -k: Nat, -fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Out, -n: Nu.Nums, +cs: Do.Asks(), +ds: Do.Asks(), p: Do.Keeps(cs, ds), h: Tc.Gets(r, k, fx, c, a, o, n, ds)) -> Tc.Gets(r, k, fx, c, a, o, n, cs):
   match r:
-    case Nt.Res.ret{+w, +s}:
+    case Nt.Res.ret{_, _}:
       match h:
         case Inl{x}:
           Inl{Do.refuse.before(fx, c, a, cs, ds, p, x)}
@@ -270,16 +270,16 @@ def gets.before(r: Nt.Res, -k: Nat, -fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: 
       match h:
         case Inl{x}:
           Inl{Do.refuse.before(fx, c, a, cs, ds, p, x)}
-        case Inr{x}:
-          Inr{x}
+        case Inr{_}:
+          h
     case Nt.Res.wrong{}:
       Unit{}
     case Nt.Res.more{}:
       match h:
         case Inl{x}:
           Inl{Do.refuse.before(fx, c, a, cs, ds, p, x)}
-        case Inr{x}:
-          Inr{x}
+        case Inr{_}:
+          h
 
 # the engine's answer to the call of the export with the code body and the locals vs
 def begun(l: Bool, +r: Nt.Res, +k: Nat, +g: Nat, +b: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +cs: Do.Asks(), +body: Tc.Instrs(), +vs: Pc.Values(), +s: Ex.Wasm.Store, +el: {Wm.Wasm.grants.call(cs, 1n) == l : Bool}, h: Tc.Gets(r, k, fx, Tc.Pos(List.drop(&2, Nat, cs, 1n), body, Nil{}, vs, s), b, o, n, List.drop(&2, Nat, cs, 1n))) ->

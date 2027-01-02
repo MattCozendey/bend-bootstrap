@@ -36,7 +36,7 @@ def ops(os: List<&2, Fl.Op>, -c: Fl.Code, +B: Bls(), w: Ok(c, B)) -> Ok(Sl.Ops.c
   match os:
     case Nil{}:
       w
-    case Con{o, +rest}:
+    case Con{_, +rest}:
       ops(rest, c, B, w)
 
 def helds(ws: List<&2, Sl.Held>, +c: Fl.Code, +B: Bls(), w: Ok(c, B)) -> Ok(Sl.Helds.code(ws, c), B):
@@ -134,10 +134,10 @@ def all.get(all: Bls(), u: Nat, +B: Bls(), g: All(all, B)) -> Good(List.get(&2, 
   match all u:
     case Nil{} _:
       Unit{}
-    case Con{+b, +rest} 0n:
+    case Con{_, _} 0n:
       (x, _) = g
       x
-    case Con{+b, +rest} 1n+(+p):
+    case Con{_, +rest} 1n+(+p):
       (_, y) = g
       all.get(rest, p, B, y)
 
@@ -254,7 +254,7 @@ def join(z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sl.Sym>, +ks: List<&2, Sl.K
     case _ Fl.Code.min{+a, +b}:
       got(Sl.Gots.of([a, b], env, n), B, +as => +m => Sl.Helds.code(ws, Fl.Code.min{Sl.Atoms.nth(as, 0n), Sl.Atoms.nth(as, 1n)}), as => m => helds(ws, Fl.Code.min{Sl.Atoms.nth(as, 0n), Sl.Atoms.nth(as, 1n)}, B, {==}))
     case _ Fl.Code.stuck{}:
-      helds(ws, Fl.Code.stuck{}, B, {==})
+      helds(ws, c, B, {==})
 
 # the first instruction of a walk
 def walk(t: Sl.Walk, +c: Fl.Code, +B: Bls(), w: Ok(c, B)) -> Ok(Sl.Walk.code(t, c), B):
@@ -275,4 +275,4 @@ def block(b: Fl.Block, +h: Nt.Home, +all: Bls(), +B: Bls(), +g: All(all, B), +w:
   match b:
     case Fl.Block{+f, +k, +n, +c}:
       +d = Sl.Code.join(Sl.Join.limit(), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, h, all)
-      walk(Sl.Walk.of(h, all, Fl.Block{f, k, n, c}), d, B, join(Sl.Join.limit(), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, h, all, B, g, w))
+      walk(Sl.Walk.of(h, all, b), d, B, join(Sl.Join.limit(), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, h, all, B, g, w))

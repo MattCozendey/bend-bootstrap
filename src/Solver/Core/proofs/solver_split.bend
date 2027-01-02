@@ -43,7 +43,7 @@ def twice_if(b: Bool, +u: V.Turn, +ts: Turns(), +ks: Names(), e: {V.Names.same(T
     case True{}:
       ih
     case False{}:
-      %Equal.sym(Bool, V.Names.same(T.Turn.ks(u), ks), False{}, e) : {T.Turns.drop.if(_, u, T.Turns.drop(T.Turns.drop(ts, ks), ks)) == Con{u, T.Turns.drop(ts, ks)} : Turns()}
+      %Equal.sym(Bool, V.Names.same(T.Turn.ks(u), ks), b, e) : {T.Turns.drop.if(_, u, T.Turns.drop(T.Turns.drop(ts, ks), ks)) == Con{u, T.Turns.drop(ts, ks)} : Turns()}
       Equal.cong(Turns(), Turns(), x => Con{u, x}, T.Turns.drop(T.Turns.drop(ts, ks), ks), T.Turns.drop(ts, ks), ih)
 
 def drop_twice(ts: Turns(), +ks: Names()) -> {T.Turns.drop(T.Turns.drop(ts, ks), ks) == T.Turns.drop(ts, ks) : Turns()}:
@@ -101,7 +101,7 @@ def Paid(+u: V.Turn, js: Names(), f: U32) -> V.Turn:
 def Paid.maybe(m: Maybe<&2, V.Turn>, js: Names(), f: U32) -> Maybe<&2, V.Turn>:
   match m:
     case None{}:
-      None{}
+      m
     case Some{+u}:
       Some{Paid(u, js, f)}
 
@@ -170,9 +170,9 @@ def pick_paid(asks: Asks(), +ts: Turns(), +js: Names(), +f: U32) -> {T.Turns.pic
     case Con{+ks, +rest}:
       +us = T.Turns.put(ts, T.Turn.pay(T.Turns.get(ts, js), f))
       +u = T.Turns.get(ts, ks)
-      %Equal.sym(V.Turn, T.Turns.get(us, ks), Paid(u, js, f), get_paid(ts, js, ks, f)) : {T.Turn.least(T.Turn.is_live(_), _, T.Turns.pick(rest, us)) == Paid.maybe(T.Turns.pick(Con{ks, rest}, ts), js, f) : Maybe<&2, V.Turn>}
-      %Equal.sym(Maybe<&2, V.Turn>, T.Turns.pick(rest, us), Paid.maybe(T.Turns.pick(rest, ts), js, f), pick_paid(rest, ts, js, f)) : {T.Turn.least(T.Turn.is_live(Paid(u, js, f)), Paid(u, js, f), _) == Paid.maybe(T.Turns.pick(Con{ks, rest}, ts), js, f) : Maybe<&2, V.Turn>}
-      %Equal.sym(Bool, T.Turn.is_live(Paid(u, js, f)), T.Turn.is_live(u), pay_live(V.Names.same(js, T.Turn.ks(u)), u, f)) : {T.Turn.least(_, Paid(u, js, f), Paid.maybe(T.Turns.pick(rest, ts), js, f)) == Paid.maybe(T.Turns.pick(Con{ks, rest}, ts), js, f) : Maybe<&2, V.Turn>}
+      %Equal.sym(V.Turn, T.Turns.get(us, ks), Paid(u, js, f), get_paid(ts, js, ks, f)) : {T.Turn.least(T.Turn.is_live(_), _, T.Turns.pick(rest, us)) == Paid.maybe(T.Turns.pick(asks, ts), js, f) : Maybe<&2, V.Turn>}
+      %Equal.sym(Maybe<&2, V.Turn>, T.Turns.pick(rest, us), Paid.maybe(T.Turns.pick(rest, ts), js, f), pick_paid(rest, ts, js, f)) : {T.Turn.least(T.Turn.is_live(Paid(u, js, f)), Paid(u, js, f), _) == Paid.maybe(T.Turns.pick(asks, ts), js, f) : Maybe<&2, V.Turn>}
+      %Equal.sym(Bool, T.Turn.is_live(Paid(u, js, f)), T.Turn.is_live(u), pay_live(V.Names.same(js, T.Turn.ks(u)), u, f)) : {T.Turn.least(_, Paid(u, js, f), Paid.maybe(T.Turns.pick(rest, ts), js, f)) == Paid.maybe(T.Turns.pick(asks, ts), js, f) : Maybe<&2, V.Turn>}
       least_paid(T.Turn.is_live(u), u, T.Turns.pick(rest, ts), js, f)
 
 # the turn that is picked is the one that is kept for its names

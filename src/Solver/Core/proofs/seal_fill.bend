@@ -22,7 +22,7 @@ def two_defs(b: Bool, -d: Bk.Def, -f: Bk.Def, -x: Defs(), -y: Defs(), e: {x == y
 
 def seal_con(d: Bk.Def, -r: Defs()) -> {Se.Sealed(Con{d, r}) == Con{Sb.Def.sealed(d), Se.Sealed(r)} : Defs()}:
   match d:
-    case Bk.Def{k, T, v, o}:
+    case Bk.Def{_, T, _, _}:
       {==}
 
 def fill_con(o: Bool, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +rest: Defs(), +ks: Pc.Ks(), +f: Bk.Def) -> {Pf.fill(Con{Se.Sealed.def(o, k, T, v), rest}, ks, f) == Con{Pf.put(Th.Names.has(ks, k), Se.Sealed.def(o, k, T, v), f), Pf.fill(rest, ks, f)} : Defs()}:
@@ -39,7 +39,7 @@ def seal_fill(ds: Defs(), +ks: Pc.Ks(), +f: Bk.Def) -> {Se.Sealed(Pf.fill(ds, ks
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       +b = Th.Names.has(ks, k)
       +d = {Bk.Def{k, T, v, o} : Bk.Def}
-      %Equal.sym(Defs(), Se.Sealed(Con{Pf.put(b, d, f), Pf.fill(rest, ks, f)}), Con{Sb.Def.sealed(Pf.put(b, d, f)), Se.Sealed(Pf.fill(rest, ks, f))}, seal_con(Pf.put(b, d, f), Pf.fill(rest, ks, f))) : {_ == Pf.fill(Se.Sealed(Con{Bk.Def{k, T, v, o}, rest}), ks, Sb.Def.sealed(f)) : Defs()}
+      %Equal.sym(Defs(), Se.Sealed(Con{Pf.put(b, d, f), Pf.fill(rest, ks, f)}), Con{Sb.Def.sealed(Pf.put(b, d, f)), Se.Sealed(Pf.fill(rest, ks, f))}, seal_con(Pf.put(b, d, f), Pf.fill(rest, ks, f))) : {_ == Pf.fill(Se.Sealed(ds), ks, Sb.Def.sealed(f)) : Defs()}
       %Equal.sym(Defs(), Pf.fill(Con{Se.Sealed.def(o, k, T, v), Se.Sealed(rest)}, ks, Sb.Def.sealed(f)), Con{Pf.put(b, Se.Sealed.def(o, k, T, v), Sb.Def.sealed(f)), Pf.fill(Se.Sealed(rest), ks, Sb.Def.sealed(f))}, fill_con(o, k, T, v, Se.Sealed(rest), ks, Sb.Def.sealed(f))) :
           {Con{Sb.Def.sealed(Pf.put(b, d, f)), Se.Sealed(Pf.fill(rest, ks, f))} == _ : Defs()}
       two_defs(b, d, f, Se.Sealed(Pf.fill(rest, ks, f)), Pf.fill(Se.Sealed(rest), ks, Sb.Def.sealed(f)), seal_fill(rest, ks, f))
@@ -66,5 +66,5 @@ def seal_filled(ds: Defs(), +ks: Pc.Ks()) -> {Se.Sealed(Pf.filled(ds, ks)) == Pf
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       %Equal.sym(Defs(), Pf.filled(Con{Se.Sealed.def(o, k, T, v), Se.Sealed(rest)}, ks), Pf.filled.if(Th.Names.has(ks, k), Con{Se.Sealed.def(o, k, T, v), Pf.fill(Se.Sealed(rest), ks, Se.Sealed.def(o, k, T, v))}, Pf.filled(Se.Sealed(rest), ks)), filled_con(o, k, T, v, Se.Sealed(rest), ks)) :
-          {Se.Sealed(Pf.filled(Con{Bk.Def{k, T, v, o}, rest}, ks)) == _ : Defs()}
+          {Se.Sealed(Pf.filled(ds, ks)) == _ : Defs()}
       filled_if(Th.Names.has(ks, k), k, T, v, o, rest, ks, seal_filled(rest, ks))

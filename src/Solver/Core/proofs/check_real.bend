@@ -70,9 +70,9 @@ def low_open(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}, +K0: Bk.Te
 # T is a body with the variable of its level put in, and R is what is found back
 def back_is(+l: U32, +T0: Bk.Term, +K0: Bk.Term, +R0: Bk.Term, +k: Low(l, K0), +e: {T0 == Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))) : Bk.Term}, p: Su.Picked<T0, S.Ref.free(l), Fr.Term.free(U32.to_nat(l)), l, R0>) -> {R0 == K0 : Bk.Term}:
   match p:
-    case Su.Picked{+e2, Su.Out.other{h}}:
+    case Su.Picked{_, Su.Out.other{h}}:
       K.ff({R0 == K0 : Bk.Term}, Equal.trans(Bool, False{}, U32.is_eq(S.Ref.free(l), S.Ref.free(l)), True{}, Equal.sym(Bool, U32.is_eq(S.Ref.free(l), S.Ref.free(l)), False{}, h), NO.eq.same(S.Ref.free(l))))
-    case Su.Picked{+e2, Su.Out.more{h}}:
+    case Su.Picked{_, Su.Out.more{h}}:
       K.ff({R0 == K0 : Bk.Term}, Equal.trans(Bool, False{}, Mg.Term.below(T0, 1n+U32.to_nat(l)), True{}, Equal.sym(Bool, Mg.Term.below(T0, 1n+U32.to_nat(l)), False{}, h),
         (%Equal.sym(Bk.Term, T0, Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))), e) : {Mg.Term.below(_, 1n+U32.to_nat(l)) == True{} : Bool}; Fr.below_inst(K0, Fr.Term.free(U32.to_nat(l)), 1n+U32.to_nat(l), FT.below_more(U32.to_nat(l), K0, k), Fr.below_free(U32.to_nat(l))))))
     case Su.Picked{+e2, Su.Out.yes{h}}:
@@ -268,10 +268,10 @@ def go_cod(
   -r: Ch.Want, g: Cd.Went<c, w, m, r, Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l)))>
 ) -> RealT(c, w, m, Ch.Real.all(Ch.Real.bind(Ch.Real.go(p, Ch.Real.cod(r, l)), l), q, d), Y):
   match u g:
-    case Fun{hq, pd, td, +so} Cd.Went{w2, +m2, +y2, +Y2, er, ok, +la, py, e}:
+    case Fun{_, _, _, +so} Cd.Went{w2, +m2, +y2, +Y2, er, ok, +la, py, e}:
       %Equal.sym(Ch.Want, r, Ch.Want{St.st(m2), y2}, er) : RealT(c, w, m, Ch.Real.all(Ch.Real.bind(Ch.Real.go(p, Ch.Real.cod(_, l)), l), q, d), Y)
       ran_from(c, w, m, w2, m2, la, Ch.Real.all(Ch.Real.bind(Ch.Real.go(p, Ch.Real.of{St.st(m2), U32.inc(l), y2}), l), q, d), Y,
-        fun_bind(c, hc, w2, m2, l, hl, q, d, D2, K0, Y, fun_later(c, w, m, w2, m2, la, l, q, d, D2, K0, Y, Fun{hq, pd, td, so}), Ch.Real.go(p, Ch.Real.of{St.st(m2), U32.inc(l), y2}),
+        fun_bind(c, hc, w2, m2, l, hl, q, d, D2, K0, Y, fun_later(c, w, m, w2, m2, la, l, q, d, D2, K0, Y, u), Ch.Real.go(p, Ch.Real.of{St.st(m2), U32.inc(l), y2}),
           ih(w2, m2, Ch.Real.of{St.st(m2), U32.inc(l), y2}, Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))),
             RealIs.of{U32.inc(l), y2, Y2, {==}, py,
               B.may_two(m2, Su.Both<Low(l, K0), {Bk.Term.All{Mg.Quan.of(q), D2, K0} == Y : Bk.Term}>, {Y2 == Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))) : Bk.Term}, Su.Both<Low(U32.inc(l), Y2), {Y2 == Ev.Term.inst(K0, Fr.Term.free(U32.to_nat(l))) : Bk.Term}>,
@@ -290,13 +290,13 @@ def go_halt(-c: St.Ctx, hc: Su.Checks(c), -w: Mg.Rows, -m: St.M, -s: S.St, -Y: B
 
 def go(n: Nat, -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, -r: Ch.Real, +Y: Bk.Term, u: RealIs<c, w, m, r, Y>, +ok: St.Ok<c, w, m>) -> RealT(c, w, m, Ch.Real.go(n, r), Y):
   match n u:
-    case 0n RealIs.done{t, X0, er, pt, ol, tt, so}:
+    case 0n RealIs.done{t, X0, er, _, _, _, _}:
       %Equal.sym(Ch.Real, r, Ch.Real.done{St.st(m), t}, er) : RealT(c, w, m, Ch.Real.go(0n, _), Y)
       go_halt(c, hc, w, m, S.St.halt(St.st(m)), Y, Sl.halt(c, w, m, ok))
-    case 0n RealIs.of{l, y, Y2, er, py, so}:
+    case 0n RealIs.of{l, y, Y2, er, _, _}:
       %Equal.sym(Ch.Real, r, Ch.Real.of{St.st(m), l, y}, er) : RealT(c, w, m, Ch.Real.go(0n, _), Y)
       go_halt(c, hc, w, m, S.St.halt(St.st(m)), Y, Sl.halt(c, w, m, ok))
-    case 0n RealIs.fun{l, q, d, k, D2, K0, er, hl, hq, pd, td, pk, so}:
+    case 0n RealIs.fun{l, q, d, k, D2, K0, er, _, _, _, _, _, _}:
       %Equal.sym(Ch.Real, r, Ch.Real.fun{St.st(m), l, q, d, k}, er) : RealT(c, w, m, Ch.Real.go(0n, _), Y)
       go_halt(c, hc, w, m, S.St.halt(St.st(m)), Y, Sl.halt(c, w, m, ok))
     case 1n+p RealIs.done{+t, +X0, er, pt, ol, tt, so}:
@@ -330,8 +330,8 @@ def low_eq(-l: U32, -X0: Bk.Term, -D: Bk.Term, h: Low(l, D), e: {X0 == D : Bk.Te
 
 def if_map(-b: Bool, -P0: Data, -Q0: Data, f: P0 -> Q0, x: St.If<b, P0>) -> St.If<b, Q0>:
   match x:
-    case St.If.no{e}:
-      St.If.no{e}
+    case St.If.no{_}:
+      x
     case St.If.yes{x}:
       St.If.yes{f(x)}
 

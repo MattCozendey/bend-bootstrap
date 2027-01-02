@@ -32,13 +32,13 @@ def set.tree(n: Nat, w: Word(n), m: Mm.Wasm.Bytes, +b: Word(8n)) -> {Ex.Wasm.Byt
     case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.node{+l, +h}:
       M.node.eq(Ex.Wasm.Bytes.set(p, t, l, b), M.Tree.set(p, t, l, b), h, set.tree(p, t, l, b))
     case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.zero{}:
-      M.node.eq(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero{}, b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.tree(p, t, Mm.Wasm.Bytes.zero{}, b))
+      M.node.eq(Ex.Wasm.Bytes.set(p, t, m, b), M.Tree.set(p, t, m, b), m, set.tree(p, t, m, b))
     case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.byte{_}:
       M.node.eq(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero{}, b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.tree(p, t, Mm.Wasm.Bytes.zero{}, b))
     case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.node{+l, +h}:
       M.node.eq.r(Ex.Wasm.Bytes.set(p, t, h, b), M.Tree.set(p, t, h, b), l, set.tree(p, t, h, b))
     case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.zero{}:
-      M.node.eq.r(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero{}, b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.tree(p, t, Mm.Wasm.Bytes.zero{}, b))
+      M.node.eq.r(Ex.Wasm.Bytes.set(p, t, m, b), M.Tree.set(p, t, m, b), m, set.tree(p, t, m, b))
     case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.byte{_}:
       M.node.eq.r(Ex.Wasm.Bytes.set(p, t, Mm.Wasm.Bytes.zero{}, b), M.Tree.set(p, t, Mm.Wasm.Bytes.zero{}, b), Mm.Wasm.Bytes.zero{}, set.tree(p, t, Mm.Wasm.Bytes.zero{}, b))
 
@@ -61,13 +61,13 @@ def peek.tree(n: Nat, w: Word(n), m: Mm.Wasm.Bytes) -> {Ex.Wasm.Bytes.peek(n, w,
     case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.node{+l, +h}:
       Equal.cong(Ex.Wasm.Peek<Word(8n)>, Ex.Wasm.Peek<Word(8n)>, r => Ex.Wasm.Bytes.peek.hi(l, r), Ex.Wasm.Bytes.peek(p, t, h), Seen(M.Tree.get(p, t, h), h), peek.tree(p, t, h))
     case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.zero{}:
-      seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Mm.Wasm.Bytes.zero{}, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.get.zero(p, t)))
+      seen.eq(Word.zero(8n), M.Tree.get(p, t, m), m, Equal.sym(Word(8n), M.Tree.get(p, t, m), Word.zero(8n), M.get.zero(p, t)))
     case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.zero{}:
-      seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Mm.Wasm.Bytes.zero{}, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.get.zero(p, t)))
+      seen.eq(Word.zero(8n), M.Tree.get(p, t, m), m, Equal.sym(Word(8n), M.Tree.get(p, t, m), Word.zero(8n), M.get.zero(p, t)))
     case 1n++p WCon{False{}, +t} Mm.Wasm.Bytes.byte{+b}:
-      seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Mm.Wasm.Bytes.byte{b}, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.get.zero(p, t)))
+      seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), m, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.get.zero(p, t)))
     case 1n++p WCon{True{}, +t} Mm.Wasm.Bytes.byte{+b}:
-      seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Mm.Wasm.Bytes.byte{b}, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.get.zero(p, t)))
+      seen.eq(Word.zero(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), m, Equal.sym(Word(8n), M.Tree.get(p, t, Mm.Wasm.Bytes.zero{}), Word.zero(8n), M.get.zero(p, t)))
 
 # Bytes
 # -----
@@ -283,7 +283,7 @@ def top.not(+k: Nat, +e: Nat, +g: {N.fits(Nat.add(k, 16n), e) == False{} : Bool}
     case False{}:
       {==}
     case True{}:
-      Equal.trans(Bool, True{}, N.fits(Nat.add(k, 16n), e), False{}, Equal.sym(Bool, N.fits(Nat.add(k, 16n), e), True{}, A.fits.lt(Nat.add(k, 16n), e, q)), g)
+      Equal.trans(Bool, c, N.fits(Nat.add(k, 16n), e), False{}, Equal.sym(Bool, N.fits(Nat.add(k, 16n), e), c, A.fits.lt(Nat.add(k, 16n), e, q)), g)
 
 # e has more than k + 16 bits and is at most 2^16 p, for p <= 2^k: it is 2^(k + 16), and p is 2^k
 def edge(+k: Nat, +e: Nat, +p: Nat, +hp: {Nat.is_le(p, Q.times2(k, 1n)) == True{} : Bool}, +h: {Nat.is_le(e, Q.times2(16n, p)) == True{} : Bool}, +g: {N.fits(Nat.add(k, 16n), e) == False{} : Bool}) ->
@@ -340,7 +340,7 @@ def fits.if(b: Bool, +k: Nat, +p: Nat, +a: Nat, +n: Nat, +hp: {N.fits(32n, p) ==
   match b:
     case True{}:
       %Equal.sym(Bool, U32.is_lt(U.U(Nat.add(a, n)), U.U(a)), False{}, Equal.trans(Bool, U32.is_lt(U.U(Nat.add(a, n)), U.U(a)), Nat.is_lt(Nat.add(a, n), a), False{}, U321.lt.nat(Nat.add(a, n), a, g32, ha), U321.lt.no(Nat.add(a, n), a, K.le.add(a, n)))) :
-        {Ex.Wasm.fits.end(_, U.U(p), U.U(Nat.add(a, n))) == True{} : Bool}
+        {Ex.Wasm.fits.end(_, U.U(p), U.U(Nat.add(a, n))) == b : Bool}
       below(Nat.add(a, n), p, hp, g32, h)
     case False{}:
       at_top(k, a, n, p, hp, ha, hn, g32, hz, hm, edge(k, Nat.add(a, n), p, hl, h, g))

@@ -52,9 +52,9 @@ def ranks.up(ps: List<&2, Pm.Prim>, +a: Nat, +b: Nat, +h: {ranks(ps, a) == True{
   match ps a b:
     case Nil{} +a0 +b0:
       {==}
-    case Con{+p, +rest} 0n +b0:
-      K.ff({ranks(Con{p, rest}, b0) == True{} : Bool}, h)
-    case Con{+p, +rest} 1n++x 0n:
+    case Con{_, _} 0n +b0:
+      K.ff({ranks(ps, b0) == True{} : Bool}, h)
+    case Con{_, _} 1n++x 0n:
       K.ff({False{} == True{} : Bool}, g)
     case Con{+p, +rest} 1n++x 1n++y:
       +h1 = S.all.l(le(I.depth(p), x), u => ranks(rest, 1n+x), h)
@@ -902,21 +902,21 @@ def fuel(+px: List<&2, Word(8n)>, n: Nat, m: Nat, +t: Nm.Trie<Bk.Def>, ps: List<
       {==}
     case 0n 1n++y Nil{} Nil{}:
       {==}
-    case 0n 1n++y Nil{} Con{+c, +cs2}:
+    case 0n 1n++y Nil{} Con{_, _}:
       {==}
-    case 0n 1n++y Con{+p, +ps2} +cs0:
-      K.ff({Pm.Prims.are(px, 0n, t, Con{p, ps2}, cs0) == Pm.Prims.are(px, 1n+y, t, Con{p, ps2}, cs0) : Bool}, hn)
+    case 0n 1n++y Con{_, _} +cs0:
+      K.ff({Pm.Prims.are(px, 0n, t, ps, cs0) == Pm.Prims.are(px, 1n+y, t, ps, cs0) : Bool}, hn)
     case 1n++x 0n Nil{} Nil{}:
       {==}
-    case 1n++x 0n Nil{} Con{+c, +cs2}:
+    case 1n++x 0n Nil{} Con{_, _}:
       {==}
-    case 1n++x 0n Con{+p, +ps2} +cs0:
-      K.ff({Pm.Prims.are(px, 1n+x, t, Con{p, ps2}, cs0) == Pm.Prims.are(px, 0n, t, Con{p, ps2}, cs0) : Bool}, hm)
+    case 1n++x 0n Con{_, _} +cs0:
+      K.ff({Pm.Prims.are(px, 1n+x, t, ps, cs0) == Pm.Prims.are(px, 0n, t, ps, cs0) : Bool}, hm)
     case 1n++x 1n++y Nil{} Nil{}:
       {==}
-    case 1n++x 1n++y Nil{} Con{+c, +cs2}:
+    case 1n++x 1n++y Nil{} Con{_, _}:
       {==}
-    case 1n++x 1n++y Con{+p, +ps2} Nil{}:
+    case 1n++x 1n++y Con{_, _} Nil{}:
       {==}
     case 1n++x 1n++y Con{+p, +ps2} Con{+c, +cs2}:
       +dx = le(I.depth(p), x)

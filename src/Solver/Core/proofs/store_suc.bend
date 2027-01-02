@@ -37,7 +37,7 @@ def or_left(a: Bool, -b: Bool, h: {Bool.not(Bool.or(a, b)) == True{} : Bool}) ->
 def or_right(a: Bool, -b: Bool, h: {Bool.not(Bool.or(a, b)) == True{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
   match a:
     case True{}:
-      Ar.no({Bool.not(b) == True{} : Bool}, h)
+      Ar.no({Bool.not(b) == a : Bool}, h)
     case False{}:
       h
 
@@ -53,7 +53,7 @@ def low_or(d: Nat, w: Nat, x: Word(w), y: Word(w), h: {B.Low(d, w, Word.or(w, x,
       +s = Mk.and_l(Bool.not(Bool.or(a, b)), B.Low(0n, p, Word.or(p, t, u)), h2)
       (Si.and_two(Bool.not(a), B.Low(0n, p, t), or_left(a, b, s), K.p2.fst({B.Low(0n, p, t) == True{} : Bool}, {B.Low(0n, p, u) == True{} : Bool}, g)),
        Si.and_two(Bool.not(b), B.Low(0n, p, u), or_right(a, b, s), K.p2.snd({B.Low(0n, p, t) == True{} : Bool}, {B.Low(0n, p, u) == True{} : Bool}, g)))
-    case 1n++e 1n++p WCon{a, +t} WCon{b, +u}:
+    case 1n++e 1n++p WCon{_, +t} WCon{_, +u}:
       low_or(e, p, t, u, h)
 
 def fits_or(+d: Nat, x: U32, y: U32, h: {B.Fits(d, U32.or(x, y)) == True{} : Bool}) -> K.P2({B.Fits(d, x) == True{} : Bool}, {B.Fits(d, y) == True{} : Bool}):
@@ -129,10 +129,10 @@ def more_go(b: Bool, +n: U32, +k: U32, e: {U32.is_zero(U32.add(n, k)) == b : Boo
     case False{}:
       {==}
     case True{}:
-      Equal.trans(Bool, True{}, U32.is_zero(n), False{},
-        Equal.sym(Bool, U32.is_zero(n), True{}, (%Equal.sym(U32, n, 0, Si.zero_nat(n, le_add(U32.to_nat(n), U32.to_nat(k),
+      Equal.trans(Bool, b, U32.is_zero(n), False{},
+        Equal.sym(Bool, U32.is_zero(n), b, (%Equal.sym(U32, n, 0, Si.zero_nat(n, le_add(U32.to_nat(n), U32.to_nat(k),
           Equal.trans(Nat, Nat.add(U32.to_nat(n), U32.to_nat(k)), U32.to_nat(U32.add(n, k)), 0n, Equal.sym(Nat, U32.to_nat(U32.add(n, k)), Nat.add(U32.to_nat(n), U32.to_nat(k)), s),
-            (%Equal.sym(U32, U32.add(n, k), 0, U.zero.eq(U32.add(n, k), e)) : {U32.to_nat(_) == 0n : Nat}; {==}))))) : {U32.is_zero(_) == True{} : Bool}; {==})), z)
+            (%Equal.sym(U32, U32.add(n, k), 0, U.zero.eq(U32.add(n, k), e)) : {U32.to_nat(_) == 0n : Nat}; {==}))))) : {U32.is_zero(_) == b : Bool}; {==})), z)
 
 def more(+n: U32, +k: U32, s: {U32.to_nat(U32.add(n, k)) == Nat.add(U32.to_nat(n), U32.to_nat(k)) : Nat}, z: {U32.is_zero(n) == False{} : Bool}) -> {U32.is_zero(U32.add(n, k)) == False{} : Bool}:
   more_go(U32.is_zero(U32.add(n, k)), n, k, {==}, s, z)
@@ -180,7 +180,7 @@ def sucs_add(m: Nat, +n: Nat, -s: Mg.Name, -u: Mg.Name, -x: Bk.Term) -> {Mg.Sucs
 def no_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.sym(Bool, False{}, True{}, h)
+      Equal.sym(Bool, False{}, b, h)
     case False{}:
       {==}
 
@@ -199,7 +199,7 @@ def run_done(
   match g:
     case Tw.Built.dead{w2, m2, e, ok, la, ol, el}:
       Tw.Done.dead{w2, m2, e, ok, la, ol, el}
-    case Tw.Built.yes{w2, +m2, +t, e, ok, +la, ol, Tw.Row{+mm, +ek, eq, en, r}}:
+    case Tw.Built.yes{w2, +m2, +t, e, ok, +la, ol, Tw.Row{+mm, +ek, _, _, r}}:
       Tw.Done.yes{w2, m2, t, e, ok, la, ol,
         Mg.Is.b{mm, n, a, 0, A, (%Equal.sym(Nat, Mg.Knd(t), 14n, ek) : {Mg.Form(_) == 2n : Nat}; {==}), r, Tw.up(c, w, m, w2, m2, la, a, A, pa),
           (%Equal.sym(Nat, Mg.Knd(t), 14n, ek) : {Mg.Row.b.ok(_, n, A) == True{} : Bool}; ha),
@@ -240,7 +240,7 @@ def old_if(b: Bool, -c: St.Ctx, -w: Mg.Rows, no: St.NamesOk<St.Ctx.N(c)>, +t: U3
 
 def old(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T)) -> Tw.Old(t, T):
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       old_if(Mg.Ref.is_new(t), c, w, no, t, T, p, {==})
 
 def bits_l(k: Bool, p: Bool, -q: Bool, h: {Bool.or(k, Bool.not(Bool.or(p, q))) == True{} : Bool}) -> {Bool.or(k, Bool.not(p)) == True{} : Bool}:
@@ -272,7 +272,7 @@ def olders(-c: St.Ctx, kn: Mk.Knows<St.Ctx.checks(c)>, +a: U32, +b: U32, h: St.O
 
 def whole_older(-c: St.Ctx, -w: Mg.Rows, -m: St.M, kn: Mk.Knows<St.Ctx.checks(c)>, -i: U32, +mm: U32, +a: U32, +b: U32, +cc: U32, o: R.Whole<St.Ctx.checks(c), w, St.M.rows(m), i, mm, a, b, cc>) -> St.Older(c, U32.or(a, U32.or(b, cc))):
   match kn o:
-    case Mk.Knows{+x, +e} R.Whole{next, eo, op, nx, _, _}:
+    case Mk.Knows{+x, +e} R.Whole{_, _, op, _, _, _}:
       %e : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))) == True{} : Bool}
       Mk.and_l(Bool.or(x, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), Bool.or(Bool.not(U32.is_eq(U32.shrn(mm, 27n), 24)), S.Ref.is_closed(b)),
         (%Equal.sym(Bool, x, St.Ctx.checks(c), e) : {St.Parts.ok(_, mm, a, b, cc) == True{} : Bool}; op))
@@ -283,7 +283,7 @@ type Row2<-c: St.Ctx, -m: St.M, -t: U32, -mm: U32, -a: U32, -b: U32, -cc: U32> i
 
 def row_b(-c: St.Ctx, -m: St.M, -t: U32, -mm: U32, -a: U32, -b: U32, -cc: U32, v: {S.Row.view(St.st(m), t) == S.View{St.st(m), mm, a, b, cc} : S.View}, x: St.Older(c, a), h: Olders<c, b, cc>) -> Row2<c, m, t, mm, a, b, cc>:
   match h:
-    case Olders{y, z}:
+    case Olders{y, _}:
       Row2{v, x, y}
 
 def row_two(-c: St.Ctx, -m: St.M, -t: U32, -mm: U32, +a: U32, +b: U32, +cc: U32, +kn: Mk.Knows<St.Ctx.checks(c)>, v: {S.Row.view(St.st(m), t) == S.View{St.st(m), mm, a, b, cc} : S.View}, h: Olders<c, a, U32.or(b, cc)>) -> Row2<c, m, t, mm, a, b, cc>:
@@ -293,9 +293,9 @@ def row_two(-c: St.Ctx, -m: St.M, -t: U32, -mm: U32, +a: U32, +b: U32, +cc: U32,
 
 def row(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +mm: U32, +a: U32, +b: U32, +cc: U32, -T: Bk.Term, r: Mg.Rowed<w, t, mm, a, b, cc, T>) -> Row2<c, m, t, mm, a, b, cc>:
   match r:
-    case Mg.Rowed{+in, km, lm, cl, nf}:
+    case Mg.Rowed{+in, _, _, _, _}:
       +kn = Mk.knows(c, w, m, ok)
-      row_two(c, m, t, mm, a, b, cc, kn, St.view_is(c, w, m, ok, t, mm, a, b, cc, T, Mg.Rowed{in, km, lm, cl, nf}),
+      row_two(c, m, t, mm, a, b, cc, kn, St.view_is(c, w, m, ok, t, mm, a, b, cc, T, r),
         olders(c, kn, a, U32.or(b, cc), whole_older(c, w, m, kn, Mg.Idx(t), mm, a, b, cc, R.whole(St.Ctx.checks(c), St.Mark(m), w, w, St.M.rows(m), Mg.Idx(t), mm, a, b, cc, in, St.ok_rows(c, w, m, ok)))))
 
 # n successors of any term
@@ -338,7 +338,7 @@ def suc_row(
   pa: St.Is(c, w, a, A), oa: St.Older(c, a), na: Tw.Old(a, A), py: St.Is(c, w, y, Y), eq: {A == Mg.Made1(St.Ctx.N(c), 14n, 0, k, Y) : Bk.Term}, r: Row2<c, m, a, mm, k, y, cc>
 ) -> Tw.Done<c, w, m, S.Mk.suc.view(S.Row.view(St.st(m), a), n, a), Mg.Made1(St.Ctx.N(c), 14n, 0, n, A)>:
   match r:
-    case Row2{v, ok2, oy}:
+    case Row2{v, _, oy}:
       %Equal.sym(S.View, S.Row.view(St.st(m), a), S.View{St.st(m), mm, k, y, cc}, v) : Tw.Done<c, w, m, S.Mk.suc.view(_, n, a), Mg.Made1(St.Ctx.N(c), 14n, 0, n, A)>
       suc_joins(Bool.and(S.Ref.is_closed(y), U32.is_lt(U32.or(n, k), 536870912)), c, w, m, ok, n, a, k, y, Y, A, hn, hz, pa, oa, na, py, oy, eq, {==})
 
@@ -347,7 +347,7 @@ def suc_view(
   pa: St.Is(c, w, a, A), oa: St.Older(c, a), na: Tw.Old(a, A), v: Mg.View1b<St.Ctx.N(c), w, a, 14n, A>
 ) -> Tw.Done<c, w, m, S.Mk.suc.view(S.Row.view(St.st(m), a), n, a), Mg.Made1(St.Ctx.N(c), 14n, 0, n, A)>:
   match v:
-    case Mg.View1b{+mm, +k, +y, +cc, +Y, r, py, hb, eq}:
+    case Mg.View1b{+mm, +k, +y, +cc, +Y, r, py, _, eq}:
       suc_row(c, w, m, ok, n, a, mm, k, y, cc, Y, A, hn, hz, pa, oa, na, py, eq, row(c, w, m, ok, a, mm, k, y, cc, A, r))
 
 def suc_go(
@@ -384,7 +384,7 @@ def looks(+a: U32, +q: U32, +b: U32, +h: {Bool.and(Bool.and(U32.is_eq(a, S.Lab.s
 # the terms of two labels
 def label_of(-c: St.Ctx, -t: U32, -T: Bk.Term, -i: U32, ea: {S.Ref.at(t) == i : U32}, v: Mg.View0<St.Ctx.N(c), t, 15n, T>) -> {T == Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), i)} : Bk.Term}:
   match v:
-    case Mg.View0{ok, eq, cu0}:
+    case Mg.View0{_, eq, _}:
       %ea : {T == Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), _)} : Bk.Term}
       eq
 
@@ -422,7 +422,7 @@ def tup_row(
   r: Row2<c, m, d, mm, x, u, cc>
 ) -> Tw.Done<c, w, m, S.Mk.tup.view(S.Row.view(St.st(m), d), d), Bk.Term.Tup{Bk.Quan.Q1{}, A, D}>:
   match r:
-    case Row2{v, ox, ou}:
+    case Row2{v, ox, _}:
       %Equal.sym(S.View, S.Row.view(St.st(m), d), S.View{St.st(m), mm, x, u, cc}, v) : Tw.Done<c, w, m, S.Mk.tup.view(_, d), Bk.Term.Tup{Bk.Quan.Q1{}, A, D}>
       tup_if(Bool.and(U32.is_eq(S.Quan.of(mm), 1), U32.is_eq(u, S.Lab.unit())), c, w, m, ok, d, x, u, mm, A, D, X, Z, pa, pd, oa, od, px, ox, pu, ed, {==})
 
@@ -431,7 +431,7 @@ def tup_view(
   pa: St.Is(c, w, S.Lab.succ(), A), pd: St.Is(c, w, d, D), oa: St.Older(c, S.Lab.succ()), od: St.Older(c, d), v: Mg.View2<St.Ctx.N(c), w, d, 13n, D>
 ) -> Tw.Done<c, w, m, S.Mk.tup.view(S.Row.view(St.st(m), d), d), Bk.Term.Tup{Bk.Quan.Q1{}, A, D}>:
   match v:
-    case Mg.View2{+mm, +x, +u, +cc, +X, Z, r, px, pu, hb, ed}:
+    case Mg.View2{+mm, +x, +u, +cc, +X, Z, r, px, pu, _, ed}:
       tup_row(c, w, m, ok, d, mm, x, u, cc, A, D, X, Z, pa, pd, oa, od, px, pu, ed, row(c, w, m, ok, d, mm, x, u, cc, D, r))
 
 def tup_looks(

@@ -306,7 +306,7 @@ def flat.eq(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +ds: List<&2, A.Blk>
 
 def flat(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +n: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: Jb.Ok(x, Job(h, v, w, n, i, y, u, q)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), g: Tv.Flat(x, h, v, w)) -> Goal(x, h, v, w, n, i, y, u, q, Code()):
   match g:
-    case Tuple{+ds, Tuple{+f, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+uw, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{+sees, Tuple{+len, Tuple{+deep, Tuple{+el, Tuple{+ea, Tuple{+ist, tree0}}}}}}}}}}}}}}}}:
+    case Tuple{+ds, Tuple{+f, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+uw, Tuple{+ew, Tuple{+sh, Tuple{+es, Tuple{+t, Tuple{+sees, Tuple{+len, Tuple{+deep, Tuple{_, Tuple{+ea, Tuple{+ist, tree0}}}}}}}}}}}}}}}}:
       +tree = {tree0 : {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}}
       +w1 = {Nt.Wd.arr{p, s, k, uw} : Nt.Wd}
       +ok1 = {(%ew : Jb.Ok(x, Job(h, v, _, n, i, y, u, q)); ok) : Jb.Ok(x, Job(h, v, w1, n, i, y, u, q))}

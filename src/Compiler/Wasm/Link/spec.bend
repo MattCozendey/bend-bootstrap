@@ -21,7 +21,7 @@ import ../../Runtime/program.bend as Rup
 def Parts.objs(ps: List<&2, Nt.Part>) -> List<&2, Nu.Part>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Nt.Part{h, fs}, rest}:
       Con{Nu.Part{h, Ob.Obj.of(fs)}, Parts.objs(rest)}
 

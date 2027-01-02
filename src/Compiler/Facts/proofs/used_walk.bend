@@ -22,10 +22,10 @@ import ./used_run.bend as R
 
 def first(m: Maybe<&2, Bk.Def>) -> Maybe<Bk.Def>:
   match m:
-    case Some{d}:
-      Some{d}
+    case Some{_}:
+      m
     case None{}:
-      None{}
+      m
 
 def get.if(b: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +T0: Bk.Term, +v: Bk.Term, +o: Bool, +rest: List<&2, Bk.Def>, e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {first(Nm.Trie.get(Bk.Def, k, F.Defs.of(rest))) == El.Book.get(rest, k) : Maybe<Bk.Def>}, q: @x: {Sd.Name.is_eq(j, k) == True{} : Bool} -> {j == k : List<&2, Word(8n)>}) ->
   {first(Nm.Trie.get(Bk.Def, k, Nm.Trie.set(Bk.Def, j, Some{Bk.Def{j, T0, v, o}}, F.Defs.of(rest)))) == El.Book.get.if(b, Bk.Def{j, T0, v, o}, El.Book.get(rest, k)) : Maybe<Bk.Def>}:
@@ -94,8 +94,8 @@ def seen.if(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +rest: List
   {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, Nm.Trie.set(Unit, j, Some{Unit{}}, sets(rest)))) == Bool.or(b, N.has(rest, k)) : Bool}:
   match b:
     case True{}:
-      %q(e) : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, _, Nm.Trie.set(Unit, j, Some{Unit{}}, sets(rest)))) == True{} : Bool}
-      %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, Nm.Trie.set(Unit, j, Some{Unit{}}, sets(rest))), Some{Unit{}}, Np.get.same(Unit, j, Some{Unit{}}, sets(rest))) : {Maybe.is_some(&2, Unit, _) == True{} : Bool}
+      %q(e) : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, _, Nm.Trie.set(Unit, j, Some{Unit{}}, sets(rest)))) == b : Bool}
+      %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, Nm.Trie.set(Unit, j, Some{Unit{}}, sets(rest))), Some{Unit{}}, Np.get.same(Unit, j, Some{Unit{}}, sets(rest))) : {Maybe.is_some(&2, Unit, _) == b : Bool}
       {==}
     case False{}:
       %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, k, Nm.Trie.set(Unit, j, Some{Unit{}}, sets(rest))), Nm.Trie.get(Unit, k, sets(rest)), Np.get.other(Unit, k, j, Some{Unit{}}, sets(rest), Np.name.sym(j, k, e))) : {Maybe.is_some(&2, Unit, _) == N.has(rest, k) : Bool}
@@ -134,7 +134,7 @@ def Walk.ok(w: F.Walk) -> Bool:
 def names(ds: List<&2, Bk.Def>) -> List<&2, List<&2, Word(8n)>>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{d, rest}:
       Con{F.Def.name(d), names(rest)}
 
@@ -184,7 +184,7 @@ def Went.inv(-ds: List<&2, Bk.Def>, -w: F.Walk, -z: F.Walk, -P: List<&2, List<&2
 
 def leave.ok(l: F.Look, w: F.Walk) -> {Walk.ok(F.Walk.leave(l, w)) == Walk.ok(w) : Bool}:
   match l w:
-    case F.Look.new{d} F.Walk{_, _, _, _}:
+    case F.Look.new{_} F.Walk{_, _, _, _}:
       {==}
     case F.Look.old{} _:
       {==}
@@ -246,13 +246,13 @@ def app.left(+L: List<&2, List<&2, Word(8n)>>, +L2: List<&2, List<&2, Word(8n)>>
 # the names of the type and of the parts that do not run are added
 def rest.more(d: Bk.Def, +more: List<&2, List<&2, Word(8n)>>) -> {N.sub(more, F.Def.rest(d, more)) == True{} : Bool}:
   match d:
-    case Bk.Def{+k, +T0, +v, +o}:
+    case Bk.Def{_, +T0, +v, _}:
       +ks = F.Term.names(v, F.Part.rest{}, more)
       N.tail(v, F.Part.rest{}, more, F.Term.names(T0, F.Part.all{}, ks), N.tail(T0, F.Part.all{}, ks, F.Term.names(T0, F.Part.all{}, ks), N.sub.refl(F.Term.names(T0, F.Part.all{}, ks))))
 
 def rest.own(d: Bk.Def, +more: List<&2, List<&2, Word(8n)>>) -> {N.sub(F.Def.rest(d, Nil{}), F.Def.rest(d, more)) == True{} : Bool}:
   match d:
-    case Bk.Def{+k, +T0, +v, +o}:
+    case Bk.Def{_, +T0, +v, _}:
       +ks = F.Term.names(v, F.Part.rest{}, more)
       +Z = F.Term.names(T0, F.Part.all{}, ks)
       +a = {N.sub.refl(Z) : {N.sub(Z, Z) == True{} : Bool}}
@@ -260,7 +260,7 @@ def rest.own(d: Bk.Def, +more: List<&2, List<&2, Word(8n)>>) -> {N.sub(F.Def.res
 
 def entered.new(+ds: List<&2, Bk.Def>, +d: Bk.Def, +k: List<&2, Word(8n)>, w: F.Walk, +P: List<&2, List<&2, Word(8n)>>, +Q: List<&2, List<&2, Word(8n)>>, +L: List<&2, List<&2, Word(8n)>>, i: Inv<ds, w, P, Q, L>) -> Inv<ds, F.Walk.enter(F.Look.new{d}, k, w), Con{k, P}, Q, Con{k, L}>:
   match w i:
-    case F.Walk{+s, +o, +m, +b} Inv{sv, lo, es}:
+    case F.Walk{+s, +o, +m, _} Inv{sv, lo, es}:
       +O = names(o)
       Inv{
         (%sv : {Nm.Trie.set(Unit, k, Some{Unit{}}, s) == Nm.Trie.set(Unit, k, Some{Unit{}}, _) : Nm.Trie<Unit>}; {==}),
@@ -272,8 +272,8 @@ def entered.new(+ds: List<&2, Bk.Def>, +d: Bk.Def, +k: List<&2, Word(8n)>, w: F.
 
 def entered.fail(-ds: List<&2, Bk.Def>, w: F.Walk, -P: List<&2, List<&2, Word(8n)>>, -Q: List<&2, List<&2, Word(8n)>>, -L: List<&2, List<&2, Word(8n)>>, i: Inv<ds, w, P, Q, L>) -> Inv<ds, F.Walk.fail(w), P, Q, L>:
   match w i:
-    case F.Walk{s, o, m, b} Inv{sv, lo, es}:
-      Inv{sv, lo, es}
+    case F.Walk{_, _, _, _} Inv{_, _, _}:
+      i
 
 def entered(l: F.Look, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +w: F.Walk, +P: List<&2, List<&2, Word(8n)>>, +Q: List<&2, List<&2, Word(8n)>>, +L: List<&2, List<&2, Word(8n)>>, i: Inv<ds, w, P, Q, L>) -> Inv<ds, F.Walk.enter(l, k, w), Look.open(l, k, P), Q, Look.open(l, k, L)>:
   match l:
@@ -296,7 +296,7 @@ def Looked(l: F.Look, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +w: F.Walk)
 
 def looked.of(m: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +w: F.Walk, e: {Nm.Trie.get(Bk.Def, k, F.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}) -> Looked(F.Look.of(m), ds, k, w):
   match m:
-    case Some{+d}:
+    case Some{_}:
       e
     case None{}:
       Unit{}
@@ -310,7 +310,7 @@ def looked.if(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +w: F.Walk
 
 def seen.in(w: F.Walk, -ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -P: List<&2, List<&2, Word(8n)>>, -Q: List<&2, List<&2, Word(8n)>>, +L: List<&2, List<&2, Word(8n)>>, i: Inv<ds, w, P, Q, L>, h: {F.Walk.seen(w, k) == True{} : Bool}) -> {N.has(L, k) == True{} : Bool}:
   match w i:
-    case F.Walk{+s, +o, +m, +b} Inv{sv, lo, es}:
+    case F.Walk{_, _, _, _} Inv{sv, _, _}:
       %seen(L, k) : {_ == True{} : Bool}
       %sv : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, _)) == True{} : Bool}
       h
@@ -321,7 +321,7 @@ def sub.one(+k: List<&2, Word(8n)>, +L: List<&2, List<&2, Word(8n)>>, h: {N.has(
 def left.new(+ds: List<&2, Bk.Def>, +d: Bk.Def, +k: List<&2, Word(8n)>, w: F.Walk, z: F.Walk, +P: List<&2, List<&2, Word(8n)>>, +Q: List<&2, List<&2, Word(8n)>>, +L: List<&2, List<&2, Word(8n)>>, +a: Gives(ds, k, d), g: Went<ds, F.Walk.enter(F.Look.new{d}, k, w), z, Con{k, P}, Q, Con{k, L}, F.Def.runs(d)>) ->
   Went<ds, w, F.Walk.leave(F.Look.new{d}, z), P, Q, L, Con{k, Nil{}}>:
   match w z g:
-    case F.Walk{+s, +o, +m, +b} F.Walk{+s2, +o2, +m2, +b2} Went{+L2, Inv{sv, lo, es}, +up, all, +more}:
+    case F.Walk{_, _, +m, _} F.Walk{_, +o2, +m2, _} Went{+L2, Inv{sv, lo, es}, +up, all, +more}:
       +O = names(o2)
       +x = {N.sub.trans(m, F.Def.rest(d, m), m2, rest.more(d, m), more) : {N.sub(m, m2) == True{} : Bool}}
       Went{L2,
@@ -338,7 +338,7 @@ def left.new(+ds: List<&2, Bk.Def>, +d: Bk.Def, +k: List<&2, Word(8n)>, w: F.Wal
 
 def left.old(-ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -w: F.Walk, -z: F.Walk, -P: List<&2, List<&2, Word(8n)>>, -Q: List<&2, List<&2, Word(8n)>>, +L: List<&2, List<&2, Word(8n)>>, h: {N.has(L, k) == True{} : Bool}, g: Went<ds, w, z, P, Q, L, Nil{}>) -> Went<ds, w, z, P, Q, L, Con{k, Nil{}}>:
   match g:
-    case Went{+L2, i, +up, all, more}:
+    case Went{+L2, i, +up, _, more}:
       Went{L2, i, up, sub.one(k, L2, N.sub.at(L, L2, k, up, h)), more}
 
 def left(l: F.Look, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +w: F.Walk, +z: F.Walk, +P: List<&2, List<&2, Word(8n)>>, +Q: List<&2, List<&2, Word(8n)>>, +L: List<&2, List<&2, Word(8n)>>, a: Looked(l, ds, k, w), i: Inv<ds, w, P, Q, L>, f: {Walk.ok(F.Walk.enter(l, k, w)) == True{} : Bool},
@@ -360,7 +360,7 @@ def went.two(-ds: List<&2, Bk.Def>, +w: F.Walk, +y: F.Walk, +z: F.Walk, -P: List
 def went.then(-ds: List<&2, Bk.Def>, +w: F.Walk, +y: F.Walk, +z: F.Walk, -P: List<&2, List<&2, Word(8n)>>, -Q: List<&2, List<&2, Word(8n)>>, +L: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, g: Went<ds, w, y, P, Q, L, Con{k, Nil{}}>) ->
   @j: Went<ds, y, z, P, Q, Went.names(ds, w, y, P, Q, L, Con{k, Nil{}}, g), rest> -> Went<ds, w, z, P, Q, L, Con{k, rest}>:
   match g:
-    case Went{+L2, i, up, +all, more}:
+    case Went{+L2, _, up, +all, more}:
       j => went.two(ds, w, y, z, P, Q, L, L2, k, rest, up, Np.and.l(N.has(L2, k), True{}, all), more, j)
 
 # FACT: a walk that is right went into each of its names
@@ -371,7 +371,7 @@ def go(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +w: F.Wa
     case 1n++p Nil{}:
       Went{L, i, N.sub.refl(L), {==}, N.sub.refl(Walk.more(w))}
     case 0n Con{+k, +rest}:
-      failed(Went<ds, w, F.Walk.fail(w), P, Q, L, Con{k, rest}>, w, h)
+      failed(Went<ds, w, F.Walk.fail(w), P, Q, L, ks>, w, h)
     case 1n++p Con{+k, +rest}:
       +t = F.Defs.of(ds)
       +l = F.Walk.look(w, k, t)
@@ -389,11 +389,11 @@ def go(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +w: F.Wa
 
 def rounds.back(m: Nat, +n: Nat, +t: Nm.Trie<Bk.Def>, w: F.Walk, +h: {Walk.ok(F.Walk.rounds(m, n, t, w)) == True{} : Bool}) -> {Walk.ok(w) == True{} : Bool}:
   match m w:
-    case 0n F.Walk{+s, +o, Nil{}, +b}:
+    case 0n F.Walk{_, _, Nil{}, _}:
       h
-    case 1n++l F.Walk{+s, +o, Nil{}, +b}:
+    case 1n++l F.Walk{_, _, Nil{}, _}:
       h
-    case 0n F.Walk{+s, +o, Con{+k, +ks}, +b}:
+    case 0n F.Walk{_, _, Con{_, _}, +b}:
       Np.ft({b == True{} : Bool}, h)
     case 1n++l F.Walk{+s, +o, Con{+k, +ks}, +b}:
       back(n, Con{k, ks}, t, F.Walk{s, o, Nil{}, b}, rounds.back(l, n, t, F.Walk.go(n, Con{k, ks}, t, F.Walk{s, o, Nil{}, b}), h))
@@ -408,7 +408,7 @@ def opening(+ds: List<&2, Bk.Def>, -s: Nm.Trie<Unit>, +o: List<&2, Bk.Def>, +ks:
 
 def closing(+ds: List<&2, Bk.Def>, z: F.Walk, +ks: List<&2, List<&2, Word(8n)>>, +L: List<&2, List<&2, Word(8n)>>, +h: {N.sub(ks, L) == True{} : Bool}, i: Inv<ds, z, Nil{}, ks, L>) -> Inv<ds, z, Nil{}, Nil{}, L>:
   match z i:
-    case F.Walk{+s, +o, +m, +b} Inv{sv, lo, es}:
+    case F.Walk{_, +o, +m, _} Inv{sv, lo, es}:
       Inv{sv, lo, entries.up(o, ds, L, N.app(m, ks), L, N.app(m, Nil{}), es, N.sub.refl(L),
         N.app.sub(L, N.app(m, ks), N.app(L, N.app(m, Nil{})), N.app.l(L, N.app(m, Nil{})),
           N.app.sub(m, ks, N.app(L, N.app(m, Nil{})), N.sub.trans(m, N.app(m, Nil{}), N.app(L, N.app(m, Nil{})), N.app.l(m, Nil{}), N.app.r(L, N.app(m, Nil{}))),
@@ -426,19 +426,19 @@ def Went.up(-ds: List<&2, Bk.Def>, -w: F.Walk, -z: F.Walk, -P: List<&2, List<&2,
 
 def ended.then(-ds: List<&2, Bk.Def>, -w: F.Walk, -y: F.Walk, -z: F.Walk, +L: List<&2, List<&2, Word(8n)>>, +L1: List<&2, List<&2, Word(8n)>>, +up: {N.sub(L, L1) == True{} : Bool}, +all: {N.sub(Walk.more(w), L1) == True{} : Bool}, +ks: List<&2, List<&2, Word(8n)>>, +e: {Walk.more(w) == ks : List<&2, List<&2, Word(8n)>>}, j: Ended<ds, y, z, L1>) -> Ended<ds, w, z, L>:
   match j:
-    case Ended{+L2, i, +up2, all2, no}:
+    case Ended{+L2, i, +up2, _, no}:
       Ended{L2, i, N.sub.trans(L, L1, L2, up, up2),
         (%Equal.sym(List<&2, List<&2, Word(8n)>>, Walk.more(w), ks, e) : {N.sub(_, L2) == True{} : Bool}; N.sub.trans(ks, L1, L2, (%e : {N.sub(_, L1) == True{} : Bool}; all), up2)), no}
 
 # FACT: rounds that are right leave no name
 def rounds(m: Nat, +n: Nat, +ds: List<&2, Bk.Def>, w: F.Walk, +L: List<&2, List<&2, Word(8n)>>, +i: Inv<ds, w, Nil{}, Nil{}, L>, +h: {Walk.ok(F.Walk.rounds(m, n, F.Defs.of(ds), w)) == True{} : Bool}) -> Ended<ds, w, F.Walk.rounds(m, n, F.Defs.of(ds), w), L>:
   match m w:
-    case 0n F.Walk{+s, +o, Nil{}, +b}:
+    case 0n F.Walk{_, _, Nil{}, _}:
       Ended{L, i, N.sub.refl(L), {==}, {==}}
-    case 1n++l F.Walk{+s, +o, Nil{}, +b}:
+    case 1n++l F.Walk{_, _, Nil{}, _}:
       Ended{L, i, N.sub.refl(L), {==}, {==}}
     case 0n F.Walk{+s, +o, Con{+k, +ks}, +b}:
-      Np.ft(Ended<ds, F.Walk{s, o, Con{k, ks}, b}, F.Walk{s, o, Con{k, ks}, False{}}, L>, h)
+      Np.ft(Ended<ds, w, F.Walk{s, o, Con{k, ks}, False{}}, L>, h)
     case 1n++l F.Walk{+s, +o, Con{+k, +ks}, +b}:
       +t = F.Defs.of(ds)
       +K0 = {Con{k, ks} : List<&2, List<&2, Word(8n)>>}
@@ -446,7 +446,7 @@ def rounds(m: Nat, +n: Nat, +ds: List<&2, Bk.Def>, w: F.Walk, +L: List<&2, List<
       +z = F.Walk.go(n, K0, t, w0)
       +g = {go(n, K0, ds, w0, Nil{}, K0, L, opening(ds, s, o, K0, b, L, i), rounds.back(l, n, t, z, h)) : Went<ds, w0, z, Nil{}, K0, L, K0>}
       +L1 = Went.names(ds, w0, z, Nil{}, K0, L, K0, g)
-      ended.then(ds, F.Walk{s, o, Con{k, ks}, b}, z, F.Walk.rounds(l, n, t, z), L, L1, Went.up(ds, w0, z, Nil{}, K0, L, K0, g), Went.all(ds, w0, z, Nil{}, K0, L, K0, g), K0, {==},
+      ended.then(ds, w, z, F.Walk.rounds(l, n, t, z), L, L1, Went.up(ds, w0, z, Nil{}, K0, L, K0, g), Went.all(ds, w0, z, Nil{}, K0, L, K0, g), K0, {==},
         rounds(l, n, ds, z, L1, closing(ds, z, K0, L1, Went.all(ds, w0, z, Nil{}, K0, L, K0, g), Went.inv(ds, w0, z, Nil{}, K0, L, K0, g)), h))
 
 # The defs that main uses
@@ -465,7 +465,7 @@ def Wholes(o: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +M: List<&2, List<&2, Wor
 
 def whole(d: Bk.Def, +M: List<&2, List<&2, Word(8n)>>, +h: {N.sub(F.Def.runs(d), M) == True{} : Bool}, +g: {N.sub(F.Def.rest(d, Nil{}), M) == True{} : Bool}) -> {R.defs(Some{d}, M) == True{} : Bool}:
   match d:
-    case Bk.Def{+k, +T0, +v, +o}:
+    case Bk.Def{_, +T0, +v, _}:
       +ks = F.Term.names(v, F.Part.rest{}, Nil{})
       N.both(N.known(T0, M), N.known(v, M), N.full(T0, ks, M, g), N.halves(v, Nil{}, Nil{}, M, h, N.tail(T0, F.Part.all{}, ks, M, g)))
 
@@ -535,7 +535,7 @@ def agree(p: List<&2, Bk.Def>, +o: List<&2, Bk.Def>, +xs: List<&2, Bk.Def>, +ds:
 
 def ended.whole(+ds: List<&2, Bk.Def>, -s: Nm.Trie<Unit>, +o: List<&2, Bk.Def>, -mo: List<&2, List<&2, Word(8n)>>, -b: Bool, +w: F.Walk, hj: {N.has(Walk.more(w), Pg.Program.name.main()) == True{} : Bool}, g: Ended<ds, w, F.Walk{s, o, mo, b}, Nil{}>) -> K.P2({N.has(names(o), Pg.Program.name.main()) == True{} : Bool}, Wholes(o, ds, names(o))):
   match g:
-    case Ended{+L, Inv{sv, +lo, +es}, up, +all, +no}:
+    case Ended{+L, Inv{_, +lo, +es}, _, +all, +no}:
       +a = {N.sub.trans(L, N.app(names(o), Nil{}), names(o), lo, N.app.sub(names(o), Nil{}, names(o), N.sub.refl(names(o)), {==})) : {N.sub(L, names(o)) == True{} : Bool}}
       Tuple{N.sub.at(L, names(o), Pg.Program.name.main(), a, N.sub.at(Walk.more(w), L, Pg.Program.name.main(), all, hj)),
         wholes(o, ds, L, names(o), (%no : Entries(o, ds, L, N.app(_, Nil{})); es), a)}

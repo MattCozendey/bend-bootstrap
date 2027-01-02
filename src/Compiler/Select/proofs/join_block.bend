@@ -88,8 +88,8 @@ def wrong.like(+p: Fs.Prog, +a: Fl.State, +d: Fl.State, +s: {Fl.State.step(Js.Ra
 
 def size.end(+p: Fs.Prog, +ok: En.Ok(p), +v0: Fl.Val, +v1: Fl.Val, +x: Fl.Val, +F: Y.Frs(), +s: Fl.Step, +t1: E.T(Fl.Val.is_term(v1)), +t2: E.T(Fl.Val.is_term(x)), c: Wk.Comes(Js.Raw(p), s, W.Both(v1, x), F)) -> Rn.Seg(p, s, Ba.At(Sl.Code.both(1n, Sl.Loc(2n), 3n), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.con{x, Fl.Val.nil{}}}}, F)):
   match c:
-    case Inl{w}:
-      Inl{w}
+    case Inl{_}:
+      c
     case Inr{Tuple{+k, Tuple{+e2, Tuple{+a, Tuple{+r, +q}}}}}:
       Af.runs(k, p, s, Ba.At(Sl.Code.both(1n, Sl.Loc(2n), 3n), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.con{x, Fl.Val.nil{}}}}, F), (%Equal.sym(Fl.Step, Fl.State.run(k, Js.Raw(p), s), Fl.Step.next{Fl.State{Fl.Code.ret{a}, e2, F}}, r) : Rn.Seg(p, _, Ba.At(Sl.Code.both(1n, Sl.Loc(2n), 3n), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.con{x, Fl.Val.nil{}}}}, F));
         Rn.new.do(p, Ba.At(Fl.Code.ret{a}, e2, F), Fl.State{Sl.Code.both(1n, Sl.Loc(2n), 3n), Fl.Val.con{v0, Fl.Val.con{v1, Fl.Val.con{x, Fl.Val.nil{}}}}, F}, {==}, K.and.i(Fl.Val.is_term(v1), Fl.Val.is_term(x) && True{}, t1, K.and.i(Fl.Val.is_term(x), True{}, t2, {==})),
@@ -142,29 +142,29 @@ def two.args(vs: Fl.Val, +p: Fs.Prog, +ok: En.Ok(p), +h: Nt.Home, +f: Nt.Fn, +u:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
     case Fl.Val.nil{}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.lab{_}}:
+    case Fl.Val.con{_, Fl.Val.lab{_}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.rfl{}}:
+    case Fl.Val.con{_, Fl.Val.rfl{}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.opq{}}:
+    case Fl.Val.con{_, Fl.Val.opq{}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.tup{_, _, _}}:
+    case Fl.Val.con{_, Fl.Val.tup{_, _, _}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.ctor{_, _}}:
+    case Fl.Val.con{_, Fl.Val.ctor{_, _}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.nat{_}}:
+    case Fl.Val.con{_, Fl.Val.nat{_}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.u32{_}}:
+    case Fl.Val.con{_, Fl.Val.u32{_}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.word{_, _}}:
+    case Fl.Val.con{_, Fl.Val.word{_, _}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.odd{_}}:
+    case Fl.Val.con{_, Fl.Val.odd{_}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.fun{_, _}}:
+    case Fl.Val.con{_, Fl.Val.fun{_, _}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.exp{_, _}}:
+    case Fl.Val.con{_, Fl.Val.exp{_, _}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
-    case Fl.Val.con{+v0, Fl.Val.nil{}}:
+    case Fl.Val.con{_, Fl.Val.nil{}}:
       K.ff(Rn.Seg(p, Ba.At(Sl.Code.size(f, Nt.Home.fn(h, u)), vs, F), Ba.At(Fl.Code.len{Sl.Loc(1n), Sl.Code.both(1n, Sl.Loc(2n), 3n), c1}, vs, F)), hl)
 
 # A block

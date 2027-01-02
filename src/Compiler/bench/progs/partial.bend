@@ -10,7 +10,7 @@ def keep(x: Word(8n), next: Bytes() -> Bytes(), out: Bytes()) -> Bytes():
 def swap(x: Word(8n), next: Bytes() -> Bytes(), out: Bytes()) -> Bytes():
   match out:
     case Nil{}:
-      next(Con{x, Nil{}})
+      next(Con{x, out})
     case Con{y, rest}:
       next(Con{y, Con{x, rest}})
 

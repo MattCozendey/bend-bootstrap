@@ -116,60 +116,60 @@ def fit.ok(b: Bool, +w: Nt.Wd, +v: Nt.Wd, e: {Nt.Op.fit(b, w) == Some{v} : Maybe
     case True{}:
       ({==}, K.some.inj(Nt.Wd, w, v, e))
     case False{}:
-      K.none.some(Nt.Wd, K.P2({False{} == True{} : Bool}, {w == v : Nt.Wd}), v, e)
+      K.none.some(Nt.Wd, K.P2({b == True{} : Bool}, {w == v : Nt.Wd}), v, e)
 
 def run.split(m: Maybe<&2, Nt.Wd>, +r: Nt.Wd, e: {Maybe.bind(&2, Nt.Wd, Nt.Wd, m, w => Nt.Wd.fit(w)) == Some{r} : Maybe<&2, Nt.Wd>}) ->
   Sigma<&2, &2, Nt.Wd, w => K.P2({m == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>:
   match m:
     case None{}:
-      K.none.some(Nt.Wd, Sigma<&2, &2, Nt.Wd, w => K.P2({None{} == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>, r, e)
+      K.none.some(Nt.Wd, Sigma<&2, &2, Nt.Wd, w => K.P2({m == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>, r, e)
     case Some{+w}:
       (w, ({==}, e))
 
 def fit.eq(+w: Nt.Wd, +r: Nt.Wd, e: {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>}) -> {w == r : Nt.Wd}:
   match w:
-    case Nt.Wd.ptr{t, d, +a, u}:
-      K.p2.snd({Nt.Nat.fits8(a) == True{} : Bool}, {Nt.Wd.ptr{t, d, a, u} == r : Nt.Wd}, fit.ok(Nt.Nat.fits8(a), Nt.Wd.ptr{t, d, a, u}, r, e))
+    case Nt.Wd.ptr{_, _, +a, _}:
+      K.p2.snd({Nt.Nat.fits8(a) == True{} : Bool}, {w == r : Nt.Wd}, fit.ok(Nt.Nat.fits8(a), w, r, e))
     case Nt.Wd.nat{+a}:
-      K.p2.snd({Nt.Nat.fits(a) == True{} : Bool}, {Nt.Wd.nat{a} == r : Nt.Wd}, fit.ok(Nt.Nat.fits(a), Nt.Wd.nat{a}, r, e))
-    case Nt.Wd.word{+c, w0}:
-      K.p2.snd({Nat.is_le(c, 32n) == True{} : Bool}, {Nt.Wd.word{c, w0} == r : Nt.Wd}, fit.ok(Nat.is_le(c, 32n), Nt.Wd.word{c, w0}, r, e))
+      K.p2.snd({Nt.Nat.fits(a) == True{} : Bool}, {w == r : Nt.Wd}, fit.ok(Nt.Nat.fits(a), w, r, e))
+    case Nt.Wd.word{+c, _}:
+      K.p2.snd({Nat.is_le(c, 32n) == True{} : Bool}, {w == r : Nt.Wd}, fit.ok(Nat.is_le(c, 32n), w, r, e))
     case Nt.Wd.num{+a}:
-      K.p2.snd({Nt.Nat.fits(a) == True{} : Bool}, {Nt.Wd.num{a} == r : Nt.Wd}, fit.ok(Nt.Nat.fits(a), Nt.Wd.num{a}, r, e))
+      K.p2.snd({Nt.Nat.fits(a) == True{} : Bool}, {w == r : Nt.Wd}, fit.ok(Nt.Nat.fits(a), w, r, e))
     case Nt.Wd.adr{+a}:
-      K.p2.snd({Nt.Nat.fits(a) == True{} : Bool}, {Nt.Wd.adr{a} == r : Nt.Wd}, fit.ok(Nt.Nat.fits(a), Nt.Wd.adr{a}, r, e))
+      K.p2.snd({Nt.Nat.fits(a) == True{} : Bool}, {w == r : Nt.Wd}, fit.ok(Nt.Nat.fits(a), w, r, e))
     case Nt.Wd.slot{+a, +c}:
-      K.p2.snd({Nt.Nat.fits8(a) && Nt.Nat.fits(c) == True{} : Bool}, {Nt.Wd.slot{a, c} == r : Nt.Wd}, fit.ok(Nt.Nat.fits8(a) && Nt.Nat.fits(c), Nt.Wd.slot{a, c}, r, e))
+      K.p2.snd({Nt.Nat.fits8(a) && Nt.Nat.fits(c) == True{} : Bool}, {w == r : Nt.Wd}, fit.ok(Nt.Nat.fits8(a) && Nt.Nat.fits(c), w, r, e))
     case Nt.Wd.fwd{+a}:
-      K.p2.snd({Nt.Nat.fits8(a) == True{} : Bool}, {Nt.Wd.fwd{a} == r : Nt.Wd}, fit.ok(Nt.Nat.fits8(a), Nt.Wd.fwd{a}, r, e))
-    case Nt.Wd.arr{+a, +s, +k, u}:
-      K.p2.snd({Nt.Nat.fits8(a) && Nt.Flat.fits(s, k) == True{} : Bool}, {Nt.Wd.arr{a, s, k, u} == r : Nt.Wd}, fit.ok(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k, u}, r, e))
-    case Nt.Wd.ctor{k}:
-      K.some.inj(Nt.Wd, Nt.Wd.ctor{k}, r, e)
-    case Nt.Wd.odd{k}:
-      K.some.inj(Nt.Wd, Nt.Wd.odd{k}, r, e)
-    case Nt.Wd.lab{k}:
-      K.some.inj(Nt.Wd, Nt.Wd.lab{k}, r, e)
+      K.p2.snd({Nt.Nat.fits8(a) == True{} : Bool}, {w == r : Nt.Wd}, fit.ok(Nt.Nat.fits8(a), w, r, e))
+    case Nt.Wd.arr{+a, +s, +k, _}:
+      K.p2.snd({Nt.Nat.fits8(a) && Nt.Flat.fits(s, k) == True{} : Bool}, {w == r : Nt.Wd}, fit.ok(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), w, r, e))
+    case Nt.Wd.ctor{_}:
+      K.some.inj(Nt.Wd, w, r, e)
+    case Nt.Wd.odd{_}:
+      K.some.inj(Nt.Wd, w, r, e)
+    case Nt.Wd.lab{_}:
+      K.some.inj(Nt.Wd, w, r, e)
     case Nt.Wd.rfl{}:
-      K.some.inj(Nt.Wd, Nt.Wd.rfl{}, r, e)
+      K.some.inj(Nt.Wd, w, r, e)
     case Nt.Wd.opq{}:
-      K.some.inj(Nt.Wd, Nt.Wd.opq{}, r, e)
+      K.some.inj(Nt.Wd, w, r, e)
     case Nt.Wd.nil{}:
-      K.some.inj(Nt.Wd, Nt.Wd.nil{}, r, e)
-    case Nt.Wd.u32{x}:
-      K.some.inj(Nt.Wd, Nt.Wd.u32{x}, r, e)
-    case Nt.Wd.fun{f}:
-      K.some.inj(Nt.Wd, Nt.Wd.fun{f}, r, e)
-    case Nt.Wd.exp{f}:
-      K.some.inj(Nt.Wd, Nt.Wd.exp{f}, r, e)
+      K.some.inj(Nt.Wd, w, r, e)
+    case Nt.Wd.u32{_}:
+      K.some.inj(Nt.Wd, w, r, e)
+    case Nt.Wd.fun{_}:
+      K.some.inj(Nt.Wd, w, r, e)
+    case Nt.Wd.exp{_}:
+      K.some.inj(Nt.Wd, w, r, e)
     case Nt.Wd.none{}:
-      K.some.inj(Nt.Wd, Nt.Wd.none{}, r, e)
-    case Nt.Wd.hdr{c, f}:
-      K.some.inj(Nt.Wd, Nt.Wd.hdr{c, f}, r, e)
-    case Nt.Wd.raw{bs}:
-      K.some.inj(Nt.Wd, Nt.Wd.raw{bs}, r, e)
-    case Nt.Wd.flat{ws, p}:
-      K.some.inj(Nt.Wd, Nt.Wd.flat{ws, p}, r, e)
+      K.some.inj(Nt.Wd, w, r, e)
+    case Nt.Wd.hdr{_, _}:
+      K.some.inj(Nt.Wd, w, r, e)
+    case Nt.Wd.raw{_}:
+      K.some.inj(Nt.Wd, w, r, e)
+    case Nt.Wd.flat{_, _}:
+      K.some.inj(Nt.Wd, w, r, e)
 
 def run.of.aux(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
   s: Sigma<&2, &2, Nt.Wd, w => K.P2({Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>) ->
@@ -333,7 +333,7 @@ def left.shln(k: Nat, x: U32) -> {O.Left(x, k) == U32.shln(x, k) : U32}:
     case 0n U32{_}:
       {==}
     case 1n++p U32{+w}:
-      %Sh.shln.shl(p, U32{w}) : {O.Left(U32{w}, 1n+p) == _ : U32}
+      %Sh.shln.shl(p, x) : {O.Left(x, 1n+p) == _ : U32}
       left.shln(p, U32{Word.shl(32n, w)})
 
 def right.shrn(k: Nat, x: U32) -> {O.Right(x, k) == U32.shrn(x, k) : U32}:
@@ -341,7 +341,7 @@ def right.shrn(k: Nat, x: U32) -> {O.Right(x, k) == U32.shrn(x, k) : U32}:
     case 0n U32{_}:
       {==}
     case 1n++p U32{+w}:
-      %Sh.shrn.shr(p, U32{w}) : {O.Right(U32{w}, 1n+p) == _ : U32}
+      %Sh.shrn.shr(p, x) : {O.Right(x, 1n+p) == _ : U32}
       right.shrn(p, U32{Word.shr(32n, w)})
 
 def tag.const(+x: U32, +h: U32) -> {U32.add(U32.and(x, 0), h) == h : U32}:
@@ -367,7 +367,7 @@ def add.one(x: U32) -> {U32.add(x, 1) == U32.inc(x) : U32}:
     case U32{+w}:
       Equal.cong(Word(32n), U32, v => U32{v}, Word.add(32n, w, N.from(32n, 1n)), Word.inc(32n, w),
         (%Equal.sym(Word(32n), Word.add(32n, w, N.from(32n, 1n)), Word.add(32n, N.from(32n, 1n), w),
-          Equal.cong(U32, Word(32n), u => H.bits(u), U32.add(U32{w}, 1), U32.add(1, U32{w}), U32.add_comm(U32{w}, 1))) : {_ == Word.inc(32n, w) : Word(32n)};
+          Equal.cong(U32, Word(32n), u => H.bits(u), U32.add(x, 1), U32.add(1, x), U32.add_comm(x, 1))) : {_ == Word.inc(32n, w) : Word(32n)};
          Equal.trans(Word(32n), Word.adc(32n, Word.inc(32n, Word.zero(32n)), w, False{}, False{}), Word.inc(32n, Word.adc(32n, Word.zero(32n), w, False{}, False{})), Word.inc(32n, w),
            N.inc.add(32n, Word.zero(32n), w), Equal.cong(Word(32n), Word(32n), v => Word.inc(32n, v), Word.adc(32n, Word.zero(32n), w, False{}, False{}), w, N.zero.add(32n, w)))))
 
@@ -410,8 +410,8 @@ def shr_pad.resize(k: Nat, m: Nat, w: Word(k), h: {Nat.is_le(k, m) == True{} : B
       {==}
     case 0n 1n++q WNil{}:
       Q.pad1.zero(1n+q)
-    case 1n++r 0n WCon{+b, +t}:
-      K.ff({Word.shr.pad(0n, Sd.Word.resize(1n+r, 0n, WCon{b, t})) == Sd.Word.resize(1n+r, 1n, WCon{b, t}) : Word(1n)}, h)
+    case 1n++r 0n WCon{_, _}:
+      K.ff({Word.shr.pad(0n, Sd.Word.resize(1n+r, 0n, w)) == Sd.Word.resize(1n+r, 1n, w) : Word(1n)}, h)
     case 1n++r 1n++q WCon{+b, +t}:
       W.con.eq(1n+q, b, Word.shr.pad(q, Sd.Word.resize(r, q, t)), Sd.Word.resize(r, 1n+q, t), shr_pad.resize(r, q, t, h))
 

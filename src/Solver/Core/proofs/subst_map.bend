@@ -44,7 +44,7 @@ def peek_if(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +X:
 
 def of_is(m: St.M, -sub: E.Sub, t: U32, d: U32) -> {E.Peek.of(sub, St.st(m), t, d) == E.Peek.if(U32.is_zero(St.M.left(m)), sub, St.st(m), t, d) : E.Peek}:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, v}:
+    case St.M{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def peek_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +X: Bk.Term, +d: Nat, +fd: Pe.Fits(d), +pt: St.Is(c, w, t, X), -sub: E.Sub, +sb: Pa.Sb, su: Pe.Subs<c, w, sub, sb>, nd: Pa.Needs(X, d, Pa.Sb.in(sb))) -> Pe.Looked<c, w, m, sub, sb, d, X, E.Peek.of(sub, St.st(m), t, U.U(d))>:
@@ -386,13 +386,13 @@ def halted(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -m2: St.M, +la: St.Later<w, m, w, 
 # no step down is left
 def stop(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -sub: E.Sub, +sb: Pa.Sb, +d: Nat, +X: Bk.Term, -r: E.Peek, -y: U32, -z: U32, l: Pe.Looked<c, w, m, sub, sb, d, X, r>) -> Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(0n, E.Kept{r, y, z}, U.U(d), sub)>:
   match l:
-    case Pe.Looked.stay{+m2, +a, +R, e, +ok2, +la, pr, sh, go}:
+    case Pe.Looked.stay{+m2, +a, +R, e, +ok2, +la, _, _, _}:
       %Equal.sym(E.Peek, r, E.Peek.stay(St.st(m2), a), e) : Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(0n, E.Kept{_, y, z}, U.U(d), sub)>
       halted(c, w, m, m2, la, sb, d, X, y, z, Sl.halt(c, w, m2, ok2))
-    case Pe.Looked.val{+i, +a, +R, e, ev, pr, sh, go}:
+    case Pe.Looked.val{+i, _, +R, e, _, _, _, _}:
       %Equal.sym(E.Peek, r, E.Peek{1n, 0, S.View{St.st(m), 0, i, 0, 0}}, e) : Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(0n, E.Kept{_, y, z}, U.U(d), sub)>
       halted(c, w, m, m, Sl.later_refl(w, m), sb, d, X, y, z, Sl.halt(c, w, m, ok))
-    case Pe.Looked.row{+k, +mm, +a, +b, +cc, e, nd}:
+    case Pe.Looked.row{+k, +mm, +a, +b, +cc, e, _}:
       %Equal.sym(E.Peek, r, E.Peek{KW.Shape.old(k), U.U(k), S.View{St.st(m), mm, a, b, cc}}, e) : Jo.Mapped<c, w, m, sb, d, X, y, z, E.Map.go(0n, E.Kept{_, y, z}, U.U(d), sub)>
       halted(c, w, m, m, Sl.later_refl(w, m), sb, d, X, y, z, Sl.halt(c, w, m, ok))
 
@@ -522,13 +522,13 @@ def less_bits(n: Nat, a: Word(1n+n), h: {Bi.Last(n, a) == False{} : Bool}) -> {N
         case WCon{b, t}:
           match b t:
             case True{} _:
-              Tm.no({N.fits(0n, Word.to_nat(1n, WCon{True{}, t})) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, h))
+              Tm.no({N.fits(0n, Word.to_nat(1n, a)) == b : Bool}, Equal.sym(Bool, b, False{}, h))
             case False{} WNil{}:
               {==}
     case 1n++p:
       match a:
         case WCon{+b, +t}:
-          %Equal.sym(Nat, Word.to_nat(2n+p, WCon{b, t}), Q.bit(b, Word.to_nat(1n+p, t)), Q.to.bit(1n+p, b, t)) : {N.fits(1n+p, _) == True{} : Bool}
+          %Equal.sym(Nat, Word.to_nat(2n+p, a), Q.bit(b, Word.to_nat(1n+p, t)), Q.to.bit(1n+p, b, t)) : {N.fits(1n+p, _) == True{} : Bool}
           Q.fits.bit(b, Word.to_nat(1n+p, t), p, less_bits(p, t, h))
 
 def last_pad(n: Nat, w: Word(n)) -> {Bi.Last(n, Word.shr.pad(n, w)) == False{} : Bool}:
@@ -537,12 +537,12 @@ def last_pad(n: Nat, w: Word(n)) -> {Bi.Last(n, Word.shr.pad(n, w)) == False{} :
       {==}
     case 1n+p:
       match w:
-        case WCon{b, t}:
+        case WCon{_, t}:
           last_pad(p, t)
 
 def last_shr(x: U32) -> {Bi.ULast(U32.shr(x)) == False{} : Bool}:
   match x:
-    case U32{WCon{b, t}}:
+    case U32{WCon{_, t}}:
       last_pad(31n, t)
 
 def room_if(x: U32, h: {Bi.ULast(x) == False{} : Bool}) -> Room(0n, U32.to_nat(x)):

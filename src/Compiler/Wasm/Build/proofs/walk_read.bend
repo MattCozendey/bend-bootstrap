@@ -33,7 +33,7 @@ def Got.named() -> Data:
 def Nameds.bytes(ns: List<&2, Sp.Named>) -> List<&2, Word(8n)>:
   match ns:
     case Nil{}:
-      Nil{}
+      ns
     case Con{Sp.Named{i, +k}, rest}:
       L.Uleb(i, F.Sized(k, Nameds.bytes(rest)))
 
@@ -70,7 +70,7 @@ def names.read(ns: List<&2, Sp.Named>, +f: Nat, +lim: Nat, +e: {Nw.fits(32n, lim
       +m = Nameds.bytes(rest)
       +g2 = {Kt.le.trans(F.len(F.Sized(c, m)), F.len(L.Uleb(i, F.Sized(c, m))), lim, uleb.le(i, F.Sized(c, m)), g) : {Nat.is_le(F.len(F.Sized(c, m)), lim) == True{} : Bool}}
       %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Sp.Named>>, Sp.Named.read(L.Uleb(i, F.Sized(c, m))), L.Got(Sp.Named, Sp.Named{i, c}, m), named.read(i, c, m, Nw.fits.le(32n, F.len(c), lim, Kt.le.trans(F.len(c), F.len(F.Sized(c, m)), lim, F.sized.le(c, m), g2), e))) :
-        {Dc.Wasm.decode.bind(Sp.Named, List<&2, Sp.Named>, _, x => r => Dc.Wasm.decode.cons(Sp.Named, x, items(f, Len(rest), r))) == L.Got(List<&2, Sp.Named>, Con{Sp.Named{i, c}, rest}, Nil{}) : Got.named()}
+        {Dc.Wasm.decode.bind(Sp.Named, List<&2, Sp.Named>, _, x => r => Dc.Wasm.decode.cons(Sp.Named, x, items(f, Len(rest), r))) == L.Got(List<&2, Sp.Named>, ns, Nil{}) : Got.named()}
       Equal.cong(Got.named(), Got.named(), x => Dc.Wasm.decode.cons(Sp.Named, Sp.Named{i, c}, x), items(f, Len(rest), m), L.Got(List<&2, Sp.Named>, rest, Nil{}),
         names.read(rest, f, lim, e, Kt.le.trans(F.len(m), F.len(F.Sized(c, m)), lim, F.sized.le.r(c, m), g2)))
 
@@ -127,7 +127,7 @@ def names.section(+ns: List<&2, Sp.Named>, +n: {Nw.fits(32n, Len(ns)) == True{} 
 def Fulls(ss: List<&2, Nu.Slot>, +i: U32) -> List<&2, Sp.Named>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{Nu.Slot.fn{h, u, _}, rest}:
       Con{Sp.Named{i, Lb.Label(h, u)}, Fulls(rest, U32.inc(i))}
     case Con{Nu.Slot.empty{}, rest}:
@@ -136,15 +136,15 @@ def Fulls(ss: List<&2, Nu.Slot>, +i: U32) -> List<&2, Sp.Named>:
 # the short name of the function u of h in the program l
 def Short(h: Nt.Home, u: Nat, l: Lk.Linked) -> List<&2, Word(8n)>:
   match h u:
-    case Nt.Home.def{s, k} 1n+_:
-      Lk.Digits.put(Nu.Digits.of(U32.to_nat(Nu.Num.fn(l, Nt.Home.def{s, k}, 0n))), Nil{})
+    case Nt.Home.def{_, _} 1n+_:
+      Lk.Digits.put(Nu.Digits.of(U32.to_nat(Nu.Num.fn(l, h, 0n))), Nil{})
     case i v:
       Lb.Label(i, v)
 
 def Shorts(ss: List<&2, Nu.Slot>, +i: U32, +l: Lk.Linked) -> List<&2, Sp.Named>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{Nu.Slot.fn{h, u, _}, rest}:
       Con{Sp.Named{i, Short(h, u, l)}, Shorts(rest, U32.inc(i), l)}
     case Con{Nu.Slot.empty{}, rest}:
@@ -180,11 +180,11 @@ def digits.sized(+ds: List<&2, U32>, +r: List<&2, Word(8n)>) -> {By.Uleb.nat(Lis
 def short.sized(h: Nt.Home, u: Nat, +l: Lk.Linked, +r: List<&2, Word(8n)>) -> {Nu.Name.short(h, u, l, r) == F.Sized(Short(h, u, l), r) : List<&2, Word(8n)>}:
   match h u:
     case Nt.Home.def{+s, +k} 0n:
-      Lb.name.sized(Nt.Home.def{s, k}, Nu.Digits.of(0n), r)
+      Lb.name.sized(h, Nu.Digits.of(0n), r)
     case Nt.Home.def{+s, +k} 1n+_:
-      digits.sized(Nu.Digits.of(U32.to_nat(Nu.Num.fn(l, Nt.Home.def{s, k}, 0n))), r)
+      digits.sized(Nu.Digits.of(U32.to_nat(Nu.Num.fn(l, h, 0n))), r)
     case Nt.Home.rt{} +v:
-      Lb.name.sized(Nt.Home.rt{}, Nu.Digits.of(v), r)
+      Lb.name.sized(h, Nu.Digits.of(v), r)
 
 def short.bytes(ss: List<&2, Nu.Slot>, +i: U32, +l: Lk.Linked) -> {Nu.Slots.short(ss, i, l) == Nameds.bytes(Shorts(ss, i, l)) : List<&2, Word(8n)>}:
   match ss:

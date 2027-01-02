@@ -137,27 +137,27 @@ def end.case(b: Fl.Val, +j: Sv.Ad, +x: Gc.Tree, +y: Gc.Tree, +good: Ss.T(Re.Val.
     case Fl.Val.nil{}:
       Inl{{==}}
     case Fl.Val.lab{+k}:
-      Inr{(Sv.test.nil(Fl.Val.lab{k}, j, Nt.Wd.none{}, {==}), {==})}
+      Inr{(Sv.test.nil(b, j, Nt.Wd.none{}, {==}), {==})}
     case Fl.Val.rfl{}:
-      Inr{(Sv.test.nil(Fl.Val.rfl{}, j, Nt.Wd.none{}, {==}), {==})}
+      Inr{(Sv.test.nil(b, j, Nt.Wd.none{}, {==}), {==})}
     case Fl.Val.opq{}:
-      Inr{(Sv.test.nil(Fl.Val.opq{}, j, Nt.Wd.none{}, {==}), {==})}
+      Inr{(Sv.test.nil(b, j, Nt.Wd.none{}, {==}), {==})}
     case Fl.Val.tup{+q, +c, +d}:
-      Inr{(Sv.test.nil(Fl.Val.tup{q, c, d}, j, Nt.Wd.none{}, {==}), {==})}
+      Inr{(Sv.test.nil(b, j, Nt.Wd.none{}, {==}), {==})}
     case Fl.Val.ctor{+k, +vs}:
-      Inr{(Sv.test.nil(Fl.Val.ctor{k, vs}, j, Nt.Wd.none{}, {==}), {==})}
+      Inr{(Sv.test.nil(b, j, Nt.Wd.none{}, {==}), {==})}
     case Fl.Val.nat{+n}:
-      Inr{(Sv.test.nil(Fl.Val.nat{n}, j, Nt.Wd.none{}, {==}), {==})}
+      Inr{(Sv.test.nil(b, j, Nt.Wd.none{}, {==}), {==})}
     case Fl.Val.u32{+u}:
-      Inr{(Sv.test.nil(Fl.Val.u32{u}, j, Nt.Wd.none{}, {==}), {==})}
+      Inr{(Sv.test.nil(b, j, Nt.Wd.none{}, {==}), {==})}
     case Fl.Val.word{+n, +w}:
-      Inr{(Sv.test.nil(Fl.Val.word{n, w}, j, Nt.Wd.none{}, {==}), {==})}
+      Inr{(Sv.test.nil(b, j, Nt.Wd.none{}, {==}), {==})}
     case Fl.Val.odd{_}:
       Inr{({==}, {==})}
     case Fl.Val.fun{+f, +vs}:
-      Inr{(Sv.test.nil(Fl.Val.fun{f, vs}, j, Nt.Wd.none{}, {==}), {==})}
+      Inr{(Sv.test.nil(b, j, Nt.Wd.none{}, {==}), {==})}
     case Fl.Val.exp{+f, +vs}:
-      Inr{(Sv.test.nil(Fl.Val.exp{f, vs}, j, Nt.Wd.none{}, {==}), {==})}
+      Inr{(Sv.test.nil(b, j, Nt.Wd.none{}, {==}), {==})}
     case Fl.Val.con{+c, +d}:
       Inr{(end.con(c, d, j, K.and.l(Fl.Val.is_term(c), Re.Val.is_good(c, Re.Place.value{}), K.and.l(Fl.Val.is_term(c) && Re.Val.is_good(c, Re.Place.value{}), Re.Val.is_good(d, Re.Place.value{}), good)), Rk.list.case(d, Re.Tree.of(c), Re.Tree.of(d))), {==})}
 

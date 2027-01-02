@@ -53,8 +53,8 @@ def bound.next(ds: List<&2, A.Blk>, +b: Nat, h: Bound(ds, b)) -> Nexts(ds, b):
   match ds h:
     case Nil{} e:
       Inl{e}
-    case Con{+x, +rest} Inl{e}:
-      Inl{e}
+    case Con{_, _} Inl{_}:
+      h
     case Con{+x, +rest} Inr{more}:
       bound.up(x, rest, b, bound.next(rest, b, more))
 
@@ -63,9 +63,9 @@ def has.bound(ds: List<&2, A.Blk>, +b: Nat, +x: A.Blk, has: A.Dir.has(ds, b, x))
   match ds has:
     case Nil{} e:
       Empty.absurd({8n == Nat.add(A.Blk.size(x), b) : Nat}, e)
-    case Con{+y, +rest} Inl{Tuple{e, g}}:
-      %e : Bound(Con{y, rest}, Nat.add(A.Blk.size(x), _))
-      %g : Bound(Con{y, rest}, Nat.add(A.Blk.size(_), A.Dir.end(rest)))
+    case Con{_, +rest} Inl{Tuple{e, g}}:
+      %e : Bound(ds, Nat.add(A.Blk.size(x), _))
+      %g : Bound(ds, Nat.add(A.Blk.size(_), A.Dir.end(rest)))
       Inl{{==}}
     case Con{_, +rest} Inr{h}:
       Inr{has.bound(rest, b, x, h)}
@@ -93,7 +93,7 @@ def next.blk(s: Nt.State, +q: Nat, +b: Nat, +t: A.Sh, +n: Nat, +p: Nat, +f: Nt.W
   {Next.run(1n+q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{Nat.add(A.Block.size(A.Sh.r(t), n), b)}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +r = A.Sh.r(t)
       +z = A.Block.size(r, n)
       +end = A.Flat.end(f)
@@ -118,7 +118,7 @@ def next.size(s: Nt.State, +q: Nat, +b: Nat, +v: Nat, +z: Nat, +f: Nt.Wd, +fs: L
   {Next.run(1n+q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{Nat.add(z, b)}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +end = A.Flat.end(f)
       +wb = {Nt.Wd.adr{b} : Nt.Wd}
       +in1 = {L.le([b, end, z], [L.F{L.C{2n}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (two, (hi, {==}))) : Sp.Le(2n+b, end)}
@@ -162,7 +162,7 @@ def next.run(+q: Nat, +b: Nat, x: A.Blk, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, 
       next.size(s, q, b, 0n, 2n+n, f, fs, found, hf, c, i0, i1, {==}, K.le.of_zero(n), hi)
     case A.Log{+n, _} _ Tuple{Tuple{_, Tuple{i0, Tuple{i1, _}}}, Tuple{_, hi}}:
       next.size(s, q, b, 1n, 3n+n, f, fs, found, hf, c, i0, i1, {==}, K.le.of_zero(1n+n), hi)
-    case A.Blk{+t, +k, +es, +us} some Tuple{Tuple{_, Tuple{i0, Tuple{i1, Tuple{i2, _}}}}, Tuple{_, hi}}:
+    case A.Blk{+t, +k, _, +us} some Tuple{Tuple{_, Tuple{i0, Tuple{i1, Tuple{i2, _}}}}, Tuple{_, hi}}:
       next.blk(s, q, b, t, Nt.Flat.size(k), A.Olds.top(us, 2n+b), f, fs, found, hf, c, i0, i1, i2, some, L.le([A.Sh.r(t), Nat.mul(Nt.Flat.size(k), A.Sh.r(t))], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{3n}, L.V{1n}}, (Ase.row.le(k, A.Sh.r(t)), {==})), hi)
 
 # A place for n words
@@ -232,7 +232,7 @@ def find.end(s: Nt.State, +q: Nat, +b: Nat, +e: Nat, +n: Nat, +f: Nt.Wd, +fs: Li
   h: {Ar.High.run(q, n, Named.s(s, f, 0n, 0n), fs) == o : Nt.Res}) -> {Find.run(1n+q, b, e, n, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +g = Ao.Wrote(f, 2n, Nt.Wd.num{0n})
       +s1 = Ao.With(s0, g)
       D.fun.run(Rt.Fun.array.find.gap(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{e}, Nt.Wd.num{n}], s0, fs, o, find.code(fs, found), {==},
@@ -248,7 +248,7 @@ def find.blk(s: Nt.State, +q: Nat, +b: Nat, +b2: Nat, +e: Nat, +n: Nat, +p: Nat,
   +i0: A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{p}), +some: Sp.Le(1n, p), +nx: {Next.run(q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{b2}, s} : Nt.Res}, h: {Find.run(q, b2, e, n, s, fs) == o : Nt.Res}) -> {Find.run(1n+q, b, e, n, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       D.fun.run(Rt.Fun.array.find.gap(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{e}, Nt.Wd.num{n}], s0, fs, o, find.code(fs, found), {==},
         Inr{(not.end(b, e, lt), (Nt.Wd.num{p}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{b}}, b, Nt.Wd.num{p}, hf, {==}, inb, i0), Inr{(O.some(Bool, Nat.is_eq(p, 0n), False{}, M.ne.gt(p, 0n, some)),
           ([Nt.Wd.adr{b}], (Nt.Wd.adr{b2}, (s0, ({==}, (nx, ([Nt.Wd.adr{b2}, Nt.Wd.adr{e}, Nt.Wd.num{n}], ({==}, h))))))))})))})
@@ -262,7 +262,7 @@ def find.small(s: Nt.State, +q: Nat, +b: Nat, +b2: Nat, +e: Nat, +n: Nat, +g: Na
   +i0: A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{0n}), +i1: A.Is(Nt.Flat.ws(f), 1n+b, Nt.Wd.num{2n+g}), +small: Sp.Le(1n+g, n), +nx: {Next.run(q, b, s, fs) == Nt.Res.ret{Nt.Wd.adr{b2}, s} : Nt.Res}, h: {Find.run(q, b2, e, n, s, fs) == o : Nt.Res}) -> {Find.run(1n+q, b, e, n, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +wb = {Nt.Wd.adr{b} : Nt.Wd}
       D.fun.run(Rt.Fun.array.find.gap(), q, [wb, Nt.Wd.adr{e}, Nt.Wd.num{n}], s0, fs, o, find.code(fs, found), {==},
         Inr{(not.end(b, e, lt), (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{wb}, b, Nt.Wd.num{0n}, hf, {==}, K.le.trans(1n+b, 2n+b, A.Flat.end(f), L.le.up(1n, 1n+b), inb), i0), Inl{({==},
@@ -273,7 +273,7 @@ def find.here(s: Nt.State, +q: Nat, +b: Nat, +e: Nat, +n: Nat, +g: Nat, +f: Nt.W
   +i0: A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{0n}), +i1: A.Is(Nt.Flat.ws(f), 1n+b, Nt.Wd.num{2n+g}), +big: Sp.Le(n, g)) -> {Find.run(1n+q, b, e, n, s, fs) == Nt.Res.ret{Nt.Wd.num{b}, Named.s(s, f, b, 2n+Nat.add(g, b))} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +end = A.Flat.end(f)
       +wb = {Nt.Wd.adr{b} : Nt.Wd}
       +y = {2n+Nat.add(g, b) : Nat}
@@ -297,7 +297,7 @@ def bound.low(ds: List<&2, A.Blk>, +b: Nat, h: Bound(ds, b)) -> Sp.Le(8n, b):
       {==}
     case Con{+x, +rest} Inl{e}:
       %e : Sp.Le(8n, _)
-      Am.end.low(Con{x, rest})
+      Am.end.low(ds)
     case Con{_, +rest} Inr{more}:
       bound.low(rest, b, more)
 
@@ -368,7 +368,7 @@ def find.gap(+q: Nat, +b: Nat, +ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +s: Nt.
         ((%e2 : A.Flat.is(_, ds, max); named.is(f, ds, max, b, y, Inr{(b, (g, (has, (i2, i3))))}, flat)),
           Inr{(b, ({==}, ((%e2 : Af.Place(ds, Nt.Flat.ws(_), n, b); Inr{(d, ((%ge : A.Dir.has(ds, b, A.Gap{_}); has), (i2, (%ge : A.Is(Nt.Flat.ws(nf), 3n, Nt.Wd.num{2n+Nat.add(_, b)}); i3))))}),
             (%e2 : Sp.Le(Nat.add(n, b), A.Flat.end(_)); L.le([n, b, g, A.Flat.end(f)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.P{L.C{2n}, L.P{L.V{2n}, L.V{1n}}}, L.V{3n}}], L.P{L.V{0n}, L.V{1n}}, L.V{3n}, (big, (hi, {==})))))))})))))
-    case Tuple{Tuple{fine, Tuple{+i0, j1}}, Tuple{+low, hi0}} Inr{+small}:
+    case Tuple{Tuple{_, Tuple{+i0, j1}}, Tuple{+low, hi0}} Inr{+small}:
       +y = {2n+Nat.add(g, b) : Nat}
       +i1 = {j1 : A.Is(Nt.Flat.ws(f), 1n+b, Nt.Wd.num{2n+g})}
       +hi = {hi0 : Sp.Le(2n+Nat.add(g, b), A.Flat.end(f))}
@@ -382,7 +382,7 @@ def find.at(+q: Nat, +b: Nat, +ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +s: Nt.S
   x: A.Blk, +has: A.Dir.has(ds, b, x), +top: Tops(x, b), bd: Bound(ds, Nat.add(A.Blk.size(x), b)), +isb: Al.Block.is(x, b, Nt.Flat.ws(f), A.Flat.end(f)), cmp: @+g: Nat -> Sp.Alt(Sp.Le(n, g), Sp.Le(1n+g, n))) -> Roomed(ds, max, n, s, Find.run(1n+q, b, A.Dir.end(ds), n, s, fs)):
   match x top isb:
     case A.Blk{+t, +k, +es, +us} +top0 Tuple{Tuple{fine, Tuple{i0, more}}, Tuple{low, hi0}}:
-      +y = {A.Blk{t, k, es, us} : A.Blk}
+      +y = {x : A.Blk}
       +end = A.Flat.end(f)
       +p = A.Olds.top(us, 2n+b)
       +hi = {hi0 : Sp.Le(Nat.add(A.Blk.size(y), b), end)}
@@ -391,7 +391,7 @@ def find.at(+q: Nat, +b: Nat, +ds: List<&2, A.Blk>, +max: Nat, +n: Nat, +s: Nt.S
         find.blk(s, q, b, Nat.add(A.Blk.size(y), b), A.Dir.end(ds), n, p, f, fs, o, found, hf, lt, inb, i0, K.le.trans(1n, 2n, p, {==}, top0),
           next.at(q, b, y, s, f, fs, find.next(fs, found), hf, c, some, top0, ((fine, (i0, more)), (low, hi))), h))
     case A.Log{+m, +vs} _ Tuple{Tuple{fine, Tuple{i0, more}}, Tuple{low, hi0}}:
-      +y = {A.Log{m, vs} : A.Blk}
+      +y = {x : A.Blk}
       +end = A.Flat.end(f)
       +hi = {hi0 : Sp.Le(Nat.add(A.Blk.size(y), b), end)}
       +inb = {K.le.trans(1n+b, A.Dir.end(ds), end, lt, Ar.flat.end(f, ds, max, flat)) : Sp.Le(1n+b, end)}
@@ -440,8 +440,8 @@ def has.start(ds: List<&2, A.Blk>, +b: Nat, +x: A.Blk, has: A.Dir.has(ds, b, x))
   match ds has:
     case Nil{} e:
       Empty.absurd({8n == b : Nat}, e)
-    case Con{+y, +rest} Inl{Tuple{e, _}}:
-      %e : Bound(Con{y, rest}, _)
+    case Con{_, +rest} Inl{Tuple{e, _}}:
+      %e : Bound(ds, _)
       Inr{bound.end(rest)}
     case Con{_, +rest} Inr{h}:
       Inr{has.start(rest, b, x, h)}
@@ -473,7 +473,7 @@ def room.none(s: Nt.State, +q: Nat, +n: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +
   +i2: A.Is(Nt.Flat.ws(f), 2n, Nt.Wd.num{0n}), +i3: A.Is(Nt.Flat.ws(f), 3n, Nt.Wd.num{0n}), h: {Ar.High.run(q, n, s, fs) == o : Nt.Res}) -> {Room.run(1n+q, n, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +e0 = {Equal.cong(Nat, Bool, z => Nt.Nat.fits(2n+z), n, Nat.add(n, 0n), Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n))) : {Nt.Nat.fits(2n+n) == Nt.Nat.fits(2n+Nat.add(n, 0n)) : Bool}}
       D.fun.run(Rt.Fun.array.room(), q, [Nt.Wd.num{n}], s0, fs, o, room.code(fs, found), {==},
         (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{0n}, hf, {==}, in3, i3), (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{2n}}, 2n, Nt.Wd.num{0n}, hf, {==}, K.le.trans(3n, 4n, A.Flat.end(f), {==}, in3), i2),
@@ -485,7 +485,7 @@ def room.here(s: Nt.State, +q: Nat, +n: Nat, +b: Nat, +e: Nat, +f: Nt.Wd, +fs: L
   +i2: A.Is(Nt.Flat.ws(f), 2n, Nt.Wd.num{b}), +i3: A.Is(Nt.Flat.ws(f), 3n, Nt.Wd.num{e}), +big: Sp.Le(2n+Nat.add(n, b), e)) -> {Room.run(1n+q, n, s, fs) == Nt.Res.ret{Nt.Wd.num{b}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       D.fun.run(Rt.Fun.array.room(), q, [Nt.Wd.num{n}], s0, fs, Nt.Res.ret{Nt.Wd.num{b}, s0}, room.code(fs, found), {==},
         (Nt.Wd.num{e}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{e}, hf, {==}, in3, i3), (Nt.Wd.num{b}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{2n}}, 2n, Nt.Wd.num{b}, hf, {==}, K.le.trans(3n, 4n, A.Flat.end(f), {==}, in3), i2),
           Inr{(room.lt(e, b, n, False{}, fn, fx, O.less.no(e, 2n+Nat.add(n, b), big)), (Nt.Wd.num{b}, ({==}, {==})))})))))
@@ -511,10 +511,10 @@ def room.arm(+q: Nat, +n: Nat, +b: Nat, +e: Nat, +v: Nat, +to: Nat, +s: Nt.State
   +i0: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{to}), +inb: Sp.Le(e, A.Flat.end(f)), +ine: Sp.Le(to, A.Flat.end(f)),
   h: Sp.Alt(Sp.And(Sp.Le(1n+v, 2n+n), {Ar.High.run(q, n, s, fs) == o : Nt.Res}), Sp.And(Sp.Le(2n+n, v), {Find.run(q, e, to, n, s, fs) == o : Nt.Res}))) -> D.Does(Room.arms(), q, [Nt.Wd.num{n}, Nt.Wd.num{e}, Nt.Wd.num{b}, Nt.Wd.num{v}], s, fs, o):
   match s h:
-    case Nt.State{+m, +gs, +pages, +max, +oks} Inl{Tuple{+lt, h}}:
+    case Nt.State{_, _, _, _, _} Inl{Tuple{+lt, h}}:
       Inl{(gap.lt(v, n, True{}, fn, O.less.yes(v, 2n+n, lt)), ([Nt.Wd.num{n}], ({==}, h)))}
     case Nt.State{+m, +gs, +pages, +max, +oks} Inr{Tuple{+ge, h}}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +end = A.Flat.end(f)
       +pb = Ao.plus(0n, e, e, K.add.zero(e), Ft.below(e, end, c, inb))
       +pe = Ao.plus(0n, to, to, K.add.zero(to), Ft.below(to, end, c, ine))
@@ -527,7 +527,7 @@ def room.look(s: Nt.State, +q: Nat, +n: Nat, +b: Nat, +e: Nat, +v: Nat, +to: Nat
   h: Sp.Alt(Sp.And(Sp.Le(1n+v, 2n+n), {Ar.High.run(q, n, s, fs) == o : Nt.Res}), Sp.And(Sp.Le(2n+n, v), {Find.run(q, e, to, n, s, fs) == o : Nt.Res}))) -> {Room.run(1n+q, n, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +end = A.Flat.end(f)
       D.fun.run(Rt.Fun.array.room(), q, [Nt.Wd.num{n}], s0, fs, o, room.code(fs, found), {==},
         (Nt.Wd.num{e}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{e}, hf, {==}, K.le.trans(4n, 8n, end, {==}, in8), i3), (Nt.Wd.num{b}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{2n}}, 2n, Nt.Wd.num{b}, hf, {==}, K.le.trans(3n, 8n, end, {==}, in8), i2),

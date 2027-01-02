@@ -123,14 +123,14 @@ def zero_succ(-G: Type, -k: Nat, -j: Nat, e: {k == 0n : Nat}, h: {k == 1n+j : Na
 # the type of a variable of G is its type in D, moved as the variable is
 def Ins.get(+n: Nat, -k: Nat, -G: List<&2, Bk.Term>, -D: List<&2, Bk.Term>, w: Ins<n, k, G, D>, i: Nat, +A: Bk.Term, eg: {Th.Ctx.get(G, i) == Some{A} : Maybe<Bk.Term>}, k1: Nat, e1: {k == k1 : Nat}) -> Moved<n, k1, D, i, Ev.Term.shift.at(Nat.is_lt(i, k1), i, n), A>:
   match w i k1:
-    case Ins.here{+xs, ek, en, eD} +i 0n:
+    case Ins.here{+xs, _, en, eD} +i 0n:
       %Equal.sym(List<&2, Bk.Term>, D, Ctx.cat(xs, G), eD) : Moved<n, 0n, _, i, Ev.Term.shift.at(Nat.is_lt(i, 0n), i, n), A>
       Ins.get.here(n, i, A, xs, G, en, get_cat(xs, G, i), eg)
-    case Ins.here{+xs, ek, en, eD} +i 1n++p:
+    case Ins.here{_, ek, _, _} +i 1n++p:
       zero_succ(Moved<n, 1n+p, D, i, Ev.Term.shift.at(Nat.is_lt(i, 1n+p), i, n), A>, k, p, ek, e1)
-    case Ins.under{j, X, G2, D2, v, ek, eG, eD} +i 0n:
+    case Ins.under{j, X, G2, D2, _, ek, _, _} +i 0n:
       zero_succ(Moved<n, 0n, D, i, Ev.Term.shift.at(Nat.is_lt(i, 0n), i, n), A>, k, j, e1, ek)
-    case Ins.under{j, +X, G2, D2, v, +ek, eG, eD} 0n 1n++p:
+    case Ins.under{j, +X, G2, D2, _, +ek, eG, eD} 0n 1n++p:
       %Equal.sym(List<&2, Bk.Term>, D, Con{Ev.Term.shift(X, n, j), D2}, eD) : Moved<n, 1n+p, _, 0n, 0n, A>
       %Equal.sym(Nat, j, p, succ_inj(j, p, Equal.trans(Nat, 1n+j, k, 1n+p, Equal.sym(Nat, k, 1n+j, ek), e1))) : Moved<n, 1n+p, Con{Ev.Term.shift(X, n, _), D2}, 0n, 0n, A>
       %some_inj(X, A, (%eG : {Th.Ctx.get(_, 0n) == Some{A} : Maybe<Bk.Term>}; eg)) : Moved<n, 1n+p, Con{Ev.Term.shift(X, n, p), D2}, 0n, 0n, _>
@@ -182,9 +182,9 @@ def typed_shift(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: B
       TD.TypedD.ref{k, n, D0, v, o, eg, ec, Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.Ref{k}, et), Equal.trans(Bk.Term, Ev.Term.shift(T, dn, dk), Ev.Term.shift(D0, dn, dk), D0, Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), T, D0, eT), Equal.sym(Bk.Term, D0, Ev.Term.shift(D0, dn, dk), MS.closed_up(D0, dn, dk, ec)))}
     case TD.TypedD.ann{+x, +pT, +px, +et}:
       TD.TypedD.ann{Ev.Term.shift(x, dn, dk), typed_shift(ds, G, T, Th.Term.T1(), pT, dn, dk, D, w), typed_shift(ds, G, x, T, px, dn, dk, D, w), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.Ann{x, T}, et)}
-    case TD.TypedD.lett{Bk.Quan.Q0{}, +v, +V, +f, +pv, +pd, +pf, +et}:
+    case TD.TypedD.lett{Bk.Quan.Q0{}, +v, +V, +f, +pv, _, +pf, +et}:
       TD.TypedD.lett{Bk.Quan.Q0{}, Ev.Term.shift(v, dn, dk), Ev.Term.shift(V, dn, dk), Ev.Term.shift(f, dn, 1n+dk), typed_shift(ds, G, v, V, pv, dn, dk, D, w), Unit{}, (%MS.shift_inst(f, v, dn, dk) : TD.TypedD<ds, D, _, Ev.Term.shift(T, dn, dk)>; typed_shift(ds, G, Ev.Term.inst(f, v), T, pf, dn, dk, D, w)), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.Let{Bk.Quan.Q0{}, v, f}, et)}
-    case TD.TypedD.lett{Bk.Quan.Q1{}, +v, +V, +f, +pv, +pd, +pf, +et}:
+    case TD.TypedD.lett{Bk.Quan.Q1{}, +v, +V, +f, +pv, _, +pf, +et}:
       TD.TypedD.lett{Bk.Quan.Q1{}, Ev.Term.shift(v, dn, dk), Ev.Term.shift(V, dn, dk), Ev.Term.shift(f, dn, 1n+dk), typed_shift(ds, G, v, V, pv, dn, dk, D, w), Unit{}, (%MS.shift_inst(f, v, dn, dk) : TD.TypedD<ds, D, _, Ev.Term.shift(T, dn, dk)>; typed_shift(ds, G, Ev.Term.inst(f, v), T, pf, dn, dk, D, w)), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.Let{Bk.Quan.Q1{}, v, f}, et)}
     case TD.TypedD.lett{Bk.Quan.Q2{}, +v, +V, +f, +pv, +pd, +pf, +et}:
       TD.TypedD.lett{Bk.Quan.Q2{}, Ev.Term.shift(v, dn, dk), Ev.Term.shift(V, dn, dk), Ev.Term.shift(f, dn, 1n+dk), typed_shift(ds, G, v, V, pv, dn, dk, D, w), typed_shift(ds, G, V, Th.Term.T2(), pd, dn, dk, D, w), (%MS.shift_inst(f, v, dn, dk) : TD.TypedD<ds, D, _, Ev.Term.shift(T, dn, dk)>; typed_shift(ds, G, Ev.Term.inst(f, v), T, pf, dn, dk, D, w)), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.Let{Bk.Quan.Q2{}, v, f}, et)}
@@ -194,9 +194,9 @@ def typed_shift(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: B
       TD.TypedD.min{Ev.Term.shift(a, dn, dk), Ev.Term.shift(b, dn, dk), typed_shift(ds, G, a, Bk.Term.Enu{Th.Names.quans()}, pa, dn, dk, D, w), typed_shift(ds, G, b, Bk.Term.Enu{Th.Names.quans()}, pb, dn, dk, D, w), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.Min{a, b}, et), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), T, Bk.Term.Enu{Th.Names.quans()}, eT)}
     case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}:
       TD.TypedD.all{q, Ev.Term.shift(A, dn, dk), Ev.Term.shift(B, dn, 1n+dk), (%kindof_shift(q, Th.Term.T1(), dn, dk) : TD.TypedD<ds, D, Ev.Term.shift(A, dn, dk), _>; typed_shift(ds, G, A, Th.Term.kindof(q, Th.Term.T1()), pA, dn, dk, D, w)), typed_shift(ds, Con{A, G}, B, Th.Term.T1(), pB, dn, 1n+dk, Con{Ev.Term.shift(A, dn, dk), D}, Ins.under{dk, A, G, D, w, {==}, {==}, {==}}), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.All{q, A, B}, et), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), T, Th.Term.T1(), eT)}
-    case TD.TypedD.lam{Bk.Quan.Q0{}, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
+    case TD.TypedD.lam{Bk.Quan.Q0{}, +p, +A, +B, +f, +el, _, +pf, +et, +eT}:
       TD.TypedD.lam{Bk.Quan.Q0{}, p, Ev.Term.shift(A, dn, dk), Ev.Term.shift(B, dn, 1n+dk), Ev.Term.shift(f, dn, 1n+dk), el, Unit{}, typed_shift(ds, Con{A, G}, f, B, pf, dn, 1n+dk, Con{Ev.Term.shift(A, dn, dk), D}, Ins.under{dk, A, G, D, w, {==}, {==}, {==}}), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.Lam{Bk.Quan.Q0{}, f}, et), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), T, Bk.Term.All{p, A, B}, eT)}
-    case TD.TypedD.lam{Bk.Quan.Q1{}, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
+    case TD.TypedD.lam{Bk.Quan.Q1{}, +p, +A, +B, +f, +el, _, +pf, +et, +eT}:
       TD.TypedD.lam{Bk.Quan.Q1{}, p, Ev.Term.shift(A, dn, dk), Ev.Term.shift(B, dn, 1n+dk), Ev.Term.shift(f, dn, 1n+dk), el, Unit{}, typed_shift(ds, Con{A, G}, f, B, pf, dn, 1n+dk, Con{Ev.Term.shift(A, dn, dk), D}, Ins.under{dk, A, G, D, w, {==}, {==}, {==}}), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.Lam{Bk.Quan.Q1{}, f}, et), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), T, Bk.Term.All{p, A, B}, eT)}
     case TD.TypedD.lam{Bk.Quan.Q2{}, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
       TD.TypedD.lam{Bk.Quan.Q2{}, p, Ev.Term.shift(A, dn, dk), Ev.Term.shift(B, dn, 1n+dk), Ev.Term.shift(f, dn, 1n+dk), el, typed_shift(ds, G, A, Th.Term.T2(), pd, dn, dk, D, w), typed_shift(ds, Con{A, G}, f, B, pf, dn, 1n+dk, Con{Ev.Term.shift(A, dn, dk), D}, Ins.under{dk, A, G, D, w, {==}, {==}, {==}}), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.Lam{Bk.Quan.Q2{}, f}, et), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), T, Bk.Term.All{p, A, B}, eT)}
@@ -224,10 +224,6 @@ def typed_shift(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: B
       TD.TypedD.rwt{Ev.Term.shift(e, dn, dk), Ev.Term.shift(P, dn, 2n+dk), Ev.Term.shift(f, dn, dk), Ev.Term.shift(a, dn, dk), Ev.Term.shift(b, dn, dk), Ev.Term.shift(A, dn, dk), typed_shift(ds, G, e, Bk.Term.Eql{a, b, A}, pe, dn, dk, D, w), (%up_shift(a, dn, dk) : TD.TypedD<ds, Con{Bk.Term.Eql{_, Bk.Term.Var{0n}, Th.Term.up(Ev.Term.shift(A, dn, dk))}, Con{Ev.Term.shift(A, dn, dk), D}}, Ev.Term.shift(P, dn, 2n+dk), Th.Term.T1()>; %up_shift(A, dn, dk) : TD.TypedD<ds, Con{Bk.Term.Eql{Ev.Term.shift(Th.Term.up(a), dn, 1n+dk), Bk.Term.Var{0n}, _}, Con{Ev.Term.shift(A, dn, dk), D}}, Ev.Term.shift(P, dn, 2n+dk), Th.Term.T1()>; typed_shift(ds, Con{Bk.Term.Eql{Th.Term.up(a), Bk.Term.Var{0n}, Th.Term.up(A)}, Con{A, G}}, P, Th.Term.T1(), pP, dn, 2n+dk, Con{Ev.Term.shift(Bk.Term.Eql{Th.Term.up(a), Bk.Term.Var{0n}, Th.Term.up(A)}, dn, 1n+dk), Con{Ev.Term.shift(A, dn, dk), D}}, Ins.under{1n+dk, Bk.Term.Eql{Th.Term.up(a), Bk.Term.Var{0n}, Th.Term.up(A)}, Con{A, G}, Con{Ev.Term.shift(A, dn, dk), D}, Ins.under{dk, A, G, D, w, {==}, {==}, {==}}, {==}, {==}, {==}})), (%up_shift(e, dn, dk) : TD.FitsD<ds, Ev.Term.inst(Ev.Term.inst(Ev.Term.shift(P, dn, 2n+dk), _), Ev.Term.shift(b, dn, dk)), Ev.Term.shift(T, dn, dk)>; %MS.shift_inst(P, Th.Term.up(e), dn, 1n+dk) : TD.FitsD<ds, Ev.Term.inst(_, Ev.Term.shift(b, dn, dk)), Ev.Term.shift(T, dn, dk)>; %MS.shift_inst(Ev.Term.inst(P, Th.Term.up(e)), b, dn, dk) : TD.FitsD<ds, _, Ev.Term.shift(T, dn, dk)>; TD.FitsD.shift(ds, Ev.Term.inst(Ev.Term.inst(P, Th.Term.up(e)), b), T, pt, dn, dk)), (%MS.shift_inst(P, Bk.Term.Rfl{}, dn, 1n+dk) : TD.TypedD<ds, D, Ev.Term.shift(f, dn, dk), Ev.Term.inst(_, Ev.Term.shift(a, dn, dk))>; %MS.shift_inst(Ev.Term.inst(P, Bk.Term.Rfl{}), a, dn, dk) : TD.TypedD<ds, D, Ev.Term.shift(f, dn, dk), _>; typed_shift(ds, G, f, Ev.Term.inst(Ev.Term.inst(P, Bk.Term.Rfl{}), a), pf, dn, dk, D, w)), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, dn, dk), t, Bk.Term.Rwt{e, P, f}, et)}
     case TD.TypedD.conv{+U, +p2, +c}:
       TD.TypedD.conv{Ev.Term.shift(U, dn, dk), typed_shift(ds, G, t, U, p2, dn, dk, D, w), TD.FitsD.shift(ds, U, T, c, dn, dk)}
-
-# under the variables of more types xs, and under one of the type X
-def typed_weak(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, +xs: List<&2, Bk.Term>, p: TD.TypedD<ds, G, t, T>) -> TD.TypedD<ds, Ctx.cat(xs, G), Ev.Term.shift(t, MB.Env.len(xs), 0n), Ev.Term.shift(T, MB.Env.len(xs), 0n)>:
-  typed_shift(ds, G, t, T, p, MB.Env.len(xs), 0n, Ctx.cat(xs, G), Ins.here{xs, {==}, {==}, {==}})
 
 def typed_up(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, +X: Bk.Term, p: TD.TypedD<ds, G, t, T>) -> TD.TypedD<ds, Con{X, G}, Th.Term.up(t), Th.Term.up(T)>:
   typed_shift(ds, G, t, T, p, 1n, 0n, Con{X, G}, Ins.here{Con{X, Nil{}}, {==}, {==}, {==}})

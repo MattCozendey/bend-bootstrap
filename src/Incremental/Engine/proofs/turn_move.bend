@@ -41,7 +41,7 @@ def set.quiet(b: Bool, +j: Name(), +t: Nm.Trie<Unit>, +k: Name(), e: {Sd.Name.is
          %Np.name.eq(k, j, e) : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, _, Nm.Trie.set(Unit, j, Some{Unit{}}, t))) == False{} : Bool};
          h))
     case False{}:
-      %Np.get.other(Unit, k, j, Some{Unit{}}, t, e) : {Maybe.is_some(&2, Unit, _) == False{} : Bool}
+      %Np.get.other(Unit, k, j, Some{Unit{}}, t, e) : {Maybe.is_some(&2, Unit, _) == b : Bool}
       h
 
 def if.quiet(b: Bool, +j: Name(), s: En.Picked, +k: Name(), h: {En.Picked.has(En.Picked.if(b, j, s), k) == False{} : Bool}) -> {En.Picked.has(s, k) == False{} : Bool}:
@@ -250,7 +250,7 @@ def kept(ts: Tn.Turns(), +n: Op.Seed, +h: Op.Ops(), +m: Mv.Move, +a: Alike(En.En
       (k4, q4) = q3
       (kg, q5) = q4
       (k5, k6) = q5
-      +ts0 = {Con{t, rest} : Tn.Turns()}
+      +ts0 = {ts : Tn.Turns()}
       +la = En.Engine.last(Old(n, h))
       +lb = En.Engine.last(New(n, h, m))
       (Equal.trans(Lk.Linked, En.Last.linked(lb), En.Last.linked(la), Tn.Turns.linked(ts0), el, k1), (k2,

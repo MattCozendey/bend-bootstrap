@@ -36,8 +36,8 @@ def Wk(m: List<&2, Bool>) -> K.Sh:
   match m:
     case Nil{}:
       K.Sh.nil{}
-    case Con{b, rest}:
-      K.Sh.list{count(Con{b, rest})}
+    case Con{_, _}:
+      K.Sh.list{count(m)}
 
 # Unions
 # ------
@@ -78,7 +78,7 @@ def count.or(a: List<&2, Bool>, b: List<&2, Bool>) -> W.Le(count(a), count(Nv.Ma
     case Nil{} +b0:
       W.le.zero(count(b0))
     case Con{+x, +xs} Nil{}:
-      W.le.refl(count(Con{x, xs}))
+      W.le.refl(count(a))
     case Con{True{}, xs} Con{_, ys}:
       count.or(xs, ys)
     case Con{False{}, +xs} Con{True{}, +ys}:
@@ -91,7 +91,7 @@ def true.or.l(x: Bool, -y: Bool, h: K.True(x)) -> K.True(Bool.or(x, y)):
     case True{}:
       {==}
     case False{}:
-      B.ff(K.True(Bool.or(False{}, y)), h)
+      B.ff(K.True(Bool.or(x, y)), h)
 
 def or.good(a: List<&2, Bool>, b: List<&2, Bool>, h: K.True(good(a)), g: K.True(good(b))) -> K.True(good(Nv.Mask.or(a, b))):
   match a b:
@@ -164,7 +164,7 @@ def held.of(s: Maybe<&2, K.Sh>, -m: Nat, h: L.MLe(Some{K.Sh.list{1n+m}}, s)) -> 
     case Some{+x}:
       (x, ({==}, h))
     case None{}:
-      Empty.absurd(Sigma<&2, &2, K.Sh, h => K.P2({None{} == Some{h} : Maybe<&2, K.Sh>}, L.Le(K.Sh.list{1n+m}, h))>, h)
+      Empty.absurd(Sigma<&2, &2, K.Sh, h => K.P2({s == Some{h} : Maybe<&2, K.Sh>}, L.Le(K.Sh.list{1n+m}, h))>, h)
 
 def held.some(n: Nat, +s: K.Sh, +p: W.Le(1n, n), h: L.Le(K.Sh.list{n}, s)) -> Sigma<&2, &2, K.Sh, h => K.P2({K.Sh.held(Some{s}) == Some{h} : Maybe<&2, K.Sh>}, L.Le(K.Sh.list{n}, h))>:
   match n:
@@ -176,21 +176,21 @@ def held.some(n: Nat, +s: K.Sh, +p: W.Le(1n, n), h: L.Le(K.Sh.list{n}, s)) -> Si
 def nil.only(s: K.Sh, h: L.Le(K.Sh.nil{}, s)) -> Held(Nil{}, Some{s}):
   match s:
     case K.Sh.nil{}:
-      (K.Sh.nil{}, ({==}, Unit{}))
+      (s, ({==}, Unit{}))
     case K.Sh.term{}:
-      Empty.absurd(Held(Nil{}, Some{K.Sh.term{}}), h)
-    case K.Sh.lab{+k}:
-      Empty.absurd(Held(Nil{}, Some{K.Sh.lab{k}}), h)
+      Empty.absurd(Held(Nil{}, Some{s}), h)
+    case K.Sh.lab{_}:
+      Empty.absurd(Held(Nil{}, Some{s}), h)
     case K.Sh.bad{}:
-      Empty.absurd(Held(Nil{}, Some{K.Sh.bad{}}), h)
-    case K.Sh.list{+n}:
-      Empty.absurd(Held(Nil{}, Some{K.Sh.list{n}}), h)
-    case K.Sh.con{+a, +b}:
-      Empty.absurd(Held(Nil{}, Some{K.Sh.con{a, b}}), h)
+      Empty.absurd(Held(Nil{}, Some{s}), h)
+    case K.Sh.list{_}:
+      Empty.absurd(Held(Nil{}, Some{s}), h)
+    case K.Sh.con{_, _}:
+      Empty.absurd(Held(Nil{}, Some{s}), h)
 
 def held.wk(m: List<&2, Bool>, +s: K.Sh, g: K.True(good(m)), h: L.Le(Wk(m), s)) -> Held(m, Some{s}):
   match m:
     case Nil{}:
       nil.only(s, h)
     case Con{+b, +rest}:
-      held.some(count(Con{b, rest}), s, count.some(Con{b, rest}, g, Unit{}), h)
+      held.some(count(m), s, count.some(m, g, Unit{}), h)

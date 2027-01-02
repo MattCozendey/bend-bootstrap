@@ -81,11 +81,11 @@ def few.any(fd: Bool, takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns:
     case True{}:
       match takes a:
         case True{} Some{1n+(+m)}:
-          few.fun.whole(Nat.min(1n+m, Nv.Sig.limit()), sg, ns, nt, k, v, Fc.Def.args(True{}, v), n, Fm.args(True{}, v), hn)
+          few.fun.whole(Nat.min(1n+m, Nv.Sig.limit()), sg, ns, nt, k, v, Fc.Def.args(takes, v), n, Fm.args(takes, v), hn)
         case True{} Some{0n}:
-          few.fun.whole(1n, sg, ns, nt, k, v, Fc.Def.args(True{}, v), n, Fm.args(True{}, v), hn)
+          few.fun.whole(1n, sg, ns, nt, k, v, Fc.Def.args(takes, v), n, Fm.args(takes, v), hn)
         case True{} None{}:
-          few.fun.whole(1n, sg, ns, nt, k, v, Fc.Def.args(True{}, v), n, Fm.args(True{}, v), hn)
+          few.fun.whole(1n, sg, ns, nt, k, v, Fc.Def.args(takes, v), n, Fm.args(takes, v), hn)
         case False{} _:
           few.run.whole(sg, ns, nt, k, v, n, hn)
 
@@ -163,12 +163,12 @@ def fun.of.whole(r: Maybe<&2, List<&2, Bool>>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Tri
       +n = List.length(&2, Bool, Fc.Flags.take(18n, ds))
       +h = {Wd.take.few(18n, ds) : K.P2({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool})}
       fun.some.whole(sg, ns, nt, k, T, v, dead, Fc.Flags.take(18n, ds), K.p2.fst({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h),
-        %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e) : {Nat.is_le(1n+n, Te.Flags.count(_)) == True{} : Bool}; K.p2.snd({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h))
+        %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), r, e) : {Nat.is_le(1n+n, Te.Flags.count(_)) == True{} : Bool}; K.p2.snd({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h))
     case Some{Nil{}}:
-      %Wd.rest.none(Some{Nil{}}, {==}) : {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, _}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
+      %Wd.rest.none(r, {==}) : {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, _}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
       fun.none.whole(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
     case None{}:
-      %Wd.rest.none(None{}, {==}) : {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, _}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
+      %Wd.rest.none(r, {==}) : {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, _}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
       fun.none.whole(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
 
 def fun.le.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->

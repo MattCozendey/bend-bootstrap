@@ -35,11 +35,11 @@ def St.open(y: By.Know, +r: Nat, +o: Nat, s: St) -> St:
 
 def Op.st(op: Nv.Op, +r: Nat, +o: Nat, s: St) -> St:
   match op s:
-    case Nv.Op.open{+a} St{x, +env, l}:
-      St.open(By.Atom.know(a, env), r, o, St{x, env, l})
+    case Nv.Op.open{+a} St{_, +env, _}:
+      St.open(By.Atom.know(a, env), r, o, s)
     case Nv.Op.con{+a, +b} St{x, +env, l}:
       St{Nat.add(x, Nat.add(Nat.add(6n, Nat.mul(2n, r)), Nat.add(By.Late(l, r, o), Nat.add(By.Atom.price(a, env, r), By.Atom.price(b, env, r))))), By.Env.with(env, [By.Know.list{By.Atom.know(a, env), By.Atom.know(b, env)}]), False{}}
-    case Nv.Op.unpair{+a} St{x, +env, l}:
+    case Nv.Op.unpair{+a} St{x, +env, _}:
       St{Nat.add(x, Nat.add(Nat.add(58n, Nat.mul(6n, r)), Nat.mul(3n, By.Atom.price(a, env, r)))), By.Env.with(env, [By.Know.loc(r), By.Know.load(r), By.Know.load(r)]), False{}}
 
 # the last one of ops comes first
@@ -85,7 +85,7 @@ def open.cost(y: By.Know, +d: Cd.Code, +r: Nat, +o: Nat, +k: Nat, +x: Nat, +env:
   match y:
     case By.Know.at{+b}:
       open.unknown(b, d, r, o, k, x, env, l)
-    case By.Know.list{+u, +v}:
+    case By.Know.list{_, _}:
       {==}
     case By.Know.lab{}:
       open.unknown(8n, d, r, o, k, x, env, l)
@@ -100,7 +100,7 @@ def op.cost(op: Nv.Op, +d: Cd.Code, +r: Nat, +o: Nat, +k: Nat, s: St) -> {St.cos
       open.cost(By.Atom.know(a, env), d, r, o, k, x, env, l)
     case Nv.Op.con{+a, +b} St{+x, +env, +l}:
       sum.four(x, Nat.add(6n, Nat.mul(2n, r)), By.Late(l, r, o), By.Atom.price(a, env, r), By.Atom.price(b, env, r), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.list{By.Atom.know(a, env), By.Atom.know(b, env)}]), k, False{}))
-    case Nv.Op.unpair{+a} St{+x, +env, +l}:
+    case Nv.Op.unpair{+a} St{+x, +env, _}:
       sum.two(x, Nat.add(58n, Nat.mul(6n, r)), Nat.mul(3n, By.Atom.price(a, env, r)), By.Code.cost(d, r, o, By.Env.with(env, [By.Know.loc(r), By.Know.load(r), By.Know.load(r)]), k, False{}))
 
 def code.con(op: Nv.Op, +rest: List<&2, Nv.Op>, +d: Cd.Code) -> {Nv.Ops.code(Con{op, rest}, d) == Nv.Ops.code(rest, Op.code(op, d)) : Cd.Code}:
@@ -118,7 +118,7 @@ def ops.cost(ops: List<&2, Nv.Op>, +d: Cd.Code, +r: Nat, +o: Nat, +k: Nat, +s: S
     case Nil{}:
       {==}
     case Con{+op, +rest}:
-      %Equal.sym(Cd.Code, Nv.Ops.code(Con{op, rest}, d), Nv.Ops.code(rest, Op.code(op, d)), code.con(op, rest, d)) : {St.cost(s, _, r, o, k) == St.cost(Op.st(op, r, o, Ops.st(rest, r, o, s)), d, r, o, k) : Nat}
+      %Equal.sym(Cd.Code, Nv.Ops.code(ops, d), Nv.Ops.code(rest, Op.code(op, d)), code.con(op, rest, d)) : {St.cost(s, _, r, o, k) == St.cost(Op.st(op, r, o, Ops.st(rest, r, o, s)), d, r, o, k) : Nat}
       Equal.trans(Nat, St.cost(s, Nv.Ops.code(rest, Op.code(op, d)), r, o, k), St.cost(Ops.st(rest, r, o, s), Op.code(op, d), r, o, k), St.cost(Op.st(op, r, o, Ops.st(rest, r, o, s)), d, r, o, k),
         ops.cost(rest, Op.code(op, d), r, o, k, s), op.cost(op, d, r, o, k, Ops.st(rest, r, o, s)))
 

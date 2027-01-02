@@ -192,8 +192,8 @@ def if.of(p: Pc.Pl, c: Bool, +xa: Pc.Is(), +xb: Pc.Is(), +ps: Pc.Is(), +st: Pc.E
       +w = Co.Cost(k, z)
       +r = Nat.add(Co.Cost(b, z), w)
       +d = Fg.Env.block(en, C.As.code(k, Nil{}), Fg.Vals(st, base))
-      R.then(fx, Fg.Pos(en, Con{C.As.if{a, b}, k}, Con{Fg.El.t{True{}}, st}, base, ls, t, h, l, s), Fg.Pos(d, a, st, base, ls, t, h, l, s), Fg.Pos(en, k, su, base, ls, t, h2, l2, s), Nat.add(Co.Cost(a, z), r), w,
-        S.if(fx, en, True{}, C.As.code(a, Nil{}), C.As.code(b, Nil{}), C.As.code(k, Nil{}), Fg.Vals(st, base), Fg.put(ls, t, Value(h, l)), s),
+      R.then(fx, Fg.Pos(en, Con{C.As.if{a, b}, k}, Con{Fg.El.t{c}, st}, base, ls, t, h, l, s), Fg.Pos(d, a, st, base, ls, t, h, l, s), Fg.Pos(en, k, su, base, ls, t, h2, l2, s), Nat.add(Co.Cost(a, z), r), w,
+        S.if(fx, en, c, C.As.code(a, Nil{}), C.As.code(b, Nil{}), C.As.code(k, Nil{}), Fg.Vals(st, base), Fg.put(ls, t, Value(h, l)), s),
         R.wide(fx, Fg.Pos(d, a, st, base, ls, t, h, l, s), Fg.Pos(en, k, su, base, ls, t, h2, l2, s), Nat.add(Co.Cost(a, z), r), r, Nat.add(Co.Cost(a, z), r), w,
           R.block(fx, Fg.Pos(d, a, st, base, ls, t, h, l, s), Fg.Pos(d, Nil{}, su, base, ls, t, h2, l2, s), Fg.Pos(en, k, su, base, ls, t, h2, l2, s), Co.Cost(a, z), r, hr,
             S.end(fx, en, 1n, Nat.sub(List.length(&2, Sx.Wasm.Value, Fg.Vals(st, base)), 0n), C.As.code(k, Nil{}), Fg.Vals(su, base), Fg.put(ls, t, Value(h2, l2)), s)),
@@ -206,9 +206,9 @@ def if.of(p: Pc.Pl, c: Bool, +xa: Pc.Is(), +xb: Pc.Is(), +ps: Pc.Is(), +st: Pc.E
       +w = Co.Cost(k, z)
       +r = Nat.add(Co.Cost(a, z), w)
       +d = Fg.Env.block(en, C.As.code(k, Nil{}), Fg.Vals(st, base))
-      %K.add.swap(Co.Cost(a, z), Co.Cost(b, z), w) : R.Goes(fx, Fg.Pos(en, Con{C.As.if{a, b}, k}, Con{Fg.El.t{False{}}, st}, base, ls, t, h, l, s), Fg.Pos(en, k, su, base, ls, t, h2, l2, s), 1n+_, w)
-      R.then(fx, Fg.Pos(en, Con{C.As.if{a, b}, k}, Con{Fg.El.t{False{}}, st}, base, ls, t, h, l, s), Fg.Pos(d, b, st, base, ls, t, h, l, s), Fg.Pos(en, k, su, base, ls, t, h2, l2, s), Nat.add(Co.Cost(b, z), r), w,
-        S.if(fx, en, False{}, C.As.code(a, Nil{}), C.As.code(b, Nil{}), C.As.code(k, Nil{}), Fg.Vals(st, base), Fg.put(ls, t, Value(h, l)), s),
+      %K.add.swap(Co.Cost(a, z), Co.Cost(b, z), w) : R.Goes(fx, Fg.Pos(en, Con{C.As.if{a, b}, k}, Con{Fg.El.t{c}, st}, base, ls, t, h, l, s), Fg.Pos(en, k, su, base, ls, t, h2, l2, s), 1n+_, w)
+      R.then(fx, Fg.Pos(en, Con{C.As.if{a, b}, k}, Con{Fg.El.t{c}, st}, base, ls, t, h, l, s), Fg.Pos(d, b, st, base, ls, t, h, l, s), Fg.Pos(en, k, su, base, ls, t, h2, l2, s), Nat.add(Co.Cost(b, z), r), w,
+        S.if(fx, en, c, C.As.code(a, Nil{}), C.As.code(b, Nil{}), C.As.code(k, Nil{}), Fg.Vals(st, base), Fg.put(ls, t, Value(h, l)), s),
         R.wide(fx, Fg.Pos(d, b, st, base, ls, t, h, l, s), Fg.Pos(en, k, su, base, ls, t, h2, l2, s), Nat.add(Co.Cost(b, z), r), r, Nat.add(Co.Cost(b, z), r), w,
           R.block(fx, Fg.Pos(d, b, st, base, ls, t, h, l, s), Fg.Pos(d, Nil{}, su, base, ls, t, h2, l2, s), Fg.Pos(en, k, su, base, ls, t, h2, l2, s), Co.Cost(b, z), r, hr,
             S.end(fx, en, 1n, Nat.sub(List.length(&2, Sx.Wasm.Value, Fg.Vals(st, base)), 0n), C.As.code(k, Nil{}), Fg.Vals(su, base), Fg.put(ls, t, Value(h2, l2)), s)),

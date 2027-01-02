@@ -46,14 +46,14 @@ def u32s.eq.of(a: List<&2, U32>, b: List<&2, U32>, +h: {u32s.is_eq(a, b) == True
   match a b:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{y, q}:
-      Np.ft({Nil{} == Con{y, q} : List<&2, U32>}, h)
-    case Con{x, r} Nil{}:
-      Np.ft({Con{x, r} == Nil{} : List<&2, U32>}, h)
+    case Nil{} Con{_, _}:
+      Np.ft({a == b : List<&2, U32>}, h)
+    case Con{_, _} Nil{}:
+      Np.ft({a == b : List<&2, U32>}, h)
     case Con{+x, +r} Con{+y, +q}:
       +hx = Q.eq.of(x, y, K.and.l(U32.is_eq(x, y), u32s.is_eq(r, q), h))
       +hr = u32s.eq.of(r, q, K.and.r(U32.is_eq(x, y), u32s.is_eq(r, q), h))
-      %hx : {Con{x, r} == Con{_, q} : List<&2, U32>}
+      %hx : {a == Con{_, q} : List<&2, U32>}
       Equal.cong(List<&2, U32>, List<&2, U32>, z => Con{x, z}, r, q, hr)
 
 def maybe.bytes.is_eq(a: Maybe<&2, X.Bytes>, b: Maybe<&2, X.Bytes>) -> Bool:
@@ -76,10 +76,10 @@ def maybe.bytes.eq.of(a: Maybe<&2, X.Bytes>, b: Maybe<&2, X.Bytes>, h: {maybe.by
   match a b:
     case None{} None{}:
       {==}
-    case None{} Some{y}:
-      Np.ft({None{} == Some{y} : Maybe<&2, X.Bytes>}, h)
-    case Some{x} None{}:
-      Np.ft({Some{x} == None{} : Maybe<&2, X.Bytes>}, h)
+    case None{} Some{_}:
+      Np.ft({a == b : Maybe<&2, X.Bytes>}, h)
+    case Some{_} None{}:
+      Np.ft({a == b : Maybe<&2, X.Bytes>}, h)
     case Some{+x} Some{+y}:
       Equal.cong(X.Bytes, Maybe<&2, X.Bytes>, z => Some{z}, x, y, Np.name.eq(x, y, h))
 
@@ -204,14 +204,14 @@ def slices.get.in(xs: List<&2, I.Item>, +i: U32, +at: U32, +bs: X.Bytes, +t1: T.
 def Text.at.file(m: Maybe<&2, R.Scan>, +first: U32, +all: Nm.Trie<X.Pack>, +k: U32) -> Maybe<&2, X.Bytes>:
   match m:
     case None{}:
-      None{}
+      m
     case Some{R.Scan{+path, _, _, +xs, _}}:
       T.Tab.get(X.Bytes, R.Slices(xs, first, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{}), T.Tip{}), k)
 
 def Text.at(r: Maybe<&2, R.Ref>, +files: T.Tab<R.Scan>, +all: Nm.Trie<X.Pack>, +k: U32) -> Maybe<&2, X.Bytes>:
   match r:
     case None{}:
-      None{}
+      r
     case Some{R.Ref{f, _, _, +first}}:
       Text.at.file(T.Tab.get(R.Scan, files, f), first, all, k)
 
@@ -275,7 +275,7 @@ def texts.list_ok.false(es: List<&2, Ta.Entry<X.Bytes>>, +b: R.Known, +files: T.
   -> Mb.Ex<Ta.Entry<X.Bytes>, +e => Ta.In(Ta.Entry<X.Bytes>, e, es) & {maybe.bytes.is_eq(Some{Ta.entry.v(X.Bytes, e)}, Text.at(R.Known.ref(b, Ta.entry.k(X.Bytes, e)), files, all, Ta.entry.k(X.Bytes, e))) == False{} : Bool}>:
   match es:
     case Nil{}:
-      Np.ft(Mb.Ex<Ta.Entry<X.Bytes>, +e => Ta.In(Ta.Entry<X.Bytes>, e, Nil{}) & {maybe.bytes.is_eq(Some{Ta.entry.v(X.Bytes, e)}, Text.at(R.Known.ref(b, Ta.entry.k(X.Bytes, e)), files, all, Ta.entry.k(X.Bytes, e))) == False{} : Bool}>,
+      Np.ft(Mb.Ex<Ta.Entry<X.Bytes>, +e => Ta.In(Ta.Entry<X.Bytes>, e, es) & {maybe.bytes.is_eq(Some{Ta.entry.v(X.Bytes, e)}, Text.at(R.Known.ref(b, Ta.entry.k(X.Bytes, e)), files, all, Ta.entry.k(X.Bytes, e))) == False{} : Bool}>,
         Equal.sym(Bool, True{}, False{}, hf))
     case Con{Ta.Entry{+k0, +bs0}, +r}:
       texts.list_ok.false.if(maybe.bytes.is_eq(Some{bs0}, Text.at(R.Known.ref(b, k0), files, all, k0)), k0, bs0, r, b, files, all, {==}, hf,
@@ -353,7 +353,7 @@ def edges.list_ok.false(es: List<&2, Ta.Entry<List<&2, U32>>>, +m0: R.Memo, +all
   -> Mb.Ex<Ta.Entry<List<&2, U32>>, +e => Ta.In(Ta.Entry<List<&2, U32>>, e, es) & {u32s.is_eq(Ta.entry.v(List<&2, U32>, e), R.Edges.of(m0, all, Ta.entry.k(List<&2, U32>, e))) == False{} : Bool}>:
   match es:
     case Nil{}:
-      Np.ft(Mb.Ex<Ta.Entry<List<&2, U32>>, +e => Ta.In(Ta.Entry<List<&2, U32>>, e, Nil{}) & {u32s.is_eq(Ta.entry.v(List<&2, U32>, e), R.Edges.of(m0, all, Ta.entry.k(List<&2, U32>, e))) == False{} : Bool}>,
+      Np.ft(Mb.Ex<Ta.Entry<List<&2, U32>>, +e => Ta.In(Ta.Entry<List<&2, U32>>, e, es) & {u32s.is_eq(Ta.entry.v(List<&2, U32>, e), R.Edges.of(m0, all, Ta.entry.k(List<&2, U32>, e))) == False{} : Bool}>,
         Equal.sym(Bool, True{}, False{}, hf))
     case Con{Ta.Entry{+k0, +ls0}, +r}:
       edges.list_ok.false.if(u32s.is_eq(ls0, R.Edges.of(m0, all, k0)), k0, ls0, r, m0, all, {==}, hf,
@@ -402,7 +402,7 @@ def edges.ok.of_good.go(b: Bool, +m0: R.Memo, +all: Nm.Trie<X.Pack>, +t: T.Tab<L
   -> {b == True{} : Bool}:
   match b:
     case True{}:
-      unit.then({True{} == True{} : Bool}, edge.good.drop(T.Tab.get(List<&2, U32>, t, 0), R.Edges.of(m0, all, 0), hg(0)), {==})
+      unit.then({b == b : Bool}, edge.good.drop(T.Tab.get(List<&2, U32>, t, 0), R.Edges.of(m0, all, 0), hg(0)), {==})
     case False{}:
       edges.ok.of_good.bad(m0, all, t, hg, edges.ok.false(m0, all, t, eb))
 
@@ -485,7 +485,7 @@ def ref.owns.text(m: Maybe<&2, R.Ref>, +files: T.Tab<R.Scan>, +all: Nm.Trie<X.Pa
   -> {Text.at(m, files, all, k) == T.Tab.get(X.Bytes, R.Slices(xs, first, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{}), T.Tip{}), k) : Maybe<&2, X.Bytes>}:
   match m:
     case None{}:
-      Empty.absurd({None{} == T.Tab.get(X.Bytes, R.Slices(xs, first, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{}), T.Tip{}), k) : Maybe<&2, X.Bytes>}, ow)
+      Empty.absurd({m == T.Tab.get(X.Bytes, R.Slices(xs, first, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{}), T.Tip{}), k) : Maybe<&2, X.Bytes>}, ow)
     case Some{R.Ref{+rf, _, _, +rfirst}}:
       (ef, efirst) = ow
       %Equal.sym(U32, rf, f, ef) : {Text.at.file(T.Tab.get(R.Scan, files, _), rfirst, all, k) == T.Tab.get(X.Bytes, R.Slices(xs, first, 0, X.Pack.bytes(Maybe.default(&2, X.Pack, Nm.Trie.get(X.Pack, path, all), X.Pack.end{}), Nil{}), T.Tip{}), k) : Maybe<&2, X.Bytes>}
@@ -755,7 +755,7 @@ def visit.some.cached(mt: Maybe<&2, X.Bytes>, +fs: List<&2, R.Scan>, +hok: {Mb.F
       +et2 : {Text.at(R.Known.ref(b, i), files, all, i) == T.Tab.get(X.Bytes, t0, i) : Maybe<&2, X.Bytes>} =
         (%Equal.sym(Maybe<&2, R.Ref>, R.Known.ref(b, i), Some{R.Ref{f, at, next, first}}, hr) : {Text.at(_, files, all, i) == T.Tab.get(X.Bytes, t0, i) : Maybe<&2, X.Bytes>};
          %Equal.sym(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files, f), Some{R.Scan{path, ns, al, xs, end}}, hf) : {Text.at.file(_, first, all, i) == T.Tab.get(X.Bytes, t0, i) : Maybe<&2, X.Bytes>}; {==})
-      +etxt = Equal.trans(Maybe<&2, X.Bytes>, T.Tab.get(X.Bytes, texts, i), Some{bs}, T.Tab.get(X.Bytes, t0, i), emt, Equal.trans(Maybe<&2, X.Bytes>, Some{bs}, Text.at(R.Known.ref(b, i), files, all, i), T.Tab.get(X.Bytes, t0, i), et1, et2))
+      +etxt = Equal.trans(Maybe<&2, X.Bytes>, T.Tab.get(X.Bytes, texts, i), mt, T.Tab.get(X.Bytes, t0, i), emt, Equal.trans(Maybe<&2, X.Bytes>, mt, Text.at(R.Known.ref(b, i), files, all, i), T.Tab.get(X.Bytes, t0, i), et1, et2))
       +ees = Equal.trans(List<&2, U32>,
         R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, T.Tab.get(X.Bytes, texts, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{}),
         R.Ids.all(R.Tokens.go(1000000000n, Maybe.default(&2, X.Bytes, T.Tab.get(X.Bytes, t0, i), Nil{}), Nil{}), ns, al, R.Known.decls(b), Nil{}),
@@ -875,7 +875,7 @@ def head_u32(xs: List<&2, U32>, d: U32) -> U32:
 def tail_u32(xs: List<&2, U32>) -> List<&2, U32>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{_, r}:
       r
 
@@ -892,20 +892,20 @@ def walk.sim.go(n: Nat, +fs: List<&2, R.Scan>, +hok: {Mb.Files.ok(fs, 0, 0) == T
   match n w1 w2:
     case 0n _ _:
       Ta.Both{hs, he1}
-    case 1n+p R.Walk{+seen1, +texts1, Nil{}, +edges1} R.Walk{+seen2, +texts2, Nil{}, +edges2}:
+    case 1n+p R.Walk{_, _, Nil{}, _} R.Walk{_, _, Nil{}, _}:
       Ta.Both{hs, he1}
-    case 1n+p R.Walk{+seen1, +texts1, Nil{}, +edges1} R.Walk{+seen2, +texts2, Con{i2, r2}, +edges2}:
-      Np.ft(Ta.Both<{seen1 == Walk.seen(R.Walk.go(1n+p, R.Walk{seen2, texts2, Con{i2, r2}, edges2}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) : T.Tab<Bool>}, {Edges.ok(R.Memo.of(fs), all, edges1) == True{} : Bool}>,
+    case 1n+p R.Walk{+seen1, _, Nil{}, +edges1} R.Walk{_, _, Con{i2, r2}, _}:
+      Np.ft(Ta.Both<{seen1 == Walk.seen(R.Walk.go(1n+p, w2, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) : T.Tab<Bool>}, {Edges.ok(R.Memo.of(fs), all, edges1) == True{} : Bool}>,
         Equal.cong(List<&2, U32>, Bool, z => is_nil_u32(z), Con{i2, r2}, Nil{}, Equal.sym(List<&2, U32>, Nil{}, Con{i2, r2}, htd)))
-    case 1n+p R.Walk{+seen1, +texts1, Con{i1, r1}, +edges1} R.Walk{+seen2, +texts2, Nil{}, +edges2}:
-      Np.ft(Ta.Both<{Walk.seen(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) == seen2 : T.Tab<Bool>}, {Edges.ok(R.Memo.of(fs), all, Walk.edges_tab(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all))) == True{} : Bool}>,
+    case 1n+p R.Walk{+seen1, +texts1, Con{i1, r1}, +edges1} R.Walk{+seen2, _, Nil{}, _}:
+      Np.ft(Ta.Both<{Walk.seen(R.Walk.go(1n+p, w1, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) == seen2 : T.Tab<Bool>}, {Edges.ok(R.Memo.of(fs), all, Walk.edges_tab(R.Walk.go(1n+p, w1, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all))) == True{} : Bool}>,
         Equal.cong(List<&2, U32>, Bool, z => is_nil_u32(z), Con{i1, r1}, Nil{}, htd))
-    case 1n++p R.Walk{+seen1, +texts1, Con{+i1, +r1}, +edges1} R.Walk{+seen2, +texts2, Con{+i2, +r2}, +edges2}:
+    case 1n++p R.Walk{+seen1, +texts1, Con{+i1, +r1}, +edges1} R.Walk{_, +texts2, Con{+i2, +r2}, +edges2}:
       +ei = Equal.cong(List<&2, U32>, U32, z => head_u32(z, i1), Con{i1, r1}, Con{i2, r2}, htd)
       +er = Equal.cong(List<&2, U32>, List<&2, U32>, z => tail_u32(z), Con{i1, r1}, Con{i2, r2}, htd)
-      %hs : Ta.Both<{Walk.seen(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) == Walk.seen(R.Walk.go(1n+p, R.Walk{_, texts2, Con{i2, r2}, edges2}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) : T.Tab<Bool>}, {Edges.ok(R.Memo.of(fs), all, Walk.edges_tab(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all))) == True{} : Bool}>
-      %ei : Ta.Both<{Walk.seen(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) == Walk.seen(R.Walk.go(1n+p, R.Walk{seen1, texts2, Con{_, r2}, edges2}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) : T.Tab<Bool>}, {Edges.ok(R.Memo.of(fs), all, Walk.edges_tab(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all))) == True{} : Bool}>
-      %er : Ta.Both<{Walk.seen(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) == Walk.seen(R.Walk.go(1n+p, R.Walk{seen1, texts2, Con{i1, _}, edges2}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) : T.Tab<Bool>}, {Edges.ok(R.Memo.of(fs), all, Walk.edges_tab(R.Walk.go(1n+p, R.Walk{seen1, texts1, Con{i1, r1}, edges1}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all))) == True{} : Bool}>
+      %hs : Ta.Both<{Walk.seen(R.Walk.go(1n+p, w1, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) == Walk.seen(R.Walk.go(1n+p, R.Walk{_, texts2, Con{i2, r2}, edges2}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) : T.Tab<Bool>}, {Edges.ok(R.Memo.of(fs), all, Walk.edges_tab(R.Walk.go(1n+p, w1, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all))) == True{} : Bool}>
+      %ei : Ta.Both<{Walk.seen(R.Walk.go(1n+p, w1, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) == Walk.seen(R.Walk.go(1n+p, R.Walk{seen1, texts2, Con{_, r2}, edges2}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) : T.Tab<Bool>}, {Edges.ok(R.Memo.of(fs), all, Walk.edges_tab(R.Walk.go(1n+p, w1, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all))) == True{} : Bool}>
+      %er : Ta.Both<{Walk.seen(R.Walk.go(1n+p, w1, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) == Walk.seen(R.Walk.go(1n+p, R.Walk{seen1, texts2, Con{i1, _}, edges2}, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all)) : T.Tab<Bool>}, {Edges.ok(R.Memo.of(fs), all, Walk.edges_tab(R.Walk.go(1n+p, w1, Memo.b(R.Memo.of(fs)), Memo.files(R.Memo.of(fs)), all))) == True{} : Bool}>
       walk.sim.step(Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen1, i1)), p, fs, hok, all, i1, seen1, texts1, texts2, r1, edges1, edges2, ht1, he1, ht2, he2,
         +wa => +wb => +hsa => +htda => +h1ta => +h1ea => +h2ta => +h2ea => walk.sim.go(p, fs, hok, all, wa, wb, hsa, htda, h1ta, h1ea, h2ta, h2ea))
 

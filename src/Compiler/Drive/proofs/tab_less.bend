@@ -51,14 +51,14 @@ def less.at(p: D.Rho(), q: D.Rho(), i: Nat, -v: Cd.Val, l: Less(p, q), h: R.Is(D
   match p q i:
     case Nil{} _ _:
       K.no(R.Is(D.Rho.at(q, i), v), v, h)
-    case Con{None{}, r} Con{w, s} 0n:
+    case Con{None{}, _} Con{w, _} 0n:
       K.no(R.Is(w, v), v, h)
     case Con{None{}, r} Con{_, s} 1n+j:
       less.at(r, s, j, v, l, h)
-    case Con{Some{u}, r} Con{w, s} 0n:
+    case Con{Some{u}, _} Con{w, _} 0n:
       (e, _) = l
       Equal.trans(Maybe<&2, Cd.Val>, w, Some{u}, Some{v}, e, h)
-    case Con{Some{u}, r} Con{_, s} 1n+j:
+    case Con{Some{_}, r} Con{_, s} 1n+j:
       (_, m) = l
       less.at(r, s, j, v, m, h)
     case Con{_, _} Nil{} _:
@@ -73,19 +73,19 @@ def less.trans(p: D.Rho(), q: D.Rho(), r: D.Rho(), l: Less(p, q), m: Less(q, r))
     case Con{None{}, p1} Con{Some{_}, q1} Con{_, r1}:
       (_, m1) = m
       less.trans(p1, q1, r1, l, m1)
-    case Con{None{}, p1} Con{None{}, q1} Nil{}:
-      Empty.absurd(Less(p, Nil{}), m)
-    case Con{None{}, p1} Con{Some{_}, q1} Nil{}:
-      Empty.absurd(Less(p, Nil{}), m)
-    case Con{Some{v}, p1} Con{None{}, q1} _:
+    case Con{None{}, _} Con{None{}, _} Nil{}:
+      Empty.absurd(Less(p, r), m)
+    case Con{None{}, _} Con{Some{_}, _} Nil{}:
+      Empty.absurd(Less(p, r), m)
+    case Con{Some{v}, _} Con{None{}, _} _:
       (e, _) = l
       K.no(Less(p, r), v, e)
     case Con{Some{v}, p1} Con{Some{u}, q1} Con{w, r1}:
       (e, l1) = l
       (f, m1) = m
       (Equal.trans(Maybe<&2, Cd.Val>, w, Some{u}, Some{v}, f, e), less.trans(p1, q1, r1, l1, m1))
-    case Con{Some{v}, p1} Con{Some{u}, q1} Nil{}:
-      Empty.absurd(Less(p, Nil{}), m)
+    case Con{Some{_}, _} Con{Some{_}, _} Nil{}:
+      Empty.absurd(Less(p, r), m)
     case Con{None{}, _} Nil{} _:
       Empty.absurd(Less(p, r), l)
     case Con{Some{_}, _} Nil{} _:
@@ -163,8 +163,8 @@ def cons(-f: Cd.Code, m: Maybe<&2, Cd.Val>, n: Maybe<&2, List<&2, Cd.Frame>>, -m
   f1: @y: Cd.Val -> R.Is(m, y) -> R.Is(m2, y), f2: @hs: List<&2, Cd.Frame> -> FramesAre(n, hs) -> FramesAre(n2, hs), h: FramesAre(D.Frame.cons(f, m, n), gs)) -> FramesAre(D.Frame.cons(f, m2, n2), gs):
   match m n:
     case Some{+y} Some{+hs}:
-      %Equal.sym(Maybe<&2, Cd.Val>, m2, Some{y}, f1(y, {==})) : FramesAre(D.Frame.cons(f, _, n2), gs)
-      %Equal.sym(Maybe<&2, List<&2, Cd.Frame>>, n2, Some{hs}, f2(hs, {==})) : FramesAre(D.Frame.cons(f, Some{y}, _), gs)
+      %Equal.sym(Maybe<&2, Cd.Val>, m2, m, f1(y, {==})) : FramesAre(D.Frame.cons(f, _, n2), gs)
+      %Equal.sym(Maybe<&2, List<&2, Cd.Frame>>, n2, n, f2(hs, {==})) : FramesAre(D.Frame.cons(f, m, _), gs)
       h
     case Some{_} None{}:
       K.none.some(List<&2, Cd.Frame>, FramesAre(D.Frame.cons(f, m2, n2), gs), gs, h)
@@ -192,7 +192,7 @@ def no.step(-G: Type, -s: Cd.Step, h: StepIs(None{}, s)) -> G:
 def step(-F: Cd.Val -> Cd.Step, m: Maybe<&2, Cd.Val>, -m2: Maybe<&2, Cd.Val>, -s: Cd.Step, f: @y: Cd.Val -> R.Is(m, y) -> R.Is(m2, y), h: StepIs(D.Step.map(m, F), s)) -> StepIs(D.Step.map(m2, F), s):
   match m:
     case Some{+y}:
-      %Equal.sym(Maybe<&2, Cd.Val>, m2, Some{y}, f(y, {==})) : StepIs(D.Step.map(_, F), s)
+      %Equal.sym(Maybe<&2, Cd.Val>, m2, m, f(y, {==})) : StepIs(D.Step.map(_, F), s)
       h
     case None{}:
       no.step(StepIs(D.Step.map(m2, F), s), s, h)
@@ -201,8 +201,8 @@ def step2(-F: Cd.Val -> Cd.Val -> Cd.Step, m: Maybe<&2, Cd.Val>, n: Maybe<&2, Cd
   g: @y: Cd.Val -> R.Is(n, y) -> R.Is(n2, y), h: StepIs(D.Step.map2(m, n, F), s)) -> StepIs(D.Step.map2(m2, n2, F), s):
   match m n:
     case Some{+y} Some{+z}:
-      %Equal.sym(Maybe<&2, Cd.Val>, m2, Some{y}, f(y, {==})) : StepIs(D.Step.map2(_, n2, F), s)
-      %Equal.sym(Maybe<&2, Cd.Val>, n2, Some{z}, g(z, {==})) : StepIs(D.Step.map2(Some{y}, _, F), s)
+      %Equal.sym(Maybe<&2, Cd.Val>, m2, m, f(y, {==})) : StepIs(D.Step.map2(_, n2, F), s)
+      %Equal.sym(Maybe<&2, Cd.Val>, n2, n, g(z, {==})) : StepIs(D.Step.map2(m, _, F), s)
       h
     case Some{_} None{}:
       no.step(StepIs(D.Step.map2(m2, n2, F), s), s, h)

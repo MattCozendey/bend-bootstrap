@@ -60,8 +60,8 @@ def layout.eq(y: Lk.Layout, z: Lk.Layout, h: {Lk.Layout.is_eq(y, z) == True{} : 
   match y z:
     case Lk.Layout{+r, +v} Lk.Layout{+s, +w}:
       +g = {h : {Bool.and(U32.is_eq(r, s), Nat.is_eq(v, w)) == True{} : Bool}}
-      %Ord.u32.eq(r, s, E.is.eq(U32.cmp(r, s), K.and.l(U32.is_eq(r, s), Nat.is_eq(v, w), g))) : {Lk.Layout{r, v} == Lk.Layout{_, w} : Lk.Layout}
-      %K.eq.nat(v, w, K.and.r(U32.is_eq(r, s), Nat.is_eq(v, w), g)) : {Lk.Layout{r, v} == Lk.Layout{r, _} : Lk.Layout}
+      %Ord.u32.eq(r, s, E.is.eq(U32.cmp(r, s), K.and.l(U32.is_eq(r, s), Nat.is_eq(v, w), g))) : {y == Lk.Layout{_, w} : Lk.Layout}
+      %K.eq.nat(v, w, K.and.r(U32.is_eq(r, s), Nat.is_eq(v, w), g)) : {y == Lk.Layout{r, _} : Lk.Layout}
       {==}
 
 # the number of pages for n functions
@@ -113,7 +113,7 @@ def step.paged(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g
   +few: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) -> St.Paged(deep, G.Reg.edits(es, g), Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:
-      +l = {Lk.Linked{old, ms, ls, n, t} : Lk.Linked}
+      +l = {o : Lk.Linked}
       +m = Lk.Edits.count(es, n)
       +em = C.edits.count(es, g, n, gi, fr, paged.count(deep, g, l, p))
       (em, Pa.new.right(deep, g, Wide(n), Wide(m), layout.of(rt, m), t, es, dp,

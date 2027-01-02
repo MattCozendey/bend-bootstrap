@@ -69,7 +69,7 @@ def Fields.is(w: Maybe<&2, Fl.Val>, -n: Nat, -E: D.Env, -t: Cd.Val) -> Data:
     case Some{vs}:
       Sigma<&2, &2, Cd.Val, xs => R.P2(S.Is(E, vs, xs), R.Is(Cd.Val.fields(Fl.Val.length(vs), t), xs))>
     case None{}:
-      {R.K.count(n, t) == None{} : Maybe<&2, Nat>}
+      {R.K.count(n, t) == w : Maybe<&2, Nat>}
 
 def count.lab(n: Nat, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(k, Pg.Program.name.unit()) == False{} : Bool}) -> {R.K.count(n, Cd.Val.lab{k}) == None{} : Maybe<&2, Nat>}:
   match n:
@@ -83,7 +83,7 @@ def count.lab(n: Nat, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(k, Pg.Program.na
 def end.ok(ok: Bool, +n: Nat, -E: D.Env, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(k, Pg.Program.name.unit()) == ok : Bool}) -> Fields.is(Fl.Fields.end(ok), n, E, Cd.Val.lab{k}):
   match ok:
     case True{}:
-      (Cd.Val.nil{}, {==}, (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.unit()), True{}, e) : R.Is(Cd.Val.fields.end(_), Cd.Val.nil{}); {==} : R.Is(Cd.Val.fields(0n, Cd.Val.lab{k}), Cd.Val.nil{})))
+      (Cd.Val.nil{}, {==}, (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.unit()), ok, e) : R.Is(Cd.Val.fields.end(_), Cd.Val.nil{}); {==} : R.Is(Cd.Val.fields(0n, Cd.Val.lab{k}), Cd.Val.nil{})))
     case False{}:
       count.lab(n, k, e)
 
@@ -99,8 +99,8 @@ def more.ok(w: Maybe<&2, Fl.Val>, -p: Nat, +E: D.Env, +a: Fl.Val, +q: Bk.Quan, +
             : R.Is(Cd.Val.fields.con(False{}, y, Cd.Val.fields(Fl.Val.length(vs), z)), Cd.Val.con{y, xs}))
           : R.Is(Cd.Val.fields(1n+Fl.Val.length(vs), Cd.Val.tup{q, y, z}), Cd.Val.con{y, xs})))
     case None{}:
-      %Equal.sym(Maybe<&2, Nat>, R.K.count(p, z), None{}, j) : {R.K.count.con(Cd.Quan.is_dead(q), _) == None{} : Maybe<&2, Nat>}
-      %Equal.sym(Bool, Cd.Quan.is_dead(q), False{}, d) : {R.K.count.con(_, None{}) == None{} : Maybe<&2, Nat>}
+      %Equal.sym(Maybe<&2, Nat>, R.K.count(p, z), w, j) : {R.K.count.con(Cd.Quan.is_dead(q), _) == w : Maybe<&2, Nat>}
+      %Equal.sym(Bool, Cd.Quan.is_dead(q), False{}, d) : {R.K.count.con(_, w) == w : Maybe<&2, Nat>}
       {==}
 
 def lt.flip(a: Nat, b: Nat, h: {Nat.is_lt(a, 1n+b) == False{} : Bool}) -> R.True(Nat.is_lt(b, a)):
@@ -132,7 +132,7 @@ def ctor.ok(ok: Bool, +n: Nat, +E: D.Env, +k: List<&2, Word(8n)>, +vs: Fl.Val, +
         (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(Fl.Val.length(vs), D.K.row(xs)), Some{xs}, S.fields.row(vs, xs, E, i, t)) : R.Is(Cd.Val.fields.con(False{}, Cd.Val.lab{k}, _), Cd.Val.con{Cd.Val.lab{k}, xs}); {==}
           : R.Is(Cd.Val.fields(1n+Fl.Val.length(vs), D.K.ctor(k, xs)), Cd.Val.con{Cd.Val.lab{k}, xs})))
     case False{}:
-      count.ctor(n, k, xs, (%Equal.sym(Nat, F.Val.length(xs), Fl.Val.length(vs), length.same(vs, E, xs, i)) : {Nat.is_lt(_, n) == False{} : Bool}; e))
+      count.ctor(n, k, xs, (%Equal.sym(Nat, F.Val.length(xs), Fl.Val.length(vs), length.same(vs, E, xs, i)) : {Nat.is_lt(_, n) == ok : Bool}; e))
 
 # the value t, which is no constructor, is no list of fields
 def Nothing(w: Maybe<&2, Fl.View>, -n: Nat, -t: Cd.Val) -> Data:
@@ -140,7 +140,7 @@ def Nothing(w: Maybe<&2, Fl.View>, -n: Nat, -t: Cd.Val) -> Data:
     case Some{_}:
       Unit
     case None{}:
-      {R.K.count(n, t) == None{} : Maybe<&2, Nat>}
+      {R.K.count(n, t) == w : Maybe<&2, Nat>}
 
 # a value that is a constructor, or none
 def view.ok(w: Maybe<&2, Fl.View>, +n: Nat, +E: D.Env, -t: Cd.Val, h: S.View.is(w, E, t), g: Nothing(w, n, t)) -> Fields.is(Fl.Fields.view(w, n), n, E, t):
@@ -164,14 +164,14 @@ def Val.is_other(t: Cd.Val) -> Bool:
 
 def count.other(n: Nat, t: Cd.Val, h: R.True(Val.is_other(t))) -> {R.K.count(n, t) == None{} : Maybe<&2, Nat>}:
   match n t:
-    case 0n Cd.Val.lab{+k}:
-      K.ff({R.K.count(0n, Cd.Val.lab{k}) == None{} : Maybe<&2, Nat>}, h)
-    case 1n+(+p) Cd.Val.lab{+k}:
-      K.ff({R.K.count(1n+p, Cd.Val.lab{k}) == None{} : Maybe<&2, Nat>}, h)
+    case 0n Cd.Val.lab{_}:
+      K.ff({R.K.count(0n, t) == None{} : Maybe<&2, Nat>}, h)
+    case 1n+(+p) Cd.Val.lab{_}:
+      K.ff({R.K.count(1n+p, t) == None{} : Maybe<&2, Nat>}, h)
     case 0n Cd.Val.tup{_, _, _}:
       {==}
-    case 1n+(+p) Cd.Val.tup{+q, +a, +b}:
-      K.ff({R.K.count(1n+p, Cd.Val.tup{q, a, b}) == None{} : Maybe<&2, Nat>}, h)
+    case 1n+(+p) Cd.Val.tup{_, _, _}:
+      K.ff({R.K.count(1n+p, t) == None{} : Maybe<&2, Nat>}, h)
     case 0n Cd.Val.rfl{}:
       {==}
     case 0n Cd.Val.opq{}:
@@ -213,9 +213,9 @@ def is_plain(v: Fl.Val) -> Bool:
 
 def nothing.of(v: Fl.Val, +n: Nat, +E: D.Env, -t: Cd.Val, h: S.Is(E, v, t), e: R.True(is_plain(v))) -> Nothing(Fl.Val.view(v), n, t):
   match v:
-    case Fl.Val.lab{+k}:
+    case Fl.Val.lab{_}:
       K.ff({R.K.count(n, t) == None{} : Maybe<&2, Nat>}, e)
-    case Fl.Val.tup{+q, +a, +b}:
+    case Fl.Val.tup{_, _, _}:
       K.ff({R.K.count(n, t) == None{} : Maybe<&2, Nat>}, e)
     case Fl.Val.rfl{}:
       K.is.use(Cd.Val.rfl{}, z => {R.K.count(n, z) == None{} : Maybe<&2, Nat>}, t, h, count.other(n, Cd.Val.rfl{}, {==}))
@@ -249,18 +249,18 @@ def nothing.of(v: Fl.Val, +n: Nat, +E: D.Env, -t: Cd.Val, h: S.Is(E, v, t), e: R
 def fields.ok(+n: Nat, +v: Fl.Val, +E: D.Env, +t: Cd.Val, +h: S.Is(E, v, t)) -> Fields.is(Fl.Val.fields(n, v), n, E, t):
   match n v:
     case 0n Fl.Val.lab{+k}:
-      K.is.use(Cd.Val.lab{k}, z => Fields.is(Fl.Val.fields(0n, Fl.Val.lab{k}), 0n, E, z), t, h, end.ok(Sd.Name.is_eq(k, Pg.Program.name.unit()), 0n, E, k, {==}))
+      K.is.use(Cd.Val.lab{k}, z => Fields.is(Fl.Val.fields(0n, v), 0n, E, z), t, h, end.ok(Sd.Name.is_eq(k, Pg.Program.name.unit()), 0n, E, k, {==}))
     case 1n+(+p) Fl.Val.lab{+k}:
-      K.is.use(Cd.Val.lab{k}, z => Fields.is(Fl.Val.fields(1n+p, Fl.Val.lab{k}), 1n+p, E, z), t, h, end.ok(Sd.Name.is_eq(k, Pg.Program.name.unit()), 1n+p, E, k, {==}))
+      K.is.use(Cd.Val.lab{k}, z => Fields.is(Fl.Val.fields(1n+p, v), 1n+p, E, z), t, h, end.ok(Sd.Name.is_eq(k, Pg.Program.name.unit()), 1n+p, E, k, {==}))
     case 0n Fl.Val.tup{+q, +a, +b}:
       K.pair.use(q, D.Val.den(E, a), D.Val.den(E, b), z => {R.K.count(0n, z) == None{} : Maybe<&2, Nat>}, t, h, y => z => i => j => t2 => {==})
     case 1n+(+p) Fl.Val.tup{Bk.Quan.Q0{}, +a, +b}:
       K.pair.use(Bk.Quan.Q0{}, D.Val.den(E, a), D.Val.den(E, b), z => {R.K.count(1n+p, z) == None{} : Maybe<&2, Nat>}, t, h, y => z => i => j => t2 => {==})
     case 1n+(+p) Fl.Val.tup{Bk.Quan.Q1{}, +a, +b}:
-      K.pair.use(Bk.Quan.Q1{}, D.Val.den(E, a), D.Val.den(E, b), z => Fields.is(Fl.Val.fields(1n+p, Fl.Val.tup{Bk.Quan.Q1{}, a, b}), 1n+p, E, z), t, h,
+      K.pair.use(Bk.Quan.Q1{}, D.Val.den(E, a), D.Val.den(E, b), z => Fields.is(Fl.Val.fields(1n+p, v), 1n+p, E, z), t, h,
         y => +z => i => j => t2 => more.ok(Fl.Val.fields(p, b), p, E, a, Bk.Quan.Q1{}, y, z, {==}, i, fields.ok(p, b, E, z, j)))
     case 1n+(+p) Fl.Val.tup{Bk.Quan.Q2{}, +a, +b}:
-      K.pair.use(Bk.Quan.Q2{}, D.Val.den(E, a), D.Val.den(E, b), z => Fields.is(Fl.Val.fields(1n+p, Fl.Val.tup{Bk.Quan.Q2{}, a, b}), 1n+p, E, z), t, h,
+      K.pair.use(Bk.Quan.Q2{}, D.Val.den(E, a), D.Val.den(E, b), z => Fields.is(Fl.Val.fields(1n+p, v), 1n+p, E, z), t, h,
         y => +z => i => j => t2 => more.ok(Fl.Val.fields(p, b), p, E, a, Bk.Quan.Q2{}, y, z, {==}, i, fields.ok(p, b, E, z, j)))
     case 0n Fl.Val.rfl{}:
       view.ok(Fl.Val.view(v), n, E, t, S.val.view(E, v, t, h), nothing.of(v, n, E, t, h, {==}))
@@ -327,7 +327,7 @@ def is_lab(v: Fl.Val) -> Bool:
 # only a label stands for a label
 def lab.not(v: Fl.Val, +E: D.Env, -y: Cd.Val, h: S.Is(E, v, y), e: {is_lab(v) == False{} : Bool}) -> {Val.is_lab(y) == False{} : Bool}:
   match v:
-    case Fl.Val.lab{+k}:
+    case Fl.Val.lab{_}:
       K.ft({Val.is_lab(y) == False{} : Bool}, e)
     case Fl.Val.rfl{}:
       K.is.use(Cd.Val.rfl{}, z => {Val.is_lab(z) == False{} : Bool}, y, h, {==})
@@ -399,10 +399,10 @@ def view.none(q: Bk.Quan, y: Cd.Val, +z: Cd.Val, e: {Val.is_lab(y) == False{} : 
       {==}
     case Bk.Quan.Q0{} Cd.Val.con{_, _}:
       {==}
-    case Bk.Quan.Q1{} Cd.Val.lab{+k}:
-      K.ft({R.K.view(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{k}, z}) == None{} : Maybe<&2, R.Ctor>}, e)
-    case Bk.Quan.Q2{} Cd.Val.lab{+k}:
-      K.ft({R.K.view(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{k}, z}) == None{} : Maybe<&2, R.Ctor>}, e)
+    case Bk.Quan.Q1{} Cd.Val.lab{_}:
+      K.ft({R.K.view(Cd.Val.tup{q, y, z}) == None{} : Maybe<&2, R.Ctor>}, e)
+    case Bk.Quan.Q2{} Cd.Val.lab{_}:
+      K.ft({R.K.view(Cd.Val.tup{q, y, z}) == None{} : Maybe<&2, R.Ctor>}, e)
     case Bk.Quan.Q1{} Cd.Val.rfl{}:
       {==}
     case Bk.Quan.Q1{} Cd.Val.opq{}:
@@ -452,13 +452,13 @@ def ctor.norm(+k: List<&2, Word(8n)>, +vs: Fl.Val, +E: D.Env, +xs: Cd.Val, +i: S
 def label.norm(q: Bk.Quan, +k: List<&2, Word(8n)>, +b: Fl.Val, +E: D.Env, -x: Cd.Val, h: S.Is(E, Fl.Val.tup{q, Fl.Val.lab{k}, b}, x)) -> S.Norm.is(Fl.Val.norm(Fl.Val.tup{q, Fl.Val.lab{k}, b}), E, x):
   match q:
     case Bk.Quan.Q0{}:
-      K.pair.use(Bk.Quan.Q0{}, Some{Cd.Val.lab{k}}, D.Val.den(E, b), z => {R.K.view(z) == None{} : Maybe<&2, R.Ctor>}, x, h, y => z => i => j => t => view.dead(y, z))
+      K.pair.use(q, Some{Cd.Val.lab{k}}, D.Val.den(E, b), z => {R.K.view(z) == None{} : Maybe<&2, R.Ctor>}, x, h, y => z => i => j => t => view.dead(y, z))
     case Bk.Quan.Q1{}:
-      K.pair.use(Bk.Quan.Q1{}, Some{Cd.Val.lab{k}}, D.Val.den(E, b), z => R.Norm(Fl.Norm.of(k, Fl.Val.fields(15n, b)), E, z), x, h,
-        y => +z => i => j => t => K.is.use(Cd.Val.lab{k}, u => R.Norm(Fl.Norm.of(k, Fl.Val.fields(15n, b)), E, Cd.Val.tup{Bk.Quan.Q1{}, u, z}), y, i, norm.of(Fl.Val.fields(15n, b), k, Bk.Quan.Q1{}, E, z, {==}, fields.ok(15n, b, E, z, j))))
+      K.pair.use(q, Some{Cd.Val.lab{k}}, D.Val.den(E, b), z => R.Norm(Fl.Norm.of(k, Fl.Val.fields(15n, b)), E, z), x, h,
+        y => +z => i => j => t => K.is.use(Cd.Val.lab{k}, u => R.Norm(Fl.Norm.of(k, Fl.Val.fields(15n, b)), E, Cd.Val.tup{q, u, z}), y, i, norm.of(Fl.Val.fields(15n, b), k, q, E, z, {==}, fields.ok(15n, b, E, z, j))))
     case Bk.Quan.Q2{}:
-      K.pair.use(Bk.Quan.Q2{}, Some{Cd.Val.lab{k}}, D.Val.den(E, b), z => R.Norm(Fl.Norm.of(k, Fl.Val.fields(15n, b)), E, z), x, h,
-        y => +z => i => j => t => K.is.use(Cd.Val.lab{k}, u => R.Norm(Fl.Norm.of(k, Fl.Val.fields(15n, b)), E, Cd.Val.tup{Bk.Quan.Q2{}, u, z}), y, i, norm.of(Fl.Val.fields(15n, b), k, Bk.Quan.Q2{}, E, z, {==}, fields.ok(15n, b, E, z, j))))
+      K.pair.use(q, Some{Cd.Val.lab{k}}, D.Val.den(E, b), z => R.Norm(Fl.Norm.of(k, Fl.Val.fields(15n, b)), E, z), x, h,
+        y => +z => i => j => t => K.is.use(Cd.Val.lab{k}, u => R.Norm(Fl.Norm.of(k, Fl.Val.fields(15n, b)), E, Cd.Val.tup{q, u, z}), y, i, norm.of(Fl.Val.fields(15n, b), k, q, E, z, {==}, fields.ok(15n, b, E, z, j))))
 
 # a pair whose first component is no label
 def pair.norm(+q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +E: D.Env, -x: Cd.Val, h: S.Is(E, Fl.Val.tup{q, a, b}, x), e: {is_lab(a) == False{} : Bool}) -> {R.K.view(x) == None{} : Maybe<&2, R.Ctor>}:
@@ -475,15 +475,15 @@ def S.val.norm(E, v, x, h):
     case Fl.Val.ctor{+k, +vs}:
       K.ctor.use(k, D.Val.den(E, vs), z => R.Norm(Fl.Val.ctor{k, vs}, E, z), x, h, ys => i => t => ctor.norm(k, vs, E, ys, i, t))
     case Fl.Val.nat{0n}:
-      K.is.use(D.K.nat(0n), z => R.Norm(Fl.Val.nat{0n}, E, z), x, h, (Nt.Name.zero(), Fl.Val.nil{}, Cd.Val.nil{}, {==}, {==}, N.nat.zero()))
+      K.is.use(D.K.nat(0n), z => R.Norm(v, E, z), x, h, (Nt.Name.zero(), Fl.Val.nil{}, Cd.Val.nil{}, {==}, {==}, N.nat.zero()))
     case Fl.Val.nat{1n+(+n)}:
       K.is.use(D.K.nat(1n+n), z => R.Norm(Fl.Val.nat{1n+n}, E, z), x, h, (Nt.Name.succ(), Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, D.K.one(D.K.nat(n)), {==}, {==},
         (Cd.Val.tup{Bk.Quan.Q1{}, D.K.nat(n), Cd.Val.lab{Pg.Program.name.unit()}}, {==}, {==})))
     case Fl.Val.u32{U32{+w}}:
-      K.is.use(D.K.u32(U32{w}), z => R.Norm(Fl.Val.u32{U32{w}}, E, z), x, h, (Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, w}, Fl.Val.nil{}}, D.K.one(D.K.word(32n, w)), {==}, {==},
+      K.is.use(D.K.u32(U32{w}), z => R.Norm(v, E, z), x, h, (Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, w}, Fl.Val.nil{}}, D.K.one(D.K.word(32n, w)), {==}, {==},
         (Cd.Val.tup{Bk.Quan.Q1{}, D.K.word(32n, w), Cd.Val.lab{Pg.Program.name.unit()}}, {==}, {==})))
     case Fl.Val.word{0n, WNil{}}:
-      K.is.use(D.K.word(0n, WNil{}), z => R.Norm(Fl.Val.word{0n, WNil{}}, E, z), x, h, (Pg.Program.name.wnil(), Fl.Val.nil{}, Cd.Val.nil{}, {==}, {==}, N.word.empty()))
+      K.is.use(D.K.word(0n, WNil{}), z => R.Norm(v, E, z), x, h, (Pg.Program.name.wnil(), Fl.Val.nil{}, Cd.Val.nil{}, {==}, {==}, N.word.empty()))
     case Fl.Val.word{1n+(+n), WCon{+b, +w}}:
       K.is.use(D.K.word(1n+n, WCon{b, w}), z => R.Norm(Fl.Val.word{1n+n, WCon{b, w}}, E, z), x, h,
         (Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(b), Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(n, w))}, {==}, {==},

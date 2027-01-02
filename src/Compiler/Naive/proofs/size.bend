@@ -23,7 +23,7 @@ def sz(t: Bk.Term) -> Nat:
 def szs(e: List<&2, Bk.Term>) -> List<&2, Nat>:
   match e:
     case Nil{}:
-      Nil{}
+      e
     case Con{x, r}:
       Con{sz(x), szs(r)}
 
@@ -41,7 +41,7 @@ def hz(zs: List<&2, Nat>) -> Nat:
 def tz(zs: List<&2, Nat>) -> List<&2, Nat>:
   match zs:
     case Nil{}:
-      Nil{}
+      zs
     case Con{_, r}:
       r
 
@@ -100,7 +100,7 @@ def sum.or(a: List<&2, Bool>, b: List<&2, Bool>, +zs: List<&2, Nat>) -> L.Le(msu
     case Nil{} +b0:
       le.refl(msum(b0, zs))
     case Con{+x, +r} Nil{}:
-      Kt.le.add(msum(Con{x, r}, zs), 0n)
+      Kt.le.add(msum(a, zs), 0n)
     case Con{+x, +r} Con{+y, +t}:
       +h = hz(zs)
       +w = tz(zs)
@@ -269,7 +269,7 @@ def rm.arg(+me: Maybe<&2, List<&2, Word(8n)>>, t: Maybe<&2, Bool>, +v: Nat, +ds:
       %Mk.ms.arg(ds, me, Nv.Mask.or(s, Nv.Mask.one(v)), Nv.Call.arg.code(me, Some{v}, dead, s, b, ds, c)) : Rm(_, zs, Nat.add(n, m))
       rm.or(s, Nv.Mask.one(v), zs, n, m, hf, rm.one(v, zs, m, hx))
     case None{} Nv.Out{+s, +c, _, _, _}:
-      %Mk.ms.arg(ds, me, s, Nv.Call.arg.code(me, None{}, dead, s, True{}, ds, c)) : Rm(_, zs, Nat.add(n, m))
+      %Mk.ms.arg(ds, me, s, Nv.Call.arg.code(me, t, dead, s, True{}, ds, c)) : Rm(_, zs, Nat.add(n, m))
       rm.l(s, zs, n, m, hf)
 
 # Terms
@@ -292,35 +292,35 @@ def suc(-a: Nat, -b: Nat, p: {a == b : Nat}) -> {1n+a == 1n+b : Nat}:
 
 def shift.sz(t: Bk.Term, +d: Nat, +c: Nat) -> {sz(El.Term.shift(t, d, c)) == sz(t) : Nat}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+x, +T}:
       suc(Nat.add(sz(El.Term.shift(x, d, c)), sz(El.Term.shift(T, d, c))), Nat.add(sz(x), sz(T)), add.eq(sz(El.Term.shift(x, d, c)), sz(x), sz(El.Term.shift(T, d, c)), sz(T), shift.sz(x, d, c), shift.sz(T, d, c)))
-    case Bk.Term.Let{+q, +v, +f}:
+    case Bk.Term.Let{_, +v, +f}:
       suc(Nat.add(sz(El.Term.shift(v, d, c)), sz(El.Term.shift(f, d, 1n+c))), Nat.add(sz(v), sz(f)), add.eq(sz(El.Term.shift(v, d, c)), sz(v), sz(El.Term.shift(f, d, 1n+c)), sz(f), shift.sz(v, d, c), shift.sz(f, d, 1n+c)))
     case Bk.Term.Typ{+q}:
       suc(sz(El.Term.shift(q, d, c)), sz(q), shift.sz(q, d, c))
     case Bk.Term.Min{+a, +b}:
       suc(Nat.add(sz(El.Term.shift(a, d, c)), sz(El.Term.shift(b, d, c))), Nat.add(sz(a), sz(b)), add.eq(sz(El.Term.shift(a, d, c)), sz(a), sz(El.Term.shift(b, d, c)), sz(b), shift.sz(a, d, c), shift.sz(b, d, c)))
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       suc(Nat.add(sz(El.Term.shift(A, d, c)), sz(El.Term.shift(B, d, 1n+c))), Nat.add(sz(A), sz(B)), add.eq(sz(El.Term.shift(A, d, c)), sz(A), sz(El.Term.shift(B, d, 1n+c)), sz(B), shift.sz(A, d, c), shift.sz(B, d, 1n+c)))
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, +f}:
       suc(sz(El.Term.shift(f, d, 1n+c)), sz(f), shift.sz(f, d, 1n+c))
-    case Bk.Term.App{+q, +f, +x}:
+    case Bk.Term.App{_, +f, +x}:
       suc(Nat.add(sz(El.Term.shift(f, d, c)), sz(El.Term.shift(x, d, c))), Nat.add(sz(f), sz(x)), add.eq(sz(El.Term.shift(f, d, c)), sz(f), sz(El.Term.shift(x, d, c)), sz(x), shift.sz(f, d, c), shift.sz(x, d, c)))
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       suc(Nat.add(sz(El.Term.shift(A, d, c)), sz(El.Term.shift(B, d, 1n+c))), Nat.add(sz(A), sz(B)), add.eq(sz(El.Term.shift(A, d, c)), sz(A), sz(El.Term.shift(B, d, 1n+c)), sz(B), shift.sz(A, d, c), shift.sz(B, d, 1n+c)))
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, +a, +b}:
       suc(Nat.add(sz(El.Term.shift(a, d, c)), sz(El.Term.shift(b, d, c))), Nat.add(sz(a), sz(b)), add.eq(sz(El.Term.shift(a, d, c)), sz(a), sz(El.Term.shift(b, d, c)), sz(b), shift.sz(a, d, c), shift.sz(b, d, c)))
     case Bk.Term.Prj{+h}:
       suc(sz(El.Term.shift(h, d, c)), sz(h), shift.sz(h, d, c))
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +h, +m}:
+    case Bk.Term.Mat{_, +h, +m}:
       suc(Nat.add(sz(El.Term.shift(h, d, c)), sz(El.Term.shift(m, d, c))), Nat.add(sz(h), sz(m)), add.eq(sz(El.Term.shift(h, d, c)), sz(h), sz(El.Term.shift(m, d, c)), sz(m), shift.sz(h, d, c), shift.sz(m, d, c)))
     case Bk.Term.Efq{}:
       {==}
@@ -479,15 +479,15 @@ def out.sz(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +me: Maybe<&2,
       rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}), pad(d, szs(e)), 0n, {==})
     case Bk.Term.Rfl{}:
       rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), pad(d, szs(e)), 0n, {==})
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), 0n, {==})
     case Bk.Term.Typ{+T}:
       +n = sz(El.Term.subst(T, e, d))
       rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Kt.le.of_zero(n))
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       +n = Nat.add(sz(El.Term.subst(A, e, d)), sz(El.Term.subst(B, e, 1n+d)))
       rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Kt.le.of_zero(n))
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       +n = Nat.add(sz(El.Term.subst(A, e, d)), sz(El.Term.subst(B, e, 1n+d)))
       rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Kt.le.of_zero(n))
     case Bk.Term.Eql{+a, +b, +T}:

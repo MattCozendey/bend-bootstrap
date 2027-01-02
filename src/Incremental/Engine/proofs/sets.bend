@@ -29,7 +29,7 @@ def or.rest(a: Bool, -b: Bool, h: {Bool.or(a, b) == True{} : Bool}, n: {a == Fal
     case False{}:
       h
     case True{}:
-      Empty.absurd({b == True{} : Bool}, {(%n : {\{False: Empty; \{True: Unit; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+      Empty.absurd({b == a : Bool}, {(%n : {\{False: Empty; \{True: Unit; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
 
 def or.no.l(a: Bool, b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
   match a:
@@ -119,8 +119,8 @@ def has.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>,
   {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, Nm.Trie.set(Unit, j, Some{Unit{}}, Keys(rest)))) == Bool.or(b, Eg.Names.has(rest, k)) : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(j, k, e) : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, _, Nm.Trie.set(Unit, j, Some{Unit{}}, Keys(rest)))) == True{} : Bool}
-      %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, Nm.Trie.set(Unit, j, Some{Unit{}}, Keys(rest))), Some{Unit{}}, Np.get.same(Unit, j, Some{Unit{}}, Keys(rest))) : {Maybe.is_some(&2, Unit, _) == True{} : Bool}
+      %Np.name.eq(j, k, e) : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, _, Nm.Trie.set(Unit, j, Some{Unit{}}, Keys(rest)))) == b : Bool}
+      %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, Nm.Trie.set(Unit, j, Some{Unit{}}, Keys(rest))), Some{Unit{}}, Np.get.same(Unit, j, Some{Unit{}}, Keys(rest))) : {Maybe.is_some(&2, Unit, _) == b : Bool}
       {==}
     case False{}:
       %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, k, Nm.Trie.set(Unit, j, Some{Unit{}}, Keys(rest))), Nm.Trie.get(Unit, k, Keys(rest)), Np.get.other(Unit, k, j, Some{Unit{}}, Keys(rest), Np.name.sym(j, k, e))) : {Maybe.is_some(&2, Unit, _) == Eg.Names.has(rest, k) : Bool}
@@ -142,9 +142,9 @@ def picked.has(s: Eg.Picked, +k: List<&2, Word(8n)>, g: Good(s)) -> {Eg.Picked.h
 
 def picked.once(s: Eg.Picked, g: Good(s)) -> Once(Eg.Picked.names(s)):
   match s:
-    case Eg.Picked{ks, t}:
+    case Eg.Picked{_, _}:
       match g:
-        case Tuple{fst, snd}:
+        case Tuple{_, snd}:
           snd
 
 def good.empty() -> Good(Eg.Picked.empty()):
@@ -156,7 +156,7 @@ def add.good.if(b: Bool, +k: List<&2, Word(8n)>, s: Eg.Picked, +g: Good(s), e: {
       match s:
         case Eg.Picked{ks, t}:
           +ks = ks
-          Tuple{{\{Tuple: g1 => g2 => (%g1 : {Nm.Trie.put(Unit, t, U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), k, Some{Unit{}}) == Nm.Trie.put(Unit, _, U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), k, Some{Unit{}}) : Nm.Trie<Unit>}; {==})} : Good(Eg.Picked{ks, t}) -> {Nm.Trie.put(Unit, t, U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), k, Some{Unit{}}) == Nm.Trie.put(Unit, Keys(ks), U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), k, Some{Unit{}}) : Nm.Trie<Unit>}}(g), Tuple{{\{Tuple: g1 => g2 => (%keys.has(ks, k) : {_ == False{} : Bool}; (%g1 : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, _)) == False{} : Bool}; e))} : Good(Eg.Picked{ks, t}) -> {Eg.Names.has(ks, k) == False{} : Bool}}(g), picked.once(Eg.Picked{ks, t}, g)}}
+          Tuple{{\{Tuple: g1 => g2 => (%g1 : {Nm.Trie.put(Unit, t, U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), k, Some{Unit{}}) == Nm.Trie.put(Unit, _, U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), k, Some{Unit{}}) : Nm.Trie<Unit>}; {==})} : Good(Eg.Picked{ks, t}) -> {Nm.Trie.put(Unit, t, U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), k, Some{Unit{}}) == Nm.Trie.put(Unit, Keys(ks), U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), U32.xor(Nm.Name.hash.go(k, 2166136261), U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(Nm.Name.hash.go(k, 2166136261))))))))))))))))), k, Some{Unit{}}) : Nm.Trie<Unit>}}(g), Tuple{{\{Tuple: g1 => g2 => (%keys.has(ks, k) : {_ == b : Bool}; (%g1 : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k, _)) == b : Bool}; e))} : Good(Eg.Picked{ks, t}) -> {Eg.Names.has(ks, k) == b : Bool}}(g), picked.once(Eg.Picked{ks, t}, g)}}
     case True{}:
       g
 
@@ -179,11 +179,11 @@ def add.here.if(b: Bool, +k: List<&2, Word(8n)>, s: Eg.Picked, +g: Good(s), e: {
   match b:
     case False{}:
       match s:
-        case Eg.Picked{ks, t}:
+        case Eg.Picked{ks, _}:
           in.here(k, ks)
     case True{}:
       %picked.has(s, k, g) :
-        {_ == True{} : Bool}
+        {_ == b : Bool}
       e
 
 def add.here(+k: List<&2, Word(8n)>, +s: Eg.Picked, +g: Good(s)) -> In(Eg.Picked.names(Eg.Picked.add(k, s)), k):
@@ -193,7 +193,7 @@ def add.keep.if(b: Bool, +j: List<&2, Word(8n)>, s: Eg.Picked, +k: List<&2, Word
   match b:
     case False{}:
       match s:
-        case Eg.Picked{ks, t}:
+        case Eg.Picked{ks, _}:
           or.r(Sd.Name.is_eq(j, k), Eg.Names.has(ks, k), h)
     case True{}:
       h
@@ -234,7 +234,7 @@ def others.out.cons(b: Bool, +j: List<&2, Word(8n)>, +js: List<&2, List<&2, Word
   {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Eg.Picked.has(s, k), False{}, Equal.sym(Bool, Eg.Picked.has(s, k), True{}, h), (%Np.name.eq(j, k, e) : {Eg.Picked.has(s, _) == False{} : Bool}; n : {Eg.Picked.has(s, k) == False{} : Bool})))
+      K.ft({b == False{} : Bool}, Equal.trans(Bool, b, Eg.Picked.has(s, k), False{}, Equal.sym(Bool, Eg.Picked.has(s, k), b, h), (%Np.name.eq(j, k, e) : {Eg.Picked.has(s, _) == False{} : Bool}; n : {Eg.Picked.has(s, k) == False{} : Bool})))
     case False{}:
       {==}
 
@@ -243,7 +243,7 @@ def others.out.if(b: Bool, +j: List<&2, Word(8n)>, +js: List<&2, List<&2, Word(8
     case True{}:
       i
     case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, others.out.cons(Sd.Name.is_eq(j, k), j, js, s, k, {==}, h, e)) : {Bool.or(_, Eg.Names.has(js, k)) == False{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, others.out.cons(Sd.Name.is_eq(j, k), j, js, s, k, {==}, h, e)) : {Bool.or(_, Eg.Names.has(js, k)) == b : Bool}
       i
 
 def others.out(js: List<&2, List<&2, Word(8n)>>, +s: Eg.Picked, +k: List<&2, Word(8n)>, +h: {Eg.Picked.has(s, k) == True{} : Bool}) -> Out(Eg.Picked.others(js, s), k):
@@ -280,7 +280,7 @@ def others.in.go(c: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(
 def others.in(js: List<&2, List<&2, Word(8n)>>, +s: Eg.Picked, +k: List<&2, Word(8n)>, +h: {Eg.Picked.has(s, k) == False{} : Bool}, i: In(js, k)) -> In(Eg.Picked.others(js, s), k):
   match js:
     case Nil{}:
-      K.ff(In(Nil{}, k), i)
+      K.ff(In(js, k), i)
     case Con{+j, +rest}:
       others.in.go(Sd.Name.is_eq(j, k), j, rest, s, k, {==}, h, i, x => others.in(rest, s, k, h, x))
 
@@ -291,7 +291,7 @@ def add.inv.if(b: Bool, +j: List<&2, Word(8n)>, s: Eg.Picked, +k: List<&2, Word(
   match b s:
     case True{} +s0:
       or.r(Sd.Name.is_eq(j, k), Eg.Names.has(Eg.Picked.names(s0), k), h)
-    case False{} Eg.Picked{ks, t}:
+    case False{} Eg.Picked{_, _}:
       h
 
 def adds.inv.step(b: Bool, c: Bool, -x: Bool, -y: Bool, h: {Bool.or(b, x) == True{} : Bool}, n: {x == True{} : Bool} -> {Bool.or(c, y) == True{} : Bool}) -> {Bool.or(Bool.or(c, b), y) == True{} : Bool}:

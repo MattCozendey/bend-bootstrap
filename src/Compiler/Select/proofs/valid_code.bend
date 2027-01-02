@@ -210,15 +210,15 @@ def push.ok(as: List<&2, Fl.Atom>, +env: Sl.Env, +k: Nt.Exp, +f: Nt.Fn, +c: Nt.I
 def ctor.ok(s: Nt.Special, es: List<&2, Nt.Exp>, +k: List<&2, Word(8n)>, +c: Nt.Ins, +n: Nat, +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>},
   h: V.Exps.ok(es, n), hc: V.Ins.ok(c, 1n+n, fs)) -> V.Ins.ok(Sl.Ctor.special(s, k, es, c), n, fs):
   match s es:
-    case Nt.Special.succ{} Con{+x, Nil{}}:
+    case Nt.Special.succ{} Con{_, Nil{}}:
       (+a, _) = h
-      ({==}, (a, ({==}, (({==}, (a, {==})), ((a, Unit{}), (call(y, st, ps, fs, fe, Sl.Rt.box(Nt.Special.succ{}), 1n, {==}), hc))))))
-    case Nt.Special.wcon{} Con{+x, Con{+z, Nil{}}}:
+      ({==}, (a, ({==}, (({==}, (a, {==})), ((a, Unit{}), (call(y, st, ps, fs, fe, Sl.Rt.box(s), 1n, {==}), hc))))))
+    case Nt.Special.wcon{} Con{_, Con{_, Nil{}}}:
       (+a, (+b, _)) = h
-      ({==}, (a, (b, (({==}, (a, b)), ((a, (b, Unit{})), (call(y, st, ps, fs, fe, Sl.Rt.box(Nt.Special.wcon{}), 2n, {==}), hc))))))
-    case Nt.Special.u32{} Con{+x, Nil{}}:
+      ({==}, (a, (b, (({==}, (a, b)), ((a, (b, Unit{})), (call(y, st, ps, fs, fe, Sl.Rt.box(s), 2n, {==}), hc))))))
+    case Nt.Special.u32{} Con{_, Nil{}}:
       (+a, _) = h
-      ({==}, (a, ({==}, (({==}, (a, {==})), ((a, Unit{}), (call(y, st, ps, fs, fe, Sl.Rt.box(Nt.Special.u32{}), 1n, {==}), hc))))))
+      ({==}, (a, ({==}, (({==}, (a, {==})), ((a, Unit{}), (call(y, st, ps, fs, fe, Sl.Rt.box(s), 1n, {==}), hc))))))
     case Nt.Special.succ{} Nil{}:
       (h, hc)
     case Nt.Special.succ{} Con{_, Con{_, _}}:

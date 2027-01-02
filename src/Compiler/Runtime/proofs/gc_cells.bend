@@ -76,8 +76,8 @@ def hp.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2,
   match r fit:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{in}:
       (e, (fn, (_, (fo, _)))) = in
-      (Hp.apart.above(new, Rt.Layout.start(y), hp, fn, a, n, past), old.apart(y, fine, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, a, n, top,
-        Wr.small.yes(y, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, in), e, from, to, fo, room))
+      (Hp.apart.above(new, Rt.Layout.start(y), hp, fn, a, n, past), old.apart(y, fine, r, new, old, a, n, top,
+        Wr.small.yes(y, r, new, old, in), e, from, to, fo, room))
     case Sp.Regs{+hp, _, +from, +to, _, _, _, _} Inr{in}:
       (_, (e, (fo, _))) = in
       ((%Equal.sym(List<&2, Sp.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, a, n); Unit{} : Hp.Spots.apart(new, a, n)), Wr.old.above(from, to, old, Rt.Layout.old(y), hp, fo, a, n, past))
@@ -119,7 +119,7 @@ def add.where(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +m: List<&2,
     case _ True{}:
       Inl{(Inl{({==}, {==})}, h)}
     case Inl{in} False{}:
-      K.ff(Kp.Where(t, xs, m, new, Con{Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old}, Sp.Regs.hp(r)), Equal.trans(Bool, False{}, Hp.Regs.is_small(y, r), True{}, Equal.sym(Bool, Hp.Regs.is_small(y, r), False{}, e), Wr.small.yes(y, r, new, old, in)))
+      K.ff(Kp.Where(t, xs, m, new, Con{Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old}, Sp.Regs.hp(r)), Equal.trans(Bool, small, Hp.Regs.is_small(y, r), True{}, Equal.sym(Bool, Hp.Regs.is_small(y, r), small, e), Wr.small.yes(y, r, new, old, in)))
     case Inr{+in} False{}:
       +a = Sp.Regs.hp(r)
       +ps = {Con{Sp.Spot{a, Sp.Tree.count(xs)}, old} : List<&2, Sp.Spot>}
@@ -148,5 +148,5 @@ def Hp.state(y, q, s, r, new, old, heap, fits):
   match s heap fits:
     case Nt.State{+m, +gs, +pages, +max, +oks} Tuple{+e, Tuple{f, Tuple{end, Tuple{p, x}}}} Tuple{b, c}:
       (Hp.Eng{pages, max, oks}, ((%Equal.sym(List<&2, Nt.Wd>, gs, Sp.Regs.words(r), e) : {Nt.State{m, _, pages, max, oks} == Hp.State.of(m, r, Hp.Eng{pages, max, oks}) : Nt.State}; {==}
-        : {Nt.State{m, gs, pages, max, oks} == Hp.State.of(m, r, Hp.Eng{pages, max, oks}) : Nt.State}),
+        : {s == Hp.State.of(m, r, Hp.Eng{pages, max, oks}) : Nt.State}),
         (({==}, (f, (end, (p, x)))), ((b, c), {==}))))

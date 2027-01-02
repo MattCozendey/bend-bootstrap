@@ -88,7 +88,7 @@ def args.vals(r: Nat, t: Dr.Tab, +so: Dr.Sort, +up: Maybe<&2, Nat>) -> {Dr.Tab.v
     case 0n _:
       {==}
     case 1n+(+p) Dr.Tab{+es, +m, +n}:
-      Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.news(p, Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, so, up), so, up)), Nat.add(p, 1n+n), 1n+Nat.add(p, n), args.vals(p, Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, so, up), so, up), W.add.succ(p, n))
+      Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.news(p, Dr.Tab.new(t, Dr.Node.any{}, so, up), so, up)), Nat.add(p, 1n+n), 1n+Nat.add(p, n), args.vals(p, Dr.Tab.new(t, Dr.Node.any{}, so, up), so, up), W.add.succ(p, n))
 
 # a table of n arguments has n values
 def tab.vals(+n: Nat) -> {Dr.Tab.vals(Dr.Tab.args(n)) == n : Nat}:
@@ -107,13 +107,13 @@ def Site.count(w: Fl.Way, xs: List<&2, Ps.Lv>) -> Nat:
 def tpl.site(w: Fl.Way, -f: Cd.Code, +xs: List<&2, Ps.Lv>, -g: Nt.Fn, -c: Fl.Code) -> {Fl.Block{g, w, Site.count(w, xs), c} == Dr.Tpl.block(Ps.Way.tpl(w, f, xs), g, c) : Fl.Block}:
   match w:
     case Fl.Way.frame{}:
-      Equal.cong(Nat, Fl.Block, m => Fl.Block{g, Fl.Way.frame{}, m, c}, 1n+Ps.Held.count(xs), Dr.Tab.vals(Dr.Tab.args(1n+Ps.Held.count(xs))), Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(1n+Ps.Held.count(xs))), 1n+Ps.Held.count(xs), tab.vals(1n+Ps.Held.count(xs))))
+      Equal.cong(Nat, Fl.Block, m => Fl.Block{g, w, m, c}, 1n+Ps.Held.count(xs), Dr.Tab.vals(Dr.Tab.args(1n+Ps.Held.count(xs))), Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(1n+Ps.Held.count(xs))), 1n+Ps.Held.count(xs), tab.vals(1n+Ps.Held.count(xs))))
     case Fl.Way.fun{+d}:
-      Equal.cong(Nat, Fl.Block, m => Fl.Block{g, Fl.Way.fun{d}, m, c}, 1n+Ps.Held.count(xs), Dr.Tab.vals(Dr.Tab.args(1n+Ps.Held.count(xs))), Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(1n+Ps.Held.count(xs))), 1n+Ps.Held.count(xs), tab.vals(1n+Ps.Held.count(xs))))
+      Equal.cong(Nat, Fl.Block, m => Fl.Block{g, w, m, c}, 1n+Ps.Held.count(xs), Dr.Tab.vals(Dr.Tab.args(1n+Ps.Held.count(xs))), Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(1n+Ps.Held.count(xs))), 1n+Ps.Held.count(xs), tab.vals(1n+Ps.Held.count(xs))))
     case Fl.Way.exp{}:
-      Equal.cong(Nat, Fl.Block, m => Fl.Block{g, Fl.Way.exp{}, m, c}, Ps.Held.count(xs), Dr.Tab.vals(Dr.Tab.args(Ps.Held.count(xs))), Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(Ps.Held.count(xs))), Ps.Held.count(xs), tab.vals(Ps.Held.count(xs))))
+      Equal.cong(Nat, Fl.Block, m => Fl.Block{g, w, m, c}, Ps.Held.count(xs), Dr.Tab.vals(Dr.Tab.args(Ps.Held.count(xs))), Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(Ps.Held.count(xs))), Ps.Held.count(xs), tab.vals(Ps.Held.count(xs))))
     case Fl.Way.run{}:
-      Equal.cong(Nat, Fl.Block, m => Fl.Block{g, Fl.Way.run{}, m, c}, Ps.Held.count(xs), Dr.Tab.vals(Dr.Tab.args(Ps.Held.count(xs))), Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(Ps.Held.count(xs))), Ps.Held.count(xs), tab.vals(Ps.Held.count(xs))))
+      Equal.cong(Nat, Fl.Block, m => Fl.Block{g, w, m, c}, Ps.Held.count(xs), Dr.Tab.vals(Dr.Tab.args(Ps.Held.count(xs))), Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(Ps.Held.count(xs))), Ps.Held.count(xs), tab.vals(Ps.Held.count(xs))))
 
 # the levels that the code of a site has: those that its block captured, then the value that it waits for
 def Site.levels(w: Fl.Way, xs: List<&2, Ps.Lv>, l: Bool) -> List<&2, Ps.Lv>:
@@ -181,7 +181,7 @@ def owns.app(ss: List<&2, Ps.Site>, +ts: List<&2, Ps.Site>, +h: Nt.Home, +u: Nat
     case Nil{}:
       (Unit{}, o)
     case Con{+s, +rest}:
-      %W.add.succ(List.length(&2, Ps.Site, rest), u) : K.P2(Owns(Con{s, rest}, h, u, E), Owns(ts, h, _, E))
+      %W.add.succ(List.length(&2, Ps.Site, rest), u) : K.P2(Owns(ss, h, u, E), Owns(ts, h, _, E))
       owns.con(s, Ps.Sites.specs(List.append(&2, Ps.Site, rest, ts), h, 1n+u), Ps.Sites.specs(rest, h, 1n+u), Owns(ts, h, Nat.add(List.length(&2, Ps.Site, rest), 1n+u), E), h, u, E, o, r => owns.app(rest, ts, h, 1n+u, E, r))
 
 def each.app(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, -ts: List<&2, Ps.Site>, -cs: List<&2, Fl.Block>, +u: Nat, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, a: Each(ss, bs, u, h, ns, E, kd), b: Each(ts, cs, Nat.add(List.length(&2, Ps.Site, ss), u), h, ns, E, kd)) ->
@@ -189,7 +189,7 @@ def each.app(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, -ts: List<&2, Ps.Sit
   match ss bs:
     case Nil{} Nil{}:
       b
-    case Con{+s, +ss2} Con{+x, +bs2}:
+    case Con{_, +ss2} Con{_, +bs2}:
       (a1, a2) = a
       (a1, each.app(ss2, bs2, ts, cs, 1n+u, h, ns, E, kd, a2, (%Equal.sym(Nat, Nat.add(List.length(&2, Ps.Site, ss2), 1n+u), 1n+Nat.add(List.length(&2, Ps.Site, ss2), u), W.add.succ(List.length(&2, Ps.Site, ss2), u)) : Each(ts, cs, _, h, ns, E, kd); b)))
     case Nil{} Con{_, _}:
@@ -309,11 +309,11 @@ def pass.each(b: Bool, -ok: Bool, -ok2: Bool, +e: {ok == b : Bool}, g: {ok2 == o
   k: @e: {ok == True{} : Bool} -> @o: Pr.Has(Ps.Sites.specs(ss, h, u), E) -> Each(ss, bs, u, h, ns, E, kd)) -> Each(Ps.Sites.if(ok2, z => ss, z => Nil{}), St.Blocks.if(b, z => bs, z => Nil{}), u, h, ns, E, kd):
   match b:
     case True{}:
-      +q = {Equal.trans(Bool, ok2, ok, True{}, g, e) : {ok2 == True{} : Bool}}
-      %Equal.sym(Bool, ok2, True{}, q) : Each(Ps.Sites.if(_, z => ss, z => Nil{}), bs, u, h, ns, E, kd)
+      +q = {Equal.trans(Bool, ok2, ok, b, g, e) : {ok2 == b : Bool}}
+      %Equal.sym(Bool, ok2, b, q) : Each(Ps.Sites.if(_, z => ss, z => Nil{}), bs, u, h, ns, E, kd)
       k(e, (%q : Pr.Has(Ps.Sites.specs(Ps.Sites.if(_, z => ss, z => Nil{}), h, u), E); o))
     case False{}:
-      %Equal.sym(Bool, ok2, False{}, Equal.trans(Bool, ok2, ok, False{}, g, e)) : Each(Ps.Sites.if(_, z => ss, z => Nil{}), Nil{}, u, h, ns, E, kd)
+      %Equal.sym(Bool, ok2, b, Equal.trans(Bool, ok2, ok, b, g, e)) : Each(Ps.Sites.if(_, z => ss, z => Nil{}), Nil{}, u, h, ns, E, kd)
       Unit{}
 
 def test.each(x: Fl.Atom, -l: Fl.Atom, +e: {l == x : Fl.Atom}, ok: Fl.Val -> Bool, -ok2: Fl.Val -> Bool, g: @+v: Fl.Val -> {ok2(v) == ok(v) : Bool}, -ss: List<&2, Ps.Site>, -bs: List<&2, Fl.Block>, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, -u: Nat,
@@ -377,10 +377,10 @@ def more.each(l: Ps.Lv, +c1: Cd.Code, +c2: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc
       h1(k, o)
     case Ps.Lv.list{Fl.Atom.imm{_}, _}:
       h2(u, k, o)
-    case Ps.Lv.list{Fl.Atom.loc{+i}, +q}:
+    case Ps.Lv.list{Fl.Atom.loc{_}, _}:
       both.go(c1, c2, h, ns, E, kd, hs, n, ls, n, u, g, k, owns.app(Ps.Code.sites(c1, hs, n), Ps.Code.sites(c2, ls, n), h, u, E, o), h1, h2(Nat.add(C.Sites.count(c1, hs, n), u)))
-    case Ps.Lv.term{+a}:
-      Empty.absurd(Each(Ps.More.sites(Ps.Lv.term{a}, z => Ps.Code.sites(c1, hs, n), z => Ps.Code.sites(c2, ls, n)), St.More.blocks(Ps.Lv.term{a}, z => St.Code.blocks(c1, Fa.Place{h, ns}, hs, n, u), z => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, C.More.next(Ps.Lv.term{a}, C.Sites.count(c1, hs, n), u))), u, h, ns, E, kd), k)
+    case Ps.Lv.term{_}:
+      Empty.absurd(Each(Ps.More.sites(l, z => Ps.Code.sites(c1, hs, n), z => Ps.Code.sites(c2, ls, n)), St.More.blocks(l, z => St.Code.blocks(c1, Fa.Place{h, ns}, hs, n, u), z => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(c1, hs, n), u))), u, h, ns, E, kd), k)
 
 def open.each(l: Ps.Lv, +c2: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, o: Pr.Has(Ps.Sites.specs(Ps.Open.sites(l, n, es => m => Ps.Code.sites(c2, Ps.Lvs.append(ls, es), m)), h, u), E),
   k: @o: Owns(Ps.Code.sites(c2, Ps.Lvs.append(ls, F.Open.levels(l, n)), Ff.Open.count(l, n)), h, u, E) -> Goal(c2, h, ns, E, kd, Ps.Lvs.append(ls, F.Open.levels(l, n)), Ff.Open.count(l, n), u)) ->

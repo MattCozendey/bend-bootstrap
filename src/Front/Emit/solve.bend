@@ -55,7 +55,7 @@ def Ses.drop_defs(v: Ses) -> Ses:
 def Open.forget(b: Open, k: U32) -> Open:
   match b:
     case Open.no{}:
-      Open.no{}
+      b
     case Open.on{b, fed, rows, g}:
       Open.on{b, T.Tab.put(Bool, fed, k, False{}), rows, g}
 
@@ -71,8 +71,8 @@ def Ses.own(k: U32, o: Own, v: Ses) -> Ses:
 
 def Ses.owned(+k: U32, v: Ses) -> Ses & Maybe<&2, Own>:
   match v:
-    case Ses{ds, +os, b}:
-      (Ses{ds, os, b}, T.Tab.get(Own, os, k))
+    case Ses{_, +os, _}:
+      (v, T.Tab.get(Own, os, k))
 
 # Names
 # -----
@@ -391,8 +391,8 @@ def Args.asked(xs: List<&2, Kr.Ker.Arg>, a: Asked) -> Asked:
   match xs a:
     case Nil{} a:
       a
-    case Con{_, _} Asked{b, 0, e}:
-      Asked{b, 0, e}
+    case Con{_, _} Asked{_, 0, _}:
+      a
     case Con{Kr.Ker.Arg.of{q, x}, r} Asked{Bld{s, nk, kn, next}, t, e}:
       Args.asked(r, Arg.asked(Ch.Call.next(Ch.Got{s, t, e}, Ch.Cx{0, Nil{}, Nil{}}, Quan.num(q), 0), x, nk, kn, next))
 
@@ -518,8 +518,8 @@ def Fed.go(ks: List<&2, U32>, +ds: T.Tab<Dfn>, f: Fed) -> Fed:
   match ks f:
     case Nil{} f:
       f
-    case Con{+k, r} Fed{b, +fed, more}:
-      Fed.go(r, ds, Fed.if(Maybe.default(&2, Bool, T.Tab.get(Bool, fed, k), False{}), k, ds, Fed{b, fed, more}))
+    case Con{+k, r} Fed{_, +fed, _}:
+      Fed.go(r, ds, Fed.if(Maybe.default(&2, Bool, T.Tab.get(Bool, fed, k), False{}), k, ds, f))
 
 def Bld.room(b: Bld, rows: U32) -> Bld:
   match b:
@@ -528,8 +528,8 @@ def Bld.room(b: Bld, rows: U32) -> Bld:
 
 def Bld.is_out(b: Bld, rows: U32) -> Bld & Bool:
   match b:
-    case Bld{S.St{rs, +left, S.Stay{heads, mask, weak, n, g, new, w}}, nk, kn, +next}:
-      (Bld{S.St{rs, left, S.Stay{heads, mask, weak, n, g, new, w}}, nk, kn, next}, Bool.or(U32.is_zero(left), U32.is_ge(next, Rows.cap(U32.sub(rows, 2)))))
+    case Bld{S.St{_, +left, S.Stay{_, _, _, _, _, _, _}}, _, _, +next}:
+      (b, Bool.or(U32.is_zero(left), U32.is_ge(next, Rows.cap(U32.sub(rows, 2)))))
 
 # what a try of a question leaves. again: it goes again, with more defs or with a larger store
 type Try is Type:
@@ -564,11 +564,11 @@ def Try.end(out: Bool, may: Bool, o: Maybe<&2, Kr.Ker>, b: Bld, ks: List<&2, U32
     case True{} True{} _:
       Try.grow(rows)
     case True{} False{} _:
-      Try{Open.on{b, fed, rows, g}, None{}, False{}}
+      Try{Open.on{b, fed, rows, g}, None{}, may}
     case False{} _ Some{o}:
-      Try{Open.on{b, fed, rows, g}, Some{o}, False{}}
+      Try{Open.on{b, fed, rows, g}, Some{o}, out}
     case False{} _ None{}:
-      Try.fed(Fed.go(ks, ds, Fed{Bld.room(b, rows), fed, False{}}), rows, g)
+      Try.fed(Fed.go(ks, ds, Fed{Bld.room(b, rows), fed, out}), rows, g)
 
 def Try.past(p: Past, o: Maybe<&2, Kr.Ker>, ds: T.Tab<Dfn>, fed: T.Tab<Bool>, +rows: U32) -> Try:
   match p:

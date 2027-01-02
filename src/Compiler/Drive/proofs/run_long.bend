@@ -79,7 +79,7 @@ def In(r: Fl.Step, -E: D.Env, -p: Fs.Prog) -> Data:
 
 def in.of(r: Fl.Step, +p: Fs.Prog, +E: D.Env, closed: R.True(Bp.Prog.is_closed(p, S.Env.names(E))), +s: Fl.State, h: S.Within(s, S.Env.names(E), p), e: {Fl.State.step(Fs.Prog.blocks(p), s) == r : Fl.Step}) -> In(r, E, p):
   match r:
-    case Fl.Step.next{+t}:
+    case Fl.Step.next{_}:
       %e : S.Step.within(_, S.Env.names(E), p)
       S.step.within(p, S.Env.names(E), closed, s, h)
     case Fl.Step.done{+v}:
@@ -127,9 +127,9 @@ def found.side(b: Bool, -s: Fl.State, -p: Fs.Prog, -x: R.Cx, +n: Nat, +q: Nat, +
   match b:
     case True{}:
       +h = {k : S.Starts.at(s, p, x, m, r)}
-      (m, (r, (o, (starts.rank(s, p, x, m, r, h), (True{}, h)))))
+      (m, (r, (o, (starts.rank(s, p, x, m, r, h), (b, h)))))
     case False{}:
-      (m, (0n, (M.on.zero(n, m, q, r, o), (T.le.zero(8n), (False{}, k)))))
+      (m, (0n, (M.on.zero(n, m, q, r, o), (T.le.zero(8n), (b, k)))))
 
 def found.of(-s: Fl.State, -p: Fs.Prog, -x: R.Cx, +n: Nat, +q: Nat, h: S.Step.right(Fl.Step.next{s}, p, x, n, q)) -> Found(s, p, x, n, q):
   (+m, (+r, (l, (b, k)))) = h
@@ -215,11 +215,11 @@ def final.now(r: Fl.Step, +j: Nat, +p: Fs.Prog, -x: R.Cx, i: In(r, R.Cx.env(x), 
     case Fl.Step.next{_}:
       Unit{}
     case Fl.Step.done{+v}:
-      final.end(Fl.Step.done{v}, j, p, x, {==}, i, h)
+      final.end(r, j, p, x, {==}, i, h)
     case Fl.Step.stuck{}:
-      final.end(Fl.Step.stuck{}, j, p, x, {==}, i, h)
+      final.end(r, j, p, x, {==}, i, h)
     case Fl.Step.wrong{}:
-      final.end(Fl.Step.wrong{}, j, p, x, {==}, i, h)
+      final.end(r, j, p, x, {==}, i, h)
 
 # the next step that is right comes after a step or more
 def Ahead(-s: Fl.State, -p: Fs.Prog, -x: R.Cx) -> Data:
@@ -276,11 +276,11 @@ def sound.go(m: Nat, r: Fl.Step, +j: Nat, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.
         j1 => +g => words.join(Final(Fl.State.run(m0, bs, s2), p, x), x, Fs.State.words(s), Fs.Run.words(m0, bs, s2), soon.words(j1, s, p, x, g),
           sound.go(m0, s2, j1, p, x, w, real, in.step(p, R.Cx.env(x), w, s, i), soon.step(j1, s, p, x, g))))
     case 1n+_ Fl.Step.done{+v}:
-      (final.now(Fl.Step.done{v}, j, p, x, i, h), Rk.ever.zero(x))
+      (final.now(r, j, p, x, i, h), Rk.ever.zero(x))
     case 1n+_ Fl.Step.stuck{}:
-      (final.now(Fl.Step.stuck{}, j, p, x, i, h), Rk.ever.zero(x))
+      (final.now(r, j, p, x, i, h), Rk.ever.zero(x))
     case 1n+_ Fl.Step.wrong{}:
-      (final.now(Fl.Step.wrong{}, j, p, x, i, h), Rk.ever.zero(x))
+      (final.now(r, j, p, x, i, h), Rk.ever.zero(x))
 
 # K still runs where a block starts
 # ---------------------------------
@@ -401,14 +401,14 @@ def ends.go(b: Nat, side: Bool, r: Fl.Step, +n: Nat, +q: Nat, +m: Nat, +t: Nat, 
       (0n, {==})
     case _ True{} Fl.Step.next{+s}:
       ends.later(d, s, p, x, real, n, m, t, N, less, o, a, lt, i, h, l)
-    case 0n False{} Fl.Step.next{+s}:
+    case 0n False{} Fl.Step.next{_}:
       (_, a2) = a
-      K.ff(Ends(Fl.Step.next{s}, p), T.le.trans(1n+t, q, 0n, a2, kb))
+      K.ff(Ends(r, p), T.le.trans(1n+t, q, 0n, a2, kb))
     case 1n+(+b0) False{} Fl.Step.next{+s}:
       (e1, a2) = a
-      next.use(Ends(Fl.Step.next{s}, p), s, p, x, m, t, next.of(s, p, x, w, real, i, m, t, h),
-        m2 => t2 => j => r2 => side2 => a3 => lt2 => +e => g => ends.run(1n+j, Fl.Step.next{s}, p, r2, e,
-          ends.go(b0, side2, r2, m, t, m2, t2, d, p, x, w, real, N, less, o, a3, lt2, (%e : In(_, R.Cx.env(x), p); in.run(1n+j, Fl.Step.next{s}, p, R.Cx.env(x), w, i)), g,
+      next.use(Ends(r, p), s, p, x, m, t, next.of(s, p, x, w, real, i, m, t, h),
+        m2 => t2 => j => r2 => side2 => a3 => lt2 => +e => g => ends.run(1n+j, r, p, r2, e,
+          ends.go(b0, side2, r2, m, t, m2, t2, d, p, x, w, real, N, less, o, a3, lt2, (%e : In(_, R.Cx.env(x), p); in.run(1n+j, r, p, R.Cx.env(x), w, i)), g,
             (%e1 : T.Le(N, Nat.add(_, d)); l), T.le.trans(1n+t, q, 1n+b0, a2, kb))))
 
 def ends.all(d: Nat, +p: Fs.Prog, +x: R.Cx, +w: Whole(p, R.Cx.env(x)), +real: N.Real(x), +N: Nat, +o: Over(x, N)) -> Less(1n+d, p, x, N):

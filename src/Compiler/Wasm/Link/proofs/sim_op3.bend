@@ -212,13 +212,13 @@ def bit.add(d: Bool, +a: Nat, +b: Nat) -> {Q.bit(d, Nat.add(a, b)) == Nat.add(Q.
 def snoc.sum(c: Nat, x: Word(c), +b: Bool) -> {N.to(1n+c, Nt.Word.snoc(c, x, b)) == Nat.add(N.to(c, x), Q.times2(c, Bt(b))) : Nat}:
   match c x:
     case 0n WNil{}:
-      %Equal.sym(Nat, N.to(1n, WCon{b, WNil{}}), Q.bit(b, 0n), Q.to.bit(0n, b, WNil{})) : {_ == Bt(b) : Nat}
+      %Equal.sym(Nat, N.to(1n, WCon{b, x}), Q.bit(b, 0n), Q.to.bit(0n, b, x)) : {_ == Bt(b) : Nat}
       bit.zero(b)
     case 1n++p WCon{+d, +t}:
       +s = Nt.Word.snoc(p, t, b)
-      %Equal.sym(Nat, N.to(2n+p, WCon{d, s}), Q.bit(d, N.to(1n+p, s)), Q.to.bit(1n+p, d, s)) : {_ == Nat.add(N.to(1n+p, WCon{d, t}), Q.times2(1n+p, Bt(b))) : Nat}
-      %Equal.sym(Nat, N.to(1n+p, s), Nat.add(N.to(p, t), Q.times2(p, Bt(b))), snoc.sum(p, t, b)) : {Q.bit(d, _) == Nat.add(N.to(1n+p, WCon{d, t}), Q.times2(1n+p, Bt(b))) : Nat}
-      %Equal.sym(Nat, N.to(1n+p, WCon{d, t}), Q.bit(d, N.to(p, t)), Q.to.bit(p, d, t)) : {Q.bit(d, Nat.add(N.to(p, t), Q.times2(p, Bt(b)))) == Nat.add(_, Q.times2(1n+p, Bt(b))) : Nat}
+      %Equal.sym(Nat, N.to(2n+p, WCon{d, s}), Q.bit(d, N.to(1n+p, s)), Q.to.bit(1n+p, d, s)) : {_ == Nat.add(N.to(1n+p, x), Q.times2(1n+p, Bt(b))) : Nat}
+      %Equal.sym(Nat, N.to(1n+p, s), Nat.add(N.to(p, t), Q.times2(p, Bt(b))), snoc.sum(p, t, b)) : {Q.bit(d, _) == Nat.add(N.to(1n+p, x), Q.times2(1n+p, Bt(b))) : Nat}
+      %Equal.sym(Nat, N.to(1n+p, x), Q.bit(d, N.to(p, t)), Q.to.bit(p, d, t)) : {Q.bit(d, Nat.add(N.to(p, t), Q.times2(p, Bt(b)))) == Nat.add(_, Q.times2(1n+p, Bt(b))) : Nat}
       %Q.times2.out(p, Bt(b)) : {Q.bit(d, Nat.add(N.to(p, t), Q.times2(p, Bt(b)))) == Nat.add(Q.bit(d, N.to(p, t)), _) : Nat}
       bit.add(d, N.to(p, t), Q.times2(p, Bt(b)))
 

@@ -180,7 +180,7 @@ def with(l: Lk.Linked, +t: Lk.Pages, +cs: Lk.Changes, +deep: Nat, w: All(Lk.Link
 def of(+o: Lk.Linked, l: Lk.Linked, +es: List<&2, Lk.Edit>, +cs: Lk.Changes, +deep: Nat, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.of(o, l, es, cs, deep)))):
   match l:
     case Lk.Linked{+rt, +ms, +ls, +n, +t}:
-      numbers(Lk.Linked.puts(o, Lk.Linked{rt, ms, ls, n, t}, cs, deep), ms, w)
+      numbers(Lk.Linked.puts(o, l, cs, deep), ms, w)
 
 def on(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, l, es, deep)))):
   +cs = Lk.Pages.changes(Lk.Linked.pages(o), Lk.Linked.width(o), Lk.Linked.width(l), Lk.Edits.cuts(es), Lk.Edits.sets(es), deep)
@@ -228,11 +228,11 @@ def wrong.if(has: Bool, zero: Bool, +i: U32, +j: Name(), v: Maybe<&2, Lk.Member>
   match has zero v:
     case True{} _ None{}:
       {==}
-    case True{} _ Some{+x}:
-      +e = {eh : {Nm.Node.has(i, j, h, k) == True{} : Bool}}
+    case True{} _ Some{_}:
+      +e = {eh : {Nm.Node.has(i, j, h, k) == has : Bool}}
       +ih = {has.hash(i, j, h, k, U32.is_eq(i, h), {==}, e) : {i == h : U32}}
-      K.ff({Some{x} == None{} : Maybe<&2, Lk.Member>}, Equal.trans(Bool, False{}, U32.is_eq(h, Nm.Name.hash(k)), True{}, Equal.sym(Bool, U32.is_eq(h, Nm.Name.hash(k)), False{}, ne),
-        (%ih : {U32.is_eq(_, Nm.Name.hash(k)) == True{} : Bool}; (%has.name(i, j, h, k, e) : {U32.is_eq(i, Nm.Name.hash(_)) == True{} : Bool}; (%a : {U32.is_eq(i, _) == True{} : Bool}; Q.eq.same(i))))))
+      K.ff({v == None{} : Maybe<&2, Lk.Member>}, Equal.trans(Bool, False{}, U32.is_eq(h, Nm.Name.hash(k)), has, Equal.sym(Bool, U32.is_eq(h, Nm.Name.hash(k)), False{}, ne),
+        (%ih : {U32.is_eq(_, Nm.Name.hash(k)) == has : Bool}; (%has.name(i, j, h, k, e) : {U32.is_eq(i, Nm.Name.hash(_)) == has : Bool}; (%a : {U32.is_eq(i, _) == has : Bool}; Q.eq.same(i))))))
     case False{} True{} _:
       l
     case False{} False{} _:

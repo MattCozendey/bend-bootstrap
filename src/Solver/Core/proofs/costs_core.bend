@@ -94,11 +94,11 @@ def rest_in(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, r: Contract.Tag
     case Some{+m} +r:
       Fo.not_goals(O.In(ks, ns), V.Ask.bad{m}, ks, e, {==})
     case None{} Contract.Ignore{}:
-      asked_in(asked, D.Question{asked, Contract.Ignore{}}, ks, ns, e, h)
+      asked_in(asked, D.Question{asked, r}, ks, ns, e, h)
     case None{} Contract.Obey{}:
-      Fo.not_goals(O.In(ks, ns), V.Ask.open{V.Asked.other(asked), Contract.Obey{}}, ks, e, {==})
+      Fo.not_goals(O.In(ks, ns), V.Ask.open{V.Asked.other(asked), r}, ks, e, {==})
     case None{} Contract.Break{}:
-      Fo.not_goals(O.In(ks, ns), V.Ask.open{V.Asked.other(asked), Contract.Break{}}, ks, e, {==})
+      Fo.not_goals(O.In(ks, ns), V.Ask.open{V.Asked.other(asked), r}, ks, e, {==})
 
 def names_in(q: D.Question, +i: D.Instance, +ks: Names(), +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, kn: Sl.Question.Known(i, q)) -> O.In(ks, Sl.Defs.names(Sl.Instance.book(i))):
   match q:
@@ -107,7 +107,7 @@ def names_in(q: D.Question, +i: D.Instance, +ks: Names(), +ea: {V.Question.ask(q
 
 def known_in(q: D.Question, -i: D.Instance, kn: Sl.Question.Known(i, q)) -> Is(Cs.Asked.known(q, Sl.Defs.names(Sl.Instance.book(i)))):
   match q:
-    case D.Question{asked, r}:
+    case D.Question{_, _}:
       kn
 
 # a list that holds the question has its names

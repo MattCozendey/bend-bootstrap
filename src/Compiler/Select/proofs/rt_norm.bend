@@ -76,28 +76,28 @@ def pack.gives(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat,
       flat.gives(y, layout, q, max, st, ps, m0, r, g, new, old, live0, flats0, room, m2, Sh.live.flats(y, q, max, st, ps, m2, Hp.Regs.at(r, e2), g, new, old, l), keeps, Fl.Val.ctor{k, Fl.Val.nil{}}, {==}, Nt.Wd.ctor{k}, {==}, r0, e)
     case Some{Fl.Val.con{+a, +b}} +says1:
       con.gives(y, layout, q, max, st, ps, m0, r, g, new, old, live0, flats0, room, m2, e2, k, a, b, says1, r0, e)
-    case Some{Fl.Val.lab{+k0}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.lab{k0}})), r0), good)
+    case Some{Fl.Val.lab{_}} Tuple{_, Tuple{+good, _}}:
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
     case Some{Fl.Val.rfl{}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.rfl{}})), r0), good)
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
     case Some{Fl.Val.opq{}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.opq{}})), r0), good)
-    case Some{Fl.Val.tup{+q0, +a0, +b0}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.tup{q0, a0, b0}})), r0), good)
-    case Some{Fl.Val.ctor{+k0, +vs0}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.ctor{k0, vs0}})), r0), good)
-    case Some{Fl.Val.nat{+n0}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.nat{n0}})), r0), good)
-    case Some{Fl.Val.u32{+u0}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.u32{u0}})), r0), good)
-    case Some{Fl.Val.word{+n0, +w0}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.word{n0, w0}})), r0), good)
-    case Some{Fl.Val.odd{+k0}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.odd{k0}})), r0), good)
-    case Some{Fl.Val.fun{+f0, +vs0}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.fun{f0, vs0}})), r0), good)
-    case Some{Fl.Val.exp{+f0, +vs0}} Tuple{_, Tuple{+good, _}}:
-      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, Some{Fl.Val.exp{f0, vs0}})), r0), good)
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
+    case Some{Fl.Val.tup{_, _, _}} Tuple{_, Tuple{+good, _}}:
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
+    case Some{Fl.Val.ctor{_, _}} Tuple{_, Tuple{+good, _}}:
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
+    case Some{Fl.Val.nat{_}} Tuple{_, Tuple{+good, _}}:
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
+    case Some{Fl.Val.u32{_}} Tuple{_, Tuple{+good, _}}:
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
+    case Some{Fl.Val.word{_, _}} Tuple{_, Tuple{+good, _}}:
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
+    case Some{Fl.Val.odd{_}} Tuple{_, Tuple{+good, _}}:
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
+    case Some{Fl.Val.fun{_, _}} Tuple{_, Tuple{+good, _}}:
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
+    case Some{Fl.Val.exp{_, _}} Tuple{_, Tuple{+good, _}}:
+      K.ff(Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m0, r, g, new, old}, Re.Tree.of(Fl.Norm.of(k, c)), r0), good)
 
 # The code of Rt.norm
 # -------------------
@@ -172,8 +172,8 @@ def norm.over(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, 
   match i over:
     case Ss.Here{+m1, +r1, +g1, +new1, +old1} Tuple{+live, Tuple{+room, Tuple{after, eh0}}}:
       +eh = {eh0 : {Gc.Regs.hp(r1) == Rf.Here.hp(h) : Nat}}
-      Rk.gives.after(Ss.Fix{y, q, max, st, ps}, 0n, 16n, h, Ss.Here{m1, r1, g1, new1, old1}, Re.Tree.of(Fl.Norm.of(k, c)), Nt.Ins.run(1n+n, Norm.last(), [t, Nt.Wd.lab{k}, Nt.Wd.adr{j}, Rf.Pack.of(c, k, Rf.Here.hp(h))], Ss.Here.state(Ss.Here{m2, Hp.Regs.at(r1, e2), g1, new1, old1}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), after,
-        (%eh : Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, Ss.Here{m1, r1, g1, new1, old1}, Re.Tree.of(Fl.Norm.of(k, c)), Nt.Ins.run(1n+n, Norm.last(), [t, Nt.Wd.lab{k}, Nt.Wd.adr{j}, Rf.Pack.of(c, k, _)], Ss.Here.state(Ss.Here{m2, Hp.Regs.at(r1, e2), g1, new1, old1}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})));
+      Rk.gives.after(Ss.Fix{y, q, max, st, ps}, 0n, 16n, h, i, Re.Tree.of(Fl.Norm.of(k, c)), Nt.Ins.run(1n+n, Norm.last(), [t, Nt.Wd.lab{k}, Nt.Wd.adr{j}, Rf.Pack.of(c, k, Rf.Here.hp(h))], Ss.Here.state(Ss.Here{m2, Hp.Regs.at(r1, e2), g1, new1, old1}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), after,
+        (%eh : Ss.Gives(Ss.Fix{y, q, max, st, ps}, 16n, i, Re.Tree.of(Fl.Norm.of(k, c)), Nt.Ins.run(1n+n, Norm.last(), [t, Nt.Wd.lab{k}, Nt.Wd.adr{j}, Rf.Pack.of(c, k, _)], Ss.Here.state(Ss.Here{m2, Hp.Regs.at(r1, e2), g1, new1, old1}), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})));
           norm.last(y, layout, q, max, st, ps, m1, r1, g1, new1, old1, Sh.live.out(y, q, max, st, ps, m1, r1, g1, new1, old1, live), Sh.live.flats(y, q, max, st, ps, m1, r1, g1, new1, old1, live), room, j, Equal.trans(Nat, Gc.Regs.hp(r1), Rf.Here.hp(h), 8n+j, eh, ej), n, k, t, c, m2, e2, says)))
 
 def norm.after(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m0: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live0: Hp.Live(y, q, max, r, g, new, old), +flats0: Ah.Flats(m0, max), +room: Gc.Regs.room(r, 16n), +j: Nat, +ej: {Gc.Regs.hp(r) == 8n+j : Nat}, +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd, +c: Maybe<&2, Fl.Val>, +r1: Nt.Res, p: Rf.Packed(Ss.Fix{y, q, max, st, ps}, Ss.Here{m0, r, g, new, old}, k, c, Rf.Bound(Ss.Fix{y, q, max, st, ps}, 15n), n, r1)) ->
@@ -285,8 +285,8 @@ def steps.most(+x: Ss.Fix, -a: Nat, -h: Ss.Here, -z: Gc.Tree, +n: Nat, -r: Nt.Re
   match g:
     case Inl{(m, lt)}:
       Inl{(m, K.lt.le.lt(n, 1n+Rf.Bound(x, 15n), Ss.Helper.steps(x), lt, Y.le.right(33n, 64n, Ss.Far(x), {==})))}
-    case Inr{o}:
-      Inr{o}
+    case Inr{_}:
+      g
 
 def steps.up(+x: Ss.Fix, -a: Nat, -h: Ss.Here, -z: Gc.Tree, +n: Nat, -r: Nt.Res, -r1: Nt.Res, e: {r == r1 : Nt.Res}, g: Gc.Alt(Ss.Ends.more(1n+Rf.Bound(x, 15n), n, r1), Ss.Gives(x, a, h, z, r1))) -> Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, r), Ss.Gives(x, a, h, z, r)):
   %Equal.sym(Nt.Res, r, r1, e) : Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, _), Ss.Gives(x, a, h, z, _))
@@ -305,8 +305,8 @@ def first.no(+x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.
 
 def alt.after(+x: Ss.Fix, +h: Ss.Here, +k: Ss.Here, +z: Gc.Tree, +b: Nat, +n: Nat, +r: Nt.Res, after: Ss.Here.after(8n, h, k), g: Gc.Alt(Ss.Ends.more(b, n, r), Ss.Gives(x, 16n, k, z, r))) -> Gc.Alt(Ss.Ends.more(b, n, r), Ss.Gives(x, 24n, h, z, r)):
   match g:
-    case Inl{l}:
-      Inl{l}
+    case Inl{_}:
+      g
     case Inr{o}:
       Inr{Rk.gives.after(x, 8n, 16n, h, k, z, r, after, o)}
 
@@ -350,29 +350,29 @@ def first.at(a0: Fl.Val, +x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +ro
     case Fl.Val.lab{+k}:
       lab.go(x, h, live, room, fine, n, q0, k, b0, tb, gb, t, hw, way)
     case Fl.Val.rfl{}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.rfl{}, j), way, Sv.test.label(Fl.Val.rfl{}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.opq{}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.opq{}, j), way, Sv.test.label(Fl.Val.opq{}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.tup{+q0, +c1, +c2}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.tup{q0, c1, c2}, j), way, Sv.test.label(Fl.Val.tup{q0, c1, c2}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.ctor{+k0, +vs0}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.ctor{k0, vs0}, j), way, Sv.test.label(Fl.Val.ctor{k0, vs0}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.nat{+n0}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.nat{n0}, j), way, Sv.test.label(Fl.Val.nat{n0}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.u32{+u0}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.u32{u0}, j), way, Sv.test.label(Fl.Val.u32{u0}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.word{+n0, +w0}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.word{n0, w0}, j), way, Sv.test.label(Fl.Val.word{n0, w0}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.odd{+k0}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.odd{k0}, j), way, Sv.test.label(Fl.Val.odd{k0}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.fun{+f0, +vs0}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.fun{f0, vs0}, j), way, Sv.test.label(Fl.Val.fun{f0, vs0}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.exp{+f0, +vs0}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.exp{f0, vs0}, j), way, Sv.test.label(Fl.Val.exp{f0, vs0}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.nil{}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.nil{}, j), way, Sv.test.label(Fl.Val.nil{}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
     case Fl.Val.con{+c1, +c2}:
-      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(Fl.Val.con{c1, c2}, j), way, Sv.test.label(Fl.Val.con{c1, c2}, j, Nt.Wd.none{}, ta))}
+      Inr{first.no(x, h, live, room, n, t, Sv.Val.word(a0, j), way, Sv.test.label(a0, j, Nt.Wd.none{}, ta))}
 
 # the ways through the tests
 def none.run(+x: Ss.Fix, +n: Nat, +w: Nt.Wd, +h: Ss.Here, t1: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q1{}}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, t2: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> Ss.Fails(Ss.Helper.run(x, n, Sl.Rt.norm(), [w], h)):
@@ -404,89 +404,89 @@ def tup.run(+x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.r
 
 def norm.q1(a0: Fl.Val, +b0: Fl.Val) -> {Fl.Val.norm(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}) == First(a0, b0) : Maybe<&2, Fl.Val>}:
   match a0:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q0, +c1, +c2}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.ctor{+k0, +vs0}:
+    case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.nat{+n0}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u0}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n0, +w0}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+c1, +c2}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def norm.q2(a0: Fl.Val, +b0: Fl.Val) -> {Fl.Val.norm(Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}) == First(a0, b0) : Maybe<&2, Fl.Val>}:
   match a0:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q0, +c1, +c2}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.ctor{+k0, +vs0}:
+    case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.nat{+n0}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u0}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n0, +w0}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+c1, +c2}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def norm.q0(a0: Fl.Val, +b0: Fl.Val) -> {Fl.Val.norm(Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}) == None{} : Maybe<&2, Fl.Val>}:
   match a0:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q0, +c1, +c2}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.ctor{+k0, +vs0}:
+    case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.nat{+n0}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u0}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n0, +w0}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+c1, +c2}:
+    case Fl.Val.con{_, _}:
       {==}
 
 # every value of a term but a constructor
@@ -494,42 +494,42 @@ def norm.value(v: Fl.Val, +a: Sv.Ad, +x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.liv
   Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(v), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h))):
   match v:
     case Fl.Val.tup{Bk.Quan.Q0{}, +c1, +c2}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.norm(Fl.Val.tup{Bk.Quan.Q0{}, c1, c2}), None{}, norm.q0(c1, c2)) : Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.tup{Bk.Quan.Q0{}, c1, c2}, a)], h)), Ss.Gives.maybe(x, 24n, h, _, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.tup{Bk.Quan.Q0{}, c1, c2}, a)], h)))
-      Inr{none.run(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q0{}, c1, c2}, a), h, {==}, {==})}
+      %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.norm(v), None{}, norm.q0(c1, c2)) : Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, _, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)))
+      Inr{none.run(x, n, Sv.Val.word(v, a), h, {==}, {==})}
     case Fl.Val.tup{Bk.Quan.Q1{}, +c1, +c2}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.norm(Fl.Val.tup{Bk.Quan.Q1{}, c1, c2}), First(c1, c2), norm.q1(c1, c2)) : Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, c1, c2}, a)], h)), Ss.Gives.maybe(x, 24n, h, _, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, c1, c2}, a)], h)))
-      tup.run(x, h, live, room, fine, n, Bk.Quan.Q1{}, c1, c2, Rf.tup.a(c1, c2, good), Rf.tup.b(c1, c2, good), Rf.tup.gb(c1, c2, good), Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, c1, c2}, a), hw, one.run(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, c1, c2}, a), h, {==}))
+      %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.norm(v), First(c1, c2), norm.q1(c1, c2)) : Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, _, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)))
+      tup.run(x, h, live, room, fine, n, Bk.Quan.Q1{}, c1, c2, Rf.tup.a(c1, c2, good), Rf.tup.b(c1, c2, good), Rf.tup.gb(c1, c2, good), Sv.Val.word(v, a), hw, one.run(x, n, Sv.Val.word(v, a), h, {==}))
     case Fl.Val.tup{Bk.Quan.Q2{}, +c1, +c2}:
-      %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.norm(Fl.Val.tup{Bk.Quan.Q2{}, c1, c2}), First(c1, c2), norm.q2(c1, c2)) : Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, c1, c2}, a)], h)), Ss.Gives.maybe(x, 24n, h, _, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, c1, c2}, a)], h)))
-      tup.run(x, h, live, room, fine, n, Bk.Quan.Q2{}, c1, c2, Rf.tup.a(c1, c2, good), Rf.tup.b(c1, c2, good), Rf.tup.gb(c1, c2, good), Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, c1, c2}, a), hw, two.run(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q2{}, c1, c2}, a), h, {==}, {==}))
+      %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.norm(v), First(c1, c2), norm.q2(c1, c2)) : Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, _, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)))
+      tup.run(x, h, live, room, fine, n, Bk.Quan.Q2{}, c1, c2, Rf.tup.a(c1, c2, good), Rf.tup.b(c1, c2, good), Rf.tup.gb(c1, c2, good), Sv.Val.word(v, a), hw, two.run(x, n, Sv.Val.word(v, a), h, {==}, {==}))
     case Fl.Val.lab{+k0}:
-      Inr{none.run(x, n, Sv.Val.word(Fl.Val.lab{k0}, a), h, Rf.quan.no(Fl.Val.lab{k0}, Bk.Quan.Q1{}, a, term, {==}), Rf.quan.no(Fl.Val.lab{k0}, Bk.Quan.Q2{}, a, term, {==}))}
+      Inr{none.run(x, n, Sv.Val.word(v, a), h, Rf.quan.no(v, Bk.Quan.Q1{}, a, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, a, term, {==}))}
     case Fl.Val.rfl{}:
-      Inr{none.run(x, n, Sv.Val.word(Fl.Val.rfl{}, a), h, Rf.quan.no(Fl.Val.rfl{}, Bk.Quan.Q1{}, a, term, {==}), Rf.quan.no(Fl.Val.rfl{}, Bk.Quan.Q2{}, a, term, {==}))}
+      Inr{none.run(x, n, Sv.Val.word(v, a), h, Rf.quan.no(v, Bk.Quan.Q1{}, a, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, a, term, {==}))}
     case Fl.Val.opq{}:
-      Inr{none.run(x, n, Sv.Val.word(Fl.Val.opq{}, a), h, Rf.quan.no(Fl.Val.opq{}, Bk.Quan.Q1{}, a, term, {==}), Rf.quan.no(Fl.Val.opq{}, Bk.Quan.Q2{}, a, term, {==}))}
-    case Fl.Val.ctor{+k0, +vs0}:
-      K.ft(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.ctor{k0, vs0}, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(Fl.Val.ctor{k0, vs0}), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.ctor{k0, vs0}, a)], h))), other)
+      Inr{none.run(x, n, Sv.Val.word(v, a), h, Rf.quan.no(v, Bk.Quan.Q1{}, a, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, a, term, {==}))}
+    case Fl.Val.ctor{_, _}:
+      K.ft(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(v), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h))), other)
     case Fl.Val.nat{0n}:
-      K.ft(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.nat{0n}, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(Fl.Val.nat{0n}), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.nat{0n}, a)], h))), other)
+      K.ft(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(v), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h))), other)
     case Fl.Val.nat{1n+(+c1)}:
       K.ft(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.nat{1n+c1}, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(Fl.Val.nat{1n+c1}), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.nat{1n+c1}, a)], h))), other)
-    case Fl.Val.u32{U32{+c1}}:
-      K.ft(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.u32{U32{c1}}, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(Fl.Val.u32{U32{c1}}), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.u32{U32{c1}}, a)], h))), other)
-    case Fl.Val.word{0n, +c1}:
-      K.ft(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.word{0n, c1}, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(Fl.Val.word{0n, c1}), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.word{0n, c1}, a)], h))), other)
+    case Fl.Val.u32{U32{_}}:
+      K.ft(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(v), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h))), other)
+    case Fl.Val.word{0n, _}:
+      K.ft(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(v), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h))), other)
     case Fl.Val.word{1n+(+c1), WCon{+c2, +c3}}:
       K.ft(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.word{1n+c1, WCon{c2, c3}}, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(Fl.Val.word{1n+c1, WCon{c2, c3}}), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.word{1n+c1, WCon{c2, c3}}, a)], h))), other)
-    case Fl.Val.odd{+k0}:
-      K.ff(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.odd{k0}, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(Fl.Val.odd{k0}), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.odd{k0}, a)], h))), term)
+    case Fl.Val.odd{_}:
+      K.ff(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(v), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h))), term)
     case Fl.Val.fun{+f0, +vs0}:
-      Inr{none.run(x, n, Sv.Val.word(Fl.Val.fun{f0, vs0}, a), h, Rf.quan.no(Fl.Val.fun{f0, vs0}, Bk.Quan.Q1{}, a, term, {==}), Rf.quan.no(Fl.Val.fun{f0, vs0}, Bk.Quan.Q2{}, a, term, {==}))}
+      Inr{none.run(x, n, Sv.Val.word(v, a), h, Rf.quan.no(v, Bk.Quan.Q1{}, a, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, a, term, {==}))}
     case Fl.Val.exp{+f0, +vs0}:
-      Inr{none.run(x, n, Sv.Val.word(Fl.Val.exp{f0, vs0}, a), h, Rf.quan.no(Fl.Val.exp{f0, vs0}, Bk.Quan.Q1{}, a, term, {==}), Rf.quan.no(Fl.Val.exp{f0, vs0}, Bk.Quan.Q2{}, a, term, {==}))}
+      Inr{none.run(x, n, Sv.Val.word(v, a), h, Rf.quan.no(v, Bk.Quan.Q1{}, a, term, {==}), Rf.quan.no(v, Bk.Quan.Q2{}, a, term, {==}))}
     case Fl.Val.nil{}:
-      K.ff(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.nil{}, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(Fl.Val.nil{}), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.nil{}, a)], h))), term)
-    case Fl.Val.con{+c1, +c2}:
-      K.ff(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.con{c1, c2}, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(Fl.Val.con{c1, c2}), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(Fl.Val.con{c1, c2}, a)], h))), term)
+      K.ff(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(v), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h))), term)
+    case Fl.Val.con{_, _}:
+      K.ff(Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, 24n, h, Fl.Val.norm(v), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h))), term)
 
 def norm.open(x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 24n), +v: Fl.Val, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +other: {Maybe.is_some(&2, Fl.View, Fl.Val.view(v)) == False{} : Bool},
   +hw: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, a)), +n: Nat) -> Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h)), Ss.Gives.maybe(x, Fl.Norm.room(), h, Fl.Val.norm(v), Ss.Helper.run(x, n, Sl.Rt.norm(), [Sv.Val.word(v, a)], h))):

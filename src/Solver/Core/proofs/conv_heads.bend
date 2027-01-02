@@ -200,7 +200,7 @@ def Part.q(p: S.Parts) -> U32:
 
 def suc_b_q(r: S.St & U32) -> {Part.q(S.Parts.suc.b(r)) == 1 : U32}:
   match r:
-    case (s, b):
+    case (_, _):
       {==}
 
 def suc_a_q(r: S.St & U32) -> {Part.q(S.Parts.suc.a(r)) == 1 : U32}:
@@ -221,7 +221,7 @@ def suc_q(+m: St.M, +x: U32, h: {S.Ref.kind(x) == 14 : U32}) -> {Part.q(S.Parts.
 def when_off(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, -Q: Data, y: Bool, -gs: Cv.Goals, no: {y == True{} : Bool} -> Empty) -> Ca.Asked<c, w, m, Cv.Ask.when(y, St.st(m), l, gs), Q>:
   match y:
     case True{}:
-      Empty.absurd(Ca.Asked<c, w, m, Cv.Ask.when(True{}, St.st(m), l, gs), Q>, no({==}))
+      Empty.absurd(Ca.Asked<c, w, m, Cv.Ask.when(y, St.st(m), l, gs), Q>, no({==}))
     case False{}:
       Ca.ask_no(c, w, m, ok, Q)
 
@@ -307,7 +307,7 @@ def pairs_yes(
     case Sl.Parted.no{+r, +z, +v, +e, +hr}:
       %Equal.sym(S.Parts, S.Parts.of(St.st(m), b), S.Parts{St.st(m), r, z, v}, e) : Ca.Asked<c, w, m, Cv.Ask.pairs.b(_, l, q, x, y), Q>
       when_off(c, w, m, ok, l, Q, U32.is_eq(q, r), Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}, g => far(r, q, hr, hq, Equal.sym(U32, q, r, Nq.eq.of(q, r, g))))
-    case Sl.Parted.yes{w2, +m2, +r, +z, +v, +Z, +V, +e, +ok2, +la, +hr, +pz, +pv, +tz, +tv, +hB}:
+    case Sl.Parted.yes{w2, +m2, +r, +z, +v, +Z, +V, +e, +ok2, +la, _, +pz, +pv, +tz, +tv, +hB}:
       %Equal.sym(S.Parts, S.Parts.of(St.st(m), b), S.Parts{St.st(m2), r, z, v}, e) : Ca.Asked<c, w, m, Cv.Ask.pairs.b(_, l, q, x, y), Q>
       Ca.asked_from(c, w, m, w2, m2, la, Cv.Ask.when(U32.is_eq(q, r), St.st(m2), l, Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}), Q,
         pairs_both(c, w2, m2, ok2, l, A, B, Q, Ca.mays_later(w, m, w2, m2, TD.ConvD<St.Ctx.ds(c), A, B> -> Q, la, i), q, x, y, X, Y, halves_later(c, w, m, w2, m2, la, l, q, x, y, X, Y, A, h),
@@ -323,7 +323,7 @@ def pairs_no(
       Empty.absurd(Ca.Asked<c, w, m, Cv.Ask.pairs.b(S.Parts.of(St.st(m), b), l, q, x, y), Q>, x0)
     case Side.r{kb} Sl.Parted.no{+r, +z, +v, +e, +hr}:
       Empty.absurd(Ca.Asked<c, w, m, Cv.Ask.pairs.b(S.Parts.of(St.st(m), b), l, q, x, y), Q>, suc_near(m, b, kb, r, z, v, St.st(m), e, hr))
-    case Side.r{kb} Sl.Parted.yes{w2, +m2, +r, +z, +v, +Z, +V, +e, +ok2, +la, +hr, +pz, +pv, +tz, +tv, +hB}:
+    case Side.r{_} Sl.Parted.yes{w2, +m2, +r, +z, +v, +Z, +V, +e, +ok2, +la, +hr, _, _, _, _, _}:
       %Equal.sym(S.Parts, S.Parts.of(St.st(m), b), S.Parts{St.st(m2), r, z, v}, e) : Ca.Asked<c, w, m, Cv.Ask.pairs.b(_, l, q, x, y), Q>
       Ca.asked_from(c, w, m, w2, m2, la, Cv.Ask.when(U32.is_eq(q, r), St.st(m2), l, Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}), Q,
         when_off(c, w2, m2, ok2, l, Q, U32.is_eq(q, r), Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}, g => far(q, r, hq, hr, Nq.eq.of(q, r, g))))
@@ -332,8 +332,8 @@ def side_of(+m: St.M, +a: U32, -b: U32, hs: Side<{S.Ref.kind(a) == 14 : U32}, {S
   match hs:
     case Side.l{ka}:
       Side.l{suc_near(m, a, ka, q, x, y, St.st(m), e, hq)}
-    case Side.r{kb}:
-      Side.r{kb}
+    case Side.r{_}:
+      hs
 
 def pairs_at(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, +hs: Side<{S.Ref.kind(a) == 14 : U32}, {S.Ref.kind(b) == 14 : U32}>, p: Sl.Parted<c, w, m, S.Parts.of(St.st(m), a), A>
@@ -359,10 +359,10 @@ def side_if(+x: U32, +y: U32, h: {Bool.and(Bool.or(U32.is_eq(x, 13), U32.is_eq(x
     case False{} True{}:
       Side.r{Nq.eq.of(y, 14, eq)}
     case False{} False{}:
-      +h2: {Bool.and(Bool.or(U32.is_eq(x, 13), False{}), Bool.or(U32.is_eq(y, 13), False{})) == True{} : Bool} =
-        (%ep : {Bool.and(Bool.or(U32.is_eq(x, 13), _), Bool.or(U32.is_eq(y, 13), False{})) == True{} : Bool};
+      +h2: {Bool.and(Bool.or(U32.is_eq(x, 13), p), Bool.or(U32.is_eq(y, 13), p)) == True{} : Bool} =
+        (%ep : {Bool.and(Bool.or(U32.is_eq(x, 13), _), Bool.or(U32.is_eq(y, 13), p)) == True{} : Bool};
          %eq : {Bool.and(Bool.or(U32.is_eq(x, 13), U32.is_eq(x, 14)), Bool.or(U32.is_eq(y, 13), _)) == True{} : Bool}; h)
-      +ex: {x == 13 : U32} = Nq.eq.of(x, 13, or_f(U32.is_eq(x, 13), K.and.l(Bool.or(U32.is_eq(x, 13), False{}), Bool.or(U32.is_eq(y, 13), False{}), h2)))
-      +ey: {y == 13 : U32} = Nq.eq.of(y, 13, or_f(U32.is_eq(y, 13), K.and.r(Bool.or(U32.is_eq(x, 13), False{}), Bool.or(U32.is_eq(y, 13), False{}), h2)))
-      Empty.absurd(Side<{x == 14 : U32}, {y == 14 : U32}>, Ar.no(Empty, (%ey : {False{} == U32.is_eq(13, _) : Bool}; %ex : {False{} == U32.is_eq(_, y) : Bool}; Equal.sym(Bool, U32.is_eq(x, y), False{}, no))))
+      +ex: {x == 13 : U32} = Nq.eq.of(x, 13, or_f(U32.is_eq(x, 13), K.and.l(Bool.or(U32.is_eq(x, 13), p), Bool.or(U32.is_eq(y, 13), p), h2)))
+      +ey: {y == 13 : U32} = Nq.eq.of(y, 13, or_f(U32.is_eq(y, 13), K.and.r(Bool.or(U32.is_eq(x, 13), p), Bool.or(U32.is_eq(y, 13), p), h2)))
+      Empty.absurd(Side<{x == 14 : U32}, {y == 14 : U32}>, Ar.no(Empty, (%ey : {p == U32.is_eq(13, _) : Bool}; %ex : {p == U32.is_eq(_, y) : Bool}; Equal.sym(Bool, U32.is_eq(x, y), p, no))))
 

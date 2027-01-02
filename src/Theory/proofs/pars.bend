@@ -1,6 +1,5 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Eval/impl.bend as Ev
 import ../impl.bend as Th
 import ./par.bend as P
 
@@ -11,48 +10,6 @@ import ./par.bend as P
 # of each term form: its name is the form, then the part. The run comes before the part that
 # it is of, so that a call on the rest of the run descends: the run is of from, and the part
 # is a term that is the same as from.
-
-def ann_x(
-  -ds: List<&2, Bk.Def>,
-  +T: Bk.Term,
-  -from: Bk.Term,
-  -x2: Bk.Term,
-  run: Th.Pars<ds, from, x2>,
-  +x: Bk.Term,
-  same: {x == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x2, T}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{_, T}>
-      %same : Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{_, T}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Ann{mid, T},
-        Th.Par.ann{x, mid, T, T, (%Equal.sym(Bk.Term, x, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, x, mid>), P.refl(ds, T), {==}, {==}},
-        ann_x(ds, T, mid, x2, rest, mid, {==})
-      }
-
-def ann_T(
-  -ds: List<&2, Bk.Def>,
-  +x: Bk.Term,
-  -from: Bk.Term,
-  -T2: Bk.Term,
-  run: Th.Pars<ds, from, T2>,
-  +T: Bk.Term,
-  same: {T == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x, T2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x, _}>
-      %same : Th.Pars<ds, Bk.Term.Ann{x, T}, Bk.Term.Ann{x, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Ann{x, mid},
-        Th.Par.ann{x, x, T, mid, P.refl(ds, x), (%Equal.sym(Bk.Term, T, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, T, mid>), {==}, {==}},
-        ann_T(ds, x, mid, T2, rest, mid, {==})
-      }
 
 def let_v(
   -ds: List<&2, Bk.Def>,
@@ -74,28 +31,6 @@ def let_v(
         Bk.Term.Let{q, mid, f},
         Th.Par.lett{q, v, mid, f, f, (%Equal.sym(Bk.Term, v, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, v, mid>), P.refl(ds, f), {==}, {==}},
         let_v(ds, q, f, mid, v2, rest, mid, {==})
-      }
-
-def let_f(
-  -ds: List<&2, Bk.Def>,
-  +q: Bk.Quan,
-  +v: Bk.Term,
-  -from: Bk.Term,
-  -f2: Bk.Term,
-  run: Th.Pars<ds, from, f2>,
-  +f: Bk.Term,
-  same: {f == from : Bk.Term}
-) -> Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, v, f2}>:
-  match run:
-    case Th.Pars.refl{eq}:
-      %eq : Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, v, _}>
-      %same : Th.Pars<ds, Bk.Term.Let{q, v, f}, Bk.Term.Let{q, v, _}>
-      Th.Pars.refl{{==}}
-    case Th.Pars.step{+mid, s, rest}:
-      Th.Pars.step{
-        Bk.Term.Let{q, v, mid},
-        Th.Par.lett{q, v, v, f, mid, P.refl(ds, v), (%Equal.sym(Bk.Term, f, from, same) : Th.Par<ds, _, mid>; s : Th.Par<ds, f, mid>), {==}, {==}},
-        let_f(ds, q, v, mid, f2, rest, mid, {==})
       }
 
 def typ_q(

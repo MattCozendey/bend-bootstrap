@@ -78,7 +78,7 @@ def Words(+n: U32, +ins: List<&2, Sh.Ins>) -> List<&2, U32>:
 
 def words.open(o: Sh.Out) -> {Sh.Out.words(o) == Words(Out.n(o), Out.ins(o)) : List<&2, U32>}:
   match o:
-    case Sh.Out{+n, +ins}:
+    case Sh.Out{_, _}:
       {==}
 
 def fine.n(o: Sh.Out, h: {Fine(o) == True{} : Bool}) -> {Out.n(o) == 2722 : U32}:

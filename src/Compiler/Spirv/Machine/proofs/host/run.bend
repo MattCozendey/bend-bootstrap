@@ -62,8 +62,8 @@ def whole(+n: Nat, +t: Nat, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +
   match h:
     case Inl{(+j, (+s, (+k, ((a, e), d))))}:
       (one, Inl{(j, (s, (k, ((a, Equal.trans(Maybe<&2, Me.St>, S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(m, t)), Tu.Tail(j, vs, m1), Some{s}, shader(j, M.Ready(m, t), vs, m1, g), e)), d))))})
-    case Inr{o}:
-      (one, Inr{o})
+    case Inr{_}:
+      (one, h)
 
 def loaded(y: Maybe<&2, Me.St>, +n: Nat, +t: Nat, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ok: {Tu.is_bad(c) == False{} : Bool}, +one: {Sv.Spirv.control(m, 1) == 0 : U32}, +g: {M.Load(M.Ready(m, t)) == y : Maybe<&2, Me.St>},
   +e: {M.Steps(n, M.On(y, 1n+t, r), most) == c : M.Cfg}) -> Goes(n, t, m, r, most, c):
@@ -100,7 +100,7 @@ def Joined(+b: Nat, +h: Sv.Spirv.Host, +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +k
 def over(+h: Sv.Spirv.Host, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +s: Me.St, e: {Mm.Buffers.settle(ds) == C.St.bs(s) : Mm.Buffers}) ->
   Sr.Rel(h, order, ts, Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs), M.Over(Some{s}, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
   match s:
-    case Me.St{+vs, +m}:
+    case Me.St{_, _}:
       +y = Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)
       %e : Sr.Rel(h, order, ts, y, M.Serve(Sv.Spirv.control(_, 0), _, Sv.Spirv.control(_, 3), Sv.Spirv.control(_, 4), M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)))
       %Equal.sym(U32, Sv.Spirv.control(Mm.Buffers.settle(ds), 0), Sv.Spirv.control(ds, 0), Se.control(ds, 0)) :

@@ -80,7 +80,7 @@ def let_at(
   +t: U32, +e: List<&2, U32>, +D: Bk.Term, +pd: B.Valued<c, w, t, e, D>, +x: U32, +T2: Bk.Term, px2: St.Is(c, w, x, T2), +t2: Sl.Tight(T2), +vt: St.May<m, Valt<c, cs, J.At(V, xs), D, T2>>, u: LetIs<c, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.bind(St.st(m), q, cx, t, e, Ch.Cx.let(cx, x, t, e), f, y), Q>:
   match u:
-    case LetIs{ro, +px, hq, pv, pf, cv, py, +so, back}:
+    case LetIs{ro, +px, hq, _, pf, cv, py, +so, back}:
       Bi.bind(c, hc, ba, w, m, ok, cx, cs, xs, t, e, q, hq, D, Ch.Cx.let(cx, x, t, e), f, y, Con{FT.Cell{T2, D}, cs}, Con{T2, xs}, F, Y, Q,
         Bi.Body{px, pd, B.may_two(m, J.Soft<c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y>, Valt<c, cs, J.At(V, xs), D, T2>, Bi.Dom(c, cs, D), s => v => let_dom(c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y, D, J.At(V, xs), T2, s, v), so, vt),
           J.Asks{X.cx_let(c, w, cx, cs, xs, px, ro, x, T2, px2, t2, t, e, D, pd), pf, T.bind_b(V, F, P.len(xs), cv), py,
@@ -124,7 +124,7 @@ def let_value(
   +t: U32, +e: List<&2, U32>, +D: Bk.Term, +pd: B.Valued<c, w, t, e, D>, a: St.May<m, Typ1(c, cs, J.At(V, xs), D)>, -r: S.St & U32, z: St.Ran<c, w, m, r, X1 => Sl.Tight(X1), X1 => {X1 == J.At(V, xs) : Bk.Term}>, u: LetIs<c, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Let.bind(r, q, cx, Ch.Cx.l(cx), t, e, f, y), Q>:
   match z u:
-    case St.Ran{w2, +m2, +x, +X1, er, +ok, +la, p1, _, +t1, +e1} LetIs{+ro, +px, hq, pv, pf, cv, py, +so, back}:
+    case St.Ran{w2, +m2, +x, +X1, er, +ok, +la, p1, _, +t1, +e1} LetIs{+ro, +px, _, _, _, _, _, +so, _}:
       %Equal.sym(S.St & U32, r, (St.st(m2), x), er) : J.Stepped<c, w, m, Ch.Let.bind(_, q, cx, Ch.Cx.l(cx), t, e, f, y), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Let.at(S.Mk(St.st(m2), S.K.FLT(), 0, Ch.Cx.l(cx), x, 0, 0), q, cx, t, e, f, y), Q,
         let_flt(c, hc, ba, w2, m2, cx, v, f, y, cs, xs, q, V, F, Y, Q, t, e, D, B.valued_later(c, w, m, w2, m2, la, t, e, D, pd), X1, t1,
@@ -133,7 +133,7 @@ def let_value(
           V.flt(c, hc, w2, m2, ok, Ch.Cx.l(cx), x, X1, ro, p1, t1,
             B.may_two(m2, J.Soft<c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y>, {X1 == J.At(V, xs) : Bk.Term}, FT.Below(U32.to_nat(Ch.Cx.l(cx)), X1),
               s => e => let_low(c, cs, J.At(V, xs), Ev.Term.subst(F, xs, 1n), Mg.Quan.of(q), Y, X1, Ch.Cx.l(cx), X.cx_len(c, w, cx, cs, xs, px), s, e), Sl.may_later(w, m, w2, m2, J.Soft<c, cs, J.At(Bk.Term.Let{Mg.Quan.of(q), V, F}, xs), Y>, la, so), e1)),
-          let_later(c, w, m, w2, m2, la, cx, v, f, y, cs, xs, q, V, F, Y, Q, LetIs{ro, px, hq, pv, pf, cv, py, so, back})))
+          let_later(c, w, m, w2, m2, la, cx, v, f, y, cs, xs, q, V, F, Y, Q, u)))
 
 # the result of the first job, which gives a type
 def Typed1(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term) -> Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data:
@@ -146,9 +146,9 @@ def let_some(
   match b0 p u:
     case True{} _ _:
       J.no(c, w, m, ok, Q)
-    case False{} J.Inferred{+D, pd, a} LetIs{ro, +px, hq, +pv, pf, +cv, py, so, back}:
+    case False{} J.Inferred{+D, pd, a} LetIs{_, +px, _, +pv, _, +cv, _, _, _}:
       let_value(c, hc, ba, w, m, cx, v, f, y, cs, xs, q, V, F, Y, Q, t, e, D, pd, a, E.Inst.of(St.st(m), v, Ch.Cx.e(cx)),
-        Su.inst(c, w, m, ok, hc, v, Ch.Cx.e(cx), V, xs, pv, X.cx_env(c, w, cx, cs, xs, px), T.bind_a(V, F, P.len(xs), cv)), LetIs{ro, px, hq, pv, pf, cv, py, so, back})
+        Su.inst(c, w, m, ok, hc, v, Ch.Cx.e(cx), V, xs, pv, X.cx_env(c, w, cx, cs, xs, px), T.bind_a(V, F, P.len(xs), cv)), u)
 
 def let_got(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +v: U32, +f: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +V: Bk.Term, +F: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,

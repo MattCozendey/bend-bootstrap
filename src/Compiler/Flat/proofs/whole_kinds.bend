@@ -408,7 +408,7 @@ def kd.program(+c: Cd.Code, +kd: List<&2, Cd.Def>, +ss: List<&2, K.Sh>, +g: Bool
           h
         case Con{+a, +rest}:
           (p, q) = h
-          (p, tpb(t => K.True(t), K.Atoms.are_terms(Con{a, rest}, kd, ss), K.Atoms.are_terms(Con{a, rest}, W.Defs.whole(kd), ss), terms.whole(Con{a, rest}, kd, ss), q))
+          (p, tpb(t => K.True(t), K.Atoms.are_terms(as, kd, ss), K.Atoms.are_terms(as, W.Defs.whole(kd), ss), terms.whole(as, kd, ss), q))
     case Cd.Code.jump{_}:
       h
     case Cd.Code.min{+a, +b}:

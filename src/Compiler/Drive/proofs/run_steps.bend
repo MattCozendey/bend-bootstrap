@@ -23,8 +23,8 @@ def run.end(j: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step, h: {Rk.is_next(r) == Fa
   match j r:
     case 0n _:
       {==}
-    case 1n+_ Fl.Step.next{+s}:
-      K.ft({Fl.State.run(j, bs, Fl.Step.next{s}) == Fl.Step.next{s} : Fl.Step}, h)
+    case 1n+_ Fl.Step.next{_}:
+      K.ft({Fl.State.run(j, bs, r) == r : Fl.Step}, h)
     case 1n+_ Fl.Step.done{_}:
       {==}
     case 1n+_ Fl.Step.stuck{}:
@@ -39,11 +39,11 @@ def run.add(a: Nat, +b: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step) -> {Fl.State.r
     case 1n+a0 Fl.Step.next{+s}:
       run.add(a0, b, bs, Fl.State.step(bs, s))
     case 1n+_ Fl.Step.done{+v}:
-      Equal.sym(Fl.Step, Fl.State.run(b, bs, Fl.Step.done{v}), Fl.Step.done{v}, run.end(b, bs, Fl.Step.done{v}, {==}))
+      Equal.sym(Fl.Step, Fl.State.run(b, bs, r), r, run.end(b, bs, r, {==}))
     case 1n+_ Fl.Step.stuck{}:
-      Equal.sym(Fl.Step, Fl.State.run(b, bs, Fl.Step.stuck{}), Fl.Step.stuck{}, run.end(b, bs, Fl.Step.stuck{}, {==}))
+      Equal.sym(Fl.Step, Fl.State.run(b, bs, r), r, run.end(b, bs, r, {==}))
     case 1n+_ Fl.Step.wrong{}:
-      Equal.sym(Fl.Step, Fl.State.run(b, bs, Fl.Step.wrong{}), Fl.Step.wrong{}, run.end(b, bs, Fl.Step.wrong{}, {==}))
+      Equal.sym(Fl.Step, Fl.State.run(b, bs, r), r, run.end(b, bs, r, {==}))
 
 # where the program has ended after n steps, it is after m steps
 def run.stays(n: Nat, m: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step, h: {Rk.is_next(Fl.State.run(n, bs, r)) == False{} : Bool}, l: T.Le(n, m)) -> {Fl.State.run(m, bs, r) == Fl.State.run(n, bs, r) : Fl.Step}:
@@ -75,8 +75,8 @@ def k.end(j: Nat, +kd: List<&2, Cd.Def>, r: Cd.Step, h: {k.is_next(r) == False{}
   match j r:
     case 0n _:
       {==}
-    case 1n+_ Cd.Step.next{+s}:
-      K.ft({Cd.State.run(j, kd, Cd.Step.next{s}) == Cd.Step.next{s} : Cd.Step}, h)
+    case 1n+_ Cd.Step.next{_}:
+      K.ft({Cd.State.run(j, kd, r) == r : Cd.Step}, h)
     case 1n+_ Cd.Step.done{_}:
       {==}
     case 1n+_ Cd.Step.stuck{}:
@@ -201,8 +201,8 @@ def slow.rank.le(sl: Bool) -> T.Le(N.Slow.rank(sl), 1n):
 # each rank is less than 8
 def rank.le(+f: Nt.Fn, t: Dr.Tpl) -> T.Le(N.Rank.of(f, t), 8n):
   match t:
-    case Dr.Tpl{+w, b, t2, +sl}:
-      T.le.s(N.Rank.of(f, Dr.Tpl{w, b, t2, sl}), 7n,
+    case Dr.Tpl{+w, _, _, +sl}:
+      T.le.s(N.Rank.of(f, t), 7n,
         T.le.add(N.Way.rank(w), 4n, Nat.add(N.Fn.rank(f), N.Slow.rank(sl)), 3n, way.rank.le(w), T.le.add(N.Fn.rank(f), 2n, N.Slow.rank(sl), 1n, fn.rank.le(f), slow.rank.le(sl))))
 
 # later than a block of the rank q: further on, or at the same place with a smaller rank
@@ -212,18 +212,18 @@ def On(-n: Nat, -m: Nat, -q: Nat, -r: Nat) -> Data:
 def on.if(a: Bool, +b: Bool, +c: Bool, h: R.True(Bool.or(a, Bool.and(b, c)))) -> N.Alt(R.True(a), R.P2(R.True(b), R.True(c))):
   match a:
     case True{}:
-      (True{}, {==})
+      (a, {==})
     case False{}:
       +k = {h : R.True(Bool.and(b, c))}
-      (False{}, (K.and.l(b, c, k), K.and.r(b, c, k)))
+      (a, (K.and.l(b, c, k), K.and.r(b, c, k)))
 
 def on.side(b: Bool, +n: Nat, +m: Nat, +q: Nat, +r: Nat, k: R.Data.if(b, R.True(Nat.is_lt(n, m)), R.P2(R.True(Nat.is_eq(n, m)), R.True(Nat.is_lt(r, q))))) -> On(n, m, q, r):
   match b:
     case True{}:
-      (True{}, lt.to(n, m, k))
+      (b, lt.to(n, m, k))
     case False{}:
       (e, l) = k
-      (False{}, (nat.eq(n, m, e), lt.to(r, q, l)))
+      (b, (nat.eq(n, m, e), lt.to(r, q, l)))
 
 def on.to(+n: Nat, +m: Nat, +q: Nat, +r: Nat, h: N.Alt(R.True(Nat.is_lt(n, m)), R.P2(R.True(Nat.is_eq(n, m)), R.True(Nat.is_lt(r, q))))) -> On(n, m, q, r):
   (b, k) = h
@@ -235,10 +235,10 @@ def on.of(+n: Nat, +m: Nat, +q: Nat, +r: Nat, h: R.True(N.Later(n, m, q, r))) ->
 def on.zero.side(b: Bool, -n: Nat, -m: Nat, +q: Nat, +r: Nat, h: R.Data.if(b, T.Le(1n+n, m), R.P2({n == m : Nat}, T.Le(1n+r, q)))) -> On(n, m, q, 0n):
   match b:
     case True{}:
-      (True{}, h)
+      (b, h)
     case False{}:
       (e, l) = h
-      (False{}, (e, T.le.trans(1n, 1n+r, q, T.le.zero(r), l)))
+      (b, (e, T.le.trans(1n, 1n+r, q, T.le.zero(r), l)))
 
 def on.zero(-n: Nat, -m: Nat, +q: Nat, +r: Nat, h: On(n, m, q, r)) -> On(n, m, q, 0n):
   (b, k) = h
@@ -258,7 +258,7 @@ def later.if(a: Bool, b: Bool, -c: Bool, h: R.True(Bool.or(a, Bool.and(b, False{
     case False{} True{}:
       K.ff(R.True(c), h)
     case False{} False{}:
-      K.ff(R.True(False{}), h)
+      K.ff(R.True(a), h)
 
 # what is later than a block of the rank 0 is later than one of any rank
 def later.more(+n: Nat, +m: Nat, -q: Nat, +r: Nat, h: R.True(N.Later(n, m, 0n, r))) -> R.True(N.Later(n, m, q, r)):

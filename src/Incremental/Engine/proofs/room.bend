@@ -44,6 +44,6 @@ def own.runtime(+o: Bd.Own) -> {Ob.Obj.of(Bd.Own.funs(o)) == Bui.Own.runtime(o) 
 def room(o: Bd.Own) -> Fits(Bui.Own.runtime(o), Nt.Status.memory()):
   match o:
     case Bd.Own{}:
-      %own.runtime(Bd.Own{}) : Fits(_, Nt.Status.memory())
+      %own.runtime(o) : Fits(_, Nt.Status.memory())
       %Cb.own.is() : Fits(Ob.Obj.of(_), Nt.Status.memory())
       runtime.fits()

@@ -7,7 +7,7 @@ def add3(a: Word(8n), b: Word(8n), c: Word(8n)) -> Word(8n):
 def apply(~f: Word(8n) -> Word(8n), xs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{x, rest}:
       Con{f(x), apply(~f, rest)}
 

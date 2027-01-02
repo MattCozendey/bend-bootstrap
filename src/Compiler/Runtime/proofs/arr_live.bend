@@ -40,14 +40,14 @@ def Lives(+n: Nat, +ws: List<&2, Nt.Wd>, +x: Nat, +s: Nt.State, +r: Nt.Res) -> D
 def live.yes(s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Live.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +in: Sp.Le(1n+x, A.Flat.end(f)), +i: A.Is(Nt.Flat.ws(f), x, Nt.Wd.num{1n})) -> {Live.run(1n+q, x, e, s, fs) == Nt.Res.ret{Nt.Wd.num{1n}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       D.fun.run(Rt.Fun.tidy.live(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{1n}, s0}, found, {==},
         (Nt.Wd.num{1n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{1n}, hf, {==}, in, i), Inr{({==}, (Nt.Wd.num{1n}, ({==}, {==})))})))
 
 def live.last(s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Live.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +in: Sp.Le(1n+x, A.Flat.end(f)), +i: A.Is(Nt.Flat.ws(f), x, Nt.Wd.num{0n}), +eq: {x == e : Nat}) -> {Live.run(1n+q, x, e, s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       D.fun.run(Rt.Fun.tidy.live(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, s0}, found, {==},
         (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{0n}, hf, {==}, in, i), Inl{({==},
           Inl{(O.some(Bool, Nat.is_eq(x, e), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))})})))
@@ -56,7 +56,7 @@ def live.next(s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +f: Nt.Wd, +o: Nt.Res, +fs
   h: {Live.run(q, 1n+x, e, s, fs) == o : Nt.Res}) -> {Live.run(1n+q, x, e, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       D.fun.run(Rt.Fun.tidy.live(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
         (Nt.Wd.num{0n}, (Ao.fetch(s0, f, Some{Nt.Wd.adr{x}}, x, Nt.Wd.num{0n}, hf, {==}, in, i), Inl{({==},
           Inr{(O.some(Bool, Nat.is_eq(x, e), False{}, M.ne.lt(x, e, lt)), ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{e}],

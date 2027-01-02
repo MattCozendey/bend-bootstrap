@@ -38,23 +38,23 @@ def len_app(M: Mg.Names, -k: Mg.Name) -> {len(Rk.Named(M, k)) == 1n+len(M) : Nat
   match M:
     case Nil{}:
       {==}
-    case Con{h, t}:
+    case Con{_, t}:
       Equal.cong(Nat, Nat, x => 1n+x, len(Rk.Named(t, k)), 1n+len(t), len_app(t, k))
 
 def go_app(M: Mg.Names, -k: Mg.Name, i: Nat, h: {Nat.is_lt(i, len(M)) == True{} : Bool}) -> {Mg.Names.go(Rk.Named(M, k), i) == Mg.Names.go(M, i) : Mg.Name}:
   match M i:
     case Nil{} i:
-      K.lt.zero({Mg.Names.go(Rk.Named(Nil{}, k), i) == Mg.Names.go(Nil{}, i) : Mg.Name}, i, h)
-    case Con{x, t} 0n:
+      K.lt.zero({Mg.Names.go(Rk.Named(M, k), i) == Mg.Names.go(M, i) : Mg.Name}, i, h)
+    case Con{_, _} 0n:
       {==}
-    case Con{x, t} 1n+j:
+    case Con{_, t} 1n+j:
       go_app(t, k, j, h)
 
 def go_last(M: Mg.Names, -k: Mg.Name) -> {Mg.Names.go(Rk.Named(M, k), len(M)) == k : Mg.Name}:
   match M:
     case Nil{}:
       {==}
-    case Con{x, t}:
+    case Con{_, t}:
       go_last(t, k)
 
 def has_app(+M: Mg.Names, -k: Mg.Name, +x: U32, +h: {Mg.Names.has(M, x) == True{} : Bool}) -> {Mg.Names.has(Rk.Named(M, k), x) == True{} : Bool}:
@@ -67,8 +67,8 @@ def get_app(+M: Mg.Names, -k: Mg.Name, +x: U32, h: {Mg.Names.has(M, x) == True{}
 
 def num_up(+M: Mg.Names, -k0: Mg.Name, -k: Mg.Name, +x: U32, r: Rn.Num<M, k, x>) -> Rn.Num<Rk.Named(M, k0), k, x>:
   match r:
-    case Rn.Num.none{e}:
-      Rn.Num.none{e}
+    case Rn.Num.none{_}:
+      r
     case Rn.Num.some{+h, e}:
       Rn.Num.some{has_app(M, k0, x, h), Equal.trans(Mg.Name, Mg.Names.get(Rk.Named(M, k0), x), Mg.Names.get(M, x), k, get_app(M, k0, x, h), e)}
 
@@ -116,7 +116,7 @@ def head_in(-h: Se.Lt, -t: Se.Lts, -l: Se.Lts, s: Se.Sub<Con{h, t}, l>) -> Se.In
 
 def small_of(-v: Se.Lts, -rows: Ar.Tree<R.Letter>, -e: Se.Lt, r: Se.Row.Is<v, rows, e>) -> {Nat.is_lt(U32.to_nat(Se.Place(e)), Se.Len(v)) == True{} : Bool}:
   match r:
-    case Se.Row.Is{at, nx, lo, sm}:
+    case Se.Row.Is{_, _, _, sm}:
       sm
 
 def at_low(+v: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(v, rows), fl: {N.fits(32n, Se.Len(v)) == True{} : Bool}, -i: U32, -k: Mg.Name, a: Rn.At<v, i, k>) -> {Nat.is_lt(U32.to_nat(i), Se.Len(v)) == True{} : Bool}:
@@ -155,7 +155,7 @@ def nz_if(z: Bool, +dense: Ar.Tree<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp:
       %Equal.sym(U32, P.At(U32, P.With(U32, dense, U.U(i), x), U.U(i)), x, P.with_same(U32, dense, U.U(i), x)) : {U32.is_zero(_) == False{} : Bool}
       nx
     case False{}:
-      %Equal.sym(U32, P.At(U32, P.With(U32, dense, U.U(i), x), U.U(j)), P.At(U32, dense, U.U(j)), P.with_other(U32, d, dense, i, j, x, fd, fp, hi, hj, e)) : {U32.is_zero(_) == False{} : Bool}
+      %Equal.sym(U32, P.At(U32, P.With(U32, dense, U.U(i), x), U.U(j)), P.At(U32, dense, U.U(j)), P.with_other(U32, d, dense, i, j, x, fd, fp, hi, hj, e)) : {U32.is_zero(_) == z : Bool}
       r
 
 def nz_up(+dense: Ar.Tree<U32>, +d: Nat, fd: P.Full(U32, d, dense), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +i: U32, hi: {Nat.is_lt(U32.to_nat(i), P.Pow(d)) == True{} : Bool}, +j: U32, hj: {Nat.is_lt(U32.to_nat(j), P.Pow(d)) == True{} : Bool}, +x: U32, nx: {U32.is_zero(x) == False{} : Bool},
@@ -185,8 +185,8 @@ def cov_write(L: Mg.Names, +v: Se.Lts, -rows: Ar.Tree<R.Letter>, +ok: Se.LtsOk(v
 def rest_app(M: Mg.Names, -k: Mg.Name, m1: {Nat.is_eq(len(M), 0n) == False{} : Bool}) -> {Rn.Rest(Rk.Named(M, k)) == List.append(&2, Mg.Name, Rn.Rest(M), [k]) : Mg.Names}:
   match M:
     case Nil{}:
-      K.ff({Rn.Rest(Rk.Named(Nil{}, k)) == List.append(&2, Mg.Name, Rn.Rest(Nil{}), [k]) : Mg.Names}, Equal.sym(Bool, True{}, False{}, m1))
-    case Con{_, t}:
+      K.ff({Rn.Rest(Rk.Named(M, k)) == List.append(&2, Mg.Name, Rn.Rest(M), [k]) : Mg.Names}, Equal.sym(Bool, True{}, False{}, m1))
+    case Con{_, _}:
       {==}
 
 def lt_true(-p: Nat, -q: Nat, -c: Nat, -z: Bool, e: {p == q : Nat}, h: {Nat.is_lt(p, c) == True{} : Bool}) -> {Bool.or(Nat.is_lt(q, c), z) == True{} : Bool}:
@@ -225,7 +225,7 @@ def cov_not(+k: Mg.Name, +v: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(v, r
 def not_if(z: Bool, -q: Bool, -j: Mg.Name, -k: Mg.Name, e: {j == k : Mg.Name} -> Empty, f: @h: {z == True{} : Bool} -> {j == k : Mg.Name}, r: {q == False{} : Bool}) -> {Bool.or(z, q) == False{} : Bool}:
   match z:
     case True{}:
-      Empty.absurd({True{} == False{} : Bool}, e(f({==})))
+      Empty.absurd({z == False{} : Bool}, e(f({==})))
     case False{}:
       r
 
@@ -286,10 +286,10 @@ def NumOf(-M: Mg.Names, -dense: Ar.Tree<U32>, e: Se.Lt) -> Data:
 
 def dense_was(-M: Mg.Names, -dense: Ar.Tree<U32>, -h: Se.Lt, -t: Se.Lts, -e: Se.Lt, w: Se.Was<h, t, e>, r: Ar.Both<NumOf(M, dense, h), Rn.Dense(t, dense, M)>, f: Se.In<t, e> -> Rn.Dense(t, dense, M) -> NumOf(M, dense, e)) -> NumOf(M, dense, e):
   match w r:
-    case Se.Was.now{eq} Ar.Both{x, y}:
+    case Se.Was.now{eq} Ar.Both{x, _}:
       %Equal.sym(Se.Lt, e, h, eq) : NumOf(M, dense, _)
       x
-    case Se.Was.old{p} Ar.Both{x, y}:
+    case Se.Was.old{p} Ar.Both{_, y}:
       f(p, y)
 
 def dense_at(l: Se.Lts, -M: Mg.Names, -dense: Ar.Tree<U32>, -e: Se.Lt, p: Se.In<l, e>, r: Rn.Dense(l, dense, M)) -> NumOf(M, dense, e):

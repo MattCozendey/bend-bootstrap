@@ -374,7 +374,7 @@ def inv.files(fs: List<&2, R.Scan>, +f0: U32, b: R.Known, +ftab: T.Tab<R.Scan>,
 def u32.lt_zero(-G: Type, k: U32, h: {U32.is_lt(k, 0) == True{} : Bool}) -> G:
   match k:
     case U32{+x}:
-      K.lt.zero(G, Word.to_nat(32n, x), (%Equal.sym(Nat, Word.to_nat(32n, Word.zero(32n)), 0n, K.eq.nat(Word.to_nat(32n, Word.zero(32n)), 0n, {==})) : {Nat.is_lt(Word.to_nat(32n, x), _) == True{} : Bool}; Q.lt.nat(U32{x}, 0, h)))
+      K.lt.zero(G, Word.to_nat(32n, x), (%Equal.sym(Nat, Word.to_nat(32n, Word.zero(32n)), 0n, K.eq.nat(Word.to_nat(32n, Word.zero(32n)), 0n, {==})) : {Nat.is_lt(Word.to_nat(32n, x), _) == True{} : Bool}; Q.lt.nat(k, 0, h)))
 
 def inv.base() -> Inv(T.Tip{}, 0, T.Tip{}, 0):
   (+k => hlt => u32.lt_zero(Ref.Good(T.Tip{}, T.Tip{}, 0, 0, k, None{}), k, hlt),

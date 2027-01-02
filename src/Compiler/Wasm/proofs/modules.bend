@@ -83,11 +83,11 @@ def session.inv(e: Nt.End, +tr: Sn.Session.Trace, h: {Ls.End.session(e) == Sp.Se
     case Nt.End.none{}:
       said.end(Wa.Wasm.SessionOutcome.no_result{}, tr, h)
     case Nt.End.trap{}:
-      no.more({Nt.End.trap{} == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Wa.Wasm.SessionOutcome.trap{}, tr, h))
+      no.more({e == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Wa.Wasm.SessionOutcome.trap{}, tr, h))
     case Nt.End.wrong{}:
-      no.more({Nt.End.wrong{} == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Wa.Wasm.SessionOutcome.not_done{}, tr, h))
+      no.more({e == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Wa.Wasm.SessionOutcome.not_done{}, tr, h))
     case Nt.End.more{}:
-      no.more({Nt.End.more{} == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Wa.Wasm.SessionOutcome.not_done{}, tr, h))
+      no.more({e == Nu.Trace.end(tr) : Nt.End}, tr, said.end(Wa.Wasm.SessionOutcome.not_done{}, tr, h))
 
 # No wrong trace
 # --------------
@@ -365,7 +365,7 @@ def quits.at(+none: Bool, +c: Rup.Source, +w: Bytes(), q: {Ls.Source.module(c) =
   match eng:
     case Wa.Wasm.Engine{+m, +gs, +a, +cs, +x}:
       status.never(Rup.Source.run(f, c, i, rs, m, gs), none, tr, X, only(m, gs),
-        only.said(Rup.Source.run(f, c, i, rs, m, gs), Wa.Wasm.run_session(f, w, i, rs, Wa.Wasm.Engine{m, gs, a, cs, x}), tr, Ls.a_session_ends_only_as_its_program_does(c, ds, w, val, q, f, i, rs, m, gs, a, cs, x),
+        only.said(Rup.Source.run(f, c, i, rs, m, gs), Wa.Wasm.run_session(f, w, i, rs, eng), tr, Ls.a_session_ends_only_as_its_program_does(c, ds, w, val, q, f, i, rs, m, gs, a, cs, x),
           k => not.wrong(Rup.Source.run(f, c, i, rs, m, gs), none, again(m, gs), k), h))
 
 def status.right.of(+none: Bool, +w: Bytes(), +q: {Ls.Source.module(Ss.Status.source(none)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}, -r: Maybe<List<&2, Bk.Def>>, v: Valued(Ss.Status.source(none))) -> Right(w, r):
@@ -380,8 +380,8 @@ def status.says(-e: Nt.End, +tr: Sn.Session.Trace, d: {e == Ss.Status.end(False{
   match d:
     case Inl{a}:
       Inr{a}
-    case Inr{a}:
-      Inr{a}
+    case Inr{_}:
+      d
 
 # with the status memory it fails as it may
 def status.runs(+c: Rup.Source, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, h: &n: Nat -> @+max: Nat -> @few: Ss.Pages.fit(max) -> @+oks: List<&2, Bool> ->

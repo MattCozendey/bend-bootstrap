@@ -240,16 +240,16 @@ def hit.way(same: Bool, full: Bool, -vs: Fl.Val, -o: Fl.Code, -h: Fl.Code, -m: F
   {Fl.Step.arm.if(same, n, vs, h, o, m, env, fs) == Way.then(R.Way.hit(same, Nat.is_eq(n, Fl.Val.length(vs)), env, vs), o, h, m, env, fs) : Fl.Step}:
   match same full:
     case True{} True{}:
-      %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), True{}, e) : {Fl.Step.arm.hit(_, vs, h, o, env, fs) == Way.then(R.Way.hit(True{}, _, env, vs), o, h, m, env, fs) : Fl.Step}
+      %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), same, e) : {Fl.Step.arm.hit(_, vs, h, o, env, fs) == Way.then(R.Way.hit(same, _, env, vs), o, h, m, env, fs) : Fl.Step}
       {==}
     case True{} False{}:
-      %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), False{}, e) : {Fl.Step.arm.hit(_, vs, h, o, env, fs) == Way.then(R.Way.hit(True{}, _, env, vs), o, h, m, env, fs) : Fl.Step}
+      %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), full, e) : {Fl.Step.arm.hit(_, vs, h, o, env, fs) == Way.then(R.Way.hit(same, _, env, vs), o, h, m, env, fs) : Fl.Step}
       {==}
     case False{} True{}:
-      %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), True{}, e) : {Fl.Step.next{Fl.State{m, env, fs}} == Way.then(R.Way.hit(False{}, _, env, vs), o, h, m, env, fs) : Fl.Step}
+      %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), full, e) : {Fl.Step.next{Fl.State{m, env, fs}} == Way.then(R.Way.hit(same, _, env, vs), o, h, m, env, fs) : Fl.Step}
       {==}
     case False{} False{}:
-      %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), False{}, e) : {Fl.Step.next{Fl.State{m, env, fs}} == Way.then(R.Way.hit(False{}, _, env, vs), o, h, m, env, fs) : Fl.Step}
+      %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), same, e) : {Fl.Step.next{Fl.State{m, env, fs}} == Way.then(R.Way.hit(same, _, env, vs), o, h, m, env, fs) : Fl.Step}
       {==}
 
 def view.way(v: Maybe<&2, Fl.View>, k: List<&2, Word(8n)>, +n: Nat, -o: Fl.Code, -h: Fl.Code, -m: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>) ->

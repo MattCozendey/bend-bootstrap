@@ -88,9 +88,9 @@ def bit.inj(d: Bool, d2: Bool, h: {Nat.is_eq(Bit(d), Bit(d2)) == True{} : Bool})
     case True{} True{}:
       {==}
     case True{} False{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({d == d2 : Bool}, h)
     case False{} True{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({d == d2 : Bool}, h)
     case False{} False{}:
       {==}
 

@@ -106,7 +106,7 @@ def snoc.len(xs: List<&2, Word(8n)>, +x: Word(8n)) -> {By.len(snoc(xs, x)) == 1n
   match xs:
     case Nil{}:
       {==}
-    case Con{+y, +rest}:
+    case Con{_, +rest}:
       Equal.cong(Nat, Nat, n => 1n+n, By.len(snoc(rest, x)), 1n+By.len(rest), snoc.len(rest, x))
 
 # the place p gets the byte b in the memory m, and the bytes xs are from the address a on then
@@ -135,7 +135,7 @@ def put.next(+p: Nt.Place, +b: Word(8n), +m: List<&2, Nt.Wd>, +a: Nat, +w: Nt.Wd
 def put.byte(xs: List<&2, Word(8n)>, +b: Word(8n), +m: List<&2, Nt.Wd>, +a: Nat, +h: By.words(xs, m, a)) -> Put(Nt.Place.of(By.len(xs), a), b, m, snoc(xs, b), a):
   match xs:
     case Nil{}:
-      (Nt.Wd.raw{[b]}, ({==}, M.words.eq(Nt.Mem.get(Nt.Wds.set(m, a, Nt.Wd.raw{[b]}), a), Nt.Wd.raw{[b]}, Nil{}, Nil{}, M.get.same(m, a, Nt.Wd.raw{[b]}), {==})))
+      (Nt.Wd.raw{[b]}, ({==}, M.words.eq(Nt.Mem.get(Nt.Wds.set(m, a, Nt.Wd.raw{[b]}), a), Nt.Wd.raw{[b]}, xs, xs, M.get.same(m, a, Nt.Wd.raw{[b]}), {==})))
     case Con{+x1, Nil{}}:
       put.word(1n, b, m, a, [x1], [x1, b], By.word.at([x1], m, a, {==}, h), {==}, {==}, {==})
     case Con{+x1, Con{+x2, Nil{}}}:
@@ -164,9 +164,9 @@ def bytes.all(xs: List<&2, Word(8n)>, +rs: List<&2, Word(8n)>, +m: List<&2, Nt.W
     case Nil{}:
       {==}
     case Con{+x, +rest}:
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Mem.byte(m, pages, Nt.Place.of(By.len(rs), a)), Some{Nt.Wd.word{8n, x}}, By.byte.at(By.len(rs), By.Back(rs, Con{x, rest}), x, m, pages, end, a, e, le, By.back.next(rs, x, rest), h)) :
-        {Nt.Bytes.con(_, Nt.Mem.bytes(By.len(rest), 1n+By.len(rs), a, m, pages)) == Some{Con{x, rest}} : Maybe<&2, List<&2, Word(8n)>>}
-      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Nt.Mem.bytes(By.len(rest), 1n+By.len(rs), a, m, pages), Some{rest}, bytes.all(rest, Con{x, rs}, m, pages, end, a, e, le, h)) : {Nt.Bytes.con(Some{Nt.Wd.word{8n, x}}, _) == Some{Con{x, rest}} : Maybe<&2, List<&2, Word(8n)>>}
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Mem.byte(m, pages, Nt.Place.of(By.len(rs), a)), Some{Nt.Wd.word{8n, x}}, By.byte.at(By.len(rs), By.Back(rs, xs), x, m, pages, end, a, e, le, By.back.next(rs, x, rest), h)) :
+        {Nt.Bytes.con(_, Nt.Mem.bytes(By.len(rest), 1n+By.len(rs), a, m, pages)) == Some{xs} : Maybe<&2, List<&2, Word(8n)>>}
+      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Nt.Mem.bytes(By.len(rest), 1n+By.len(rs), a, m, pages), Some{rest}, bytes.all(rest, Con{x, rs}, m, pages, end, a, e, le, h)) : {Nt.Bytes.con(Some{Nt.Wd.word{8n, x}}, _) == Some{xs} : Maybe<&2, List<&2, Word(8n)>>}
       {==}
 
 # LEMMA: the host reads the bytes that the word 0 names

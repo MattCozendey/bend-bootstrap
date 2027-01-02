@@ -42,7 +42,7 @@ def Out.sized(m: Maybe<&2, Bui.Out>) -> Data:
 
 def opt.sized(o: Dr.Opt, +ks: List<&2, List<&2, Word(8n)>>) -> Out.sized(Some{Bui.Out.of(o, ks)}):
   match o:
-    case Dr.Opt{+bs, +lg}:
+    case Dr.Opt{+bs, _}:
       Wl.bodies.sized(Ob.Obj.of(Sl.Home.funs(bs)), Wl.of.sized(Sl.Home.funs(bs)))
 
 def known.sized(d: Maybe<&2, Bk.Def>, kn: Bd.Known, +s: Nt.Side) -> Out.sized(Bui.Known.made(d, kn, s)):

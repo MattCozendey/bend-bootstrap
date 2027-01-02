@@ -63,7 +63,7 @@ def or_past(b: Bool, -c: Bool, e: {b == False{} : Bool}, h: {Bool.or(b, c) == Tr
     case False{}:
       h
     case True{}:
-      K.ft({c == True{} : Bool}, e)
+      K.ft({c == b : Bool}, e)
 
 def body_with(open: Names(), w: World(), +cs: Choices(), +k: Name(), +v: Bk.Term, el: {List.length(&2, Bk.Term, w) == List.length(&2, Name(), open) : Nat}, h: Has(open, k)) ->
   {D.World.body(open, V.World.with(open, w, cs), k, v) == Sh.Choice.get(cs, k, D.World.body(open, w, k, v)) : Bk.Term}:
@@ -71,7 +71,7 @@ def body_with(open: Names(), w: World(), +cs: Choices(), +k: Name(), +v: Bk.Term
     case Nil{} _:
       K.ff({v == Sh.Choice.get(cs, k, v) : Bk.Term}, h)
     case Con{+n, +open} Nil{}:
-      K.zero.succ({D.World.body(Con{n, open}, V.World.with(Con{n, open}, Nil{}, cs), k, v) == Sh.Choice.get(cs, k, D.World.body(Con{n, open}, Nil{}, k, v)) : Bk.Term}, List.length(&2, Name(), open), el)
+      K.zero.succ({D.World.body(Con{n, open}, V.World.with(Con{n, open}, w, cs), k, v) == Sh.Choice.get(cs, k, D.World.body(Con{n, open}, w, k, v)) : Bk.Term}, List.length(&2, Name(), open), el)
     case Con{+n, +open} Con{+x, +w}:
       body_at(Sd.Name.is_eq(n, k), n, k, x, D.World.body(open, w, k, v), cs, v, D.World.body(open, V.World.with(open, w, cs), k, v), {==}, e => body_with(open, w, cs, k, v, K.succ.inj(List.length(&2, Bk.Term, w), List.length(&2, Name(), open), el), or_past(Sd.Name.is_eq(n, k), Th.Names.has(open, k), e, h)))
 
@@ -80,7 +80,7 @@ def no_not(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
     case False{}:
       {==}
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
 
 def not_in(-ks: Names(), -js: Names(), +k: Name(), b: Bool, eb: {Th.Names.has(ks, k) == b : Bool}, hk: Not(js, k), go: Has(ks, k) -> Has(js, k)) -> Not(ks, k):
   match b:
@@ -120,9 +120,9 @@ def with_length(open: Names(), w: World(), +cs: Choices(), el: {List.length(&2, 
   match open w:
     case Nil{} _:
       {==}
-    case Con{+n, +open} Nil{}:
+    case Con{_, _} Nil{}:
       el
-    case Con{+n, +open} Con{+x, +w}:
+    case Con{_, +open} Con{_, +w}:
       Equal.cong(Nat, Nat, m => 1n+m, List.length(&2, Bk.Term, V.World.with(open, w, cs)), List.length(&2, Name(), open),
         with_length(open, w, cs, K.succ.inj(List.length(&2, Bk.Term, w), List.length(&2, Name(), open), el)))
 
@@ -133,7 +133,7 @@ def with_names(ds: Defs(), +cs: Choices()) -> {Sl.Defs.names(Sh.Defs.with(ds, cs
   match ds:
     case Nil{}:
       {==}
-    case Con{Bk.Def{+k, T, v, o}, +more}:
+    case Con{Bk.Def{+k, T, _, _}, +more}:
       Equal.cong(Names(), Names(), x => Con{k, x}, Sl.Defs.names(Sh.Defs.with(more, cs, Nil{})), Sl.Defs.names(more), with_names(more, cs))
 
 # What no try touches
@@ -158,8 +158,8 @@ def put_out_if(b: Bool, c: Bool, +d: Bk.Def, -x: Defs(), -y: Defs(), +js: Names(
   match b d:
     case False{} _:
       e
-    case True{} Bk.Def{+k, +T, +v, +o}:
-      %Equal.sym(Bool, Th.Names.has(js, k), False{}, Equal.trans(Bool, Th.Names.has(js, k), c, False{}, ec, ed)) : {D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(x, js)) == D.Defs.keep(y, js) : Defs()}
+    case True{} Bk.Def{+k, +T, _, _}:
+      %Equal.sym(Bool, Th.Names.has(js, k), False{}, Equal.trans(Bool, Th.Names.has(js, k), c, False{}, ec, ed)) : {D.Defs.keep.if(_, d, D.Defs.keep(x, js)) == D.Defs.keep(y, js) : Defs()}
       e
 
 # js names none of the new defs
@@ -176,7 +176,7 @@ def keep_news(ds: Defs(), +cs: Choices(), +new: News(), +js: Names(), +ap: {Sl.N
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       %Equal.sym(Defs(), D.Defs.keep(Sh.News.put(new, k, Con{Bk.Def{k, T, Sh.Choice.get(cs, k, v), o}, Sh.Defs.with(rest, cs, new)}), js), D.Defs.keep(Con{Bk.Def{k, T, Sh.Choice.get(cs, k, v), o}, Sh.Defs.with(rest, cs, new)}, js), put_out(new, k, Con{Bk.Def{k, T, Sh.Choice.get(cs, k, v), o}, Sh.Defs.with(rest, cs, new)}, js, ap)) :
-        {_ == D.Defs.keep(Sh.Defs.with(Con{Bk.Def{k, T, v, o}, rest}, cs, Nil{}), js) : Defs()}
+        {_ == D.Defs.keep(Sh.Defs.with(ds, cs, Nil{}), js) : Defs()}
       keep_cong(Th.Names.has(js, k), k, T, Sh.Choice.get(cs, k, v), Sh.Choice.get(cs, k, v), o, D.Defs.keep(Sh.Defs.with(rest, cs, new), js), D.Defs.keep(Sh.Defs.with(rest, cs, Nil{}), js), h => {==}, keep_news(rest, cs, new, js, ap))
 
 # The names of the book with the new defs: the ones of the book, and the new ones

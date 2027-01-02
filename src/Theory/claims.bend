@@ -64,14 +64,3 @@ def Claim.keeps_type() -> Type:
   @+ds: List<&2, Bk.Def> -> @+book: Defs.Typed(ds, ds) ->
   @-G: List<&2, Bk.Term> -> @+t: Bk.Term -> @+u: Bk.Term -> @+T: Bk.Term -> @typed: TD.TypedD<ds, G, t, T> -> @p: Th.Par<ds, t, u> ->
   TD.TypedD<ds, G, u, T>
-
-def Claim.value() -> Type:
-  @+ds: List<&2, Bk.Def> -> @+book: Defs.Typed(ds, ds) -> @+live: {Book.is_live(ds) == True{} : Bool} ->
-  @+t: Bk.Term -> @+T: Bk.Term -> @typed: TD.TypedD<ds, Nil{}, t, T> -> @ends: {Ev.Eval.step(ds, t) == None{} : Maybe<Bk.Term>} ->
-  {Ev.Eval.vals(ds, t, False{}) == True{} : Bool}
-
-def Claim.equation() -> Type:
-  @+ds: List<&2, Bk.Def> -> @+book: Defs.Typed(ds, ds) -> @+live: {Book.is_live(ds) == True{} : Bool} ->
-  @+t: Bk.Term -> @+a: Bk.Term -> @+b: Bk.Term -> @+A: Bk.Term -> @typed: TD.TypedD<ds, Nil{}, t, Bk.Term.Eql{a, b, A}> ->
-  @value: {Ev.Eval.vals(ds, t, False{}) == True{} : Bool} ->
-  Sigma<{t == Bk.Term.Rfl{} : Bk.Term}, _ => Th.Conv<ds, a, b>>

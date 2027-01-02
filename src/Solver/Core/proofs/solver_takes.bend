@@ -100,7 +100,7 @@ def took_at(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
   h: Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s2, batch, left, next, True{}}, held, Ad.S0(cm, pk, i)}, b, l1), q, n)) -> New(~X, ~make, ~edit, ~propose, ~steps, F.Kept{s2, held, Ad.S0(cm, pk, i)}, batch, implied, b, l2, l3, q, n):
   match l2:
     case Contract.Limits{+m, +w, +cs, +ks}:
-      +l2 : Contract.Limits = Contract.Limits{m, w, cs, ks}
+      +l2 : Contract.Limits = l2
       +s3 = P.Seen(s2, batch, l2)
       %Equal.sym(P.Solved(X), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s2, batch, batch, 0n, False{}}, held, Ad.S0(cm, pk, i)}, 0, l2), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, P.Ran(s2, 0, batch, False{}, Ad.S0(cm, pk, i)), held, batch, False{}), batch, batch, 0n, False{}, l2, P.Stays(s2, 0, batch, False{}, Ad.S0(cm, pk, i))), P.paged(~X, ~make, ~edit, ~propose, ~steps, s2, held, batch, batch, 0n, False{}, 0, l2, Ad.S0(cm, pk, i))) :
         Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), _, s => Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, b, l3), q, n))
@@ -135,16 +135,16 @@ def ends(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
     case Nil{} +again:
       _ => then_of(~X, ~make, ~edit, ~propose, ~steps, i, s2, r2, held, batch, implied, batch, 0n, b, l1, l2, l3, q, n, k, st, cp)
     case Con{+x, +more} True{}:
-      _ => then_of(~X, ~make, ~edit, ~propose, ~steps, i, s2, r2, held, batch, implied, Con{x, more}, next, b, l1, l2, l3, q, n, k, st, cp)
-    case Con{+x, +more} False{}:
-      e => K.ft(Then(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s2, batch, Con{x, more}, next, False{}}, held, st}, batch, implied, b, l1, l2, l3, q, n), Equal.sym(Bool, False{}, True{}, e))
+      _ => then_of(~X, ~make, ~edit, ~propose, ~steps, i, s2, r2, held, batch, implied, rest, next, b, l1, l2, l3, q, n, k, st, cp)
+    case Con{_, _} False{}:
+      e => K.ft(Then(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s2, batch, rest, next, again}, held, st}, batch, implied, b, l1, l2, l3, q, n), Equal.sym(Bool, again, True{}, e))
 
 def takes_at(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), held: Held(X), +asked: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +a: U32, +b: U32, +l0: Contract.Limits, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, -implied: Contract.ImpliedVerdict, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
   +cm: Maybe<&2, Lst.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i))) ->
   Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held, Ad.S0(cm, pk, i)}, a, l0), s => Then(~X, ~make, ~edit, ~propose, ~steps, s, asked, implied, b, l1, l2, l3, q, n)):
   match l0:
     case Contract.Limits{+m, +w, +cs, +ks}:
-      +l0 : Contract.Limits = Contract.Limits{m, w, cs, ks}
+      +l0 : Contract.Limits = l0
       +p = P.Ran(c, a, asked, again, Ad.S0(cm, pk, i))
       +sa = {Ad.stays_cp(i, c, r, a, asked, again, Ad.S0(cm, pk, i), Ad.ok_at(cm, pk, i, closed, read, fi)) : Ad.Copy<P.Stays(c, a, asked, again, Ad.S0(cm, pk, i)), i>}
       %Equal.sym(P.Solved(X), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held, Ad.S0(cm, pk, i)}, a, l0), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, p, held, asked, again), asked, left, next, again, l0, P.Stays(c, a, asked, again, Ad.S0(cm, pk, i))), P.paged(~X, ~make, ~edit, ~propose, ~steps, c, held, asked, left, next, again, a, l0, Ad.S0(cm, pk, i))) :

@@ -29,7 +29,7 @@ def name_put(b: Bool, +j: F.Name(), +k: F.Name(), +x: Bool, +s: Nm.Trie<Bool>, -
   {Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{x}, s)) == Bool.or(b, r) : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(j, k, e) : {Y.Marks.has(_, Nm.Trie.set(Bool, j, Some{x}, s)) == True{} : Bool}
+      %Np.name.eq(j, k, e) : {Y.Marks.has(_, Nm.Trie.set(Bool, j, Some{x}, s)) == b : Bool}
       Equal.cong(Maybe<&2, Bool>, Bool, m => Ck.is_marked(m), Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, Some{x}, s)), Some{x}, Np.get.same(Bool, j, Some{x}, s))
     case False{}:
       Equal.trans(Bool, Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{x}, s)), Y.Marks.has(k, s), r,
@@ -84,7 +84,7 @@ def goals_good(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, r: Contract.
 def question_known(q: D.Question, +i: D.Instance, -names: Nm.Trie<Bool>, -ks: F.Names(), en: {names == V.Names.of(Sl.Defs.names(Sl.Instance.book(i))) : Nm.Trie<Bool>}, ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}) -> Sl.Question.Known(i, q):
   match q:
     case D.Question{+asked, +r}:
-      +ea2 : {V.Question.ask(D.Question{asked, r}, V.Names.of(Sl.Defs.names(Sl.Instance.book(i)))) == V.Ask.goals{ks} : V.Ask} = (%en : {V.Question.ask(D.Question{asked, r}, _) == V.Ask.goals{ks} : V.Ask}; ea)
+      +ea2 : {V.Question.ask(q, V.Names.of(Sl.Defs.names(Sl.Instance.book(i)))) == V.Ask.goals{ks} : V.Ask} = (%en : {V.Question.ask(q, _) == V.Ask.goals{ks} : V.Ask}; ea)
       known(asked, Sl.Defs.names(Sl.Instance.book(i)), goals_good(V.Asked.bad(asked, V.Names.of(Sl.Defs.names(Sl.Instance.book(i)))), asked, r, ks, ea2))
 
 def valid_known(+q: D.Question, +i: D.Instance, -w: List<&2, Bk.Term>, v: F.Valid<i, q, w>) -> Sl.Question.Known(i, q):
@@ -126,7 +126,7 @@ def with_say(-p: V.Page, y: V.Say, +c: V.Compiled, +i: D.Instance, -batch: List<
   match y:
     case V.Say.found{+told}:
       with_found(p, i, batch, at, q, room, told, er, e, eq, F.found(c, i, q, room, told, ey, r))
-    case V.Say.unknown{hs}:
+    case V.Say.unknown{_}:
       K.ff(Bodies(p, i, batch, at), Equal.cong(Contract.Verdict, Bool, v => is_found(v), Contract.Verdict.Unknown{}, Contract.Verdict.Found{}, ev))
 
 def with_of(-p: V.Page, +y: V.Say, +c: V.Compiled, +i: D.Instance, -batch: List<&2, D.Question>, -at: Nat, +room: Bool, er: {room == True{} : Bool}, e: Say(p, at, y),

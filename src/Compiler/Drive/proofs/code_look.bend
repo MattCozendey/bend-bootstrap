@@ -54,7 +54,7 @@ def loc.at(m: Maybe<&2, Fl.Val>, -E: D.Env, -v: Cd.Val, h: R.Is(D.Vals.den(m, E)
     case Some{+u}:
       (u, ({==}, h))
     case None{}:
-      Sy.no.use(Sigma<&2, &2, Fl.Val, u => R.P2({None{} == Some{u} : Maybe<&2, Fl.Val>}, V.Is(E, u, v))>, v, h)
+      Sy.no.use(Sigma<&2, &2, Fl.Val, u => R.P2({m == Some{u} : Maybe<&2, Fl.Val>}, V.Is(E, u, v))>, v, h)
 
 def imm.at(clo: Bool, +E: D.Env, +u: Fl.Val, +v: Cd.Val, h: R.Imm.is(clo, E, u, v)) -> V.Is(E, u, v):
   match clo:

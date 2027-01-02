@@ -68,29 +68,29 @@ def field.is(vs: Fl.Val, i: Nat, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{
     case Fl.Val.con{+a, +b} 1n+j:
       field.is(b, j, Rk.field.rest(a, b, good), lt)
     case Fl.Val.nil{} +i0:
-      K.lt.zero(Field.is(Fl.Val.nil{}, i0), i0, lt)
-    case Fl.Val.lab{+k0} +i0:
-      K.ff(Field.is(Fl.Val.lab{k0}, i0), good)
+      K.lt.zero(Field.is(vs, i0), i0, lt)
+    case Fl.Val.lab{_} +i0:
+      K.ff(Field.is(vs, i0), good)
     case Fl.Val.rfl{} +i0:
-      K.ff(Field.is(Fl.Val.rfl{}, i0), good)
+      K.ff(Field.is(vs, i0), good)
     case Fl.Val.opq{} +i0:
-      K.ff(Field.is(Fl.Val.opq{}, i0), good)
-    case Fl.Val.tup{+q0, +a0, +b0} +i0:
-      K.ff(Field.is(Fl.Val.tup{q0, a0, b0}, i0), good)
-    case Fl.Val.ctor{+k0, +vs0} +i0:
-      K.ff(Field.is(Fl.Val.ctor{k0, vs0}, i0), good)
-    case Fl.Val.nat{+n0} +i0:
-      K.ff(Field.is(Fl.Val.nat{n0}, i0), good)
-    case Fl.Val.u32{+u0} +i0:
-      K.ff(Field.is(Fl.Val.u32{u0}, i0), good)
-    case Fl.Val.word{+n0, +w0} +i0:
-      K.ff(Field.is(Fl.Val.word{n0, w0}, i0), good)
-    case Fl.Val.odd{+k0} +i0:
-      K.ff(Field.is(Fl.Val.odd{k0}, i0), good)
-    case Fl.Val.fun{+f0, +vs0} +i0:
-      K.ff(Field.is(Fl.Val.fun{f0, vs0}, i0), good)
-    case Fl.Val.exp{+f0, +vs0} +i0:
-      K.ff(Field.is(Fl.Val.exp{f0, vs0}, i0), good)
+      K.ff(Field.is(vs, i0), good)
+    case Fl.Val.tup{_, _, _} +i0:
+      K.ff(Field.is(vs, i0), good)
+    case Fl.Val.ctor{_, _} +i0:
+      K.ff(Field.is(vs, i0), good)
+    case Fl.Val.nat{_} +i0:
+      K.ff(Field.is(vs, i0), good)
+    case Fl.Val.u32{_} +i0:
+      K.ff(Field.is(vs, i0), good)
+    case Fl.Val.word{_, _} +i0:
+      K.ff(Field.is(vs, i0), good)
+    case Fl.Val.odd{_} +i0:
+      K.ff(Field.is(vs, i0), good)
+    case Fl.Val.fun{_, _} +i0:
+      K.ff(Field.is(vs, i0), good)
+    case Fl.Val.exp{_, _} +i0:
+      K.ff(Field.is(vs, i0), good)
 
 def drop.all(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}:
   match vs:
@@ -98,28 +98,28 @@ def drop.all(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> 
       drop.all(b, Rk.field.rest(a, b, good))
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.lab{+k0}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.lab{k0}), Fl.Val.lab{k0}) == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.lab{_}:
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
     case Fl.Val.rfl{}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.rfl{}), Fl.Val.rfl{}) == Fl.Val.nil{} : Fl.Val}, good)
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
     case Fl.Val.opq{}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.opq{}), Fl.Val.opq{}) == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.tup{+q0, +a0, +b0}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.tup{q0, a0, b0}), Fl.Val.tup{q0, a0, b0}) == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.ctor{+k0, +vs0}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.ctor{k0, vs0}), Fl.Val.ctor{k0, vs0}) == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.nat{+n0}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.nat{n0}), Fl.Val.nat{n0}) == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.u32{+u0}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.u32{u0}), Fl.Val.u32{u0}) == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.word{+n0, +w0}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.word{n0, w0}), Fl.Val.word{n0, w0}) == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.odd{+k0}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.odd{k0}), Fl.Val.odd{k0}) == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.fun{+f0, +vs0}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.fun{f0, vs0}), Fl.Val.fun{f0, vs0}) == Fl.Val.nil{} : Fl.Val}, good)
-    case Fl.Val.exp{+f0, +vs0}:
-      K.ff({Drop(Fl.Val.length(Fl.Val.exp{f0, vs0}), Fl.Val.exp{f0, vs0}) == Fl.Val.nil{} : Fl.Val}, good)
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.tup{_, _, _}:
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.ctor{_, _}:
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.nat{_}:
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.u32{_}:
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.word{_, _}:
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.odd{_}:
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.fun{_, _}:
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
+    case Fl.Val.exp{_, _}:
+      K.ff({Drop(Fl.Val.length(vs), vs) == Fl.Val.nil{} : Fl.Val}, good)
 
 def drop.good(i: Nat, vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(Drop(i, vs), Re.Place.fields{})):
   match i vs:
@@ -177,7 +177,7 @@ def load.if(ok: Bool, +m: List<&2, Nt.Wd>, +b: Nat, +v: Nt.Wd, e: {Nt.Mem.load.i
     case True{}:
       {==}
     case False{}:
-      K.none.some(Nt.Wd, {False{} == True{} : Bool}, v, e)
+      K.none.some(Nt.Wd, {ok == True{} : Bool}, v, e)
 
 def load.fits(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +b: Nat, +v: Nt.Wd,
   e: {Nt.Mem.load.if(Nt.Mem.has(b, Hp.Eng.pages(g)), m, b) == Some{v} : Maybe<&2, Nt.Wd>}) -> {Nt.Nat.fits(b) == True{} : Bool}:
@@ -401,8 +401,8 @@ def chained.more(-x: Ss.Fix, -h: Ss.Here, -k: List<&2, Word(8n)>, -vs: Fl.Val, +
   match g:
     case Inl{(m, lt)}:
       Inl{(m, K.lt.le.lt(n, a, b, lt, le))}
-    case Inr{o}:
-      Inr{o}
+    case Inr{_}:
+      g
 
 def chained.eq(-x: Ss.Fix, -h: Ss.Here, -k: List<&2, Word(8n)>, -vs: Fl.Val, -b: Nat, -n: Nat, -r: Nt.Res, -q: Nt.Res, e: {r == q : Nt.Res}, g: Chained(x, h, k, vs, b, n, q)) -> Chained(x, h, k, vs, b, n, r):
   %Equal.sym(Nt.Res, r, q, e) : Chained(x, h, k, vs, b, n, _)
@@ -647,9 +647,9 @@ def bool.good(b: Bool) -> Ss.T(Re.Val.is_good(Fl.Val.bool(b), Re.Place.value{}))
 def bool.holds(b: Bool, +h: Ss.Here) -> Ss.Here.holds(h, Re.Tree.of(Fl.Val.bool(b)), Nt.Wd.ctor{Nt.Name.bool(b)}):
   match b:
     case True{}:
-      Sp.flat.holds(Fl.Val.bool(True{}), h, {==})
+      Sp.flat.holds(Fl.Val.bool(b), h, {==})
     case False{}:
-      Sp.flat.holds(Fl.Val.bool(False{}), h, {==})
+      Sp.flat.holds(Fl.Val.bool(b), h, {==})
 
 def split.zero(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +h: Ss.Here, +live0: Ss.Here.live(x, h), +room: Rl.Split.fits(x, h)) -> Chained(x, h, Nt.Name.zero(), Fl.Val.nil{}, Split.steps(x), n, Split(x, n, Nt.Wd.nat{0n}, h)):
   +w = {Nt.Wd.nat{0n} : Nt.Wd}
@@ -724,7 +724,7 @@ def name.if(b1: Bool, b2: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +h: 
 # w is a flat array of one element
 def Is.one(w: Nt.Wd) -> Bool:
   match w:
-    case Nt.Wd.arr{_, _, k, uw1757}:
+    case Nt.Wd.arr{_, _, k, _}:
       Nat.is_eq(k, 0n)
     case _:
       False{}
@@ -756,8 +756,8 @@ def Says(+x: Ss.Fix, +h: Ss.Here, c: Maybe<&2, Fl.View>, +w: Nt.Wd, +n: Nat, +r:
 # a word that is no constructor is no array
 def no.arr(w: Nt.Wd, known: Sk.Is.known(w), t: {Nt.Test.run(Nt.Test.is_ctor{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> {Nt.Test.run(Nt.Test.arr{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
   match w:
-    case Nt.Wd.arr{+a, +s, +k, +uw1758}:
-      K.ft({Nt.Test.run(Nt.Test.arr{}, Nt.Wd.arr{a, s, k, uw1758}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, K.some.inj(Bool, True{}, False{}, t))
+    case Nt.Wd.arr{_, _, _, _}:
+      K.ft({Nt.Test.run(Nt.Test.arr{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, K.some.inj(Bool, True{}, False{}, t))
     case Nt.Wd.ptr{_, _, _, _}:
       known
     case Nt.Wd.ctor{_}:
@@ -986,15 +986,15 @@ def Con.open(+h: Ss.Here, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd) -> Dat
 
 def con.alt(+h: Ss.Here, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, o: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, Sy.Here.mem(h), w), Sh.Here.cell(h, t, d, zs, w))) -> Con.open(h, t, d, zs, w):
   match o:
-    case Inl{f}:
-      Inl{f}
+    case Inl{_}:
+      o
     case Inr{c}:
       Inr{Sh.pointer.cell(h, t, d, zs, w, c)}
 
 def con.open(h: Ss.Here, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, holds: Ss.Here.holds(h, Gc.Tree.cell{t, d, zs}, w)) -> Con.open(h, t, d, zs, w):
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      con.alt(Ss.Here{m, r, g, new, old}, t, d, zs, w, Ah.open(t, d, zs, m, new, old, w, holds))
+      con.alt(h, t, d, zs, w, Ah.open(t, d, zs, m, new, old, w, holds))
 
 def Con.tree(+k0: List<&2, Word(8n)>, +c0: Fl.Val, +d0: Fl.Val) -> Gc.Tree:
   Gc.Tree.cell{Nt.Cell.ctor{k0, 1n+Fl.Val.length(d0)}, Fl.Val.is_data(Fl.Val.ctor{k0, Fl.Val.con{c0, d0}}), Re.Val.tree(Fl.Val.con{c0, d0}, True{})}
@@ -1018,23 +1018,23 @@ def con.says(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +h: Ss.Here, +live0: Ss
 def split.value(v: Fl.Val, +a: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +h: Ss.Here, +live0: Ss.Here.live(x, h), +room: Rl.Split.fits(x, h), +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), other: {Ss.Is.pair(v) == False{} : Bool}, +hw: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, a)), +rr: Roomy(h, Sv.Val.word(v, a))) -> Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)):
   match v:
     case Fl.Val.lab{+k0}:
-      split.none(x, n, Sv.Val.word(Fl.Val.lab{k0}, a), h, Sk.known(Fl.Val.lab{k0}, a, term), Sv.test.is_ctor(Fl.Val.lab{k0}, a, Nt.Wd.none{}, {==}))
+      split.none(x, n, Sv.Val.word(v, a), h, Sk.known(v, a, term), Sv.test.is_ctor(v, a, Nt.Wd.none{}, {==}))
     case Fl.Val.rfl{}:
-      split.none(x, n, Sv.Val.word(Fl.Val.rfl{}, a), h, Sk.known(Fl.Val.rfl{}, a, term), Sv.test.is_ctor(Fl.Val.rfl{}, a, Nt.Wd.none{}, {==}))
+      split.none(x, n, Sv.Val.word(v, a), h, Sk.known(v, a, term), Sv.test.is_ctor(v, a, Nt.Wd.none{}, {==}))
     case Fl.Val.opq{}:
-      split.none(x, n, Sv.Val.word(Fl.Val.opq{}, a), h, Sk.known(Fl.Val.opq{}, a, term), Sv.test.is_ctor(Fl.Val.opq{}, a, Nt.Wd.none{}, {==}))
+      split.none(x, n, Sv.Val.word(v, a), h, Sk.known(v, a, term), Sv.test.is_ctor(v, a, Nt.Wd.none{}, {==}))
     case Fl.Val.fun{+f0, +vs0}:
-      split.none(x, n, Sv.Val.word(Fl.Val.fun{f0, vs0}, a), h, Sk.known(Fl.Val.fun{f0, vs0}, a, term), Sv.test.is_ctor(Fl.Val.fun{f0, vs0}, a, Nt.Wd.none{}, {==}))
+      split.none(x, n, Sv.Val.word(v, a), h, Sk.known(v, a, term), Sv.test.is_ctor(v, a, Nt.Wd.none{}, {==}))
     case Fl.Val.exp{+f0, +vs0}:
-      split.none(x, n, Sv.Val.word(Fl.Val.exp{f0, vs0}, a), h, Sk.known(Fl.Val.exp{f0, vs0}, a, term), Sv.test.is_ctor(Fl.Val.exp{f0, vs0}, a, Nt.Wd.none{}, {==}))
-    case Fl.Val.tup{+q0, +a0, +b0}:
-      K.ft(Says(x, h, Fl.Val.view(Fl.Val.tup{q0, a0, b0}), Sv.Val.word(Fl.Val.tup{q0, a0, b0}, a), n, Split(x, n, Sv.Val.word(Fl.Val.tup{q0, a0, b0}, a), h)), other)
-    case Fl.Val.odd{+k0}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.odd{k0}), Sv.Val.word(Fl.Val.odd{k0}, a), n, Split(x, n, Sv.Val.word(Fl.Val.odd{k0}, a), h)), term)
+      split.none(x, n, Sv.Val.word(v, a), h, Sk.known(v, a, term), Sv.test.is_ctor(v, a, Nt.Wd.none{}, {==}))
+    case Fl.Val.tup{_, _, _}:
+      K.ft(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), other)
+    case Fl.Val.odd{_}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), term)
     case Fl.Val.nil{}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.nil{}), Sv.Val.word(Fl.Val.nil{}, a), n, Split(x, n, Sv.Val.word(Fl.Val.nil{}, a), h)), term)
-    case Fl.Val.con{+a0, +b0}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.con{a0, b0}), Sv.Val.word(Fl.Val.con{a0, b0}, a), n, Split(x, n, Sv.Val.word(Fl.Val.con{a0, b0}, a), h)), term)
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), term)
+    case Fl.Val.con{_, _}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), term)
     case Fl.Val.nat{0n}:
       Inl{split.zero(x, fine, n, h, live0, room)}
     case Fl.Val.nat{1n+(+m)}:
@@ -1048,37 +1048,37 @@ def split.value(v: Fl.Val, +a: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat
     case Fl.Val.ctor{+k0, Fl.Val.nil{}}:
       Inl{name.if(Sd.Name.is_eq(k0, Nt.Name.zero()), Sd.Name.is_eq(k0, Pg.Program.name.wnil()), x, fine, n, h, live0, room, k0, {==}, {==})}
     case Fl.Val.ctor{+k0, Fl.Val.con{+c0, +d0}}:
-      con.says(x, fine, n, h, live0, room, k0, c0, d0, good, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.con{c0, d0}}, a), hw, rr, con.open(h, Nt.Cell.ctor{k0, 1n+Fl.Val.length(d0)}, Fl.Val.is_data(Fl.Val.ctor{k0, Fl.Val.con{c0, d0}}), Re.Val.tree(Fl.Val.con{c0, d0}, True{}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.con{c0, d0}}, a), hw))
-    case Fl.Val.ctor{+k0, Fl.Val.lab{+k1}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.lab{k1}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.lab{k1}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.lab{k1}}, a), h)), good)
-    case Fl.Val.ctor{+k0, Fl.Val.rfl{}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.rfl{}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.rfl{}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.rfl{}}, a), h)), good)
-    case Fl.Val.ctor{+k0, Fl.Val.opq{}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.opq{}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.opq{}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.opq{}}, a), h)), good)
-    case Fl.Val.ctor{+k0, Fl.Val.tup{+q1, +a1, +b1}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.tup{q1, a1, b1}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.tup{q1, a1, b1}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.tup{q1, a1, b1}}, a), h)), good)
-    case Fl.Val.ctor{+k0, Fl.Val.ctor{+k1, +vs1}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.ctor{k1, vs1}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.ctor{k1, vs1}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.ctor{k1, vs1}}, a), h)), good)
-    case Fl.Val.ctor{+k0, Fl.Val.nat{+n1}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.nat{n1}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.nat{n1}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.nat{n1}}, a), h)), good)
-    case Fl.Val.ctor{+k0, Fl.Val.u32{+u1}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.u32{u1}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.u32{u1}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.u32{u1}}, a), h)), good)
-    case Fl.Val.ctor{+k0, Fl.Val.word{+n1, +w1}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.word{n1, w1}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.word{n1, w1}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.word{n1, w1}}, a), h)), good)
-    case Fl.Val.ctor{+k0, Fl.Val.odd{+k1}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.odd{k1}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.odd{k1}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.odd{k1}}, a), h)), good)
-    case Fl.Val.ctor{+k0, Fl.Val.fun{+f1, +vs1}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.fun{f1, vs1}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.fun{f1, vs1}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.fun{f1, vs1}}, a), h)), good)
-    case Fl.Val.ctor{+k0, Fl.Val.exp{+f1, +vs1}}:
-      K.ff(Says(x, h, Fl.Val.view(Fl.Val.ctor{k0, Fl.Val.exp{f1, vs1}}), Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.exp{f1, vs1}}, a), n, Split(x, n, Sv.Val.word(Fl.Val.ctor{k0, Fl.Val.exp{f1, vs1}}, a), h)), good)
+      con.says(x, fine, n, h, live0, room, k0, c0, d0, good, Sv.Val.word(v, a), hw, rr, con.open(h, Nt.Cell.ctor{k0, 1n+Fl.Val.length(d0)}, Fl.Val.is_data(v), Re.Val.tree(Fl.Val.con{c0, d0}, True{}), Sv.Val.word(v, a), hw))
+    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
+    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
+    case Fl.Val.ctor{_, Fl.Val.opq{}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
+    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
+    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
+    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
+    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
+    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
+    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
+    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
+    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
+      K.ff(Says(x, h, Fl.Val.view(v), Sv.Val.word(v, a), n, Split(x, n, Sv.Val.word(v, a), h)), good)
 
 # The law
 # -------
 
 def two.view(v: Fl.Val, other: {Ss.Is.pair(v) == False{} : Bool}) -> {Fl.Val.two(v) == Fl.View.two(Fl.Val.view(v)) : Maybe<&2, Fl.Two>}:
   match v:
-    case Fl.Val.tup{+q0, +a0, +b0}:
-      K.ft({Fl.Val.two(Fl.Val.tup{q0, a0, b0}) == Fl.View.two(Fl.Val.view(Fl.Val.tup{q0, a0, b0})) : Maybe<&2, Fl.Two>}, other)
+    case Fl.Val.tup{_, _, _}:
+      K.ft({Fl.Val.two(v) == Fl.View.two(Fl.Val.view(v)) : Maybe<&2, Fl.Two>}, other)
     case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
@@ -1107,20 +1107,20 @@ def two.view(v: Fl.Val, other: {Ss.Is.pair(v) == False{} : Bool}) -> {Fl.Val.two
 def linked.parts(h: Ss.Here, c: Ss.Here, -x: Ss.Fix, -need: Nat, +v: Fl.Val, +t: Nt.Wd, -r: Nt.Res, e: {r == Nt.Res.ret{t, Ss.Here.state(c)} : Nt.Res}, ln: Rl.Linked(x, need, h, c, v, t)) -> Ss.Gives(x, Fl.Split.room(), h, Re.Tree.of(v), r):
   match h c ln:
     case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+mc, +rc, +gc, +nc, +oc} Tuple{live, Tuple{after, Tuple{_, Tuple{Tuple{_, ht}, _}}}}:
-      (t, (Ss.Here{mc, rc, gc, nc, oc}, (e, (live, (Rl.cells.after(Fl.Split.room(), Ss.Here{m, r, g, new, old}, Ss.Here{mc, rc, gc, nc, oc}, after), ht)))))
+      (t, (c, (e, (live, (Rl.cells.after(Fl.Split.room(), h, c, after), ht)))))
 
 def linked.gives(-x: Ss.Fix, -need: Nat, +h: Ss.Here, +c: Ss.Here, +v: Fl.Val, +t: Nt.Wd, -r: Nt.Res, e: {r == Nt.Res.ret{t, Ss.Here.state(c)} : Nt.Res}, ln: Rl.Linked(x, need, h, c, v, t)) -> Ss.Gives(x, Fl.Split.room(), h, Re.Tree.of(v), r):
   linked.parts(h, c, x, need, v, t, r, e, ln)
 
 def says.gives(c: Maybe<&2, Fl.View>, +x: Ss.Fix, +h: Ss.Here, +w: Nt.Wd, +n: Nat, +r: Nt.Res, s: Says(x, h, c, w, n, r)) -> Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, r), Ss.Gives.maybe(x, Fl.Split.room(), h, Ss.Two.val(Fl.View.two(c)), r)):
   match c s:
-    case Some{Fl.View{+k, +vs}} Inl{Inl{Tuple{m, lt}}}:
+    case Some{Fl.View{_, _}} Inl{Inl{Tuple{m, lt}}}:
       Inl{(m, K.lt.le.lt(n, Split.steps(x), Ss.Helper.steps(x), lt, Y.le.right(16n, 64n, Ss.Far(x), {==})))}
     case Some{Fl.View{+k, +vs}} Inl{Inr{Tuple{+t, Tuple{+c2, Tuple{e, ln}}}}}:
       Inr{linked.gives(x, 0n, h, c2, Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k}, Fl.Val.chain(vs)}, t, r, e, ln)}
-    case Some{Fl.View{+k, +vs}} Inr{Tuple{_, Inl{Tuple{m, lt}}}}:
+    case Some{Fl.View{_, _}} Inr{Tuple{_, Inl{Tuple{m, lt}}}}:
       Inl{(m, K.lt.le.lt(n, Split.steps(x), Ss.Helper.steps(x), lt, Y.le.right(16n, 64n, Ss.Far(x), {==})))}
-    case Some{Fl.View{+k, +vs}} Inr{Tuple{_, Inr{g}}}:
+    case Some{Fl.View{_, _}} Inr{Tuple{_, Inr{g}}}:
       Inr{g}
     case None{} f:
       Inr{f}

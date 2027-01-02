@@ -144,19 +144,19 @@ def low(-ds: R.Ds, b: Bool, +q: Bk.Quan, +n: Bk.Term, +t: Bk.Term) -> R.Run(ds, 
     case True{}:
       +m = Ev.Term.shift(n, 1n, 0n)
       +h = {Bk.Term.Prj{Nu.Arm(Q1(), Cons(False{}, Call(m, Bk.Term.Var{0n})))} : Bk.Term}
-      +g = {Bk.Term.Prj{Nu.Arm(Q1(), Cons(True{}, Bk.Term.Var{0n}))} : Bk.Term}
-      +y = {Bk.Term.App{q, Bk.Term.Prj{Bits(m)}, K.Kt.bit(True{})} : Bk.Term}
-      R.trans(ds, Bk.Term.App{q, y, Both(t, End())}, Bk.Term.App{q, h, Both(t, End())}, Low(True{}, n, t),
+      +g = {Bk.Term.Prj{Nu.Arm(Q1(), Cons(b, Bk.Term.Var{0n}))} : Bk.Term}
+      +y = {Bk.Term.App{q, Bk.Term.Prj{Bits(m)}, K.Kt.bit(b)} : Bk.Term}
+      R.trans(ds, Bk.Term.App{q, y, Both(t, End())}, Bk.Term.App{q, h, Both(t, End())}, Low(b, n, t),
         R.app_f(ds, q, y, h, Both(t, End()),
           R.trans(ds, y, Bk.Term.App{q, Bk.Term.Mat{Nu.Un(), h, Bk.Term.Efq{}}, End()}, h,
             mat_miss(ds, q, Tru(), Fal(), Bk.Term.Mat{Nu.Un(), g, Bk.Term.Efq{}}, Bk.Term.Mat{Nu.Un(), h, Bk.Term.Efq{}}, Bk.Term.Efq{}, End(), {==}), Nu.unit(ds, q, h))),
-        (%R.back(n, t) : R.Run(ds, Bk.Term.App{q, h, Both(t, End())}, Low(True{}, _, t)); last(ds, q, Cons(False{}, Call(m, Bk.Term.Var{0n})), t)))
+        (%R.back(n, t) : R.Run(ds, Bk.Term.App{q, h, Both(t, End())}, Low(b, _, t)); last(ds, q, Cons(False{}, Call(m, Bk.Term.Var{0n})), t)))
     case False{}:
       +m = Ev.Term.shift(n, 1n, 0n)
       +h = {Bk.Term.Prj{Nu.Arm(Q1(), Cons(True{}, Bk.Term.Var{0n}))} : Bk.Term}
-      +g = {Bk.Term.Mat{Tru(), Bk.Term.Mat{Nu.Un(), Bk.Term.Prj{Nu.Arm(Q1(), Cons(False{}, Call(m, Bk.Term.Var{0n})))}, Bk.Term.Efq{}}, Bk.Term.Efq{}} : Bk.Term}
-      +y = {Bk.Term.App{q, Bk.Term.Prj{Bits(m)}, K.Kt.bit(False{})} : Bk.Term}
-      R.trans(ds, Bk.Term.App{q, y, Both(t, End())}, Bk.Term.App{q, h, Both(t, End())}, Low(False{}, n, t),
+      +g = {Bk.Term.Mat{Tru(), Bk.Term.Mat{Nu.Un(), Bk.Term.Prj{Nu.Arm(Q1(), Cons(b, Call(m, Bk.Term.Var{0n})))}, Bk.Term.Efq{}}, Bk.Term.Efq{}} : Bk.Term}
+      +y = {Bk.Term.App{q, Bk.Term.Prj{Bits(m)}, K.Kt.bit(b)} : Bk.Term}
+      R.trans(ds, Bk.Term.App{q, y, Both(t, End())}, Bk.Term.App{q, h, Both(t, End())}, Low(b, n, t),
         R.app_f(ds, q, y, h, Both(t, End()),
           R.trans(ds, y, Bk.Term.App{q, Bk.Term.Mat{Nu.Un(), h, Bk.Term.Efq{}}, End()}, h, mat_pair(ds, q, Fal(), Bk.Term.Mat{Nu.Un(), h, Bk.Term.Efq{}}, g, End()), Nu.unit(ds, q, h))),
         last(ds, q, Cons(True{}, Bk.Term.Var{0n}), t))
@@ -311,7 +311,7 @@ def wnat_head(-ds: R.Ds, +hf: Nu.Has<ds, Wf(), K.Kt.wnat()>, +p: Bk.Quan, +q: Bk
 # Word.from_nat(n, k) is the word of n bits of k
 def wnat_go(-ds: R.Ds, k: Nat, +b: WBodies<ds>, +n: Nat, +p: Bk.Quan, +q: Bk.Quan) -> R.Run(ds, Nu.On(p, q, Bk.Term.Ref{Wf()}, Nu.Sucs(n, Nu.Zero()), Nu.Sucs(k, Nu.Zero())), K.Kt.word(n, k)):
   match k b:
-    case 0n WBodies{+hf, +hw, +hz}:
+    case 0n WBodies{+hf, _, +hz}:
       +N = Nu.Sucs(n, Nu.Zero())
       R.trans(ds, Nu.On(p, q, Bk.Term.Ref{Wf()}, N, Nu.Zero()), Bk.Term.App{q, WCase(N), Nu.Zero()}, K.Kt.word(n, 0n), wnat_head(ds, hf, p, q, N, Nu.Zero()),
         R.trans(ds, Bk.Term.App{q, WCase(N), Nu.Zero()}, Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, N}, K.Kt.word(n, 0n), Nu.case_zero(ds, q, Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, N}, Nu.Arm(Q1(), WArm(Ev.Term.shift(N, 1n, 0n)))),
@@ -324,5 +324,5 @@ def wnat_go(-ds: R.Ds, k: Nat, +b: WBodies<ds>, +n: Nat, +p: Bk.Quan, +q: Bk.Qua
         R.trans(ds, Bk.Term.App{q, WCase(N), Nu.Suc(x)}, Call(N, y), K.Kt.word(n, 1n+j),
           (%R.back(N, x) : R.Run(ds, Bk.Term.App{q, WCase(N), Nu.Suc(x)}, Bk.Term.App{Q1(), Bk.Term.App{Q1(), Bk.Term.Ref{Wn()}, _}, Bk.Term.App{Q1(), Bk.Term.App{Bk.Quan.Q2{}, Bk.Term.Ref{Wf()}, _}, x}});
            Nu.case_suc(ds, q, Bk.Term.App{Q1(), Bk.Term.Ref{Zn()}, N}, Q1(), WArm(Ev.Term.shift(N, 1n, 0n)), x)),
-          R.trans(ds, Call(N, y), Call(N, K.Kt.word(n, j)), K.Kt.word(n, 1n+j), R.app_x(ds, Q1(), Bk.Term.App{Q1(), Bk.Term.Ref{Wn()}, N}, y, K.Kt.word(n, j), wnat_go(ds, j, WBodies{hf, hw, hz}, n, Bk.Quan.Q2{}, Q1())),
+          R.trans(ds, Call(N, y), Call(N, K.Kt.word(n, j)), K.Kt.word(n, 1n+j), R.app_x(ds, Q1(), Bk.Term.App{Q1(), Bk.Term.Ref{Wn()}, N}, y, K.Kt.word(n, j), wnat_go(ds, j, b, n, Bk.Quan.Q2{}, Q1())),
             word_inc(ds, n, hw, j))))

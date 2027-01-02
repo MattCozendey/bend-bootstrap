@@ -146,7 +146,7 @@ def of_over(st: List<&2, U32>, +m: St.M, +n: Da.NM, +order: Ar.Tree<U32>, +count
   Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}), d, dn>:
   match st:
     case Nil{}:
-      Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
+      Begun.over{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Nil{}}:
       Begun.over{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Kn.Known{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, f(True{}), {==}}
     case Con{_, Con{_, Nil{}}}:
@@ -194,12 +194,12 @@ def of_over.any(-r: R.Reader, -d: Nat, -dn: Nat, o: Ov.Over<r>) -> Begun<Kn.Star
 
 def env_known(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, -known: Kn.Known, k: Rr.KnownOk<N, w, known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>) -> Rt.Env<N, ds, w, m, n, l, count, d, dn, Some{known}>:
   match en:
-    case Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, kn}:
+    case Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, _}:
       Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, k}
 
 def of_thirteen(-r: R.Reader, -d: Nat, -dn: Nat, h: Rt.On<Con{Bk.Item.term{Kt.Kt.divmod()}, Con{Bk.Item.term{Kt.Kt.divgo()}, Con{Bk.Item.term{Kt.Kt.wnat()}, Con{Bk.Item.term{Kt.Kt.wzero()}, Con{Bk.Item.term{Kt.Kt.u32(0n)}, Con{Bk.Item.term{Kt.Kt.step()}, Con{Bk.Item.term{Kt.Kt.inc()}, Con{Bk.Item.term{Kt.Kt.nat()}, Con{Bk.Item.term{Kt.Kt.mul()}, Con{Bk.Item.term{Kt.Kt.sub()}, Con{Bk.Item.term{Kt.Kt.cmp()}, Con{Bk.Item.term{Kt.Kt.double()}, Con{Bk.Item.term{Kt.Kt.add()}, Nil{}}}}}}}}}}}}}}, r, d, dn, None{}>) -> Begun<Kn.Start.of(r), d, dn>:
   match h:
-    case Rt.On{N, ds, w, +m, +n, l, st, +order, +count, e, en, Ss.Top{+x1, +r1, e1, Ss.Tm{p1, o1}, Ss.Top{+x2, +r2, e2, Ss.Tm{p2, o2}, Ss.Top{+x3, +r3, e3, Ss.Tm{p3, o3}, Ss.Top{+x4, +r4, e4, Ss.Tm{p4, o4}, Ss.Top{+x5, +r5, e5, Ss.Tm{p5, o5}, Ss.Top{+x6, +r6, e6, Ss.Tm{p6, o6}, Ss.Top{+x7, +r7, e7, Ss.Tm{p7, o7}, Ss.Top{+x8, +r8, e8, Ss.Tm{p8, o8}, Ss.Top{+x9, +r9, e9, Ss.Tm{p9, o9}, Ss.Top{+x10, +r10, e10, Ss.Tm{p10, o10}, Ss.Top{+x11, +r11, e11, Ss.Tm{p11, o11}, Ss.Top{+x12, +r12, e12, Ss.Tm{p12, o12}, Ss.Top{+x13, +r13, e13, Ss.Tm{p13, o13}, Ar.Both{e14, ed}}}}}}}}}}}}}}}:
+    case Rt.On{N, ds, w, +m, +n, l, st, +order, +count, e, en, Ss.Top{+x1, +r1, e1, Ss.Tm{p1, _}, Ss.Top{+x2, +r2, e2, Ss.Tm{p2, _}, Ss.Top{+x3, +r3, e3, Ss.Tm{p3, _}, Ss.Top{+x4, +r4, e4, Ss.Tm{p4, _}, Ss.Top{+x5, +r5, e5, Ss.Tm{p5, _}, Ss.Top{+x6, +r6, e6, Ss.Tm{p6, _}, Ss.Top{+x7, +r7, e7, Ss.Tm{p7, _}, Ss.Top{+x8, +r8, e8, Ss.Tm{p8, _}, Ss.Top{+x9, +r9, e9, Ss.Tm{p9, _}, Ss.Top{+x10, +r10, e10, Ss.Tm{p10, _}, Ss.Top{+x11, +r11, e11, Ss.Tm{p11, _}, Ss.Top{+x12, +r12, e12, Ss.Tm{p12, _}, Ss.Top{+x13, +r13, e13, Ss.Tm{p13, _}, Ar.Both{e14, ed}}}}}}}}}}}}}}}:
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, False{}}, e) : Begun<Kn.Start.of(_), d, dn>
       %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), _, Ar.arr(U32, order), count, False{}}), d, dn>
       %Equal.sym(List<&2, U32>, r1, Con{x2, r2}, e2) : Begun<Kn.Start.of(R.Reader{St.st(m), Da.na(n), Con{x1, _}, Ar.arr(U32, order), count, False{}}), d, dn>
@@ -265,7 +265,7 @@ def five(names: Nat, h: {Nat.is_le(26n, P.Pow(names)) == True{} : Bool}) -> {Nat
 
 def five_tb(+names: Nat, -n: Da.NM, -l: Se.Lts, t: Rn.Tb<n, l, Con{Nil{}, Kt.Kt.names()}, names>) -> {Nat.is_le(5n, names) == True{} : Bool}:
   match t:
-    case Rn.Tb{rows, heads, dense, d, v, el, en, hd, he, fr, fh, fd, ok, lk, hv, de, cv, bl, ls, l1, m1, ms}:
+    case Rn.Tb{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, ms}:
       five(names, ms)
 
 def first_no(+rows: Nat, +book: Nat, +names: Nat, +n: Da.NM, z: {Ov.NM.room(n) == 0 : U32}, p: Da.PairOf<C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1)))>) -> Ov.Over<C.Reader.new(C.St.first(C.St.new(rows, book, names, U32.sub(U32.shln(1, rows), 1))), Da.na(n), names)>:
@@ -277,7 +277,7 @@ def first_no(+rows: Nat, +book: Nat, +names: Nat, +n: Da.NM, z: {Ov.NM.room(n) =
 
 def first_on(-r: S.St & U32, +rows: Nat, +names: Nat, +n: Da.NM, +l: Se.Lts, tb: Rn.Tb<n, l, Con{Nil{}, Kt.Kt.names()}, names>, b: Rr.Begun<rows, names, r>) -> Rt.Tk<Some{Nil{}}, C.Reader.new(r, Da.na(n), names), rows, names, None{}>:
   match b:
-    case Rr.Begun{w, +m, t, e, ok, St.May.dead{el}, pl, fd}:
+    case Rr.Begun{_, +m, t, e, _, St.May.dead{el}, _, _}:
       %Equal.sym(S.St & U32, r, (St.st(m), t), e) : Rt.Tk<Some{Nil{}}, C.Reader.new(_, Da.na(n), names), rows, names, None{}>
       %Equal.sym(Array<U32>, Array.new(U32, names, 0), Ar.arr(U32, Ar.Fill(U32, names, 0)), Nw.array_new(U32, names, 0)) : Rt.Tk<Some{Nil{}}, R.Reader{St.st(m), Da.na(n), Nil{}, _, 0, False{}}, rows, names, None{}>
       Rt.Tk.over{Ov.Over.out{m, n, Nil{}, Ar.Fill(U32, names, 0), 0, False{}, Ov.Out.steps{el}, {==}}}

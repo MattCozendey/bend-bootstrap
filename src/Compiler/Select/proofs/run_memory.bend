@@ -100,7 +100,7 @@ def max.le(a: Nat, b: Nat, m: Nat, h: Gc.Le(a, m), g: Gc.Le(b, m)) -> Gc.Le(Nat.
       g
     case 1n+_ 0n _:
       h
-    case 1n+(+p) 1n+(+q) 0n:
+    case 1n+(_) 1n+(_) 0n:
       h
     case 1n+p 1n+q 1n+k:
       max.le(p, q, k, h, g)

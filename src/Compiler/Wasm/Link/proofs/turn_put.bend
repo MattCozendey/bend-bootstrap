@@ -31,7 +31,7 @@ def set.twice(ms: Sa.Wds(), i: Nat, +u: Nt.Wd, +w: Nt.Wd) -> {Nt.Wds.set(Nt.Wds.
     case Nil{} 0n:
       {==}
     case Nil{} 1n++k:
-      Equal.cong(Sa.Wds(), Sa.Wds(), l => Con{Nt.Wd.raw{Nil{}}, l}, Nt.Wds.set(Nt.Wds.set(Nil{}, k, u), k, w), Nt.Wds.set(Nil{}, k, w), set.twice(Nil{}, k, u, w))
+      Equal.cong(Sa.Wds(), Sa.Wds(), l => Con{Nt.Wd.raw{ms}, l}, Nt.Wds.set(Nt.Wds.set(ms, k, u), k, w), Nt.Wds.set(ms, k, w), set.twice(ms, k, u, w))
     case Con{_, _} 0n:
       {==}
     case Con{+x, +rest} 1n++k:
@@ -42,7 +42,7 @@ def get.set(ms: Sa.Wds(), i: Nat, +w: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(ms, i, w)
     case Nil{} 0n:
       {==}
     case Nil{} 1n+k:
-      get.set(Nil{}, k, w)
+      get.set(ms, k, w)
     case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+k:

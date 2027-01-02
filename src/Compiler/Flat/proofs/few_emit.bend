@@ -25,7 +25,7 @@ def Cell.only(t: Nt.Cell, +xs: N.Keys()) -> Data:
 
 def Wd.only(w: Nt.Wd, +xs: N.Keys()) -> Data:
   match w:
-    case Nt.Wd.ptr{t, _, _, uw17}:
+    case Nt.Wd.ptr{t, _, _, _}:
       Cell.only(t, xs)
     case Nt.Wd.ctor{+k}:
       N.In(xs, k)

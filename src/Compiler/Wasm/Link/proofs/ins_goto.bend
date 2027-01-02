@@ -157,13 +157,13 @@ def goto.word(x: Nt.Wd, +us: Sa.Wds(), +xs: Pc.Els(), +es: List<&2, Nt.Exp>, +p:
     case Nt.Wd.u32{_}:
       Unit{}
     case Nt.Wd.fun{+f}:
-      goto.found(Nt.Fun.find(fs, f), f, us, xs, es, p, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, fs, ds, c0, a, calls, wo, {==}, row, gb, dep, lz, lo, low.word(n, Nt.Wd.fun{f}, hi, lo, ri), len, any, pre)
+      goto.found(Nt.Fun.find(fs, f), f, us, xs, es, p, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, fs, ds, c0, a, calls, wo, {==}, row, gb, dep, lz, lo, low.word(n, x, hi, lo, ri), len, any, pre)
     case Nt.Wd.exp{+f}:
-      goto.found(Nt.Fun.find(fs, f), f, us, xs, es, p, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, fs, ds, c0, a, calls, wo, {==}, row, gb, dep, lz, lo, Equal.trans(U32, lo, Re.Lw(n, Nt.Wd.exp{f}), Re.Lw(n, Nt.Wd.fun{f}), low.word(n, Nt.Wd.exp{f}, hi, lo, ri), low.exp(f, n)), len, any, pre)
+      goto.found(Nt.Fun.find(fs, f), f, us, xs, es, p, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, fs, ds, c0, a, calls, wo, {==}, row, gb, dep, lz, lo, Equal.trans(U32, lo, Re.Lw(n, x), Re.Lw(n, Nt.Wd.fun{f}), low.word(n, x, hi, lo, ri), low.exp(f, n)), len, any, pre)
     case Nt.Wd.none{}:
       Unit{}
     case Nt.Wd.hdr{+j, +f}:
-      goto.found(Nt.Fun.find(fs, f), f, us, xs, es, p, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, fs, ds, c0, a, calls, wo, {==}, row, gb, dep, lz, lo, Equal.trans(U32, lo, Re.Lw(n, Nt.Wd.hdr{j, f}), Re.Lw(n, Nt.Wd.fun{f}), low.word(n, Nt.Wd.hdr{j, f}, hi, lo, ri), low.hdr(f, j, n)), len, any, pre)
+      goto.found(Nt.Fun.find(fs, f), f, us, xs, es, p, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, fs, ds, c0, a, calls, wo, {==}, row, gb, dep, lz, lo, Equal.trans(U32, lo, Re.Lw(n, x), Re.Lw(n, Nt.Wd.fun{f}), low.word(n, x, hi, lo, ri), low.hdr(f, j, n)), len, any, pre)
     case Nt.Wd.fwd{_}:
       Unit{}
     case Nt.Wd.adr{_}:

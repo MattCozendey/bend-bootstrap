@@ -55,11 +55,11 @@ def look.at(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, +env: Fl.Val, -r: D.Rho(), -y: Cd.
   match l:
     case Dr.Look.con{_, _}:
       K.ff(At(a, env, u), b)
-    case Dr.Look.nam{+i, Dr.Ent{Some{+c}, +nd, Dr.Sort.num{+t}, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{+c}, _, Dr.Sort.num{+t}, _}}:
       match h:
         case (_, (_, (_, (_, (_, ((+z, (_, (o, (st, _)))), _)))))):
           at.num(a, env, u, z, (%Nu.one.inj(c, a, e) : {Fl.Atom.val(env, _) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}; st), (%Vn.num.eq(t, u, b) : Vn.Of(z, _); o))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, +nd, Dr.Sort.num{+t}, +up}}:
+    case Dr.Look.nam{+i, Dr.Ent{None{}, _, Dr.Sort.num{_}, _}}:
       Nu.got.no(At(a, env, u), Dr.Got.miss{i}, [a], {==}, e)
     case Dr.Look.nam{_, Dr.Ent{_, _, Dr.Sort.any{}, _}}:
       K.ff(At(a, env, u), b)
@@ -111,7 +111,7 @@ def from.next(ks: Dr.Kinds(), +u: Fl.Val, +vs: Fl.Val, +n: Nat, h: Lp.Kinds.from
   match ks:
     case Nil{}:
       Unit{}
-    case Con{k, rest}:
+    case Con{_, rest}:
       (a, b) = h
       (a, from.next(rest, u, vs, 1n+n, b))
 
@@ -119,89 +119,89 @@ def on.from(ks: Dr.Kinds(), us: Fl.Val, h: On(ks, us)) -> Lp.Kinds.from(ks, us, 
   match ks us:
     case Nil{} _:
       Unit{}
-    case Con{k, +rest} Fl.Val.con{+u, +vs}:
+    case Con{_, +rest} Fl.Val.con{+u, +vs}:
       (a, b) = h
       (a, from.next(rest, u, vs, 0n, on.from(rest, vs, b)))
-    case Con{k, rest} Fl.Val.lab{a}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.lab{a}, 0n), h)
-    case Con{k, rest} Fl.Val.rfl{}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.rfl{}, 0n), h)
-    case Con{k, rest} Fl.Val.opq{}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.opq{}, 0n), h)
-    case Con{k, rest} Fl.Val.tup{a, b, c}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.tup{a, b, c}, 0n), h)
-    case Con{k, rest} Fl.Val.ctor{a, b}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.ctor{a, b}, 0n), h)
-    case Con{k, rest} Fl.Val.nat{a}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.nat{a}, 0n), h)
-    case Con{k, rest} Fl.Val.u32{a}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.u32{a}, 0n), h)
-    case Con{k, rest} Fl.Val.word{a, b}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.word{a, b}, 0n), h)
-    case Con{k, rest} Fl.Val.odd{a}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.odd{a}, 0n), h)
-    case Con{k, rest} Fl.Val.fun{a, b}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.fun{a, b}, 0n), h)
-    case Con{k, rest} Fl.Val.exp{a, b}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.exp{a, b}, 0n), h)
-    case Con{k, rest} Fl.Val.nil{}:
-      Empty.absurd(Lp.Kinds.from(Con{k, rest}, Fl.Val.nil{}, 0n), h)
+    case Con{_, _} Fl.Val.lab{a}:
+      Empty.absurd(Lp.Kinds.from(ks, Fl.Val.lab{a}, 0n), h)
+    case Con{_, _} Fl.Val.rfl{}:
+      Empty.absurd(Lp.Kinds.from(ks, us, 0n), h)
+    case Con{_, _} Fl.Val.opq{}:
+      Empty.absurd(Lp.Kinds.from(ks, us, 0n), h)
+    case Con{_, _} Fl.Val.tup{a, b, c}:
+      Empty.absurd(Lp.Kinds.from(ks, Fl.Val.tup{a, b, c}, 0n), h)
+    case Con{_, _} Fl.Val.ctor{a, b}:
+      Empty.absurd(Lp.Kinds.from(ks, Fl.Val.ctor{a, b}, 0n), h)
+    case Con{_, _} Fl.Val.nat{a}:
+      Empty.absurd(Lp.Kinds.from(ks, Fl.Val.nat{a}, 0n), h)
+    case Con{_, _} Fl.Val.u32{a}:
+      Empty.absurd(Lp.Kinds.from(ks, Fl.Val.u32{a}, 0n), h)
+    case Con{_, _} Fl.Val.word{a, b}:
+      Empty.absurd(Lp.Kinds.from(ks, Fl.Val.word{a, b}, 0n), h)
+    case Con{_, _} Fl.Val.odd{a}:
+      Empty.absurd(Lp.Kinds.from(ks, Fl.Val.odd{a}, 0n), h)
+    case Con{_, _} Fl.Val.fun{a, b}:
+      Empty.absurd(Lp.Kinds.from(ks, Fl.Val.fun{a, b}, 0n), h)
+    case Con{_, _} Fl.Val.exp{a, b}:
+      Empty.absurd(Lp.Kinds.from(ks, Fl.Val.exp{a, b}, 0n), h)
+    case Con{_, _} Fl.Val.nil{}:
+      Empty.absurd(Lp.Kinds.from(ks, us, 0n), h)
 
 def on.length(ks: Dr.Kinds(), us: Fl.Val, h: On(ks, us)) -> {List.length(&2, Maybe<&2, Nt.Num>, ks) == Fl.Val.length(us) : Nat}:
   match ks us:
     case Nil{} Fl.Val.nil{}:
       {==}
-    case Con{k, rest} Fl.Val.con{u, vs}:
+    case Con{_, rest} Fl.Val.con{_, vs}:
       (_, b) = h
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Maybe<&2, Nt.Num>, rest), Fl.Val.length(vs), on.length(rest, vs, b))
-    case Nil{} Fl.Val.lab{a}:
-      Empty.absurd({0n == Fl.Val.length(Fl.Val.lab{a}) : Nat}, h)
+    case Nil{} Fl.Val.lab{_}:
+      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
     case Nil{} Fl.Val.rfl{}:
-      Empty.absurd({0n == Fl.Val.length(Fl.Val.rfl{}) : Nat}, h)
+      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
     case Nil{} Fl.Val.opq{}:
-      Empty.absurd({0n == Fl.Val.length(Fl.Val.opq{}) : Nat}, h)
+      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
     case Nil{} Fl.Val.tup{a, b, c}:
       Empty.absurd({0n == Fl.Val.length(Fl.Val.tup{a, b, c}) : Nat}, h)
     case Nil{} Fl.Val.ctor{a, b}:
       Empty.absurd({0n == Fl.Val.length(Fl.Val.ctor{a, b}) : Nat}, h)
-    case Nil{} Fl.Val.nat{a}:
-      Empty.absurd({0n == Fl.Val.length(Fl.Val.nat{a}) : Nat}, h)
-    case Nil{} Fl.Val.u32{a}:
-      Empty.absurd({0n == Fl.Val.length(Fl.Val.u32{a}) : Nat}, h)
+    case Nil{} Fl.Val.nat{_}:
+      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
+    case Nil{} Fl.Val.u32{_}:
+      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
     case Nil{} Fl.Val.word{a, b}:
       Empty.absurd({0n == Fl.Val.length(Fl.Val.word{a, b}) : Nat}, h)
-    case Nil{} Fl.Val.odd{a}:
-      Empty.absurd({0n == Fl.Val.length(Fl.Val.odd{a}) : Nat}, h)
+    case Nil{} Fl.Val.odd{_}:
+      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
     case Nil{} Fl.Val.fun{a, b}:
       Empty.absurd({0n == Fl.Val.length(Fl.Val.fun{a, b}) : Nat}, h)
     case Nil{} Fl.Val.exp{a, b}:
       Empty.absurd({0n == Fl.Val.length(Fl.Val.exp{a, b}) : Nat}, h)
     case Nil{} Fl.Val.con{a, b}:
       Empty.absurd({0n == Fl.Val.length(Fl.Val.con{a, b}) : Nat}, h)
-    case Con{k, rest} Fl.Val.lab{a}:
-      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.lab{a}) : Nat}, h)
-    case Con{k, rest} Fl.Val.rfl{}:
-      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.rfl{}) : Nat}, h)
-    case Con{k, rest} Fl.Val.opq{}:
-      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.opq{}) : Nat}, h)
-    case Con{k, rest} Fl.Val.tup{a, b, c}:
+    case Con{_, rest} Fl.Val.lab{_}:
+      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(us) : Nat}, h)
+    case Con{_, rest} Fl.Val.rfl{}:
+      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(us) : Nat}, h)
+    case Con{_, rest} Fl.Val.opq{}:
+      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(us) : Nat}, h)
+    case Con{_, rest} Fl.Val.tup{a, b, c}:
       Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.tup{a, b, c}) : Nat}, h)
-    case Con{k, rest} Fl.Val.ctor{a, b}:
+    case Con{_, rest} Fl.Val.ctor{a, b}:
       Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.ctor{a, b}) : Nat}, h)
-    case Con{k, rest} Fl.Val.nat{a}:
-      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.nat{a}) : Nat}, h)
-    case Con{k, rest} Fl.Val.u32{a}:
-      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.u32{a}) : Nat}, h)
-    case Con{k, rest} Fl.Val.word{a, b}:
+    case Con{_, rest} Fl.Val.nat{_}:
+      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(us) : Nat}, h)
+    case Con{_, rest} Fl.Val.u32{_}:
+      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(us) : Nat}, h)
+    case Con{_, rest} Fl.Val.word{a, b}:
       Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.word{a, b}) : Nat}, h)
-    case Con{k, rest} Fl.Val.odd{a}:
-      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.odd{a}) : Nat}, h)
-    case Con{k, rest} Fl.Val.fun{a, b}:
+    case Con{_, rest} Fl.Val.odd{_}:
+      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(us) : Nat}, h)
+    case Con{_, rest} Fl.Val.fun{a, b}:
       Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.fun{a, b}) : Nat}, h)
-    case Con{k, rest} Fl.Val.exp{a, b}:
+    case Con{_, rest} Fl.Val.exp{a, b}:
       Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.exp{a, b}) : Nat}, h)
     case Con{k, rest} Fl.Val.nil{}:
-      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(Fl.Val.nil{}) : Nat}, h)
+      Empty.absurd({1n+List.length(&2, Maybe<&2, Nt.Num>, rest) == Fl.Val.length(us) : Nat}, h)
 
 # the first one is of the kind k, and the others are of the kinds ks
 def Parts(k: Maybe<&2, Nt.Num>, -ks: Dr.Kinds(), +s: Dr.Sym, -rest: List<&2, Dr.Sym>, +t: Dr.Tab) -> Data:
@@ -248,15 +248,15 @@ def kinds.on(ks: Dr.Kinds(), ss: List<&2, Dr.Sym>, +as: List<&2, Fl.Atom>, +us: 
     case Nil{} Nil{}:
       on.nil(as, us, env, e, v)
     case Nil{} Con{_, _}:
-      K.ff(On(Nil{}, us), b)
+      K.ff(On(ks, us), b)
     case Con{+k, +ks2} Con{+s, +rest}:
-      +b0 = {b : R.True(Dr.Syms.are(Con{k, ks2}, Con{s, rest}, t))}
-      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, rest), z => On(Con{k, ks2}, us), xs, d,
+      +b0 = {b : R.True(Dr.Syms.are(ks, ss, t))}
+      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, rest), z => On(ks, us), xs, d,
         y => ys => d1 => d2 => on.split(k, ks2, s, rest, as, us, t, x, env, r, y, Tn.look(s, t, x, env, r, h, y, d1), b0, Nu.atoms.split(s, rest, t, as, e), v, bs => ws => e2 => v2 => b2 => kinds.on(ks2, rest, bs, ws, t, x, env, r, h, ys, d2, b2, e2, v2)))
-    case Con{None{}, +ks2} Nil{}:
-      K.ff(On(Con{None{}, ks2}, us), b)
-    case Con{Some{+n}, +ks2} Nil{}:
-      K.ff(On(Con{Some{n}, ks2}, us), b)
+    case Con{None{}, _} Nil{}:
+      K.ff(On(ks, us), b)
+    case Con{Some{_}, _} Nil{}:
+      K.ff(On(ks, us), b)
 
 # The round
 # ---------
@@ -291,7 +291,7 @@ def round.got(g: Dr.Got, +ks: Dr.Kinds(), +ds: List<&2, Bool>, +k: List<&2, Word
   match g:
     case Dr.Got.ok{+as}:
       (i, w) = c
-      %Equal.sym(Dr.Act, Dr.St.tail.got(Dr.Got.ok{as}, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as)), Fu.tail.is(as, Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)})) : R.Act.is(_, x, env)
+      %Equal.sym(Dr.Act, Dr.St.tail.got(g, Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}), Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as)), Fu.tail.is(as, Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)})) : R.Act.is(_, x, env)
       %Equal.sym(Dr.End, Dr.Fin.end(Dr.Fin.goto{Dr.Loop.tpl(k, ds, ks)}, as), Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, goto.is(Dr.Loop.tpl(k, ds, ks), as)) : R.Act.is(Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{Dr.Run.args{k, p}, fs, t, o}), fs), Dr.Mode.goes(o), Dr.St{Dr.Run.args{k, p}, fs, t, o}, _), x, env)
       Tl.push.ok(Dr.Abs.fuel(), Dr.Run.args{k, p}, fs, t, o, Dr.Mode.goes(o), fs, Dr.End.goto{Dr.Loop.tpl(k, ds, ks), as}, x, env, r, n, h, gs, a,
         go => round.end(ks, ds, k, t, x, env, r, n, tb, vs, gs, k0, m, (%go : R.Went(_, x, n); went), ss, dv, s, b, as, e, i, w))

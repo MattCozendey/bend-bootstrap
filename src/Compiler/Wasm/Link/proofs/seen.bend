@@ -85,9 +85,9 @@ def raw.no(o: Nt.Test) -> {Nt.Test.is_ok(o, Nt.Sort.raw{}) == False{} : Bool}:
 def other.no(o: Nt.Test, h: {Test.is_kind(o) == True{} : Bool}) -> {Nt.Test.is_ok(o, Nt.Sort.other{}) == False{} : Bool}:
   match o:
     case Nt.Test.eq{}:
-      K.ff({Nt.Test.is_ok(Nt.Test.eq{}, Nt.Sort.other{}) == False{} : Bool}, h)
+      K.ff({Nt.Test.is_ok(o, Nt.Sort.other{}) == False{} : Bool}, h)
     case Nt.Test.lt{}:
-      K.ff({Nt.Test.is_ok(Nt.Test.lt{}, Nt.Sort.other{}) == False{} : Bool}, h)
+      K.ff({Nt.Test.is_ok(o, Nt.Sort.other{}) == False{} : Bool}, h)
     case Nt.Test.is_ctor{}:
       {==}
     case Nt.Test.ctor{_}:
@@ -119,7 +119,7 @@ def other.no(o: Nt.Test, h: {Test.is_kind(o) == True{} : Bool}) -> {Nt.Test.is_o
     case Nt.Test.con{}:
       {==}
     case Nt.Test.none{}:
-      K.ff({Nt.Test.is_ok(Nt.Test.none{}, Nt.Sort.other{}) == False{} : Bool}, h)
+      K.ff({Nt.Test.is_ok(o, Nt.Sort.other{}) == False{} : Bool}, h)
     case Nt.Test.small{}:
       {==}
     case Nt.Test.bits{}:
@@ -149,13 +149,13 @@ def not_ok(-G: Type, b: Bool, -r: Maybe<&2, Bool>, -c: Bool, h: {b == False{} : 
 # a word that is tested is no bytes of the host
 def whole(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +b: Bool, r: Re.Is(n, x, hx, lx), e: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>}) -> Re.Whole(n, x, hx, lx):
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +uw1619}:
+    case Nt.Wd.ptr{_, _, _, _}:
       r
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       r
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       r
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       r
     case Nt.Wd.rfl{}:
       r
@@ -163,44 +163,44 @@ def whole(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, +b:
       r
     case Nt.Wd.nil{}:
       r
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       r
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       r
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       r
-    case Nt.Wd.fun{+f}:
+    case Nt.Wd.fun{_}:
       r
-    case Nt.Wd.exp{+f}:
+    case Nt.Wd.exp{_}:
       r
     case Nt.Wd.none{}:
       r
-    case Nt.Wd.hdr{+c, +f}:
+    case Nt.Wd.hdr{_, _}:
       r
-    case Nt.Wd.fwd{+a}:
+    case Nt.Wd.fwd{_}:
       r
-    case Nt.Wd.adr{+a}:
+    case Nt.Wd.adr{_}:
       r
-    case Nt.Wd.num{+c}:
+    case Nt.Wd.num{_}:
       r
-    case Nt.Wd.slot{+a, +c}:
+    case Nt.Wd.slot{_, _}:
       r
     case Nt.Wd.raw{+bs}:
-      not_ok(Re.Whole(n, Nt.Wd.raw{bs}, hx, lx), Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, Nt.Wd.raw{bs}, y), b, raw.no(o), e)
+      not_ok(Re.Whole(n, x, hx, lx), Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, x, y), b, raw.no(o), e)
     case Nt.Wd.flat{+ws, +pg}:
-      not_ok(Re.Whole(n, Nt.Wd.flat{ws, pg}, hx, lx), Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, Nt.Wd.flat{ws, pg}, y), b, raw.no(o), e)
+      not_ok(Re.Whole(n, x, hx, lx), Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, x, y), b, raw.no(o), e)
     case Nt.Wd.arr{_, _, _, _}:
       r
 
 def tagged(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +b: Bool, +h: {Test.is_kind(o) == True{} : Bool}, e: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Lk.Wd.is_tagged(x) == True{} : Bool}:
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +uw1620}:
+    case Nt.Wd.ptr{_, _, _, _}:
       {==}
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       {==}
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       {==}
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
       {==}
@@ -208,32 +208,32 @@ def tagged(x: Nt.Wd, +o: Nt.Test, +y: Nt.Wd, +b: Bool, +h: {Test.is_kind(o) == T
       {==}
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       {==}
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       {==}
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       {==}
-    case Nt.Wd.fun{+f}:
+    case Nt.Wd.fun{_}:
       {==}
-    case Nt.Wd.exp{+f}:
+    case Nt.Wd.exp{_}:
       {==}
     case Nt.Wd.none{}:
       {==}
-    case Nt.Wd.hdr{+c, +f}:
+    case Nt.Wd.hdr{_, _}:
       {==}
-    case Nt.Wd.fwd{+a}:
+    case Nt.Wd.fwd{_}:
       {==}
     case Nt.Wd.adr{+a}:
-      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, Nt.Wd.adr{a}, y), b, other.no(o, h), e)
+      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, x, y), b, other.no(o, h), e)
     case Nt.Wd.num{+c}:
-      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, Nt.Wd.num{c}, y), b, other.no(o, h), e)
+      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, x, y), b, other.no(o, h), e)
     case Nt.Wd.slot{+a, +c}:
-      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, Nt.Wd.slot{a, c}, y), b, other.no(o, h), e)
+      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.other{}), Nt.Test.calc(o, x, y), b, other.no(o, h), e)
     case Nt.Wd.raw{+bs}:
-      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, Nt.Wd.raw{bs}, y), b, raw.no(o), e)
+      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, x, y), b, raw.no(o), e)
     case Nt.Wd.flat{+ws, +pg}:
-      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, Nt.Wd.flat{ws, pg}, y), b, raw.no(o), e)
+      not_ok({False{} == True{} : Bool}, Nt.Test.is_ok(o, Nt.Sort.raw{}), Nt.Test.calc(o, x, y), b, raw.no(o), e)
     case Nt.Wd.arr{_, _, _, _}:
       {==}
 

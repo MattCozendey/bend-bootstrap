@@ -12,7 +12,7 @@ def cmp.lt.le(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {Cmp.is_le(c) == Tr
     case LT{}:
       {==}
     case EQ{}:
-      K.ff({Cmp.is_le(EQ{}) == True{} : Bool}, h)
+      K.ff({Cmp.is_le(c) == True{} : Bool}, h)
     case GT{}:
       h
 
@@ -27,7 +27,7 @@ def u32.eq(a: U32, b: U32, h: {U32.cmp(a, b) == EQ{} : Cmp}) -> {a == b : U32}:
 def le.trans.of(+a: U32, +b: U32, +c: U32, d: Cmp, e: {U32.cmp(a, b) == d : Cmp}, h: {Cmp.is_le(d) == True{} : Bool}, g: {U32.is_le(b, c) == True{} : Bool}) -> {U32.is_le(a, c) == True{} : Bool}:
   match d:
     case LT{}:
-      lt.le(a, c, Q.lt.le.trans(a, b, c, (%Equal.sym(Cmp, U32.cmp(a, b), LT{}, e) : {Cmp.is_lt(_) == True{} : Bool}; {==}), g))
+      lt.le(a, c, Q.lt.le.trans(a, b, c, (%Equal.sym(Cmp, U32.cmp(a, b), d, e) : {Cmp.is_lt(_) == True{} : Bool}; {==}), g))
     case EQ{}:
       %Equal.sym(U32, a, b, u32.eq(a, b, e)) : {U32.is_le(_, c) == True{} : Bool}
       g
@@ -53,7 +53,7 @@ def fin.le(c: Cmp, a: Bool, b: Bool, h: {Cmp.is_le(c) == True{} : Bool}, g: {Cmp
     case EQ{} False{} False{}:
       {==}
     case GT{} _ _:
-      K.ff({Cmp.is_le(Word.cmp.fin(a, b, GT{})) == True{} : Bool}, h)
+      K.ff({Cmp.is_le(Word.cmp.fin(a, b, c)) == True{} : Bool}, h)
 
 def one.bit(a: Bool) -> {Cmp.is_le(Bool.cmp(a, True{})) == True{} : Bool}:
   match a:
@@ -104,7 +104,7 @@ def flip(c: Cmp) -> Cmp:
     case LT{}:
       GT{}
     case EQ{}:
-      EQ{}
+      c
     case GT{}:
       LT{}
 
@@ -145,18 +145,18 @@ def or.trans(c: Cmp, e: Cmp, -g: Cmp, -d: Cmp, -f: Cmp, -h: Cmp,
   x: {Ord.Cmp.or(c, u => d) == LT{} : Cmp}, y: {Ord.Cmp.or(e, u => f) == LT{} : Cmp}) -> {Ord.Cmp.or(g, u => h) == LT{} : Cmp}:
   match c e:
     case LT{} LT{}:
-      %Equal.sym(Cmp, g, LT{}, p({==}, {==})) : {Ord.Cmp.or(_, u => h) == LT{} : Cmp}
+      %Equal.sym(Cmp, g, c, p({==}, {==})) : {Ord.Cmp.or(_, u => h) == c : Cmp}
       {==}
     case LT{} EQ{}:
-      %Equal.sym(Cmp, g, LT{}, r({==})) : {Ord.Cmp.or(_, u => h) == LT{} : Cmp}
+      %Equal.sym(Cmp, g, c, r({==})) : {Ord.Cmp.or(_, u => h) == c : Cmp}
       {==}
     case LT{} GT{}:
-      gt.lt({Ord.Cmp.or(g, u => h) == LT{} : Cmp}, y)
+      gt.lt({Ord.Cmp.or(g, u => h) == c : Cmp}, y)
     case EQ{} LT{}:
-      %Equal.sym(Cmp, g, LT{}, q({==})) : {Ord.Cmp.or(_, u => h) == LT{} : Cmp}
+      %Equal.sym(Cmp, g, e, q({==})) : {Ord.Cmp.or(_, u => h) == e : Cmp}
       {==}
     case EQ{} EQ{}:
-      %Equal.sym(Cmp, g, EQ{}, q({==})) : {Ord.Cmp.or(_, u => h) == LT{} : Cmp}
+      %Equal.sym(Cmp, g, c, q({==})) : {Ord.Cmp.or(_, u => h) == LT{} : Cmp}
       s(x, y)
     case EQ{} GT{}:
       gt.lt({Ord.Cmp.or(g, u => h) == LT{} : Cmp}, y)
@@ -180,15 +180,15 @@ def bool.flip(a: Bool, b: Bool) -> {Bool.cmp(b, a) == flip(Bool.cmp(a, b)) : Cmp
 def bool.trans(a: Bool, b: Bool, c: Bool, h: {Bool.cmp(a, b) == LT{} : Cmp}, g: {Bool.cmp(b, c) == LT{} : Cmp}) -> {Bool.cmp(a, c) == LT{} : Cmp}:
   match a b c:
     case False{} False{} _:
-      eq.lt({Bool.cmp(False{}, c) == LT{} : Cmp}, h)
+      eq.lt({Bool.cmp(a, c) == LT{} : Cmp}, h)
     case False{} True{} False{}:
-      gt.lt({Bool.cmp(False{}, False{}) == LT{} : Cmp}, g)
+      gt.lt({Bool.cmp(a, a) == LT{} : Cmp}, g)
     case False{} True{} True{}:
       {==}
     case True{} False{} _:
-      gt.lt({Bool.cmp(True{}, c) == LT{} : Cmp}, h)
+      gt.lt({Bool.cmp(a, c) == LT{} : Cmp}, h)
     case True{} True{} _:
-      eq.lt({Bool.cmp(True{}, c) == LT{} : Cmp}, h)
+      eq.lt({Bool.cmp(a, c) == LT{} : Cmp}, h)
 
 # the lowest bit comes last
 def fin.or(-a: Bool, -b: Bool, c: Cmp) -> {Word.cmp.fin(a, b, c) == Ord.Cmp.or(c, u => Bool.cmp(a, b)) : Cmp}:

@@ -424,21 +424,21 @@ def ref.ok.x(xr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl: U32, +xh: U
   K.P2({Ts.Ref.lo(n, xr, xl, yl, xr) == xl : U32}, {Ts.Ref.hi(n, xr, xh, yh, xr) == xh : U32}):
   match xr nax rmx:
     case Cd.Ref.any{} e _:
-      Empty.absurd(K.P2({Ts.Ref.lo(n, Cd.Ref.any{}, xl, yl, Cd.Ref.any{}) == xl : U32}, {Ts.Ref.hi(n, Cd.Ref.any{}, xh, yh, Cd.Ref.any{}) == xh : U32}), e)
+      Empty.absurd(K.P2({Ts.Ref.lo(n, xr, xl, yl, xr) == xl : U32}, {Ts.Ref.hi(n, xr, xh, yh, xr) == xh : U32}), e)
     case Cd.Ref.const{+wl, +wh} _ Tuple{el, eh}:
       (Equal.sym(U32, xl, Re.Number(n, wl), el), Equal.sym(U32, xh, Re.Number(n, wh), eh))
     case Cd.Ref.local{+i} _ _:
-      +eq = Ts.ref.eq.refl(Cd.Ref.local{i}, {==})
-      ((%Equal.sym(Bool, Ts.Ref.is_eq(Cd.Ref.local{i}, Cd.Ref.local{i}), True{}, eq) : {Bool.pick(U32, _, xl, yl) == xl : U32}; {==}),
-       (%Equal.sym(Bool, Ts.Ref.is_eq(Cd.Ref.local{i}, Cd.Ref.local{i}), True{}, eq) : {Bool.pick(U32, _, xh, yh) == xh : U32}; {==}))
+      +eq = Ts.ref.eq.refl(xr, {==})
+      ((%Equal.sym(Bool, Ts.Ref.is_eq(xr, xr), True{}, eq) : {Bool.pick(U32, _, xl, yl) == xl : U32}; {==}),
+       (%Equal.sym(Bool, Ts.Ref.is_eq(xr, xr), True{}, eq) : {Bool.pick(U32, _, xh, yh) == xh : U32}; {==}))
     case Cd.Ref.cell{+j, +i} _ _:
-      +eq = Ts.ref.eq.refl(Cd.Ref.cell{j, i}, {==})
-      ((%Equal.sym(Bool, Ts.Ref.is_eq(Cd.Ref.cell{j, i}, Cd.Ref.cell{j, i}), True{}, eq) : {Bool.pick(U32, _, xl, yl) == xl : U32}; {==}),
-       (%Equal.sym(Bool, Ts.Ref.is_eq(Cd.Ref.cell{j, i}, Cd.Ref.cell{j, i}), True{}, eq) : {Bool.pick(U32, _, xh, yh) == xh : U32}; {==}))
+      +eq = Ts.ref.eq.refl(xr, {==})
+      ((%Equal.sym(Bool, Ts.Ref.is_eq(xr, xr), True{}, eq) : {Bool.pick(U32, _, xl, yl) == xl : U32}; {==}),
+       (%Equal.sym(Bool, Ts.Ref.is_eq(xr, xr), True{}, eq) : {Bool.pick(U32, _, xh, yh) == xh : U32}; {==}))
     case Cd.Ref.reg{+i} _ _:
-      +eq = Ts.ref.eq.refl(Cd.Ref.reg{i}, {==})
-      ((%Equal.sym(Bool, Ts.Ref.is_eq(Cd.Ref.reg{i}, Cd.Ref.reg{i}), True{}, eq) : {Bool.pick(U32, _, xl, yl) == xl : U32}; {==}),
-       (%Equal.sym(Bool, Ts.Ref.is_eq(Cd.Ref.reg{i}, Cd.Ref.reg{i}), True{}, eq) : {Bool.pick(U32, _, xh, yh) == xh : U32}; {==}))
+      +eq = Ts.ref.eq.refl(xr, {==})
+      ((%Equal.sym(Bool, Ts.Ref.is_eq(xr, xr), True{}, eq) : {Bool.pick(U32, _, xl, yl) == xl : U32}; {==}),
+       (%Equal.sym(Bool, Ts.Ref.is_eq(xr, xr), True{}, eq) : {Bool.pick(U32, _, xh, yh) == xh : U32}; {==}))
 
 def ref.ok.y.nonconst(b: Bool, +xr: Cd.Ref, +yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat,
   +xl: U32, +xh: U32, +yl: U32, +yh: U32,
@@ -447,14 +447,14 @@ def ref.ok.y.nonconst(b: Bool, +xr: Cd.Ref, +yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buf
   K.P2({Bool.pick(U32, Ts.Ref.is_eq(yr, xr), xl, yl) == yl : U32}, {Bool.pick(U32, Ts.Ref.is_eq(yr, xr), xh, yh) == yh : U32}):
   match b eb:
     case False{} +ef:
-      ((%Equal.sym(Bool, Ts.Ref.is_eq(yr, xr), False{}, ef) : {Bool.pick(U32, _, xl, yl) == yl : U32}; {==}),
-       (%Equal.sym(Bool, Ts.Ref.is_eq(yr, xr), False{}, ef) : {Bool.pick(U32, _, xh, yh) == yh : U32}; {==}))
+      ((%Equal.sym(Bool, Ts.Ref.is_eq(yr, xr), b, ef) : {Bool.pick(U32, _, xl, yl) == yl : U32}; {==}),
+       (%Equal.sym(Bool, Ts.Ref.is_eq(yr, xr), b, ef) : {Bool.pick(U32, _, xh, yh) == yh : U32}; {==}))
     case True{} +et:
       +eyx = Ts.ref.eq.of(yr, xr, et)
       +rmy2 : Ex.RefMatch(xr, n, m, fp, yl, yh) = (%eyx : Ex.RefMatch(_, n, m, fp, yl, yh); rmy)
       +det = ref.match.det(xr, n, m, fp, xl, xh, yl, yh, nax, rmx, rmy2)
-      ((%Equal.sym(Bool, Ts.Ref.is_eq(yr, xr), True{}, et) : {Bool.pick(U32, _, xl, yl) == yl : U32}; K.p2.fst({xl == yl : U32}, {xh == yh : U32}, det)),
-       (%Equal.sym(Bool, Ts.Ref.is_eq(yr, xr), True{}, et) : {Bool.pick(U32, _, xh, yh) == yh : U32}; K.p2.snd({xl == yl : U32}, {xh == yh : U32}, det)))
+      ((%Equal.sym(Bool, Ts.Ref.is_eq(yr, xr), b, et) : {Bool.pick(U32, _, xl, yl) == yl : U32}; K.p2.fst({xl == yl : U32}, {xh == yh : U32}, det)),
+       (%Equal.sym(Bool, Ts.Ref.is_eq(yr, xr), b, et) : {Bool.pick(U32, _, xh, yh) == yh : U32}; K.p2.snd({xl == yl : U32}, {xh == yh : U32}, det)))
 
 def ref.ok.y(+xr: Cd.Ref, yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   nax: Ex.NotAny(xr), nay: Ex.NotAny(yr),
@@ -462,15 +462,15 @@ def ref.ok.y(+xr: Cd.Ref, yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl
   K.P2({Ts.Ref.lo(n, xr, xl, yl, yr) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr) == yh : U32}):
   match yr nay rmy:
     case Cd.Ref.any{} e _:
-      Empty.absurd(K.P2({Ts.Ref.lo(n, xr, xl, yl, Cd.Ref.any{}) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, Cd.Ref.any{}) == yh : U32}), e)
+      Empty.absurd(K.P2({Ts.Ref.lo(n, xr, xl, yl, yr) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr) == yh : U32}), e)
     case Cd.Ref.const{+wl, +wh} _ Tuple{el, eh}:
       (Equal.sym(U32, yl, Re.Number(n, wl), el), Equal.sym(U32, yh, Re.Number(n, wh), eh))
     case Cd.Ref.local{+i} _ rmy0:
-      ref.ok.y.nonconst(Ts.Ref.is_eq(Cd.Ref.local{i}, xr), xr, Cd.Ref.local{i}, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
+      ref.ok.y.nonconst(Ts.Ref.is_eq(yr, xr), xr, yr, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
     case Cd.Ref.cell{+j, +i} _ rmy0:
-      ref.ok.y.nonconst(Ts.Ref.is_eq(Cd.Ref.cell{j, i}, xr), xr, Cd.Ref.cell{j, i}, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
+      ref.ok.y.nonconst(Ts.Ref.is_eq(yr, xr), xr, yr, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
     case Cd.Ref.reg{+i} _ rmy0:
-      ref.ok.y.nonconst(Ts.Ref.is_eq(Cd.Ref.reg{i}, xr), xr, Cd.Ref.reg{i}, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
+      ref.ok.y.nonconst(Ts.Ref.is_eq(yr, xr), xr, yr, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
 
 def ref.ok.of(+xr: Cd.Ref, +yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +nax: Ex.NotAny(xr), +nay: Ex.NotAny(yr),
@@ -698,17 +698,17 @@ def steps.eval.need.branch(bv: Bool, +o: Ma.Op, +a: Cd.Ref, +b: Cd.Ref, +rest: L
   Ex.StepsEval(Con{Cd.Step.need{o, a, b}, rest}, n, m, fp, top, res):
   match bv eb:
     case True{} +et:
-      +hrd2 : Ex.StepReady(Cd.Step.need{o, a, b}, n, m, fp, top, True{}) =
+      +hrd2 : Ex.StepReady(Cd.Step.need{o, a, b}, n, m, fp, top, bv) =
         (%et : Ex.StepReady(Cd.Step.need{o, a, b}, n, m, fp, top, _); hrd)
       +hrest : {Ts.StepsResult(n, xr, xl, xh, yl, yh, rest) == res : Bool} =
         (%et : {_ && Ts.StepsResult(n, xr, xl, xh, yl, yh, rest) == res : Bool}; hres)
-      (True{}, (hrd2, rec(hrest)))
+      (bv, (hrd2, rec(hrest)))
     case False{} +ef:
-      +hrd2 : Ex.StepReady(Cd.Step.need{o, a, b}, n, m, fp, top, False{}) =
+      +hrd2 : Ex.StepReady(Cd.Step.need{o, a, b}, n, m, fp, top, bv) =
         (%ef : Ex.StepReady(Cd.Step.need{o, a, b}, n, m, fp, top, _); hrd)
-      +hfalse : {False{} == res : Bool} =
+      +hfalse : {bv == res : Bool} =
         (%ef : {_ && Ts.StepsResult(n, xr, xl, xh, yl, yh, rest) == res : Bool}; hres)
-      (False{}, (hrd2, Equal.sym(Bool, False{}, res, hfalse)))
+      (bv, (hrd2, Equal.sym(Bool, bv, res, hfalse)))
 
 def steps.eval.hit.branch(bv: Bool, +o: Ma.Op, +a: Cd.Ref, +b: Cd.Ref, +rest: List<&2, Cd.Step>,
   +xr: Cd.Ref, +yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +top: Nat,
@@ -720,17 +720,17 @@ def steps.eval.hit.branch(bv: Bool, +o: Ma.Op, +a: Cd.Ref, +b: Cd.Ref, +rest: Li
   Ex.StepsEval(Con{Cd.Step.hit{o, a, b}, rest}, n, m, fp, top, res):
   match bv eb:
     case True{} +et:
-      +hrd2 : Ex.StepReady(Cd.Step.hit{o, a, b}, n, m, fp, top, True{}) =
+      +hrd2 : Ex.StepReady(Cd.Step.hit{o, a, b}, n, m, fp, top, bv) =
         (%et : Ex.StepReady(Cd.Step.hit{o, a, b}, n, m, fp, top, _); hrd)
-      +htrue : {True{} == res : Bool} =
+      +htrue : {bv == res : Bool} =
         (%et : {_ || Ts.StepsResult(n, xr, xl, xh, yl, yh, rest) == res : Bool}; hres)
-      (True{}, (hrd2, Equal.sym(Bool, True{}, res, htrue)))
+      (bv, (hrd2, Equal.sym(Bool, bv, res, htrue)))
     case False{} +ef:
-      +hrd2 : Ex.StepReady(Cd.Step.hit{o, a, b}, n, m, fp, top, False{}) =
+      +hrd2 : Ex.StepReady(Cd.Step.hit{o, a, b}, n, m, fp, top, bv) =
         (%ef : Ex.StepReady(Cd.Step.hit{o, a, b}, n, m, fp, top, _); hrd)
       +hrest : {Ts.StepsResult(n, xr, xl, xh, yl, yh, rest) == res : Bool} =
         (%ef : {_ || Ts.StepsResult(n, xr, xl, xh, yl, yh, rest) == res : Bool}; hres)
-      (False{}, (hrd2, rec(hrest)))
+      (bv, (hrd2, rec(hrest)))
 
 def steps.result.eval(ss: List<&2, Cd.Step>, +xr: Cd.Ref, +yr: Cd.Ref,
   +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +top: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +res: Bool,

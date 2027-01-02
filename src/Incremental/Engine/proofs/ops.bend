@@ -63,7 +63,7 @@ def run(h: Ops(), +n: Seed) -> En.Engine:
 def book(h: Ops()) -> List<&2, Bk.Def>:
   match h:
     case Nil{}:
-      Nil{}
+      h
     case Con{Op.move{Mv.Move.load{ds}}, _}:
       ds
     case Con{Op.move{Mv.Move.edit{es}}, rest}:

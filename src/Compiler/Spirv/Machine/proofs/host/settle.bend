@@ -19,7 +19,7 @@ def Still(m: Maybe<&2, Mm.Buffers>) -> Maybe<&2, Mm.Buffers>:
 
 def twice.buffer(b: Mm.Buffer) -> {Mm.Buffer.settle(Mm.Buffer.settle(b)) == Mm.Buffer.settle(b) : Mm.Buffer}:
   match b:
-    case Mm.Buffer{n, ws, cs}:
+    case Mm.Buffer{_, _, _}:
       {==}
 
 def twice.tree(t: Tr.Tree<Mm.Buffer>) -> {Mm.Buffers.settle.go(Mm.Buffers.settle.go(t)) == Mm.Buffers.settle.go(t) : Tr.Tree<Mm.Buffer>}:
@@ -102,8 +102,8 @@ def read(b: Mm.Buffer, +a: U32, +n: U32) -> {Sv.Spirv.read(Mm.Buffer.settle(b), 
   match b:
     case Mm.Buffer{+s, +ws, +cs}:
       +k = U32.to_nat(Ln.U32.div4(U32.add(n, 3)))
-      Equal.cong(List<&2, Word(8n)>, Maybe<&2, List<&2, Word(8n)>>, x => Bool.pick(Maybe<&2, List<&2, Word(8n)>>, Sv.Spirv.has(Mm.Buffer{s, ws, cs}, a, n), Some{List.take(&2, Word(8n), x, U32.to_nat(n))}, None{}),
-        Sv.Spirv.bytes(k, Ln.U32.div4(a), Mm.Buffer{s, ws, Tr.Tree.none{}}), Sv.Spirv.bytes(k, Ln.U32.div4(a), Mm.Buffer{s, ws, cs}), bytes.of(k, Ln.U32.div4(a), s, ws, cs))
+      Equal.cong(List<&2, Word(8n)>, Maybe<&2, List<&2, Word(8n)>>, x => Bool.pick(Maybe<&2, List<&2, Word(8n)>>, Sv.Spirv.has(b, a, n), Some{List.take(&2, Word(8n), x, U32.to_nat(n))}, None{}),
+        Sv.Spirv.bytes(k, Ln.U32.div4(a), Mm.Buffer{s, ws, Tr.Tree.none{}}), Sv.Spirv.bytes(k, Ln.U32.div4(a), b), bytes.of(k, Ln.U32.div4(a), s, ws, cs))
 
 def said.of(m: Maybe<&2, Mm.Buffer>, +a: U32, +n: U32) -> {Maybe.bind(&2, Mm.Buffer, List<&2, Word(8n)>, Al.Settled(m), b => Sv.Spirv.read(b, a, n))
   == Maybe.bind(&2, Mm.Buffer, List<&2, Word(8n)>, m, b => Sv.Spirv.read(b, a, n)) : Maybe<&2, List<&2, Word(8n)>>}:
@@ -124,16 +124,16 @@ def said(+bs: Mm.Buffers, +a: U32, +n: U32) -> {Sv.Spirv.said(Mm.Buffers.settle(
 
 def write(xs: List<&2, Word(8n)>, +at: U32, b: Mm.Buffer) -> {Sv.Spirv.write(xs, at, Mm.Buffer.settle(b)) == Mm.Buffer.settle(Sv.Spirv.write(xs, at, b)) : Mm.Buffer}:
   match xs b:
-    case Nil{} Mm.Buffer{n, ws, cs}:
+    case Nil{} Mm.Buffer{_, _, _}:
       {==}
-    case Con{x, Nil{}} Mm.Buffer{n, ws, cs}:
+    case Con{_, Nil{}} Mm.Buffer{_, _, _}:
       {==}
-    case Con{x, Con{y, Nil{}}} Mm.Buffer{n, ws, cs}:
+    case Con{_, Con{_, Nil{}}} Mm.Buffer{_, _, _}:
       {==}
-    case Con{x, Con{y, Con{z, Nil{}}}} Mm.Buffer{n, ws, cs}:
+    case Con{_, Con{_, Con{_, Nil{}}}} Mm.Buffer{_, _, _}:
       {==}
     case Con{+x, Con{+y, Con{+z, Con{+t, +rest}}}} Mm.Buffer{+n, +ws, +cs}:
-      write(rest, U32.inc(at), Mm.Buffer.with_word(Mm.Buffer{n, ws, cs}, at, Sd.Word.cat(8n, 24n, x, Sd.Word.cat(8n, 16n, y, Sd.Word.cat(8n, 8n, z, t)))))
+      write(rest, U32.inc(at), Mm.Buffer.with_word(b, at, Sd.Word.cat(8n, 24n, x, Sd.Word.cat(8n, 16n, y, Sd.Word.cat(8n, 8n, z, t)))))
 
 def Put(+cs: Mm.Buffers, +a: U32, +m: U32, +xs: List<&2, Word(8n)>, b: Maybe<&2, Mm.Buffer>) -> Maybe<&2, Mm.Buffers>:
   Maybe.bind(&2, Mm.Buffer, Mm.Buffers, b, +b => Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(b, a, m), Some{Mm.Buffers.with(cs, 1, Sv.Spirv.write(xs, Ln.U32.div4(a), b))}, None{}))
@@ -154,9 +154,9 @@ def put.of(b: Maybe<&2, Mm.Buffer>, +cs: Mm.Buffers, +a: U32, +m: U32, +xs: List
     case Some{+d}:
       +at = Ln.U32.div4(a)
       %Equal.sym(Bool, Sv.Spirv.has(Mm.Buffer.settle(d), a, m), Sv.Spirv.has(d, a, m), has(d, a, m)) :
-        {Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{Mm.Buffers.with(Mm.Buffers.settle(cs), 1, Sv.Spirv.write(xs, at, Mm.Buffer.settle(d)))}, None{}) == Still(Put(cs, a, m, xs, Some{d})) : Maybe<&2, Mm.Buffers>}
+        {Bool.pick(Maybe<&2, Mm.Buffers>, _, Some{Mm.Buffers.with(Mm.Buffers.settle(cs), 1, Sv.Spirv.write(xs, at, Mm.Buffer.settle(d)))}, None{}) == Still(Put(cs, a, m, xs, b)) : Maybe<&2, Mm.Buffers>}
       %Equal.sym(Mm.Buffer, Sv.Spirv.write(xs, at, Mm.Buffer.settle(d)), Mm.Buffer.settle(Sv.Spirv.write(xs, at, d)), write(xs, at, d)) :
-        {Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(d, a, m), Some{Mm.Buffers.with(Mm.Buffers.settle(cs), 1, _)}, None{}) == Still(Put(cs, a, m, xs, Some{d})) : Maybe<&2, Mm.Buffers>}
+        {Bool.pick(Maybe<&2, Mm.Buffers>, Sv.Spirv.has(d, a, m), Some{Mm.Buffers.with(Mm.Buffers.settle(cs), 1, _)}, None{}) == Still(Put(cs, a, m, xs, b)) : Maybe<&2, Mm.Buffers>}
       put.pick(Sv.Spirv.has(d, a, m), cs, Sv.Spirv.write(xs, at, d))
 
 def pick.still(p: Bool, +x: Mm.Buffers, +y: Maybe<&2, Mm.Buffers>) ->
@@ -185,7 +185,7 @@ def put(+bs: Mm.Buffers, +a: U32, +n: U32, +xs: List<&2, Word(8n)>) -> {Sv.Spirv
 
 def with_pages(+bs: Mm.Buffers, +a: U32, b: Mm.Buffer, +n: U32) -> {Sv.Spirv.with_pages(Mm.Buffers.settle(bs), a, Mm.Buffer.settle(b), n) == Mm.Buffers.settle(Sv.Spirv.with_pages(bs, a, b, n)) : Mm.Buffers}:
   match b:
-    case Mm.Buffer{s, +ws, +cs}:
+    case Mm.Buffer{_, +ws, +cs}:
       +d : Mm.Buffer = Mm.Buffer{U32.mul(n, 16384), ws, cs}
       %Al.settle.with(bs, a, d) : {Sv.Spirv.with_control(_, 4, n) == Mm.Buffers.settle(Sv.Spirv.with_control(Mm.Buffers.with(bs, a, d), 4, n)) : Mm.Buffers}
       with_control(Mm.Buffers.with(bs, a, d), 4, n)

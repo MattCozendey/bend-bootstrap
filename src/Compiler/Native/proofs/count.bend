@@ -25,7 +25,7 @@ def ptr(t: Nt.Cell, +d1: Bool, +a1: Nat, +u1: Bool, +d2: Bool, +a2: Nat, +u2: Bo
 def with_u(w: Nt.Wd, +b: Bool, h: {Few(w) == True{} : Bool}) ->
   {Few(Nt.Wd.with_u(w, b)) == True{} : Bool}:
   match w h:
-    case Nt.Wd.ptr{t, d, a, _} h0:
+    case Nt.Wd.ptr{t, _, _, _} h0:
       match t h0:
         case Nt.Cell.ctor{_, _} h1: h1
         case Nt.Cell.pair{_} _: {==}

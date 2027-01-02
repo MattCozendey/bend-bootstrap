@@ -184,19 +184,19 @@ def know.up(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +
       (at.up(i, 1n+r, n, es, e, l, m, r, g, h1), (know.up(a, y, n, es, e, l, m, r, g, h2), know.up(b, z, n, es, e, l, m, r, g, h3)))
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match h:
-    case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
+    case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{_}}:
       h
     case By.Know.lab{} Fa.Sym.list{_, _, _}:
       match h:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match h:
-    case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
+    case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{_}}:
       h
     case By.Know.nil{} Fa.Sym.list{_, _, _}:
       match h:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match h:
-    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
+    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{_}}:
       h
     case By.Know.imm{} Fa.Sym.list{_, _, _}:
       match h:
@@ -233,19 +233,19 @@ def know.more(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +l: Nat, +m
       ((h4, near.up(At(n, es, i), 1n+r, l, m, r, g, h5)), (know.more(a, y, n, es, l, m, r, g, h2), know.more(b, z, n, es, l, m, r, g, h3)))
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match h:
-    case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
+    case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{_}}:
       h
     case By.Know.lab{} Fa.Sym.list{_, _, _}:
       match h:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match h:
-    case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
+    case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{_}}:
       h
     case By.Know.nil{} Fa.Sym.list{_, _, _}:
       match h:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match h:
-    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
+    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{_}}:
       h
     case By.Know.imm{} Fa.Sym.list{_, _, _}:
       match h:
@@ -326,29 +326,29 @@ def lab.imm(v: Fl.Val, h: {Val.is_lab(v) == True{} : Bool}) -> {Nat.is_le(Imm(v)
     case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
-      K.ff({Nat.is_le(Imm(Fl.Val.rfl{}), 8n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(v), 8n) == True{} : Bool}, h)
     case Fl.Val.opq{}:
-      K.ff({Nat.is_le(Imm(Fl.Val.opq{}), 8n) == True{} : Bool}, h)
-    case Fl.Val.tup{+q, +a, +b}:
-      K.ff({Nat.is_le(Imm(Fl.Val.tup{q, a, b}), 8n) == True{} : Bool}, h)
-    case Fl.Val.ctor{+a, +b}:
-      K.ff({Nat.is_le(Imm(Fl.Val.ctor{a, b}), 8n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(v), 8n) == True{} : Bool}, h)
+    case Fl.Val.tup{_, _, _}:
+      K.ff({Nat.is_le(Imm(v), 8n) == True{} : Bool}, h)
+    case Fl.Val.ctor{_, _}:
+      K.ff({Nat.is_le(Imm(v), 8n) == True{} : Bool}, h)
     case Fl.Val.nat{+v}:
       K.ff({Nat.is_le(Imm(Fl.Val.nat{v}), 8n) == True{} : Bool}, h)
     case Fl.Val.u32{+v}:
       K.ff({Nat.is_le(Imm(Fl.Val.u32{v}), 8n) == True{} : Bool}, h)
-    case Fl.Val.word{+m, +w}:
-      K.ff({Nat.is_le(Imm(Fl.Val.word{m, w}), 8n) == True{} : Bool}, h)
+    case Fl.Val.word{_, _}:
+      K.ff({Nat.is_le(Imm(v), 8n) == True{} : Bool}, h)
     case Fl.Val.odd{+v}:
       K.ff({Nat.is_le(Imm(Fl.Val.odd{v}), 8n) == True{} : Bool}, h)
-    case Fl.Val.fun{+a, +b}:
-      K.ff({Nat.is_le(Imm(Fl.Val.fun{a, b}), 8n) == True{} : Bool}, h)
-    case Fl.Val.exp{+a, +b}:
-      K.ff({Nat.is_le(Imm(Fl.Val.exp{a, b}), 8n) == True{} : Bool}, h)
+    case Fl.Val.fun{_, _}:
+      K.ff({Nat.is_le(Imm(v), 8n) == True{} : Bool}, h)
+    case Fl.Val.exp{_, _}:
+      K.ff({Nat.is_le(Imm(v), 8n) == True{} : Bool}, h)
     case Fl.Val.nil{}:
-      K.ff({Nat.is_le(Imm(Fl.Val.nil{}), 8n) == True{} : Bool}, h)
-    case Fl.Val.con{+a, +b}:
-      K.ff({Nat.is_le(Imm(Fl.Val.con{a, b}), 8n) == True{} : Bool}, h)
+      K.ff({Nat.is_le(Imm(v), 8n) == True{} : Bool}, h)
+    case Fl.Val.con{_, _}:
+      K.ff({Nat.is_le(Imm(v), 8n) == True{} : Bool}, h)
 
 # so the word that Select pushes for it is as cheap as its price
 def know.cheap(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, -l: Nat, -r: Nat, h: Know.fits(k, s, n, es, l, r)) -> Near(Sl.Atom.exp(Sl.Env{n, es}, Fa.Sym.at(s)), By.Price(k, r), l, r):
@@ -383,7 +383,7 @@ def know.cheap(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, -l: Nat, -
       match h:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match h:
-    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
+    case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{_}}:
       h
     case By.Know.imm{} Fa.Sym.list{_, _, _}:
       match h:

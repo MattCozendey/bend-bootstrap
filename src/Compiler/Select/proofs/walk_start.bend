@@ -70,29 +70,29 @@ def split(vs: Fl.Val, +ws: List<&2, Nt.Wd>, +n: Nat, +h: Ss.Here, +zk: Gc.Tree, 
     case Fl.Val.con{+u, +r}:
       split.con(u, r, ws, n, h, zk, good, len, E.head(h, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(r, True{}), One(zk)), ws, all))
     case Fl.Val.nil{}:
-      K.zero.succ(Split(Fl.Val.nil{}, ws, n, h, zk), n, len)
-    case Fl.Val.lab{+k1}:
-      K.ff(Split(Fl.Val.lab{k1}, ws, n, h, zk), good)
+      K.zero.succ(Split(vs, ws, n, h, zk), n, len)
+    case Fl.Val.lab{_}:
+      K.ff(Split(vs, ws, n, h, zk), good)
     case Fl.Val.rfl{}:
-      K.ff(Split(Fl.Val.rfl{}, ws, n, h, zk), good)
+      K.ff(Split(vs, ws, n, h, zk), good)
     case Fl.Val.opq{}:
-      K.ff(Split(Fl.Val.opq{}, ws, n, h, zk), good)
-    case Fl.Val.tup{+k1, +k2, +k3}:
-      K.ff(Split(Fl.Val.tup{k1, k2, k3}, ws, n, h, zk), good)
-    case Fl.Val.ctor{+k1, +k2}:
-      K.ff(Split(Fl.Val.ctor{k1, k2}, ws, n, h, zk), good)
-    case Fl.Val.nat{+k1}:
-      K.ff(Split(Fl.Val.nat{k1}, ws, n, h, zk), good)
-    case Fl.Val.word{+k1, +k2}:
-      K.ff(Split(Fl.Val.word{k1, k2}, ws, n, h, zk), good)
-    case Fl.Val.u32{+k1}:
-      K.ff(Split(Fl.Val.u32{k1}, ws, n, h, zk), good)
-    case Fl.Val.odd{+k1}:
-      K.ff(Split(Fl.Val.odd{k1}, ws, n, h, zk), good)
-    case Fl.Val.fun{+k1, +k2}:
-      K.ff(Split(Fl.Val.fun{k1, k2}, ws, n, h, zk), good)
-    case Fl.Val.exp{+k1, +k2}:
-      K.ff(Split(Fl.Val.exp{k1, k2}, ws, n, h, zk), good)
+      K.ff(Split(vs, ws, n, h, zk), good)
+    case Fl.Val.tup{_, _, _}:
+      K.ff(Split(vs, ws, n, h, zk), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Split(vs, ws, n, h, zk), good)
+    case Fl.Val.nat{_}:
+      K.ff(Split(vs, ws, n, h, zk), good)
+    case Fl.Val.word{_, _}:
+      K.ff(Split(vs, ws, n, h, zk), good)
+    case Fl.Val.u32{_}:
+      K.ff(Split(vs, ws, n, h, zk), good)
+    case Fl.Val.odd{_}:
+      K.ff(Split(vs, ws, n, h, zk), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(Split(vs, ws, n, h, zk), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(Split(vs, ws, n, h, zk), good)
 
 def Last(+vs: Fl.Val, +ws: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree) -> Data:
   K.P2({vs == Fl.Val.nil{} : Fl.Val}, Hp.Ex(Nt.Wd, w => K.P2({ws == [w] : List<&2, Nt.Wd>}, Ss.Here.holds(h, zk, w))))
@@ -107,29 +107,29 @@ def last(vs: Fl.Val, +ws: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +good: Ss.
     case Fl.Val.nil{}:
       last.nil(ws, h, zk, E.head(h, zk, Gc.Tree.nil{}, ws, all))
     case Fl.Val.con{+u, +r}:
-      K.zero.succ(Last(Fl.Val.con{u, r}, ws, h, zk), Fl.Val.length(r), Equal.sym(Nat, 1n+Fl.Val.length(r), 0n, len))
-    case Fl.Val.lab{+k1}:
-      K.ff(Last(Fl.Val.lab{k1}, ws, h, zk), good)
+      K.zero.succ(Last(vs, ws, h, zk), Fl.Val.length(r), Equal.sym(Nat, 1n+Fl.Val.length(r), 0n, len))
+    case Fl.Val.lab{_}:
+      K.ff(Last(vs, ws, h, zk), good)
     case Fl.Val.rfl{}:
-      K.ff(Last(Fl.Val.rfl{}, ws, h, zk), good)
+      K.ff(Last(vs, ws, h, zk), good)
     case Fl.Val.opq{}:
-      K.ff(Last(Fl.Val.opq{}, ws, h, zk), good)
-    case Fl.Val.tup{+k1, +k2, +k3}:
-      K.ff(Last(Fl.Val.tup{k1, k2, k3}, ws, h, zk), good)
-    case Fl.Val.ctor{+k1, +k2}:
-      K.ff(Last(Fl.Val.ctor{k1, k2}, ws, h, zk), good)
-    case Fl.Val.nat{+k1}:
-      K.ff(Last(Fl.Val.nat{k1}, ws, h, zk), good)
-    case Fl.Val.word{+k1, +k2}:
-      K.ff(Last(Fl.Val.word{k1, k2}, ws, h, zk), good)
-    case Fl.Val.u32{+k1}:
-      K.ff(Last(Fl.Val.u32{k1}, ws, h, zk), good)
-    case Fl.Val.odd{+k1}:
-      K.ff(Last(Fl.Val.odd{k1}, ws, h, zk), good)
-    case Fl.Val.fun{+k1, +k2}:
-      K.ff(Last(Fl.Val.fun{k1, k2}, ws, h, zk), good)
-    case Fl.Val.exp{+k1, +k2}:
-      K.ff(Last(Fl.Val.exp{k1, k2}, ws, h, zk), good)
+      K.ff(Last(vs, ws, h, zk), good)
+    case Fl.Val.tup{_, _, _}:
+      K.ff(Last(vs, ws, h, zk), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Last(vs, ws, h, zk), good)
+    case Fl.Val.nat{_}:
+      K.ff(Last(vs, ws, h, zk), good)
+    case Fl.Val.word{_, _}:
+      K.ff(Last(vs, ws, h, zk), good)
+    case Fl.Val.u32{_}:
+      K.ff(Last(vs, ws, h, zk), good)
+    case Fl.Val.odd{_}:
+      K.ff(Last(vs, ws, h, zk), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(Last(vs, ws, h, zk), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(Last(vs, ws, h, zk), good)
 
 # what the values are, by their first one and the rest
 def vs.eq(+vs: Fl.Val, +u: Fl.Val, +r: Fl.Val, +t: Fl.Val, +e: {vs == Fl.Val.con{u, r} : Fl.Val}, f: {r == t : Fl.Val}) -> {vs == Fl.Val.con{u, t} : Fl.Val}:

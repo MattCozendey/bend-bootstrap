@@ -159,7 +159,7 @@ def and(a: Bool, -b: Bool, -c: Bool, h: {a == True{} : Bool}, e: {b == c : Bool}
     case True{}:
       e
     case False{}:
-      K.ff({Bool.and(False{}, b) == c : Bool}, h)
+      K.ff({Bool.and(a, b) == c : Bool}, h)
 
 # the local i is there
 def Has(-i: U32, -c: Cx) -> Data:
@@ -218,7 +218,7 @@ def when.t(ok: Bool, -r: Maybe<&2, T.Out>, -s: Maybe<&2, T.Out>, h: {ok == True{
     case True{}:
       e
     case False{}:
-      K.ff({T.when(False{}, r) == s : Maybe<&2, T.Out>}, h)
+      K.ff({T.when(ok, r) == s : Maybe<&2, T.Out>}, h)
 
 # a or b
 def if(+a: Is(), +b: Is(), -ps: Is(), -us: Vs(), +c: Cx, -m: Nat, -n: Nat, ha: Whole(a, Cx.in(c), m), hb: Whole(b, Cx.in(c), n)) -> Adds(Em.Put.if(a, b, ps), ps, Con{False{}, us}, Con{True{}, us}, c):

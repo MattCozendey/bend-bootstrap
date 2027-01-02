@@ -42,15 +42,15 @@ def def_yes(-N: Mg.Names, +no: St.NamesOk<N>, +s: Pc.Split<N>, +ds: Sb.Defs(), -
     case True{}:
       +ek : {n == Mg.Names.get(Sn.Shuts(N), k) : Mg.Name} = Equal.trans(Mg.Name, n, Mg.Names.get(N, k), Mg.Names.get(Sn.Shuts(N), k), en, Equal.sym(Mg.Name, Mg.Names.get(Sn.Shuts(N), k), Mg.Names.get(N, k), Sn.get_shut(N, s, k, hk)))
       St.DefOk.shut{Sn.shut_is(N, s), i, t, b, f, e, j, T, Bk.Term.Ref{n}, Sn.has_shut(N, s, k, hk), nz, placed(ds, i, j, pl),
-        (%ek : {List.get(&2, Bk.Def, Se.Sealed(ds), j) == Some{Bk.Def{_, T, Bk.Term.Ref{n}, True{}}} : Maybe<&2, Bk.Def>}; Sb.get_sealed(ds, j, Bk.Def{n, T, v, True{}}, gi)),
-        (%ek : {Ev.Book.get(Se.Sealed(ds), _) == Some{Bk.Def{_, T, Bk.Term.Ref{n}, True{}}} : Maybe<Bk.Def>}; Sb.bget_sealed(ds, n, Bk.Def{n, T, v, True{}}, gb)),
+        (%ek : {List.get(&2, Bk.Def, Se.Sealed(ds), j) == Some{Bk.Def{_, T, Bk.Term.Ref{n}, o}} : Maybe<&2, Bk.Def>}; Sb.get_sealed(ds, j, Bk.Def{n, T, v, o}, gi)),
+        (%ek : {Ev.Book.get(Se.Sealed(ds), _) == Some{Bk.Def{_, T, Bk.Term.Ref{n}, o}} : Maybe<Bk.Def>}; Sb.bget_sealed(ds, n, Bk.Def{n, T, v, o}, gb)),
         (%ek : {Lv.Book.index(Se.Sealed(ds), _) == Some{j} : Maybe<&2, Nat>}; %Sb.index_sealed(ds, n) : {_ == Some{j} : Maybe<&2, Nat>}; gj),
         Sn.is_shut(N, no, w, t, T, pt), ct, nt, op}
     case False{}:
       +ek : {n == Mg.Names.get(Sn.Shuts(N), k) : Mg.Name} = Equal.trans(Mg.Name, n, Mg.Names.get(N, k), Mg.Names.get(Sn.Shuts(N), k), en, Equal.sym(Mg.Name, Mg.Names.get(Sn.Shuts(N), k), Mg.Names.get(N, k), Sn.get_shut(N, s, k, hk)))
-      St.DefOk.some{i, t, b, f, e, j, T, v, False{}, Sn.has_shut(N, s, k, hk), nz, placed(ds, i, j, pl),
-        (%ek : {List.get(&2, Bk.Def, Se.Sealed(ds), j) == Some{Bk.Def{_, T, v, False{}}} : Maybe<&2, Bk.Def>}; Sb.get_sealed(ds, j, Bk.Def{n, T, v, False{}}, gi)),
-        (%ek : {Ev.Book.get(Se.Sealed(ds), _) == Some{Bk.Def{_, T, v, False{}}} : Maybe<Bk.Def>}; Sb.bget_sealed(ds, n, Bk.Def{n, T, v, False{}}, gb)),
+      St.DefOk.some{i, t, b, f, e, j, T, v, o, Sn.has_shut(N, s, k, hk), nz, placed(ds, i, j, pl),
+        (%ek : {List.get(&2, Bk.Def, Se.Sealed(ds), j) == Some{Bk.Def{_, T, v, o}} : Maybe<&2, Bk.Def>}; Sb.get_sealed(ds, j, Bk.Def{n, T, v, o}, gi)),
+        (%ek : {Ev.Book.get(Se.Sealed(ds), _) == Some{Bk.Def{_, T, v, o}} : Maybe<Bk.Def>}; Sb.bget_sealed(ds, n, Bk.Def{n, T, v, o}, gb)),
         (%ek : {Lv.Book.index(Se.Sealed(ds), _) == Some{j} : Maybe<&2, Nat>}; %Sb.index_sealed(ds, n) : {_ == Some{j} : Maybe<&2, Nat>}; gj),
         Sn.is_shut(N, no, w, t, T, pt), Sn.is_shut(N, no, w, b, v, pb), ct, cv, nt, nb, op, (%ek : St.RuleOk<Sn.Shuts(N), Se.Sealed(ds), _, v, U32.shr(f)>; Sb.rule_sealed(N, s, ds, n, v, U32.shr(f), ru))}
 
@@ -69,14 +69,14 @@ def def_named(-N: Mg.Names, +no: St.NamesOk<N>, +s: Pc.Split<N>, +ds: Sb.Defs(),
 # what the table has for the number k, with heads
 def def_sealed(+N: Mg.Names, +no: St.NamesOk<N>, +un: {St.Shut(N) == False{} : Bool}, +s: Pc.Split<N>, +ds: Sb.Defs(), -w: Mg.Rows, +k: U32, -x: S.Def, q: St.DefOk<N, ds, w, k, x>) -> St.DefOk<Sn.Shuts(N), Se.Sealed(ds), w, k, x>:
   match q:
-    case St.DefOk.none{e}:
-      St.DefOk.none{e}
+    case St.DefOk.none{_}:
+      q
     case St.DefOk.out{kc, +hk, e}:
       St.DefOk.out{Equal.trans(Bool, Mg.Names.cut(Sn.Shuts(N), k), Mg.Names.cut(N, k), True{}, Sn.cut_shut(N, s, k, hk), kc), Sn.has_shut(N, s, k, hk),
         (%Equal.sym(Mg.Name, Mg.Names.get(Sn.Shuts(N), k), Mg.Names.get(N, k), Sn.get_shut(N, s, k, hk)) : {Ev.Book.get(Se.Sealed(ds), _) == None{} : Maybe<Bk.Def>};
          Equal.trans(Maybe<Bk.Def>, Ev.Book.get(Se.Sealed(ds), Mg.Names.get(N, k)), Sb.GotB(Ev.Book.get(ds, Mg.Names.get(N, k))), None{}, Sb.bget_all(ds, Mg.Names.get(N, k)),
            Equal.cong(Maybe<Bk.Def>, Maybe<Bk.Def>, m => Sb.GotB(m), Ev.Book.get(ds, Mg.Names.get(N, k)), None{}, e)))}
-    case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
+    case St.DefOk.shut{sh, _, _, _, _, _, _, T, _, _, _, _, _, _, _, _, _, _, _}:
       St.cut_open(St.DefOk<Sn.Shuts(N), Se.Sealed(ds), w, k, x>, St.Shut(N), sh, un)
     case St.DefOk.some{+i, +t, +b, +f, e, +j, +T, +v, +o, +hk, nz, pl, +gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
       def_named(N, no, s, ds, w, k, x, Rc.named(ds, j, N, k, T, v, o, gi), i, t, b, f, e, j, T, v, o, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru)
@@ -112,7 +112,7 @@ def Shut(c: St.Ctx) -> St.Ctx:
 
 def base_shut(+x: St.Ctx, +no: St.NamesOk<St.Ctx.N(x)>, b: Sl.Base<x>) -> Sl.Base<Shut(x)>:
   match x b:
-    case St.Ctx{c, +N, +ds, +w0, d} Sl.Base{so, t1, t2, qs, ze}:
+    case St.Ctx{_, +N, +ds, +w0, _} Sl.Base{so, t1, t2, qs, ze}:
       +sp = Pc.split(N, no)
       Sl.Base{Sb.solid_sealed(ds, so), Sn.is_shut(N, no, w0, S.T1(), Bk.Term.Typ{Bk.Term.Lab{Ev.Quan.name(Bk.Quan.Q1{})}}, t1), Sn.is_shut(N, no, w0, S.T2(), Bk.Term.Typ{Bk.Term.Lab{Ev.Quan.name(Bk.Quan.Q2{})}}, t2),
         Sn.is_shut(N, no, w0, S.QS(), Bk.Term.Enu{Th.Names.quans()}, qs),
@@ -124,12 +124,12 @@ def base_shut(+x: St.Ctx, +no: St.NamesOk<St.Ctx.N(x)>, b: Sl.Base<x>) -> Sl.Bas
 
 def shut_checks(x: St.Ctx) -> Su.Checks(Shut(x)):
   match x:
-    case St.Ctx{c, N, ds, w0, d}:
+    case St.Ctx{_, N, _, _, _}:
       {==}
 
 def shut_def(+x: St.Ctx, +no: St.NamesOk<St.Ctx.N(x)>, +uc: St.Uncut(St.Ctx.N(x)), +k: U32, -y: S.Def, o: St.DefOk<St.Ctx.N(x), St.Ctx.ds(x), St.Ctx.w0(x), k, y>) -> St.DefOk<St.Ctx.N(Shut(x)), St.Ctx.ds(Shut(x)), St.Ctx.w0(Shut(x)), k, y>:
   match x:
-    case St.Ctx{c, +N, +ds, +w0, d}:
+    case St.Ctx{_, +N, +ds, +w0, _}:
       def_sealed(N, no, St.uncut_shut(N, uc), Pc.split(N, no), ds, w0, k, y, o)
 
 def no_open(+N: Mg.Names, -y: S.Def, op: {I.Def.open(y) == False{} : Bool}) -> {Bool.and(St.Shut(N), I.Def.open(y)) == False{} : Bool}:
@@ -138,5 +138,5 @@ def no_open(+N: Mg.Names, -y: S.Def, op: {I.Def.open(y) == False{} : Bool}) -> {
 
 def shut_meant(+x: St.Ctx, +k: U32, -y: S.Def, -self: U32, op: {I.Def.open(y) == False{} : Bool}, cu: {Mg.Names.cut(Sn.Shuts(St.Ctx.N(x)), k) == False{} : Bool}) -> I.Meant<St.Ctx.N(Shut(x)), k, y, self>:
   match x:
-    case St.Ctx{c, +N, +ds, +w0, d}:
+    case St.Ctx{_, +N, _, _, _}:
       I.Meant.open{cu, no_open(Sn.Shuts(N), y, op)}

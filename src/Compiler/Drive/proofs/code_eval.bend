@@ -35,8 +35,8 @@ def eval.end(as: List<&2, Fl.Atom>, +x: R.Cx, +env: Fl.Val, +n: Nat, +v: Cd.Val,
   k: {R.Cx.at(x, n) == Cd.Step.eval(v, gs) : Cd.Step}, m: R.Held(x, n, 0n, R.Hands(v, gs))) -> R.End.is(Dr.Fin.end(Dr.Fin.eval{}, as), x, env, gs):
   match as:
     case Nil{}:
-      Empty.absurd(R.End.is(Dr.Fin.end(Dr.Fin.eval{}, Nil{}), x, env, gs), i)
-    case Con{+a, rest}:
+      Empty.absurd(R.End.is(Dr.Fin.end(Dr.Fin.eval{}, as), x, env, gs), i)
+    case Con{_, _}:
       (p, _) = i
       (v, ((p, K.and.l(Ks.Val.is_term(v), True{}, w)), (n, (l, (k, m)))))
 
@@ -69,31 +69,31 @@ def eval.imm(u: Fl.Val, +a: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>,
   b: R.Is(D.Imm.den(R.Cx.defs(x), u), v)) -> R.Act.is(Dr.Eval.imm(Dr.Val.is_thunk(u), Se.at(Cd.Code.eval{a}, e, fs, t, o), Dr.Atom.sym(e, a)), x, env):
   match u:
     case Fl.Val.lab{+j}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.lab{j}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.rfl{}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.rfl{}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.opq{}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.opq{}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.tup{+q, +y, +z}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.tup{q, y, z}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.ctor{+j, +vs}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.ctor{j, vs}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.nat{+j}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.nat{j}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.u32{+j}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.u32{j}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.word{+j, +w1}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.word{j, w1}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.odd{+j}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.odd{j}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.fun{+f, +vs}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.fun{f, vs}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.exp{_, _}:
       eval.tail(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w)
     case Fl.Val.nil{}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.nil{}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
     case Fl.Val.con{+y, +z}:
-      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(Fl.Val.con{y, z}, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
+      eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Im.imm.ends(u, R.Cx.defs(x), a, xs, gs, v, d, b, w, {==}))
 
 # A pair runs its components
 # --------------------------
@@ -182,7 +182,7 @@ def parts.ok(pt: Dr.Parts, +q: Bk.Quan, +a: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: 
   +k: {R.Cx.at(x, 1n+n) == Cd.Step.eval(v, gs) : Cd.Step}, +w: R.True(Ks.Val.is_term(v)),
   l: A.Parts.is(pt, Dr.Atom.sym(e, a), x, env, r, v), +qe: {q == quan(v) : Bk.Quan}) -> R.Act.is(Dr.Eval.parts(pt, Se.at(Cd.Code.eval{a}, e, fs, t, o), Dr.Atom.sym(e, a), q), x, env):
   match pt:
-    case Dr.Parts.ok{+sl, +sy, +sz, +t2}:
+    case Dr.Parts.ok{_, +sy, +sz, +t2}:
       (+p2, l1) = l
       (+q0, l2) = l1
       (+y, l3) = l2
@@ -272,14 +272,14 @@ def eval.of(l: Dr.Look, +a: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>,
       eval.imm(u, a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, i)
     case Dr.Look.con{_, _}:
       Unit{}
-    case Dr.Look.nam{+j, Dr.Ent{+at, Dr.Node.exp{+f, +vs}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.exp{+f, +vs}, _, _}}:
       (_, i1) = i
       (_, i2) = i1
       (_, i3) = i2
       (_, i4) = i3
       (kn, _) = i4
       exp.ok(f, vs, a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, kn)
-    case Dr.Look.nam{+j, Dr.Ent{+at, Dr.Node.fun{+c, +f, +vs}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.fun{+c, +f, +vs}, _, _}}:
       (_, i1) = i
       (_, i2) = i1
       (_, i3) = i2
@@ -287,7 +287,7 @@ def eval.of(l: Dr.Look, +a: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>,
       (kn, _) = i4
       eval.ret(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.fun{c, f, z}, u => @+d: R.Is(Cd.Atom.val(R.Cx.defs(x), xs, a), u) -> Ru.Ends(R.Cx.defs(x), Cd.State{Cd.Code.eval{a}, xs, gs}, u, gs), v, kn,
         ys => _ => d => Ru.eval.leaf(R.Cx.defs(x), a, xs, gs, Cd.Val.fun{c, f, ys}, d, {==}))(d))
-    case Dr.Look.nam{+j, Dr.Ent{+at, Dr.Node.pap{+c, +f, +y}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pap{+c, +f, +y}, _, _}}:
       (_, i1) = i
       (_, i2) = i1
       (_, i3) = i2

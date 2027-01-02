@@ -96,7 +96,7 @@ def under(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: 
 
 def order(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, fine: In.Zone.fine(z), inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs})) -> Sp.And(Sp.Le(4n, i), Sp.And(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i))):
   match z fine inv:
-    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{e, _}}}}}}}:
+    case In.Zone{+lo, +hi, +at, _, _, +new, +old, _, _} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{e, _}}}}}}}:
       In.order(lo, hi, at, i, j, new, old, four, fn, fo, e)
 
 # top is in the memory
@@ -123,7 +123,7 @@ def list.of(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns
 # a new place is past the cells that move, and below top
 def past(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, fine: In.Zone.fine(z), inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +to: Nat, +k: Nat, +has: Sp.Spots.has(ns, to, k)) -> Sp.And(In.Zone.out(z, to), Sp.Le(1n+to, top)):
   match z fine inv:
-    case In.Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{_, Tuple{_, Tuple{Tuple{ha, _}, ab}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+fit, _}}}}}:
+    case In.Zone{_, +hi, +at, +base, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{Tuple{ha, _}, ab}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+fit, _}}}}}:
       (Inr{K.le.trans(hi, at, to, ha, K.le.trans(at, base, to, ab, Wr.has.start(ns, base, top, to, k, fit, has)))}, Wr.has.below(ns, base, top, to, k, fit, has))
 
 # Words that are as they were
@@ -131,7 +131,7 @@ def past(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: L
 
 def Wd.adr(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.ptr{_, _, a, uw1737}:
+    case Nt.Wd.ptr{_, _, a, _}:
       a
     case Nt.Wd.fwd{a}:
       a
@@ -297,7 +297,7 @@ def flag.no(e: Bool, -lo: Nat, -hi: Nat, +m: List<&2, Nt.Wd>, +w: Nt.Wd, -v: Nt.
     case True{}:
       (+u, (+f, (+x, (+y, (+uo, (+k, (_, (+mk, _)))))))) = s
       +ax = Equal.trans(Nat, a, Wd.adr(w), x, Equal.sym(Nat, Wd.adr(w), a, Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), w, Nt.Wd.ptr{t, d, a, o}, g)), Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), w, Nt.Wd.ptr{u, f, x, uo}, k))
-      K.ft(Sp.And({v == w : Nt.Wd}, {True{} == False{} : Bool}), (%mk : {Hd.Wd.is_fwd(_) == False{} : Bool}; (%ax : {Hd.Wd.is_fwd(Nt.Mem.get(m, _)) == False{} : Bool}; quiet) : {Hd.Wd.is_fwd(Nt.Wd.fwd{y}) == False{} : Bool}))
+      K.ft(Sp.And({v == w : Nt.Wd}, {e == False{} : Bool}), (%mk : {Hd.Wd.is_fwd(_) == False{} : Bool}; (%ax : {Hd.Wd.is_fwd(Nt.Mem.get(m, _)) == False{} : Bool}; quiet) : {Hd.Wd.is_fwd(Nt.Wd.fwd{y}) == False{} : Bool}))
 
 # the places of a cell that moves
 def Places(+z: In.Zone, +top: Nat, +a: Nat, +k: Nat) -> Data:
@@ -377,13 +377,13 @@ def look.in(+v: Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: 
 # The cells that stay, between hi and at, and the bottom frame
 def stays.old(z: In.Zone, +a: Nat, +k: Nat, +some: Sp.Le(1n, k), +i: Nat, +top: Nat, fine: In.Zone.fine(z), +has: Sp.Spots.has(In.Zone.old(z), a, k), ai: Sp.Le(In.Zone.at(z), i), it: Sp.Le(i, top)) -> Sp.And(In.Zone.out(z, a), Sp.Le(a, top)):
   match z fine:
-    case In.Zone{+lo, +hi, +at, _, _, _, +old, _, +fl} Tuple{_, Tuple{_, Tuple{+fo, _}}}:
+    case In.Zone{+lo, +hi, +at, _, _, _, +old, _, _} Tuple{_, Tuple{_, Tuple{+fo, _}}}:
       +out = K.p2.snd(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo)
       (Sm.out.first(lo, hi, a, k, some, Sm.out.has(old, lo, hi, at, a, k, out, has)), K.le.trans(a, at, top, K.le.trans(a, Nat.add(k, a), at, L.le.up(k, a), Sm.out.end(old, lo, hi, at, a, k, out, has)), K.le.trans(at, i, top, ai, it)))
 
 def stays.frame(z: In.Zone, -a: Nat, +i: Nat, +top: Nat, +fine: In.Zone.fine(z), g: {a == Rt.Bottom.frame() : Nat}, ai: Sp.Le(In.Zone.at(z), i), it: Sp.Le(i, top)) -> Sp.And(In.Zone.out(z, a), Sp.Le(a, top)):
   match z fine:
-    case In.Zone{+lo, +hi, +at, _, _, +new, +old, _, +fl} Tuple{four, Tuple{fn, Tuple{fo, _}}}:
+    case In.Zone{+lo, +hi, +at, _, _, +new, +old, _, _} Tuple{four, Tuple{fn, Tuple{fo, _}}}:
       %Equal.sym(Nat, a, Rt.Bottom.frame(), g) : Sp.And(Sp.Alt(Sp.Le(1n+_, lo), Sp.Le(hi, _)), Sp.Le(_, top))
       (Inl{K.le.trans(3n, 4n, lo, {==}, four)}, K.le.trans(2n, 4n, top, {==}, K.le.trans(4n, lo, top, four, K.le.trans(lo, hi, top, Wr.fit.le(new, lo, hi, fn), K.le.trans(hi, at, top, K.p2.fst(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo), K.le.trans(at, i, top, ai, it))))))
 

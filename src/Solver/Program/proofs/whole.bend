@@ -85,7 +85,7 @@ def counted(ds: Defs(), i: Nat, +d: Bk.Def, h: Get(ds, i, d), +z: {Sl.Defs.count
       +e : {n == L.Def.name(d) : Name()} = name_of(Bk.Def{n, T, v, o}, d, h)
       +z2 : {Sl.Defs.count.if(Sd.Name.is_eq(n, n), Sl.Defs.count(r, n)) == 0n : Nat} = (%Equal.sym(Name(), n, L.Def.name(d), e) : {Sl.Defs.count.if(Sd.Name.is_eq(n, _), Sl.Defs.count(r, _)) == 0n : Nat}; z)
       K.ff(Empty, Equal.cong(Nat, Bool, x => Num.zero(x), 1n+Sl.Defs.count(r, n), 0n, (%Np.name.refl(n) : {Sl.Defs.count.if(_, Sl.Defs.count(r, n)) == 0n : Nat}; z2)))
-    case Con{Bk.Def{+n, +T, +v, +o}, +r} 1n+p:
+    case Con{Bk.Def{+n, +T, _, _}, +r} 1n+p:
       counted(r, p, d, h, zero_if(Sd.Name.is_eq(n, L.Def.name(d)), Sl.Defs.count(r, L.Def.name(d)), z))
 
 def Num.pred(n: Nat) -> Nat:
@@ -99,9 +99,9 @@ def at_step(b: Bool, +r: Defs(), +p: Nat, +d: Bk.Def, h: Get(r, p, d), c: {Sl.De
   ih: Get(r, p, d) -> {Sl.Defs.count(r, L.Def.name(d)) == 1n : Nat} -> {Lv.Book.index(r, L.Def.name(d)) == Some{p} : Maybe<&2, Nat>}) -> {Lv.Book.index.if(b, Lv.Book.index(r, L.Def.name(d))) == Some{1n+p} : Maybe<&2, Nat>}:
   match b:
     case True{}:
-      Empty.absurd({Lv.Book.index.if(True{}, Lv.Book.index(r, L.Def.name(d))) == Some{1n+p} : Maybe<&2, Nat>}, counted(r, p, d, h, Equal.cong(Nat, Nat, x => Num.pred(x), 1n+Sl.Defs.count(r, L.Def.name(d)), 1n, c)))
+      Empty.absurd({Lv.Book.index.if(b, Lv.Book.index(r, L.Def.name(d))) == Some{1n+p} : Maybe<&2, Nat>}, counted(r, p, d, h, Equal.cong(Nat, Nat, x => Num.pred(x), 1n+Sl.Defs.count(r, L.Def.name(d)), 1n, c)))
     case False{}:
-      %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(r, L.Def.name(d)), Some{p}, ih(h, c)) : {Lv.Book.index.if(False{}, _) == Some{1n+p} : Maybe<&2, Nat>}
+      %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(r, L.Def.name(d)), Some{p}, ih(h, c)) : {Lv.Book.index.if(b, _) == Some{1n+p} : Maybe<&2, Nat>}
       {==}
 
 # the only def of its name is the first one
@@ -115,7 +115,7 @@ def at(ds: Defs(), i: Nat, +d: Bk.Def, h: Get(ds, i, d), c: {Sl.Defs.count(ds, L
       %name_of(Bk.Def{n, T, v, o}, d, h) : {Lv.Book.index.if(Sd.Name.is_eq(n, _), Lv.Book.index(r, _)) == Some{0n} : Maybe<&2, Nat>}
       %Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Lv.Book.index.if(_, Lv.Book.index(r, n)) == Some{0n} : Maybe<&2, Nat>}
       {==}
-    case Con{Bk.Def{+n, +T, +v, +o}, +r} 1n++p:
+    case Con{Bk.Def{+n, +T, _, _}, +r} 1n++p:
       at_step(Sd.Name.is_eq(n, L.Def.name(d)), r, p, d, h, c, a => b => at(r, p, d, a, b))
 
 # the count of the def at the index i, which stands at i in the names too
@@ -125,10 +125,10 @@ def one_at(rest: Defs(), i: Nat, -ds: Defs(), +d: Bk.Def, h: Get(rest, i, d), os
       no_def({Sl.Defs.count(ds, L.Def.name(d)) == 1n : Nat}, d, h)
     case Nil{} 1n+_ _:
       no_def({Sl.Defs.count(ds, L.Def.name(d)) == 1n : Nat}, d, h)
-    case Con{Bk.Def{+n, +T, +v, +o}, +r} 0n Sp.And{c, _}:
+    case Con{Bk.Def{+n, +T, +v, +o}, _} 0n Sp.And{c, _}:
       %name_of(Bk.Def{n, T, v, o}, d, h) : {Sl.Defs.count(ds, _) == 1n : Nat}
       c
-    case Con{Bk.Def{+n, +T, +v, +o}, +r} 1n+p Sp.And{_, more}:
+    case Con{Bk.Def{_, +T, _, _}, +r} 1n+p Sp.And{_, more}:
       one_at(r, p, ds, d, h, more)
 
 def Num.of(m: Maybe<&2, Nat>) -> Nat:

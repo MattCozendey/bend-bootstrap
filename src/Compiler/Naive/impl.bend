@@ -93,8 +93,8 @@ def Mask.or(a: List<&2, Bool>, b: List<&2, Bool>) -> List<&2, Bool>:
   match a b:
     case Nil{} ys:
       ys
-    case Con{x, xs} Nil{}:
-      Con{x, xs}
+    case Con{_, _} Nil{}:
+      a
     case Con{x, xs} Con{y, ys}:
       Con{Bool.or(x, y), Mask.or(xs, ys)}
 
@@ -108,7 +108,7 @@ def Mask.head(a: List<&2, Bool>) -> Bool:
 def Mask.tail(a: List<&2, Bool>) -> List<&2, Bool>:
   match a:
     case Nil{}:
-      Nil{}
+      a
     case Con{_, xs}:
       xs
 
@@ -300,8 +300,8 @@ def Pend.leaf(+ds: List<&2, Pend>, me: Maybe<&2, List<&2, Word(8n)>>, c: Cd.Code
       c
     case Nil{} Some{_}:
       Cd.Code.cut{[Atom.e()], c}
-    case Con{d, rest} _:
-      Pend.leaf.of(Pend.args.ops(Con{d, rest}, Atom.p(), 3n, Nil{}), Pend.is_raw(Con{d, rest}), c)
+    case Con{_, _} _:
+      Pend.leaf.of(Pend.args.ops(ds, Atom.p(), 3n, Nil{}), Pend.is_raw(ds), c)
 
 # the arguments of a term that takes one: when none waits, the function's own
 def Pend.some(ds: List<&2, Pend>) -> List<&2, Pend>:
@@ -375,7 +375,7 @@ def Lam.bind(me: Maybe<&2, List<&2, Word(8n)>>, q: Bk.Quan, s: List<&2, Bool>, +
 def Lam.rest(ds: List<&2, Pend>) -> List<&2, Pend>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Pend.two{t}, rest}:
       Con{Pend.arg{t}, rest}
     case Con{_, rest}:
@@ -385,7 +385,7 @@ def Lam.rest(ds: List<&2, Pend>) -> List<&2, Pend>:
 def Lam.is_raw(dead: Bool, ds: List<&2, Pend>) -> Bool:
   match dead ds:
     case True{} _:
-      True{}
+      dead
     case False{} Con{Pend.arg{t}, _}:
       t
     case False{} Con{Pend.two{t}, _}:
@@ -393,13 +393,13 @@ def Lam.is_raw(dead: Bool, ds: List<&2, Pend>) -> Bool:
     case False{} Con{Pend.field{t}, _}:
       t
     case False{} _:
-      False{}
+      dead
 
 # c when the argument of the label a is dead, or else live, and stuck when not
 def Code.expect(dead: Bool, a: Cd.Atom, c: Cd.Code) -> Cd.Code:
   match dead:
     case True{}:
-      Cd.Code.mat{a, Cd.Name.quan(True{}), c, Cd.Code.stuck{}}
+      Cd.Code.mat{a, Cd.Name.quan(dead), c, Cd.Code.stuck{}}
     case False{}:
       Cd.Code.mat{a, Cd.Name.quan(True{}), Cd.Code.stuck{}, c}
 
@@ -514,7 +514,7 @@ def Mat.hit(o: Mode, ds: List<&2, Pend>) -> List<&2, Pend>:
     case _ Con{_, rest}:
       rest
     case _ Nil{}:
-      Nil{}
+      ds
 
 # the arguments of the default
 def Mat.miss(o: Mode, ds: List<&2, Pend>) -> List<&2, Pend>:
@@ -615,7 +615,7 @@ def Call.mode.var(raw_ok: Bool, v: Nat, t: Maybe<&2, Bool>) -> Call:
     case Some{True{}}:
       Call.mode.raw(raw_ok, Some{v})
     case None{}:
-      Call.mode.raw(raw_ok, None{})
+      Call.mode.raw(raw_ok, t)
 
 def Call.mode(takes: Bool, raw_ok: Bool, x: Bk.Term, tn: List<&2, Bool>) -> Call:
   match takes x:
@@ -704,7 +704,7 @@ def Spine.next() -> Cd.Code:
 def Spine.args(ds: List<&2, Bool>, +sf: List<&2, Bool>, a: Cd.Code, +sx: List<&2, Bool>, x: Cd.Code) -> Cd.Code:
   match ds:
     case Nil{}:
-      Cd.Code.push{Spine.first(), Nil{}, x}
+      Cd.Code.push{Spine.first(), ds, x}
     case Con{_, _}:
       Code.wait(sx, sf, Code.then(Spine.next(), x), a)
 
@@ -713,9 +713,9 @@ def Spine.args(ds: List<&2, Bool>, +sf: List<&2, Bool>, a: Cd.Code, +sx: List<&2
 def Spine.run(ds: List<&2, Bool>, k: List<&2, Word(8n)>, d: Bool, a: Cd.Code, x: Cd.Code) -> Cd.Code:
   match ds:
     case Nil{}:
-      Cd.Code.push{Cd.Code.call{k, [Atom.flag(d), Cd.Atom.loc{0n}]}, Nil{}, x}
-    case Con{e, rest}:
-      Cd.Code.push{Spine.call(Con{d, Con{e, rest}}, Atom.e(), 1n, k, Nil{}), Nil{}, a}
+      Cd.Code.push{Cd.Code.call{k, [Atom.flag(d), Cd.Atom.loc{0n}]}, ds, x}
+    case Con{_, _}:
+      Cd.Code.push{Spine.call(Con{d, ds}, Atom.e(), 1n, k, Nil{}), Nil{}, a}
 
 def Spine.out(+ds: List<&2, Bool>, +k: List<&2, Word(8n)>, r: Nat, +d: Bool, s: List<&2, Bool>, +a: Cd.Code, x: Cd.Code) -> Out:
   Out.call(s, Spine.run(ds, k, d, a, x), a, Spine.of{k, Con{d, ds}, r})
@@ -899,7 +899,7 @@ def Arity.lam(n: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
     case Some{m}:
       Some{1n+m}
     case None{}:
-      None{}
+      n
 
 def Arity.prj(n: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
   match n:
@@ -908,11 +908,11 @@ def Arity.prj(n: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
     case Some{_}:
       Some{1n}
     case None{}:
-      None{}
+      n
 
 def Arity.mat(h: Maybe<&2, Nat>, m: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
   match h m:
-    case Some{x} Some{0n}:
+    case Some{_} Some{0n}:
       Some{1n}
     case Some{x} Some{1n+y}:
       Some{1n+Nat.min(x, y)}
@@ -923,7 +923,7 @@ def Arity.mat(h: Maybe<&2, Nat>, m: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
     case None{} Some{1n+y}:
       Some{1n+y}
     case None{} None{}:
-      None{}
+      h
 
 def Arity.app(n: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
   match n:
@@ -966,8 +966,8 @@ def Sig.of(takes: Bool, n: Maybe<&2, Nat>) -> Sig:
 # that no binder has: Eval walks into it.
 def Term.is_fun(t: Bk.Term) -> Bool:
   match t:
-    case Bk.Term.App{q, f, Bk.Term.Var{v}}:
-      El.Eval.waits(El.Eval.walk(Bk.Term.App{q, f, Bk.Term.Var{v}}, Nil{}, Nil{}))
+    case Bk.Term.App{_, _, Bk.Term.Var{_}}:
+      El.Eval.waits(El.Eval.walk(t, Nil{}, Nil{}))
     case t0:
       El.Term.takes(t0)
 
@@ -1015,7 +1015,7 @@ def Def.code(+sg: Nm.Trie<Sig>, d: Bk.Def) -> Cd.Def:
 def Book.code.go(ds: List<&2, Bk.Def>, +sg: Nm.Trie<Sig>) -> List<&2, Cd.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{d, rest}:
       Con{Def.code(sg, d), Book.code.go(rest, sg)}
 

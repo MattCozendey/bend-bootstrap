@@ -114,87 +114,87 @@ def ats.nil(vs: Cd.Val, -E: D.Env, -env: Fl.Val, h: Ats.are(Nil{}, E, env, vs)) 
   match vs:
     case Cd.Val.nil{}:
       {==}
-    case Cd.Val.lab{+k}:
-      Empty.absurd({Cd.Val.lab{k} == Cd.Val.nil{} : Cd.Val}, h)
+    case Cd.Val.lab{_}:
+      Empty.absurd({vs == Cd.Val.nil{} : Cd.Val}, h)
     case Cd.Val.rfl{}:
-      Empty.absurd({Cd.Val.rfl{} == Cd.Val.nil{} : Cd.Val}, h)
+      Empty.absurd({vs == Cd.Val.nil{} : Cd.Val}, h)
     case Cd.Val.opq{}:
-      Empty.absurd({Cd.Val.opq{} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.tup{+q, +a, +b}:
-      Empty.absurd({Cd.Val.tup{q, a, b} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.fun{+d, +c, +ws}:
-      Empty.absurd({Cd.Val.fun{d, c, ws} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.exp{+c, +ws}:
-      Empty.absurd({Cd.Val.exp{c, ws} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.pap{+k, +d, +ws}:
-      Empty.absurd({Cd.Val.pap{k, d, ws} == Cd.Val.nil{} : Cd.Val}, h)
-    case Cd.Val.con{+a, +b}:
-      Empty.absurd({Cd.Val.con{a, b} == Cd.Val.nil{} : Cd.Val}, h)
+      Empty.absurd({vs == Cd.Val.nil{} : Cd.Val}, h)
+    case Cd.Val.tup{_, _, _}:
+      Empty.absurd({vs == Cd.Val.nil{} : Cd.Val}, h)
+    case Cd.Val.fun{_, _, _}:
+      Empty.absurd({vs == Cd.Val.nil{} : Cd.Val}, h)
+    case Cd.Val.exp{_, _}:
+      Empty.absurd({vs == Cd.Val.nil{} : Cd.Val}, h)
+    case Cd.Val.pap{_, _, _}:
+      Empty.absurd({vs == Cd.Val.nil{} : Cd.Val}, h)
+    case Cd.Val.con{_, _}:
+      Empty.absurd({vs == Cd.Val.nil{} : Cd.Val}, h)
 
 def ats.con(vs: Cd.Val, -b: Fl.Atom, -bs: List<&2, Fl.Atom>, -E: D.Env, -env: Fl.Val, -G: Cd.Val -> Type, h: Ats.are(Con{b, bs}, E, env, vs),
   f: @+v: Cd.Val -> @+ys: Cd.Val -> @+i: Re.At.is(b, E, env, v) -> @+t: R.True(Ks.Val.is_term(v)) -> @+r: Ats.are(bs, E, env, ys) -> G(Cd.Val.con{v, ys})) -> G(vs):
   match vs h:
     case Cd.Val.con{+v, +ys} Tuple{i, Tuple{t, r}}:
       f(v)(ys)(i)(t)(r)
-    case Cd.Val.lab{+k} h0:
-      Empty.absurd(G(Cd.Val.lab{k}), h0)
+    case Cd.Val.lab{_} h0:
+      Empty.absurd(G(vs), h0)
     case Cd.Val.rfl{} h0:
-      Empty.absurd(G(Cd.Val.rfl{}), h0)
+      Empty.absurd(G(vs), h0)
     case Cd.Val.opq{} h0:
-      Empty.absurd(G(Cd.Val.opq{}), h0)
-    case Cd.Val.tup{+q, +a, +b} h0:
-      Empty.absurd(G(Cd.Val.tup{q, a, b}), h0)
-    case Cd.Val.fun{+d, +c, +ws} h0:
-      Empty.absurd(G(Cd.Val.fun{d, c, ws}), h0)
-    case Cd.Val.exp{+c, +ws} h0:
-      Empty.absurd(G(Cd.Val.exp{c, ws}), h0)
-    case Cd.Val.pap{+k, +d, +ws} h0:
-      Empty.absurd(G(Cd.Val.pap{k, d, ws}), h0)
+      Empty.absurd(G(vs), h0)
+    case Cd.Val.tup{_, _, _} h0:
+      Empty.absurd(G(vs), h0)
+    case Cd.Val.fun{_, _, _} h0:
+      Empty.absurd(G(vs), h0)
+    case Cd.Val.exp{_, _} h0:
+      Empty.absurd(G(vs), h0)
+    case Cd.Val.pap{_, _, _} h0:
+      Empty.absurd(G(vs), h0)
     case Cd.Val.nil{} h0:
-      Empty.absurd(G(Cd.Val.nil{}), h0)
+      Empty.absurd(G(vs), h0)
 
 def fit.are(ds: List<&2, Bool>, bs: List<&2, Fl.Atom>, +xs0: List<&2, Fl.Atom>, +vs: Cd.Val, +E: D.Env, +env: Fl.Val, h: {Fa.Atoms.fit(ds, bs) == Some{xs0} : Maybe<&2, List<&2, Fl.Atom>>}, +a: Ats.are(bs, E, env, vs)) -> Fits(ds, xs0, vs, E, env):
   match ds bs:
     case Nil{} Nil{}:
-      (Cd.Val.nil{}, (ats.nil(vs, E, env, a), (Unit{}, (%Tk.some.inj(List<&2, Fl.Atom>, Nil{}, xs0, h) : Ats.are(_, E, env, Cd.Val.nil{}); Unit{}))))
+      (Cd.Val.nil{}, (ats.nil(vs, E, env, a), (Unit{}, (%Tk.some.inj(List<&2, Fl.Atom>, ds, xs0, h) : Ats.are(_, E, env, Cd.Val.nil{}); Unit{}))))
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.lab{+q}}, Con{+b, +bs2}}:
-      ats.con(vs, Fl.Atom.imm{Fl.Val.lab{q}}, Con{b, bs2}, E, env, z => Fits(Con{d, rest}, xs0, z, E, env), a, v0 => ys0 => i0 => _ => r0 =>
-        ats.con(ys0, b, bs2, E, env, z => Fits(Con{d, rest}, xs0, Cd.Val.con{v0, z}, E, env), r0, v1 => ys => i => t => r =>
-          fit.some(Fa.Atoms.fit(rest, bs2), Sd.Name.is_eq(q, Cd.Name.quan(d)), b, xs0, Fits(Con{d, rest}, xs0, Cd.Val.con{v0, Cd.Val.con{v1, ys}}, E, env), h, xs1 => e => o => q0 =>
-            (%q0 : Fits(Con{d, rest}, _, Cd.Val.con{v0, Cd.Val.con{v1, ys}}, E, env);
+      ats.con(vs, Fl.Atom.imm{Fl.Val.lab{q}}, Con{b, bs2}, E, env, z => Fits(ds, xs0, z, E, env), a, v0 => ys0 => i0 => _ => r0 =>
+        ats.con(ys0, b, bs2, E, env, z => Fits(ds, xs0, Cd.Val.con{v0, z}, E, env), r0, v1 => ys => i => t => r =>
+          fit.some(Fa.Atoms.fit(rest, bs2), Sd.Name.is_eq(q, Cd.Name.quan(d)), b, xs0, Fits(ds, xs0, Cd.Val.con{v0, Cd.Val.con{v1, ys}}, E, env), h, xs1 => e => o => q0 =>
+            (%q0 : Fits(ds, _, Cd.Val.con{v0, Cd.Val.con{v1, ys}}, E, env);
               fits.con(d, rest, b, xs1, q, v0, v1, ys, E, env, Tk.fst({Some{Cd.Val.lab{q}} == Some{v0} : Maybe<&2, Cd.Val>}, R.True(Re.Imm.is_plain(Fl.Val.lab{q})), i0), o, i, t, fit.are(rest, bs2, xs1, ys, E, env, e, r))))))
     case Nil{} Con{_, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Nil{}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Nil{}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.loc{_}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.lab{_}}, Nil{}}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.rfl{}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.opq{}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.tup{_, _, _}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.ctor{_, _}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.nat{_}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.u32{_}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.word{_, _}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.odd{_}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.fun{_, _}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.exp{_, _}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.nil{}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.con{_, _}}, _}:
-      Tk.none.some(List<&2, Fl.Atom>, Fits(Con{d, rest}, xs0, vs, E, env), xs0, h)
+      Tk.none.some(List<&2, Fl.Atom>, Fits(ds, xs0, vs, E, env), xs0, h)
 
 # Values
 # ------
@@ -219,7 +219,7 @@ def ats.vals(bs: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val, ws: Cd.Val, h: Ats.
       %Equal.sym(Cd.Val, ws, Cd.Val.nil{}, ats.nil(ws, E, env, h)) : Vals(Some{Fl.Val.nil{}}, E, _)
       (Fl.Val.nil{}, ({==}, ({==}, {==})))
     case Con{+b, +rest}:
-      ats.con(ws, b, rest, E, env, z => Vals(Fl.Atom.vals(env, Con{b, rest}), E, z), h, w => ys => i => t => r =>
+      ats.con(ws, b, rest, E, env, z => Vals(Fl.Atom.vals(env, bs), E, z), h, w => ys => i => t => r =>
         vals.con(Fl.Atom.val(env, b), Fl.Atom.vals(env, rest), E, w, ys, t, Se.at.val(b, E, env, w, i), ats.vals(rest, E, env, ys, r)))
 
 # the def that K calls is a function
@@ -231,10 +231,10 @@ def calls.fine(d: Maybe<&2, Cd.Def>, -vs: Cd.Val, -kf: List<&2, Cd.Frame>, h: {R
   match d:
     case Some{Cd.Def.fun{+j, +dead, +c}}:
       (j, (dead, (c, ({==}, {==}))))
-    case Some{Cd.Def.run{+j, +c}}:
-      Tk.ft(Calls(Some{Cd.Def.run{j, c}}, vs, kf), h)
+    case Some{Cd.Def.run{_, _}}:
+      Tk.ft(Calls(d, vs, kf), h)
     case None{}:
-      Tk.ft(Calls(None{}, vs, kf), h)
+      Tk.ft(Calls(d, vs, kf), h)
 
 # the def that K jumps to has no arguments
 def Jumps(-d: Maybe<&2, Cd.Def>, -kf: List<&2, Cd.Frame>) -> Data:
@@ -245,10 +245,10 @@ def jumps.fine(d: Maybe<&2, Cd.Def>, -kf: List<&2, Cd.Frame>, h: {R.Step.is_wron
   match d:
     case Some{Cd.Def.run{+j, +c}}:
       (j, (c, ({==}, {==})))
-    case Some{Cd.Def.fun{+j, +dead, +c}}:
-      Tk.ft(Jumps(Some{Cd.Def.fun{j, dead, c}}, kf), h)
+    case Some{Cd.Def.fun{_, _, _}}:
+      Tk.ft(Jumps(d, kf), h)
     case None{}:
-      Tk.ft(Jumps(None{}, kf), h)
+      Tk.ft(Jumps(d, kf), h)
 
 # The first block of a def
 # ------------------------
@@ -287,7 +287,7 @@ def list.runs(bs: List<&2, Fl.Atom>, +vs: Cd.Val, -p: Fs.Prog, +x: R.Cx, -n: Nat
     case Nil{}:
       k(env)(Fl.Atom.imm{Fl.Val.nil{}})(n1)(Tk.more.refl(env))(l)(((%Equal.sym(Cd.Val, vs, Cd.Val.nil{}, ats.nil(vs, R.Cx.env(x), env, h)) : R.Is(Some{Cd.Val.nil{}}, _); {==}), {==}))
     case Con{+b, +rest}:
-      ats.con(vs, b, rest, R.Cx.env(x), env, z => (@k: Then(p, x, n, q, env, fs, go, z) -> N.Runs(p, x, n, q, Fl.State{Fa.Atoms.list(Con{b, rest}, n1, go), env, fs})), h, y => ys => i => t => r => k0 =>
+      ats.con(vs, b, rest, R.Cx.env(x), env, z => (@k: Then(p, x, n, q, env, fs, go, z) -> N.Runs(p, x, n, q, Fl.State{Fa.Atoms.list(bs, n1, go), env, fs})), h, y => ys => i => t => r => k0 =>
         list.runs(rest, ys, p, x, n, q, env, fs, n1, l, a => m => Fl.Code.op{Fl.Op.con{b, a}, go(Fl.Atom.loc{m})(1n+m)}, r, env2 => a => m => mo => l2 => j =>
           list.next(b, y, ys, p, x, n, q, env, fs, go, k0, env2, a, m, mo, l2, Op.term.val(b, R.Cx.env(x), env2, y, Se.at.more(b, R.Cx.env(x), env, env2, y, mo, i), t), Se.at.val(a, R.Cx.env(x), env2, ys, j))))(k)
 
@@ -351,7 +351,7 @@ def args.known(i: Maybe<&2, Fc.Info>, +j: Maybe<&2, Fc.Info>, -b: Fl.Atom, -bs: 
   {Fc.Info.args(j) == Fc.Info.args(i) : List<&2, Bool>}:
   match i:
     case Some{+i0}:
-      Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), j, Some{i0}, h)
+      Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), j, i, h)
     case None{}:
       Tk.none.some(List<&2, Fl.Atom>, {Fc.Info.args(j) == Nil{} : List<&2, Bool>}, xs0, f)
 

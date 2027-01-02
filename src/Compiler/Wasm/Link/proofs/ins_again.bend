@@ -72,13 +72,13 @@ def row.len(us: Sa.Wds(), hs: Halfs(), -n: Nu.Nums, h: Row(n, us, hs)) -> {Sa.Le
   match us hs:
     case Nil{} Nil{}:
       {==}
-    case Con{+w, +rest} Con{Half{+hi, +lo}, +hr}:
+    case Con{_, +rest} Con{Half{_, _}, +hr}:
       (_, b) = h
       Equal.cong(Nat, Nat, k => 1n+k, Sa.Len(rest), List.length(&2, Half, hr), row.len(rest, hr, n, b))
-    case Nil{} Con{+x, +hr}:
-      K.ff({0n == List.length(&2, Half, Con{x, hr}) : Nat}, h)
-    case Con{+w, +rest} Nil{}:
-      K.ff({Sa.Len(Con{w, rest}) == 0n : Nat}, h)
+    case Nil{} Con{_, _}:
+      K.ff({0n == List.length(&2, Half, hs) : Nat}, h)
+    case Con{_, _} Nil{}:
+      K.ff({Sa.Len(us) == 0n : Nat}, h)
 
 # the stack st with a word, unless the word is in its local
 def Top(is_old: Bool, hi: U32, lo: U32, st: Pc.Els()) -> Pc.Els():
@@ -167,8 +167,8 @@ def push(es: List<&2, Nt.Exp>, +i: Nat, +p: Pc.Pl, +hp: Em.Hp, +ps: Pc.Is(), +st
   +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Pushed(es, i, p, hp, ps, st, h, l, us):
   match es:
     case Nil{}:
-      %K.some.inj(Sa.Wds(), Nil{}, us, eu) : Pushed(Nil{}, i, p, hp, ps, st, h, l, _)
-      (Nil{}, (Unit{}, (Unit{}, Pc.none(p, ps, st, h, l))))
+      %K.some.inj(Sa.Wds(), es, us, eu) : Pushed(es, i, p, hp, ps, st, h, l, _)
+      (es, (Unit{}, (Unit{}, Pc.none(p, ps, st, h, l))))
     case Con{+e, +er}:
       push.con(e, er, i, p, hp, ps, st, h, l, us, Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(er, ws, m, gs, pages), Ie.cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(er, ws, m, gs, pages), us, eu),
         w => ew => one(Em.Loc.is(e, i), e, i, p, hp, Em.News.push(er, 1n+i, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, w, ws, m, gs, pages, {==}, a, ew, Se.exp(e, p, Em.News.push(er, 1n+i, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, w, r, md, hp, ws, m, gs, pages, few, s, K.p2.fst(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(er, Pc.Pl.n(p)), g), K.and.l(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(er, Sa.Len(ws)), v), ew)),
@@ -230,10 +230,10 @@ def set(es: List<&2, Nt.Exp>, hs: Halfs(), +i: Nat, +fx: Ex.Wasm.Fixed, +e: S.En
       R.trans(fx, Mo.Pos(e, n, Em.News.set(er, 1n+i, p1), Tops(er, hr, 1n+i, s1), base, ls, t, h, l, s), Mo.Pos(e, n, p1, s1, base, l1, t, h, l, s), Mo.Pos(e, n, ps, st, base, Put(b, i, hi, lo, l1), t, h, l, s), Mo.Cost(Em.News.set(er, 1n+i, p1), n, z), Mo.Cost(p1, n, z), Mo.Cost(ps, n, z),
         set(er, hr, 1n+i, fx, e, n, z, base, ls, t, h, l, s, p1, s1, K.succ.inj(List.length(&2, Nt.Exp, er), List.length(&2, Half, hr), el), next(List.length(&2, Nt.Exp, er), i, U32.to_nat(t), le)),
         set.one(b, i, hi, lo, fx, e, n, z, base, l1, t, h, l, s, ps, st, before(List.length(&2, Nt.Exp, er), i, U32.to_nat(t), le)))
-    case Nil{} Con{+y, +hr}:
+    case Nil{} Con{_, +hr}:
       K.zero.succ(Mo.Goes(fx, Mo.Pos(e, n, ps, st, base, ls, t, h, l, s), Mo.Pos(e, n, ps, st, base, ls, t, h, l, s), ps, ps, n, z), List.length(&2, Half, hr), el)
     case Con{+x, +er} Nil{}:
-      K.zero.succ(Mo.Goes(fx, Mo.Pos(e, n, Em.News.set(Con{x, er}, i, ps), st, base, ls, t, h, l, s), Mo.Pos(e, n, ps, st, base, ls, t, h, l, s), Em.News.set(Con{x, er}, i, ps), ps, n, z), List.length(&2, Nt.Exp, er), Equal.sym(Nat, 1n+List.length(&2, Nt.Exp, er), 0n, el))
+      K.zero.succ(Mo.Goes(fx, Mo.Pos(e, n, Em.News.set(es, i, ps), st, base, ls, t, h, l, s), Mo.Pos(e, n, ps, st, base, ls, t, h, l, s), Em.News.set(es, i, ps), ps, n, z), List.length(&2, Nt.Exp, er), Equal.sym(Nat, 1n+List.length(&2, Nt.Exp, er), 0n, el))
 
 # What is in the locals then
 # --------------------------
@@ -306,16 +306,16 @@ def puts.gets(es: List<&2, Nt.Exp>, hs: Halfs(), +i: Nat, +ls: Pc.Values(), +el:
       (get.one(b, i, hi, lo, ls, vs, puts.low(er, hr, 1n+i, ls, i, Sa.next(i)), (%Equal.sym(Nat, Sa.LenV(vs), Sa.LenV(ls), puts.len(er, hr, 1n+i, ls)) : {Nat.is_lt(i, _) == True{} : Bool}; before(List.length(&2, Nt.Exp, er), i, Sa.LenV(ls), le) : {Nat.is_lt(i, Sa.LenV(vs)) == True{} : Bool}), a1),
         gets.keep(hr, 1n+i, b, i, hi, lo, vs, Sa.next(i), puts.gets(er, hr, 1n+i, ls, K.succ.inj(List.length(&2, Nt.Exp, er), List.length(&2, Half, hr), el), next(List.length(&2, Nt.Exp, er), i, Sa.LenV(ls), le), a2)))
     case Nil{} Con{+y, +hr}:
-      K.zero.succ(Gets(Con{y, hr}, i, ls), List.length(&2, Half, hr), el)
-    case Con{+x, +er} Nil{}:
+      K.zero.succ(Gets(hs, i, ls), List.length(&2, Half, hr), el)
+    case Con{_, _} Nil{}:
       Unit{}
 
 def drop.get(vs: Pc.Values(), i: Nat, +v: Sx.Wasm.Value, e: Sa.At(vs, i, v)) -> {List.drop(&2, Sx.Wasm.Value, vs, i) == Con{v, List.drop(&2, Sx.Wasm.Value, vs, 1n+i)} : Pc.Values()}:
   match vs i:
     case Nil{} +i0:
-      K.none.some(Sx.Wasm.Value, {List.drop(&2, Sx.Wasm.Value, Nil{}, i0) == Con{v, List.drop(&2, Sx.Wasm.Value, Nil{}, 1n+i0)} : Pc.Values()}, v, e)
+      K.none.some(Sx.Wasm.Value, {List.drop(&2, Sx.Wasm.Value, vs, i0) == Con{v, List.drop(&2, Sx.Wasm.Value, vs, 1n+i0)} : Pc.Values()}, v, e)
     case Con{+x, +rest} 0n:
-      %Equal.sym(Pc.Values(), List.drop(&2, Sx.Wasm.Value, rest, 0n), rest, K.drop.zero(Sx.Wasm.Value, rest)) : {Con{x, rest} == Con{v, _} : Pc.Values()}
+      %Equal.sym(Pc.Values(), List.drop(&2, Sx.Wasm.Value, rest, 0n), rest, K.drop.zero(Sx.Wasm.Value, rest)) : {vs == Con{v, _} : Pc.Values()}
       Equal.cong(Sx.Wasm.Value, Pc.Values(), y => Con{y, rest}, x, v, K.some.inj(Sx.Wasm.Value, x, v, e))
     case Con{_, +rest} 1n++j:
       drop.get(rest, j, v, e)
@@ -324,15 +324,15 @@ def locs(us: Sa.Wds(), hs: Halfs(), +i: Nat, +vs: Pc.Values(), +n: Nu.Nums, r: R
   match us hs:
     case Nil{} Nil{}:
       Unit{}
-    case Con{+w, +rest} Con{Half{+hi, +lo}, +hr}:
+    case Con{_, +rest} Con{Half{+hi, +lo}, +hr}:
       (r1, r2) = r
       (g1, g2) = g
-      %Equal.sym(Pc.Values(), List.drop(&2, Sx.Wasm.Value, vs, i), Con{Ps.Value(hi, lo), List.drop(&2, Sx.Wasm.Value, vs, 1n+i)}, drop.get(vs, i, Ps.Value(hi, lo), g1)) : Sa.Locs(Con{w, rest}, _, n)
+      %Equal.sym(Pc.Values(), List.drop(&2, Sx.Wasm.Value, vs, i), Con{Ps.Value(hi, lo), List.drop(&2, Sx.Wasm.Value, vs, 1n+i)}, drop.get(vs, i, Ps.Value(hi, lo), g1)) : Sa.Locs(us, _, n)
       ((hi, (lo, ({==}, r1))), locs(rest, hr, 1n+i, vs, n, r2, g2))
-    case Nil{} Con{+x, +hr}:
+    case Nil{} Con{_, _}:
       Unit{}
-    case Con{+w, +rest} Nil{}:
-      K.ff(Sa.Locs(Con{w, rest}, List.drop(&2, Sx.Wasm.Value, vs, i), n), r)
+    case Con{_, _} Nil{}:
+      K.ff(Sa.Locs(us, List.drop(&2, Sx.Wasm.Value, vs, i), n), r)
 # The jump
 # --------
 

@@ -150,7 +150,7 @@ def kf.slot(R: Gh.G, +sg: Nm.Trie<Nv.Sig>) -> Cd.Frame:
 def spf(+sg: Nm.Trie<Nv.Sig>, rest: List<&2, SI>, +es: Gh.G, +k: List<&2, Word(8n)>, ds: List<&2, Bool>, kf: List<&2, Cd.Frame>) -> List<&2, Cd.Frame>:
   match rest:
     case Nil{}:
-      Con{Cd.Frame{Nv.Spine.call(ds, Nv.Atom.e(), 1n, k, Nil{}), Cd.Val.nil{}}, kf}
+      Con{Cd.Frame{Nv.Spine.call(ds, Nv.Atom.e(), 1n, k, rest), Cd.Val.nil{}}, kf}
     case Con{SI{+q, x}, r}:
       Con{kf.x(sg, Nv.Spine.next(), Cd.Quan.is_dead(q), x, es), spf(sg, r, es, k, Con{Cd.Quan.is_dead(q), ds}, kf)}
 
@@ -219,7 +219,7 @@ def kst(+ds: List<&2, Bk.Def>, s: Cf, kf: List<&2, Cd.Frame>) -> Cd.Step:
 def agS(rest: List<&2, SI>, +e: List<&2, Bk.Term>) -> List<&2, El.Arg>:
   match rest:
     case Nil{}:
-      Nil{}
+      rest
     case Con{SI{q, x}, r}:
       Con{El.Arg{q, El.Term.subst(x, e, 0n)}, agS(r, e)}
 
@@ -255,7 +255,7 @@ def cxf(f: Fr, cs: List<&2, Cx.C>) -> List<&2, Cx.C>:
 def cx(fs: List<&2, Fr>) -> List<&2, Cx.C>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{f, rest}:
       cxf(f, cx(rest))
 

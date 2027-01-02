@@ -98,8 +98,8 @@ def Mark(+h: Nt.Home, +t: Marks()) -> Marks():
 def mark.if(b: Bool, +h: Nt.Home, +i: Nt.Home, +t: Marks(), +e: {En.Home.is_eq(h, i) == b : Bool}, +d: T(E.Def.is(i))) -> {marked(i, Mark(h, t)) == Bool.or(b, marked(i, t)) : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Nt.Home, h, i, Po.home.eq(h, i, e)) : {marked(i, Mark(_, t)) == True{} : Bool}
-      %Equal.sym(Maybe<&2, Unit>, Lk.Homes.get(Unit, i, Mark(i, t)), Some{Unit{}}, Me.get.set(Unit, i, Some{Unit{}}, t, d)) : {Maybe.is_some(&2, Unit, _) == True{} : Bool}
+      %Equal.sym(Nt.Home, h, i, Po.home.eq(h, i, e)) : {marked(i, Mark(_, t)) == b : Bool}
+      %Equal.sym(Maybe<&2, Unit>, Lk.Homes.get(Unit, i, Mark(i, t)), Some{Unit{}}, Me.get.set(Unit, i, Some{Unit{}}, t, d)) : {Maybe.is_some(&2, Unit, _) == b : Bool}
       {==}
     case False{}:
       %Equal.sym(Maybe<&2, Unit>, Lk.Homes.get(Unit, i, Mark(h, t)), Lk.Homes.get(Unit, i, t), Me.get.other(Unit, h, i, Some{Unit{}}, t, home.ne(h, i, e))) : {Maybe.is_some(&2, Unit, _) == marked(i, t) : Bool}
@@ -166,7 +166,7 @@ def Once(us: Homes()) -> Data:
 def once.head.if(b: Bool, d: Bool, +h: Nt.Home, +t: Marks(), +rest: Homes(), +ed: {E.Def.is(h) == d : Bool}, eb: {En.Homes.are_in(Lk.Homes.once(rest, Mark(h, t)), h) == b : Bool}) -> F(Bool.and(d, b)):
   match b d:
     case True{} True{}:
-      not.both(marked(h, Mark(h, t)), (%Equal.sym(Bool, marked(h, Mark(h, t)), Bool.or(En.Home.is_eq(h, h), marked(h, t)), mark(h, h, t, ed)) : T(_); Po.in.l(En.Home.is_eq(h, h), marked(h, t), Po.home.same(h))), once.new(rest, Mark(h, t), h, ed, eb), F(True{}))
+      not.both(marked(h, Mark(h, t)), (%Equal.sym(Bool, marked(h, Mark(h, t)), Bool.or(En.Home.is_eq(h, h), marked(h, t)), mark(h, h, t, ed)) : T(_); Po.in.l(En.Home.is_eq(h, h), marked(h, t), Po.home.same(h))), once.new(rest, Mark(h, t), h, ed, eb), F(b))
     case False{} True{}:
       {==}
     case _ False{}:
@@ -211,13 +211,13 @@ def Three(+k: Name(), r: Homes()) -> Homes():
 def three.in(s: Nt.Side, +k: Name(), +r: Homes()) -> T(En.Homes.are_in(Three(k, r), Nt.Home.def{s, k})):
   match s:
     case Nt.Side.call{}:
-      +h = {Nt.Home.def{Nt.Side.call{}, k} : Nt.Home}
+      +h = {Nt.Home.def{s, k} : Nt.Home}
       Po.in.l(En.Home.is_eq(h, h), En.Homes.are_in(Con{Nt.Home.def{Nt.Side.value{}, k}, Con{Nt.Home.def{Nt.Side.tree{}, k}, r}}, h), Po.home.same(h))
     case Nt.Side.value{}:
-      +h = {Nt.Home.def{Nt.Side.value{}, k} : Nt.Home}
+      +h = {Nt.Home.def{s, k} : Nt.Home}
       Po.in.r(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, k}, h), En.Homes.are_in(Con{h, Con{Nt.Home.def{Nt.Side.tree{}, k}, r}}, h), Po.in.l(En.Home.is_eq(h, h), En.Homes.are_in(Con{Nt.Home.def{Nt.Side.tree{}, k}, r}, h), Po.home.same(h)))
     case Nt.Side.tree{}:
-      +h = {Nt.Home.def{Nt.Side.tree{}, k} : Nt.Home}
+      +h = {Nt.Home.def{s, k} : Nt.Home}
       Po.in.r(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, k}, h), En.Homes.are_in(Con{Nt.Home.def{Nt.Side.value{}, k}, Con{h, r}}, h), Po.in.r(En.Home.is_eq(Nt.Home.def{Nt.Side.value{}, k}, h), En.Homes.are_in(Con{h, r}, h),
         Po.in.l(En.Home.is_eq(h, h), En.Homes.are_in(r, h), Po.home.same(h))))
 

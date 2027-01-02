@@ -34,17 +34,17 @@ def Good(-c: St.Ctx, -w: Mg.Rows, -x: U32, -X: Bk.Term) -> Data:
 def env_get(n: Nat, -c: St.Ctx, -w: Mg.Rows, l: List<&2, U32>, ES: List<&2, Bk.Term>, +hf: {N.fits(32n, n) == True{} : Bool}, h: {Nat.is_lt(n, List.length(&2, Bk.Term, ES)) == True{} : Bool}, pl: Su.Env(c, w, l, ES)) -> Good(c, w, E.Env.get(l, U.U(n)), Ev.Env.sub(ES, n)):
   match n l ES:
     case n Nil{} Nil{}:
-      Kt.lt.zero(Good(c, w, E.Env.get(Nil{}, U.U(n)), Ev.Env.sub(Nil{}, n)), n, h)
+      Kt.lt.zero(Good(c, w, E.Env.get(l, U.U(n)), Ev.Env.sub(l, n)), n, h)
     case n Nil{} Con{_, _}:
-      Empty.absurd(Good(c, w, E.Env.get(Nil{}, U.U(n)), Ev.Env.sub(ES, n)), pl)
+      Empty.absurd(Good(c, w, E.Env.get(l, U.U(n)), Ev.Env.sub(ES, n)), pl)
     case n Con{_, _} Nil{}:
-      Empty.absurd(Good(c, w, E.Env.get(l, U.U(n)), Ev.Env.sub(Nil{}, n)), pl)
-    case 0n Con{x, rest} Con{X, more}:
+      Empty.absurd(Good(c, w, E.Env.get(l, U.U(n)), Ev.Env.sub(ES, n)), pl)
+    case 0n Con{_, _} Con{X, _}:
       Su.Both{p, r} = pl
       p
-    case 1n++p Con{+x, +rest} Con{X, +more}:
+    case 1n++p Con{_, +rest} Con{X, +more}:
       Su.Both{px, r} = pl
-      %Equal.sym(Bool, U32.is_zero(U.U(1n+p)), False{}, Bi.zero_u(p, hf)) : Good(c, w, E.Env.get.go(Con{x, rest}, _, U.U(1n+p)), Ev.Env.sub(more, p))
+      %Equal.sym(Bool, U32.is_zero(U.U(1n+p)), False{}, Bi.zero_u(p, hf)) : Good(c, w, E.Env.get.go(l, _, U.U(1n+p)), Ev.Env.sub(more, p))
       %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : Good(c, w, E.Env.get(rest, _), Ev.Env.sub(more, p))
       env_get(p, c, w, rest, more, N.fits.pred(32n, p, hf), h, r)
 
@@ -57,13 +57,13 @@ def kind_of(+t: U32, +k: U32, h: {S.Ref.is(t, k) == True{} : Bool}) -> {Mg.Knd(t
 
 def leaf_tight(-c: St.Ctx, -x: U32, -X: Bk.Term, v: Mg.View0<St.Ctx.N(c), x, 16n, X>) -> Sl.Tight(X):
   match v:
-    case Mg.View0{lk, eq, cu0}:
+    case Mg.View0{_, eq, _}:
       %Equal.sym(Bk.Term, X, Bk.Term.Ref{Mg.Free.name(S.Ref.at(x))}, eq) : Sl.Tight(_)
       {==}
 
 def flt_tight(-c: St.Ctx, -w: Mg.Rows, -x: U32, -X: Bk.Term, v: Mg.View1b<St.Ctx.N(c), w, x, 4n, X>) -> Sl.Tight(X):
   match v:
-    case Mg.View1b{mm, +a, b, cc, +Y, r, py, ok, eq}:
+    case Mg.View1b{_, +a, _, _, +Y, _, _, ok, eq}:
       %Equal.sym(Bk.Term, X, Y, eq) : Sl.Tight(_)
       Kt.eq.nat(Mg.Term.loose(Y), 0n, Kt.and.l(Nat.is_eq(Mg.Term.loose(Y), 0n), Mg.Term.below(Y, U32.to_nat(a)), ok))
 
@@ -77,7 +77,7 @@ def free_tight(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, px: St.Is(c, w, x,
 
 def var_at(-c: St.Ctx, -w: Mg.Rows, +x: U32, -X: Bk.Term, +l: List<&2, U32>, +ES: List<&2, Bk.Term>, pl: Su.Env(c, w, l, ES), cv: Su.Covers(X, ES), v: Mg.View0<St.Ctx.N(c), x, 23n, X>) -> Good(c, w, E.Env.get(l, S.Ref.at(x)), Ev.Term.subst(X, ES, 0n)):
   match v:
-    case Mg.View0{lk, +eq, cu0}:
+    case Mg.View0{_, +eq, _}:
       %Equal.sym(Bk.Term, X, Bk.Term.Var{U32.to_nat(S.Ref.at(x))}, eq) : Good(c, w, E.Env.get(l, S.Ref.at(x)), Ev.Term.subst(_, ES, 0n))
       env_at(c, w, S.Ref.at(x), l, ES, Rn.le_lt(U32.to_nat(S.Ref.at(x)), List.length(&2, Bk.Term, ES), (%eq : Su.Covers(_, ES); cv)), pl)
 
@@ -184,7 +184,7 @@ def at_made(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, +t0: U32, +ys: E.Args, +YS: List<&2, Sp.Call>, +Z: Bk.Term, -r: S.St & U32, p0: St.Is(c, w, t0, T0), py: Sp.Args.Is(c, w, ys, YS), q: St.May<m, J.Runs(c, T0, Sp.Calls(YS, Z))>, s: J.Gives(c, w, m, Z, r)
 ) -> J.Stepped<c, w, m, T0, E.At.let.of(r, t0, ys)>:
   match s:
-    case St.Ran{w2, +m2, +t, +T, e, ok, +la, pt, ol, p, qt}:
+    case St.Ran{w2, +m2, +t, +T, e, ok, +la, pt, _, p, qt}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Stepped<c, w, m, T0, E.At.let.of(_, t0, ys)>
       J.Stepped{w2, m2, ok, la, J.Jobs.at{t0, t, ys, T, YS, {==},
         J.Here{Sl.is_later(c, w, m, w2, m2, la, t0, T0, p0), pt, p, Sp.args_later(c, w, m, w2, m2, la, True{}, ys, YS, py),
@@ -205,7 +205,7 @@ def leaf_next(
   go: @-w2:Mg.Rows -> @+m2:St.M -> @+x:U32 -> @+Y:Bk.Term -> St.Ok<c, w2, m2> -> Leafed<c, w2, m2, T0, t0, a, l, E.Args.arg{S.Quan.of(mm), x, ys}, F, ES, J.Con1(S.Quan.of(mm), Y, YS)> -> J.Stepped<c, w2, m2, T0, E.Leaf.open(n, E.Leaf{St.st(m2), a, E.Args.arg{S.Quan.of(mm), x, ys}, E.Ref.is_call(a)}, l, t0)>
 ) -> J.Stepped<c, w, m, T0, E.Leaf.open(n, E.Leaf.arg(r, a, S.Quan.of(mm), ys), l, t0)>:
   match s:
-    case St.Ran{w2, +m2, +x, +Y, e, +ok, +la, px, ol, tx, qx}:
+    case St.Ran{w2, +m2, +x, +Y, e, +ok, +la, px, _, tx, qx}:
       %Equal.sym(S.St & U32, r, (St.st(m2), x), e) : J.Stepped<c, w, m, T0, E.Leaf.open(n, E.Leaf.arg(_, a, S.Quan.of(mm), ys), l, t0)>
       J.stepped_later(c, w, m, w2, m2, T0, E.Leaf.open(n, E.Leaf{St.st(m2), a, E.Args.arg{S.Quan.of(mm), x, ys}, E.Ref.is_call(a)}, l, t0), la,
         go(w2, m2, x, Y, ok, Leafed{
@@ -245,7 +245,7 @@ def leaf(
   +H: Bk.Term, +XS: List<&2, Sp.Call>, +T: Bk.Term, +ES: List<&2, Bk.Term>, +YS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, H, XS>, +wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>, +py: Sp.Args.Is(c, w, ys, YS)
 ) -> J.Stepped<c, w, m, T0, E.Leaf.of(St.st(m), t, l, t0, ys)>:
   match he wa:
-    case J.Here{p0, ph, th, px, q} J.Walk{pt, pl, cv, q2}:
+    case J.Here{p0, _, _, _, q} J.Walk{pt, pl, cv, q2}:
       leaf_open(S.Steps.of(t), c, w, m, E.Ref.is_call(t), ok, hc, T0, t0, t, l, ys, T, ES, YS,
         Leafed{p0, pt, pl, cv, py, J.may_run(c, m, T0, Sp.Calls(XS, H), Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)), q, q2)}, {==})
 
@@ -259,22 +259,22 @@ def walked(
   r: St.May<m, J.Runs(c, Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)), Sp.Calls(YS2, Ev.Term.subst(T2, ES2, 0n)))>
 ) -> J.Walk<c, w, m, H, XS, t2, l2, T2, ES2, YS2>:
   match wa:
-    case J.Walk{pt0, pl0, cv0, q}:
+    case J.Walk{_, _, _, q}:
       J.Walk{pt, pl, cv, J.may_run(c, m, Sp.Calls(XS, H), Sp.Calls(YS, Ev.Term.subst(T, ES, 0n)), Sp.Calls(YS2, Ev.Term.subst(T2, ES2, 0n)), q, r)}
 
 def walk_env(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -H: Bk.Term, -XS: List<&2, Sp.Call>, -t: U32, -l: List<&2, U32>, -T: Bk.Term, -ES: List<&2, Bk.Term>, -YS: List<&2, Sp.Call>, wa: J.Walk<c, w, m, H, XS, t, l, T, ES, YS>) -> Su.Both<Su.Env(c, w, l, ES), Su.Covers(T, ES)>:
   match wa:
-    case J.Walk{pt0, pl0, cv0, q}:
+    case J.Walk{_, pl0, cv0, _}:
       Su.Both{pl0, cv0}
 
 def fst(-A: Data, -B: Data, p: Su.Both<A, B>) -> A:
   match p:
-    case Su.Both{a, b}:
+    case Su.Both{a, _}:
       a
 
 def snd(-A: Data, -B: Data, p: Su.Both<A, B>) -> B:
   match p:
-    case Su.Both{a, b}:
+    case Su.Both{_, b}:
       b
 
 def node_free(b: Bool, -d: Bool, h: {Bool.and(b, d) == True{} : Bool}) -> {d == True{} : Bool}:
@@ -317,10 +317,10 @@ def tree_lam(
   +mm: U32, +a: U32, +b: U32, +cc: U32, +F: Bk.Term, +pf: St.Is(c, w, a, F), +eq: {T == Bk.Term.Lam{Mg.Quan.of(mm), F} : Bk.Term}
 ) -> J.Stepped<c, w, m, T0, E.Tree.lam(S.View{St.st(m), mm, a, b, cc}, t0, h, xs, t, l, ys)>:
   match p:
-    case Sp.Args.nil{+e, h2}:
+    case Sp.Args.nil{+e, _}:
       %Equal.sym(E.Args, ys, E.Args.nil{}, e) : J.Stepped<c, w, m, T0, E.Tree.lam(S.View{St.st(m), mm, a, b, cc}, t0, h, xs, t, l, _)>
       (%e : J.Stepped<c, w, m, T0, E.Stuck.of(St.st(m), t0, h, xs, t, l, _)>; A.stuck(c, w, m, ok, hc, T0, t0, h, xs, H, XS, he, t, l, ys, T, ES, YS, wa, py))
-    case Sp.Args.arg{+q, +x, +rest, +X, +more, +e, +px, +tx, +hq, +pr, +eY}:
+    case Sp.Args.arg{+q, +x, +rest, +X, +more, +e, +px, +tx, _, +pr, +eY}:
       %Equal.sym(E.Args, ys, E.Args.arg{q, x, rest}, e) : J.Stepped<c, w, m, T0, E.Tree.lam(S.View{St.st(m), mm, a, b, cc}, t0, h, xs, t, l, _)>
       +pc = walk_env(c, w, m, H, XS, t, l, T, ES, YS, wa)
       +pl = fst(Su.Env(c, w, l, ES), Su.Covers(T, ES), pc)

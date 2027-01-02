@@ -145,7 +145,7 @@ def typs(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(
 
 def enums(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +u: U32, +t: U32, +U: Bk.Term, +T: Bk.Term, +ou: Ca.One<c, w, m, l, u, U>, +ot: Ca.One<c, w, m, l, t, T>, -Q: Data, i: Ca.Mays<m, TD.FitsD<St.Ctx.ds(c), U, T> -> Q>, +vu: Mg.ViewL<St.Ctx.N(c), w, u, U>, vt: Mg.ViewL<St.Ctx.N(c), w, t, T>, ht: {S.Ref.is(t, S.K.ENU()) == True{} : Bool}) -> Fitd<c, w, m, Cv.Fit.is(Cv.Enum.fits(St.st(m), u, t)), Q>:
   match vu vt:
-    case Mg.ViewL{+ks, +cl1, +p1, +eq1} Mg.ViewL{+js, +cl2, +p2, +eq2}:
+    case Mg.ViewL{+ks, +cl1, +p1, +eq1} Mg.ViewL{+js, _, _, +eq2}:
       fit_is(c, w, m, Cv.Enum.fits(St.st(m), u, t), Q,
         Cr.said_by(c, w, m, Cv.Enum.fits(St.st(m), u, t), {Th.Names.within(ks, js) == True{} : Bool}, Q,
           Cp.mays_map(m, TD.FitsD<St.Ctx.ds(c), U, T> -> Q, {Th.Names.within(ks, js) == True{} : Bool} -> Q, i, f => p => f(TD.FitsD.enu{ks, js, p, eq1, eq2})),
@@ -164,11 +164,11 @@ def alls_if(
     case True{}:
       Fitd{w, m, ok, Sl.later_refl(w, m), Fit.Of.two{l, u, t, a, b, U, T, A, B, {==}, ou, ot, pa, pb, ca, cb, la, lb, i({==})}}
     case False{}:
-      fitd_done(c, w, m, ok, Q, False{}, St.If.no{{==}})
+      fitd_done(c, w, m, ok, Q, y, St.If.no{{==}})
 
 def alls(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +u: U32, +t: U32, +U: Bk.Term, +T: Bk.Term, +ou: Ca.One<c, w, m, l, u, U>, +ot: Ca.One<c, w, m, l, t, T>, -Q: Data, i: Ca.Mays<m, TD.FitsD<St.Ctx.ds(c), U, T> -> Q>, vu: Mg.View2<St.Ctx.N(c), w, u, 17n, U>, vt: Mg.View2<St.Ctx.N(c), w, t, 17n, T>) -> Fitd<c, w, m, Cv.Fit.rows(S.Row.view(St.st(m), u), False{}, l, t), Q>:
   match vu vt:
-    case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, +k1, +eq1} Mg.View2{+m2, +a2, +b2, +c2, +X2, +Y2, +r2, +pa2, +pb2, +k2, +eq2}:
+    case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, _, +eq1} Mg.View2{+m2, +a2, +b2, +c2, +X2, +Y2, +r2, +pa2, +pb2, _, +eq2}:
       %Equal.sym(S.View, S.Row.view(St.st(m), u), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, u, m1, a1, b1, c1, U, r1)) : Fitd<c, w, m, Cv.Fit.rows(_, False{}, l, t), Q>
       %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), m2, a2, b2, c2}, St.view_is(c, w, m, ok, t, m2, a2, b2, c2, T, r2)) : Fitd<c, w, m, Cv.Fit.rows.b(_, False{}, l, m1, a1, b1), Q>
       +t1: Sl.Tight(Bk.Term.All{Mg.Quan.of(m1), X1, Y1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, u, U, ou))
@@ -204,7 +204,7 @@ def way_at(+u: U32, +t: U32, a: Bool, +ea: {U32.is_eq(u, t) == a : Bool}, b: Boo
     case False{} True{} True{} _ _:
       Way.typ{{==}, knd_is(u, 19, ex), knd_too(u, t, 19, eb, ex)}
     case False{} True{} False{} True{} _:
-      Way.enu{{==}, knd_is(u, 20, ey), knd_too(u, t, 20, eb, ey), (%Nq.eq.of(S.Ref.kind(u), S.Ref.kind(t), eb) : {U32.is_eq(_, S.K.ENU()) == True{} : Bool}; ey)}
+      Way.enu{{==}, knd_is(u, 20, ey), knd_too(u, t, 20, eb, ey), (%Nq.eq.of(S.Ref.kind(u), S.Ref.kind(t), eb) : {U32.is_eq(_, S.K.ENU()) == b : Bool}; ey)}
     case False{} True{} False{} False{} True{}:
       Way.all{{==}, knd_is(u, 17, ez), knd_too(u, t, 17, eb, ez)}
     case False{} True{} False{} False{} False{}:
@@ -265,7 +265,7 @@ def heads(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks
 def fit_of(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +u: U32, +t: U32, +U: Bk.Term, +T: Bk.Term, +ou: Ca.One<c, w, m, l, u, U>, +ot: Ca.One<c, w, m, l, t, T>, -Q: Data, i: Ca.Mays<m, TD.FitsD<St.Ctx.ds(c), U, T> -> Q>, y: Bool, e: {U32.is_eq(u, t) == y : Bool}) -> Fitd<c, w, m, Cv.Fit.of(y, St.st(m), l, u, t), Q>:
   match y:
     case True{}:
-      fitd_done(c, w, m, ok, Q, True{}, St.If.yes{Ca.mays_use(m, TD.FitsD<St.Ctx.ds(c), U, T>, Q, i,
+      fitd_done(c, w, m, ok, Q, y, St.If.yes{Ca.mays_use(m, TD.FitsD<St.Ctx.ds(c), U, T>, Q, i,
         St.May.yes{TD.FitsD.conv{Ca.one_conv(c, w, m, ok, u, t, U, T, Ca.one_p(c, w, m, l, u, U, ou), Ca.one_p(c, w, m, l, t, T, ot), Nq.eq.of(u, t, e))}})})
     case False{}:
       heads(c, w, m, ok, hc, ba, l, u, t, U, T, ou, ot, Q, i)
@@ -292,9 +292,9 @@ def next_if(
     case True{} q True{}:
       next_yes(c, w, m, ok, hc, ba, l, a, b, A, B, pa, pb, ca, cb, la, lb, Q, Ca.mays_app(m, H, TD.FitsD<St.Ctx.ds(c), A, B> -> Q, i, Cr.if_true(St.May<m, H>, q)), ez)
     case True{} q False{}:
-      fitd_done(c, w, m, ok, Q, False{}, St.If.no{{==}})
+      fitd_done(c, w, m, ok, Q, z, St.If.no{{==}})
     case False{} q _:
-      fitd_done(c, w, m, ok, Q, False{}, St.If.no{{==}})
+      fitd_done(c, w, m, ok, Q, y, St.If.no{{==}})
 
 def next(
   +c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B), +ca: {Nat.is_le(Mg.Term.loose(A), 1n) == True{} : Bool}, +cb: {Nat.is_le(Mg.Term.loose(B), 1n) == True{} : Bool}, +la: St.May<m, Co.Low(A, l)>, +lb: St.May<m, Co.Low(B, l)>, -Q: Data, -H: Data, i: Ca.Mays<m, H -> TD.FitsD<St.Ctx.ds(c), A, B> -> Q>, -r: S.St & Bool, x: St.Said<c, w, m, r, H>
@@ -308,13 +308,13 @@ def next(
 
 def halt(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -k: Cv.Fit, -Q: Data, o: Fit.Of<c, w, m, k, Q>) -> St.Said<c, w, m, Cv.Fit.halt(k), Q>:
   match o:
-    case Fit.Of.done{+y, +e, +q}:
+    case Fit.Of.done{+y, +e, _}:
       %Equal.sym(Cv.Fit, k, Cv.Fit.done{St.st(m), y}, e) : St.Said<c, w, m, Cv.Fit.halt(_), Q>
       Cr.halted(c, w, m, Q, Sl.halt(c, w, m, ok))
-    case Fit.Of.ask{+l, +u, +t, +U, +T, +e, +ou, +ot, i}:
+    case Fit.Of.ask{+l, +u, +t, +U, +T, +e, _, _, _}:
       %Equal.sym(Cv.Fit, k, Cv.Fit.ask{St.st(m), l, u, t}, e) : St.Said<c, w, m, Cv.Fit.halt(_), Q>
       Cr.halted(c, w, m, Q, Sl.halt(c, w, m, ok))
-    case Fit.Of.two{+l, +u, +t, +a, +b, +U, +T, +A, +B, +e, +ou, +ot, +pa, +pb, +ca, +cb, +la, +lb, i}:
+    case Fit.Of.two{+l, +u, +t, +a, +b, +U, +T, +A, +B, +e, _, _, _, _, _, _, _, _, _}:
       %Equal.sym(Cv.Fit, k, Cv.Fit.two{St.st(m), l, u, t, a, b}, e) : St.Said<c, w, m, Cv.Fit.halt(_), Q>
       Cr.halted(c, w, m, Q, Sl.halt(c, w, m, ok))
 

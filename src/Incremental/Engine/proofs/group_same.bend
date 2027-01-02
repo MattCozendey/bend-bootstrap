@@ -137,7 +137,7 @@ def of.step(b: Bool, +j: List<&2, Word(8n)>, +es: Nm.Trie<Bk.Def>, +fg: Nm.Trie<
     case True{}:
       %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : Free(Eg.Diff.def(Eg.Def.same(Nm.Trie.get(Bk.Def, _, es), Nm.Trie.get(Bk.Def, _, ds)), _, Nm.Trie.get(Nv.Sig, _, fg), Nm.Trie.get(Nv.Sig, _, sg), r), k)
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), Nm.Trie.get(Bk.Def, k, es), u) : Free(Eg.Diff.def(Eg.Def.same(Nm.Trie.get(Bk.Def, k, es), _), k, Nm.Trie.get(Nv.Sig, k, fg), Nm.Trie.get(Nv.Sig, k, sg), r), k)
-      %Equal.sym(Bool, Eg.Def.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, es)), True{}, def.refl(Nm.Trie.get(Bk.Def, k, es))) : Free(Eg.Diff.def(_, k, Nm.Trie.get(Nv.Sig, k, fg), Nm.Trie.get(Nv.Sig, k, sg), r), k)
+      %Equal.sym(Bool, Eg.Def.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, es)), b, def.refl(Nm.Trie.get(Bk.Def, k, es))) : Free(Eg.Diff.def(_, k, Nm.Trie.get(Nv.Sig, k, fg), Nm.Trie.get(Nv.Sig, k, sg), r), k)
       h
     case False{}:
       def.other(Eg.Def.same(Nm.Trie.get(Bk.Def, j, es), Nm.Trie.get(Bk.Def, j, ds)), j, Nm.Trie.get(Nv.Sig, j, fg), Nm.Trie.get(Nv.Sig, j, sg), r, k, e, h)

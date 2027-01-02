@@ -26,8 +26,8 @@ def NoRet(c: Cd.Code) -> Data:
 
 def gives.con(-a: Cd.Atom, -b: Cd.Atom, c: Cd.Code, n: NoRet(c)) -> {Ps.Code.gives(Cd.Code.con{a, b, c}) == Ps.Code.gives(c) : Bool}:
   match c:
-    case Cd.Code.ret{+x}:
-      Empty.absurd({Ps.Code.gives(Cd.Code.con{a, b, Cd.Code.ret{x}}) == Ps.Code.gives(Cd.Code.ret{x}) : Bool}, n)
+    case Cd.Code.ret{_}:
+      Empty.absurd({Ps.Code.gives(Cd.Code.con{a, b, c}) == Ps.Code.gives(c) : Bool}, n)
     case Cd.Code.lit{_}:
       {==}
     case Cd.Code.eval{_}:
@@ -163,20 +163,20 @@ def Env(+s: List<&2, Bool>, ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8
   match ps me:
     case Nil{} None{}:
       E1(s)
-    case Nil{} Some{k}:
-      E3(s, Nil{}, Some{k})
-    case Con{p, rest} m:
-      E3(s, Con{p, rest}, m)
+    case Nil{} Some{_}:
+      E3(s, ps, me)
+    case Con{p, _} m:
+      E3(s, ps, m)
 
 # p is the pending list, and the value 2 is the list of all arguments, when a code has them
 def Pv(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -p: Cd.Atom) -> Data:
   match ps me:
     case Nil{} None{}:
       Unit
-    case Nil{} Some{k}:
+    case Nil{} Some{_}:
       K.P2(O.Sees(p, kd, X, K.Sh.list{0n}), O.Sees(Nv.Atom.all(), kd, X, K.Sh.list{1n}))
-    case Con{d, rest} m:
-      K.P2(O.Sees(p, kd, X, K.Sh.list{cnt(Con{d, rest})}), O.Sees(Nv.Atom.all(), kd, X, K.Sh.list{all(m)}))
+    case Con{_, _} m:
+      K.P2(O.Sees(p, kd, X, K.Sh.list{cnt(ps)}), O.Sees(Nv.Atom.all(), kd, X, K.Sh.list{all(m)}))
 
 def pv.of(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -p: Cd.Atom,
   h: O.Sees(p, kd, X, K.Sh.list{cnt(ps)}), g: O.Sees(Nv.Atom.all(), kd, X, K.Sh.list{all(me)})) -> Pv(ps, me, kd, X, p):
@@ -198,7 +198,7 @@ def pv.ext(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -kd: List<&
       (O.sees.ext(p, kd, X, Y, K.Sh.list{0n}, x, hp), O.sees.ext(Nv.Atom.all(), kd, X, Y, K.Sh.list{1n}, x, ha))
     case Con{+d, +rest} +m:
       (hp, ha) = h
-      (O.sees.ext(p, kd, X, Y, K.Sh.list{cnt(Con{d, rest})}, x, hp), O.sees.ext(Nv.Atom.all(), kd, X, Y, K.Sh.list{all(m)}, x, ha))
+      (O.sees.ext(p, kd, X, Y, K.Sh.list{cnt(ps)}, x, hp), O.sees.ext(Nv.Atom.all(), kd, X, Y, K.Sh.list{all(m)}, x, ha))
 
 # a list of atoms whose shapes are known
 def one.at(-a: Cd.Atom, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -s: K.Sh, -F: List<&2, K.Sh> -> Data, h: O.As(a, kd, X, s), g: F([s])) -> K.With(K.Atoms.shs([a], kd, X), F):
@@ -241,12 +241,12 @@ def enter.kd(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +a: Cd.At
       cut.three(a, p, Nv.Atom.all(), c, kd, X, M.Wk(s), K.Sh.list{0n}, K.Sh.list{1n}, g, ha, hq, hz, k)
     case Con{+d, +rest} +m:
       (hq, hz) = hp
-      cut.three(a, p, Nv.Atom.all(), c, kd, X, M.Wk(s), K.Sh.list{cnt(Con{d, rest})}, K.Sh.list{all(m)}, g, ha, hq, hz, k)
+      cut.three(a, p, Nv.Atom.all(), c, kd, X, M.Wk(s), K.Sh.list{cnt(ps)}, K.Sh.list{all(m)}, g, ha, hq, hz, k)
 
 def ops.enter(+ps: List<&2, Nv.Pend>, +me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Ops, +p: Cd.Atom, +c: Cd.Code, +kd: List<&2, Cd.Def>, +X0: List<&2, K.Sh>, +X1: List<&2, K.Sh>, +s: List<&2, Bool>, +g: Bool,
   t: O.Tr(kd, X0, X1, o, M.Wk(s)), hp: Pv(ps, me, kd, X1, p), k: K.Kd(c, kd, Env(s, ps, me), g)) -> K.Kd(Nv.Ops.enter(me, o, ps, p, c), kd, X0, g):
   match o:
-    case Nv.Ops{+ops, +a, n}:
+    case Nv.Ops{+ops, +a, _}:
       (+X, (he, (hx, (ha, hn)))) = t
       O.ex.kd(ops, kd, X0, X, Nv.Code.enter(ps, me, a, p, c), g, he, enter.kd(ps, me, a, p, c, kd, X, s, g, ha, pv.ext(ps, me, kd, X1, X, p, hx, hp), k))
 

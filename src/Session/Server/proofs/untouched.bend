@@ -162,7 +162,7 @@ def keeps.found(js: Sp.Names(), +ds: Sp.Book(), +es: Sp.Book(), b: Sp.Book.keeps
   match js:
     case Nil{}:
       b
-    case Con{+j, +rest}:
+    case Con{_, +rest}:
       (_, f) = b
       keeps.found(rest, ds, es, f)
 
@@ -325,13 +325,13 @@ def new.side(b: Bool, +qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Boo
     case False{}:
       {==}
     case True{}:
-      Gw.absent(F(True{}), Op.run(Op.asks(as, h), n), s, k, z, Gw.present.asks(as, h, n, s, k, (%e2 : Gw.Present(_, s, k); still(qs, sv, n, ds, room, g, ks, cl, kp, had, s, k, e))))
+      Gw.absent(F(b), Op.run(Op.asks(as, h), n), s, k, z, Gw.present.asks(as, h, n, s, k, (%e2 : Gw.Present(_, s, k); still(qs, sv, n, ds, room, g, ks, cl, kp, had, s, k, e))))
 
 def asks.new(as: List<&2, Nt.Home>, +qs: A.List.of(), +sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), +room: Lc.Room(n), +g: Q.Goes(Q.Server.engine(sv), n, ds), +ks: Sp.Names(), +cl: Gr.Closed(ks, ks, Defs(ds)), +kp: Sp.Requests.keep(qs, ks, ds), +had: La.Had(La.Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Q.Server.engine(sv)),
   +h: Op.Ops(), +e2: {Q.Server.engine(Z.Run(qs, sv)) == Op.run(h, n) : En.Engine}, idle: {Gw.Now(Op.run(h, n)) == Nil{} : List<&2, Nt.Home>}) -> New(Gw.Now(Op.run(Op.asks(as, h), n)), ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds):
   match as:
     case Nil{}:
-      %Equal.sym(List<&2, Nt.Home>, Gw.Now(Op.run(h, n)), Nil{}, idle) : New(_, ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds)
+      %Equal.sym(List<&2, Nt.Home>, Gw.Now(Op.run(h, n)), as, idle) : New(_, ks, Op.Seed.runtime(n), Op.Fresh(Op.Seed.fuel(n), ds), ds)
       Unit{}
     case Con{Nt.Home.rt{}, +rest}:
       asks.new(rest, qs, sv, n, ds, room, g, ks, cl, kp, had, h, e2, idle)
@@ -467,7 +467,7 @@ def compiled.after(sv: Sv.Server, +n: Op.Seed, +ds: Sp.Book(), g: Q.Goes(Q.Serve
       (+us, y) = x
       (+e, w) = y
       (+kept, eb) = w
-      (h, (e, (%eb : Gw.After(Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), Sv.Server{st, rev, ps}), n, h, _);
+      (h, (e, (%eb : Gw.After(Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(st), ps, rev), sv), n, h, _);
         %Equal.sym(En.Engine, st, Op.run(h, n), e) : Gw.After(Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(_), ps, rev), Sv.Server{_, rev, ps}), n, h, Op.book(h));
         %Equal.sym(En.Engine, Q.Turn.engine(Sv.Server.compiled(En.Engine.compile(Op.run(h, n)), ps, rev), Sv.Server{Op.run(h, n), rev, ps}), Gw.Compiled.engine(En.Engine.compile(Op.run(h, n))), compile.engine(h, n, rev, ps, Sv.Server{Op.run(h, n), rev, ps})) : Gw.After(_, n, h, Op.book(h));
         Gw.compile.after(n, h, Op.book(h), us, Ls.same.refl(Op.book(h)), kept))))

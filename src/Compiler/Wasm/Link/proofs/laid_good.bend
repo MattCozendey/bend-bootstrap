@@ -32,7 +32,7 @@ def num.of(h: Nt.Home, +n: Nu.Nums, +hs: La.Hs(), +nb: La.Ns(), +ts: Hm.Ss(), +u
     case Nt.Home.def{+t, +k}:
       num.def(n, t, k, u)
     case Nt.Home.rt{}:
-      Equal.sym(Nat, La.Num(n, Nt.Home.rt{}, u), u, Equal.trans(Nat, La.Num(n, Nt.Home.rt{}, u), U32.to_nat(U32.from_nat(u)), u, La.num.rt(n, u), La.small(n, hs, nb, ts, u, g, f, s, e)))
+      Equal.sym(Nat, La.Num(n, h, u), u, Equal.trans(Nat, La.Num(n, h, u), U32.to_nat(U32.from_nat(u)), u, La.num.rt(n, u), La.small(n, hs, nb, ts, u, g, f, s, e)))
 
 # ds: the functions of the home h from the number u on
 def placed.home(ds: List<&2, Nt.Fun>, +n: Nu.Nums, +hs: La.Hs(), +nb: La.Ns(), +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, +g: La.Given(hs, n, nb), +f: {Fd.Find(hs, h) == Some{ts} : Maybe<&2, Hm.Ss()>}, up: Fd.Upto(ds, ts, u), +o: {Nt.Fun.are_of(ds, h, u) == True{} : Bool}) ->
@@ -148,7 +148,7 @@ def none.exports(v: Nat) -> {Slot.is_fun(List.get(&2, Sl.Slot, Hm.Exports(), v))
 def in.funs(ds: List<&2, Nt.Fun>, -r: Hm.Ss(), u: Nat, +d: Nt.Fun, no: None(r), e: {List.get(&2, Sl.Slot, Hm.Funs(ds, r), u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>}) -> Sl.In(d, ds):
   match ds u:
     case Nil{} +v:
-      K.ft(Sl.In(d, Nil{}), Equal.trans(Bool, True{}, Slot.is_fun(List.get(&2, Sl.Slot, r, v)), False{},
+      K.ft(Sl.In(d, ds), Equal.trans(Bool, True{}, Slot.is_fun(List.get(&2, Sl.Slot, r, v)), False{},
         Equal.sym(Bool, Slot.is_fun(List.get(&2, Sl.Slot, r, v)), True{}, Equal.cong(Maybe<&2, Sl.Slot>, Bool, m => Slot.is_fun(m), List.get(&2, Sl.Slot, r, v), Some{Sl.Slot.fun{d}}, e)), no(v)))
     case Con{+x, _} 0n:
       (0n, Equal.cong(Maybe<&2, Sl.Slot>, Maybe<&2, Nt.Fun>, m => Some{Slot.fun(m, d)}, Some{Sl.Slot.fun{x}}, Some{Sl.Slot.fun{d}}, e))
@@ -167,7 +167,7 @@ def in.parts.if(b: Bool, +fs: List<&2, Nt.Fun>, +rest: List<&2, Nt.Part>, +h: Nt
 def in.parts(ps: List<&2, Nt.Part>, +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, +d: Nt.Fun, f: {Fd.Find(Fd.Homes(ps), h) == Some{ts} : Maybe<&2, Hm.Ss()>}, e: {List.get(&2, Sl.Slot, ts, u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>}) -> Sl.In(d, Nt.Parts.funs(ps)):
   match ps:
     case Nil{}:
-      K.none.some(Hm.Ss(), Sl.In(d, Nil{}), ts, f)
+      K.none.some(Hm.Ss(), Sl.In(d, ps), ts, f)
     case Con{Nt.Part{+i, +fs}, +rest}:
       in.parts.if(Nb.Home.is_eq(h, i), fs, rest, h, ts, u, d, f, e, x => y => in.parts(rest, h, ts, u, d, x, y))
 

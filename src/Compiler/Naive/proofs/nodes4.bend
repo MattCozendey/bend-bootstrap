@@ -100,7 +100,7 @@ def tr.args(ds: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +X0: Cd.Val, +X: Cd.Va
       tr.none(kd, X0, X, ops, p, v, w, n, he, hn, hp, h)
     case Con{Nv.Pend.two{+t}, +rest}:
       (+q, +a, +b, +r, e, g) = h
-      %g : O.Tr(kd, X0, X, Nv.Pend.args.ops(Con{Nv.Pend.two{t}, rest}, p, n, ops), _)
+      %g : O.Tr(kd, X0, X, Nv.Pend.args.ops(ds, p, n, ops), _)
       tr.two(t, rest, kd, X0, X, p, n, ops, q, a, b, r, he, hn,
         Equal.trans(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, p), Some{v}, Some{Cd.Val.con{Cd.Val.tup{q, a, b}, r}}, hp,
           (%e : {Some{_} == Some{Cd.Val.con{Cd.Val.tup{q, a, b}, r}} : Maybe<&2, Cd.Val>}; {==} : {Some{v} == Some{Cd.Val.con{Cd.Val.tup{q, a, b}, r}} : Maybe<&2, Cd.Val>})))
@@ -118,7 +118,7 @@ def leaf.tr(+Z: Cd.Val, o: Nv.Ops, +t: Bool, +c: Cd.Code, +kd: List<&2, Cd.Def>,
   h: O.Tr(kd, N.en2(Z, E, p), N.en2(Z, E, p), o, w)) ->
   K.KR1(kd, N.St(Nv.Pend.leaf.of(o, t, c), N.en2(Z, E, p), fs), N.St(c, P.en1(E), Con{Cd.Frame{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, P.en1(w)}, fs})):
   match o:
-    case Nv.Ops{+ops, +x, +n}:
+    case Nv.Ops{+ops, +x, _}:
       (+Y, he, +hx, ha, hn) = h
       +X = N.en2(Z, E, p)
       +f = {Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}} : Cd.Code}
@@ -145,7 +145,7 @@ def leaf.run(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +d: Nv.Pend, +rest:
 def leaf.tree(+k: List<&2, Word(8n)>, +Z: Cd.Val, o: Nv.Out, +kd: List<&2, Cd.Def>, +vs: Cd.Val, +p: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   K.KR1(kd, N.St(Nv.Out.code(Nv.Out.leaf(Nil{}, Some{k}, o)), N.en2(Z, P.pick(N.ms(Nv.Out.leaf(Nil{}, Some{k}, o)), vs), p), fs), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), fs)):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       (0n, {==})
 
 # A variable as an argument
@@ -244,21 +244,21 @@ def clo.lam(+q: Bk.Quan, o: Nv.Out, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +fs: Lis
   K.KV(kd, N.St(Nv.Out.code(Nv.Lam.out(None{}, Nil{}, q, o)), P.en1(P.pick(N.ms(Nv.Lam.out(None{}, Nil{}, q, o)), vs)), fs),
     clov(Cd.Quan.is_dead(q), Nv.Lam.out(None{}, arg0(), q, o), vs), fs):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       (1n, {==})
 
 def clo.prj(o: Nv.Out, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   K.KV(kd, N.St(Nv.Out.code(Nv.Prj.out(None{}, Nil{}, o)), P.en1(P.pick(N.ms(Nv.Prj.out(None{}, Nil{}, o)), vs)), fs),
     clov(False{}, Nv.Prj.out(None{}, arg0(), o), vs), fs):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       (1n, {==})
 
 def clo.mat(+m: Nv.Mode, +k: List<&2, Word(8n)>, h: Nv.Out, d: Nv.Out, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   K.KV(kd, N.St(Nv.Out.code(Nv.Mat.out(None{}, Nil{}, m, k, h, d)), P.en1(P.pick(N.ms(Nv.Mat.out(None{}, Nil{}, m, k, h, d)), vs)), fs),
     clov(False{}, Nv.Mat.out(None{}, arg0(), m, k, h, d), vs), fs):
   match h d:
-    case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
+    case Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
       (1n, {==})
 
 def bool.eq.t(a: Bool, b: Bool, h: {Cd.Bool.is_eq(a, b) == True{} : Bool}) -> {a == b : Bool}:
@@ -268,9 +268,9 @@ def bool.eq.t(a: Bool, b: Bool, h: {Cd.Bool.is_eq(a, b) == True{} : Bool}) -> {a
     case False{} False{}:
       {==}
     case True{} False{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({a == b : Bool}, h)
     case False{} True{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({a == b : Bool}, h)
 
 def call.go(-kd: List<&2, Cd.Def>, dead: Bool, +c: Cd.Code, +E: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   K.KR1(kd, Cd.Step.app(kd, dead, Cd.Val.fun{dead, Nv.Fun.code(dead, c), P.en1(E)}, x, fs), N.St(c, N.en2(Cd.Val.nil{}, E, N.ar(dead, x, Cd.Val.nil{})), fs)):

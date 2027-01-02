@@ -71,7 +71,7 @@ def not.xor(x: U32) -> {U32.xor(x, 4294967295) == U32.not(x) : U32}:
 def inc.add(x: U32) -> {U32.add(x, 1) == U32.inc(x) : U32}:
   match x:
     case U32{+w}:
-      Equal.trans(U32, U32.add(U32{w}, 1), U32.add(1, U32{w}), U32.inc(U32{w}), U32.add_comm(U32{w}, 1),
+      Equal.trans(U32, U32.add(x, 1), U32.add(1, x), U32.inc(x), U32.add_comm(x, 1),
         Equal.cong(Word(32n), U32, y => U32{y}, Word.adc(32n, Word.inc(32n, Word.zero(32n)), w, False{}, False{}), Word.inc(32n, w),
           Equal.trans(Word(32n), Word.adc(32n, Word.inc(32n, Word.zero(32n)), w, False{}, False{}), Word.inc(32n, Word.adc(32n, Word.zero(32n), w, False{}, False{})), Word.inc(32n, w), N.inc.add(32n, Word.zero(32n), w),
             Equal.cong(Word(32n), Word(32n), y => Word.inc(32n, y), Word.adc(32n, Word.zero(32n), w, False{}, False{}), w, N.zero.add(32n, w)))))
@@ -354,9 +354,9 @@ def word_u32(+p: Pc.Pl, +ps: Pc.Is(), +lx: U32, +c: Nat, +g: {Nat.is_le(c, 32n) 
 def mask.con(b: Bool, +q: Nat, +x: Word(q), +y: Word(q), h: {x == y : Word(q)}) -> {WCon{Bool.and(b, True{}), x} == WCon{b, y} : Word(1n+q)}:
   match b:
     case True{}:
-      W.con.eq(q, True{}, x, y, h)
+      W.con.eq(q, b, x, y, h)
     case False{}:
-      W.con.eq(q, False{}, x, y, h)
+      W.con.eq(q, b, x, y, h)
 
 # the bits of w that a word of c bits has
 def mask.and(n: Nat, c: Nat, w: Word(n)) -> {Word.and(n, w, Sd.Word.resize(c, n, W.ones(c))) == Sd.Word.resize(c, n, Sd.Word.resize(n, c, w)) : Word(n)}:

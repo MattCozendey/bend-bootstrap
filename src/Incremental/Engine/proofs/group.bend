@@ -290,8 +290,8 @@ def has.ren(+r: Pm.Ren, +ok: Rn.Ok(r), ks: Names(), +x: List<&2, Word(8n)>) -> {
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      %Equal.sym(Bool, Sd.Name.is_eq(Pm.Ren.name(r, j), Pm.Ren.name(r, x)), Sd.Name.is_eq(j, x), Rn.inj(r, ok, j, x)) : {Bool.or(_, Eg.Names.has(Pm.Ren.names(r, rest), Pm.Ren.name(r, x))) == Eg.Names.has(Con{j, rest}, x) : Bool}
-      %Equal.sym(Bool, Eg.Names.has(Pm.Ren.names(r, rest), Pm.Ren.name(r, x)), Eg.Names.has(rest, x), has.ren(r, ok, rest, x)) : {Bool.or(Sd.Name.is_eq(j, x), _) == Eg.Names.has(Con{j, rest}, x) : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(Pm.Ren.name(r, j), Pm.Ren.name(r, x)), Sd.Name.is_eq(j, x), Rn.inj(r, ok, j, x)) : {Bool.or(_, Eg.Names.has(Pm.Ren.names(r, rest), Pm.Ren.name(r, x))) == Eg.Names.has(ks, x) : Bool}
+      %Equal.sym(Bool, Eg.Names.has(Pm.Ren.names(r, rest), Pm.Ren.name(r, x)), Eg.Names.has(rest, x), has.ren(r, ok, rest, x)) : {Bool.or(Sd.Name.is_eq(j, x), _) == Eg.Names.has(ks, x) : Bool}
       {==}
 
 def in.ren(+r: Pm.Ren, +ok: Rn.Ok(r), +ks: Names(), +x: List<&2, Word(8n)>, h: St.In(ks, x)) -> St.In(Pm.Ren.names(r, ks), Pm.Ren.name(r, x)):
@@ -402,7 +402,7 @@ def sub.app(as: Names(), +bs: Names(), +ks: Names(), s: St.Sub(as, ks), t: St.Su
   match as:
     case Nil{}:
       t
-    case Con{+a, +rest}:
+    case Con{_, +rest}:
       (x, r) = s
       Tuple{x, sub.app(rest, bs, ks, r, t)}
 
@@ -484,11 +484,11 @@ def scope.go(n: Nat, js: Names(), +ifs: Nm.Trie<Bd.Iface>, +r: Bd.Scope, +ks: Na
     case 1n++p Con{+k, +rest} +r0:
       (+a, t) = s
       scope.go(p, rest, ifs, Bd.Scope.look(Bd.Scope.has(r0, k), k, ifs, r0), ks, c, t, scope.look(Bd.Scope.has(r0, k), k, ifs, r0, ks, a, known.at(ks, ks, ifs, k, c, a), w))
-    case 1n++p Nil{} Bd.Scope{+ns, +js0, Nil{}}:
+    case 1n++p Nil{} Bd.Scope{_, _, Nil{}}:
       w
     case 1n++p Nil{} Bd.Scope{+ns, +js0, Con{+l, +ls}}:
       (x, y) = w
-      scope.go(p, Bd.Names.queue(Con{l, ls}, Nil{}), ifs, Bd.Scope{ns, js0, Nil{}}, ks, c, queue.sub(Con{l, ls}, Nil{}, ks, y, Unit{}), Tuple{x, Unit{}})
+      scope.go(p, Bd.Names.queue(Con{l, ls}, js), ifs, Bd.Scope{ns, js0, js}, ks, c, queue.sub(Con{l, ls}, js, ks, y, Unit{}), Tuple{x, Unit{}})
 
 def within.names(r: Bd.Scope, -ks: Names(), w: Within(r, ks)) -> St.Sub(Bd.Scope.names(r), ks):
   match r:

@@ -18,8 +18,8 @@ def Body.or(v: Maybe<&2, T.Term>, u: Maybe<&2, T.Term>) -> Maybe<&2, T.Term>:
   match v:
     case None{}:
       u
-    case Some{t}:
-      Some{t}
+    case Some{_}:
+      v
 
 def Tld.shown(on: Bool, v: Maybe<&2, T.Term>) -> Maybe<&2, T.Term>:
   match on:
@@ -59,7 +59,7 @@ type Fold is Data:
 def Fold.push(os: List<&2, Open>, t: T.Term, x: T.Term, n: Nat) -> Fold:
   match os:
     case Nil{}:
-      Fold{T.Ap{t, x}, Nil{}, n}
+      Fold{T.Ap{t, x}, os, n}
     case Con{Open{k, 1n+1n+m, xs}, r}:
       Fold{t, Con{Open{k, 1n+m, T.Arg{x, xs}}, r}, n}
     case Con{Open{k, _, xs}, r}:
@@ -79,7 +79,7 @@ def Fold.last(l: Fold, x: T.Term) -> Fold:
     case Fold{t, os, _}:
       Fold.push(os, t, x, 0n)
     case Fold.no{}:
-      Fold.no{}
+      l
 
 # what is missing when m fields come in the place of one of n arguments. Past the last argument, a call that
 # matches on goes on for good
@@ -100,7 +100,7 @@ def Fold.open(l: Fold, k: U32, m: Nat) -> Fold:
     case Fold{t, os, n} 1n++m:
       Fold{t, Con{Open{k, 1n+m, T.End{}}, os}, Fold.count(n, 1n+m)}
     case Fold.no{} _:
-      Fold.no{}
+      l
 
 # Cells
 # -----
@@ -356,15 +356,15 @@ def Wnf.go(n: Nat, j: Job, r: Wait, +w: View, +h: H.Heap) -> H.Hv:
     case 1n+p Job.back{T.Qan{T.Q2{}}} Wait.mna{b, r}:
       Wnf.go(p, Job.go{b, Fold.no{}}, r, w, h)
     case 1n+p Job.back{T.Qan{T.Q0{}}} Wait.mna{_, r}:
-      Wnf.go(p, Job.back{T.Qan{T.Q0{}}}, r, w, h)
+      Wnf.go(p, j, r, w, h)
     case 1n+p Job.back{t} Wait.mna{b, r}:
       Wnf.go(p, Job.go{b, Fold.no{}}, Wait.mnb{t, r}, w, h)
     case 1n+p Job.back{T.Qan{T.Q2{}}} Wait.mnb{a, r}:
       Wnf.go(p, Job.back{a}, r, w, h)
     case 1n+p Job.back{T.Qan{T.Q0{}}} Wait.mnb{_, r}:
-      Wnf.go(p, Job.back{T.Qan{T.Q0{}}}, r, w, h)
+      Wnf.go(p, j, r, w, h)
     case 1n+p Job.back{T.Qan{T.Q1{}}} Wait.mnb{T.Qan{_}, r}:
-      Wnf.go(p, Job.back{T.Qan{T.Q1{}}}, r, w, h)
+      Wnf.go(p, j, r, w, h)
     case 1n+p Job.back{t} Wait.mnb{a, r}:
       Wnf.go(p, Job.back{T.Min{a, t}}, r, w, h)
     case 1n+p Job.back{T.Rfl{}} Wait.rwt{_, f, l, r}:

@@ -62,7 +62,7 @@ def set.swap(m: List<&2, Nt.Wd>, a: Nat, b: Nat, +w: Nt.Wd, +v: Nt.Wd, h: Sp.Le(
     case Con{_, _} 0n 1n+_:
       {==}
     case Nil{} 1n+(+p) 1n+(+q):
-      Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Con{Nt.Wd.raw{Nil{}}, ws}, Nt.Wds.set(Nt.Wds.set(Nil{}, p, w), q, v), Nt.Wds.set(Nt.Wds.set(Nil{}, q, v), p, w), set.swap(Nil{}, p, q, w, v, h))
+      Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Con{Nt.Wd.raw{m}, ws}, Nt.Wds.set(Nt.Wds.set(m, p, w), q, v), Nt.Wds.set(Nt.Wds.set(m, q, v), p, w), set.swap(m, p, q, w, v, h))
     case Con{+x, +rest} 1n+(+p) 1n+(+q):
       Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Con{x, ws}, Nt.Wds.set(Nt.Wds.set(rest, p, w), q, v), Nt.Wds.set(Nt.Wds.set(rest, q, v), p, w), set.swap(rest, p, q, w, v, h))
 

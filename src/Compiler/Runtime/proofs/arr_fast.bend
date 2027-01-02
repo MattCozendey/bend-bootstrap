@@ -67,7 +67,7 @@ def head.does(s: Nt.State, +q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn:
   +ha: A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), +hb: A.Is(Nt.Flat.ws(f), b, Nt.Wd.num{u}), d: D.Does(Read.test(), q, Ls3(Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(t, b), u), s, fs, r)) -> D.Does(Read.code(), q, [Nt.Wd.arr{a, s0, k0, ou}, nn, ii], s, fs, r):
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s1 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s1 = {s : Nt.State}
       +tw = A.Sh.wd(t, b)
       (Nt.Wd.adr{a}, (O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa), (tw, (Ao.fetch(s1, f, Some{Nt.Wd.adr{a}}, a, tw, hf, {==}, ia, ha),
         (Nt.Wd.num{u}, (Ao.fetch(s1, f, Nt.Op.run(Nt.Op.adr{}, tw, Nt.Wd.none{}), b, Nt.Wd.num{u}, hf, Ag.sh.adr(t, b, fb), ib, hb), d))))))
@@ -139,10 +139,10 @@ def copy.does(w: List<&2, Nt.Wd>, +xs: List<&2, Nt.Wd>, +j: Nat, +wa: Nt.Wd, +nn
 def copy.hit(s: Nt.State, +q: Nat, +wa: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +a: Nat, +tw: Nt.Wd, +u: Nat, +r: Nat, +z: Nat, +fs: List<&2, Nt.Fun>, +o: Nt.Res, +x: Nt.Ins, +one: Sp.Le(1n, r), +most: Sp.Le(r, 8n),
   h: D.Does(Rt.Row.copy(r, 0n, Rt.L(4n), Rt.L(7n), 8n), q, Ls8(wa, nn, ii, a, tw, u, r, z, Nil{}), s, fs, o)) -> D.Does(Rt.Row.widths(Sl.Row.most(), Rt.L(6n), Rt.L(4n), Rt.L(7n), 8n, x), q, Ls8(wa, nn, ii, a, tw, u, r, z, Nil{}), s, fs, o):
   match s:
-    case Nt.State{+m, +gs, +pages, +max, +oks}:
+    case Nt.State{_, _, _, _, _}:
       match r:
         case 0n:
-          K.ff(D.Does(Rt.Row.widths(Sl.Row.most(), Rt.L(6n), Rt.L(4n), Rt.L(7n), 8n, x), q, Ls8(wa, nn, ii, a, tw, u, 0n, z, Nil{}), Nt.State{m, gs, pages, max, oks}, fs, o), one)
+          K.ff(D.Does(Rt.Row.widths(Sl.Row.most(), Rt.L(6n), Rt.L(4n), Rt.L(7n), 8n, x), q, Ls8(wa, nn, ii, a, tw, u, 0n, z, Nil{}), s, fs, o), one)
         case 1n:
           Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inr{({==}, Inl{({==}, h)})})})})})})})}
         case 2n:
@@ -160,14 +160,14 @@ def copy.hit(s: Nt.State, +q: Nat, +wa: Nt.Wd, +nn: Nt.Wd, +ii: Nt.Wd, +a: Nat, 
         case 8n:
           Inl{({==}, h)}
         case 9n+(+p):
-          K.ff(D.Does(Rt.Row.widths(Sl.Row.most(), Rt.L(6n), Rt.L(4n), Rt.L(7n), 8n, x), q, Ls8(wa, nn, ii, a, tw, u, 9n+p, z, Nil{}), Nt.State{m, gs, pages, max, oks}, fs, o), most)
+          K.ff(D.Does(Rt.Row.widths(Sl.Row.most(), Rt.L(6n), Rt.L(4n), Rt.L(7n), 8n, x), q, Ls8(wa, nn, ii, a, tw, u, 9n+p, z, Nil{}), s, fs, o), most)
 
 # a block of scalars
 def el.does(s: Nt.State, +q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +k: List<&2, Word(8n)>, +r0: Nat, +b: Nat, +u: Nat, +w: Nt.Wd, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +hf: {Nt.State.flat(s) == f : Nt.Wd}, +ni: Num.is(ii, i), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
   +in: Ao.In(f, Nat.add(Nat.add(i, s0), 3n+b)), +has: A.Is(Nt.Flat.ws(f), Nat.add(Nat.add(i, s0), 3n+b), w)) -> D.Does(Read.row(), q, Ls3(Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(A.Sh{k, r0, False{}}, b), u), s, fs, Nt.Res.ret{w, s}):
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s1 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s1 = {s : Nt.State}
       +tw = A.Sh.wd(A.Sh{k, r0, False{}}, b)
       +end = A.Flat.end(f)
       +j = Nat.add(i, s0)
@@ -195,8 +195,8 @@ def Read.of(+q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, 
 def one.in(v: A.Row(), +ws: List<&2, Nt.Wd>, +x: Nat, len: {List.length(&2, Nt.Wd, v) == 1n : Nat}, in: A.Row.in(v, ws, x)) -> A.Is(ws, x, A.Row.head(v)):
   match v in:
     case Nil{} _:
-      K.ff(A.Is(ws, x, A.Row.head(Nil{})), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 1n), 0n, 1n, len))
-    case Con{+w, _} Tuple{h, _}:
+      K.ff(A.Is(ws, x, A.Row.head(v)), Equal.cong(Nat, Bool, n => Nat.is_eq(n, 1n), 0n, 1n, len))
+    case Con{_, _} Tuple{h, _}:
       h
 
 # the copy gives the element j of the version ea
@@ -331,7 +331,7 @@ def top.goes(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: N
       copy.goes(q, a, s0, k0, ou, nn, ii, i, k, r0, b, kb, es, ea, A.Olds.top(us, 2n+b), s, fs, ni, c2, ee, lt2, len, ein2, fe, hf2, Ace.sh.row(k, r0, fsh), Ae.get.some(es, j, lt2), room)
     case A.Sh{+k, +r0, False{}}:
       ((((+fsh, (_, +len)), (+fe, _)), (_, (_, (_, +ein)))), (_, +hi)) = is0
-      +e1 = {Equal.cong(A.Sh, Nat, x => A.Sh.r(x), A.Sh{k, r0, False{}}, A.Sh.one(), Ace.sh.one(k, r0, fsh)) : {r0 == 1n : Nat}}
+      +e1 = {Equal.cong(A.Sh, Nat, x => A.Sh.r(x), t, A.Sh.one(), Ace.sh.one(k, r0, fsh)) : {r0 == 1n : Nat}}
       +j = Nat.add(i, s0)
       +lt2 = {(%Equal.sym(List<&2, A.Row()>, es, ea, ee) : Sp.Le(1n+j, A.Els.len(_)); lt) : Sp.Le(1n+j, A.Els.len(es))}
       el.goes(q, a, s0, k0, ou, nn, ii, i, k, r0, b, kb, es, ea, A.Olds.top(us, 2n+b), s, f, fs, hf, ni, c, ee, el.end(es, kb, b, j, A.Flat.end(f), len, lt2, (%e1 : Sp.Le(Nat.add(A.Block.size(_, Nt.Flat.size(kb)), b), A.Flat.end(f)); hi)), (%e1 : A.Els.in(_, es, Nt.Flat.ws(f), 3n+b); ein), (%e1 : A.Els.fine(_, es); fe), Ae.get.some(es, j, lt2))
@@ -378,12 +378,12 @@ def blk.goes(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: N
       +e = {Equal.sym(A.Sh, u, t, sh) : {t == u : A.Sh}}
       +rd = {Ag.flat.reads(ds, f, max, c, flat) : Ag.Reads(ds, f)}
       +mm = {Ag.reads.memory(ds, f, rd) : Al.Memory(ds, f)}
-      +is0 = {Ag.dir.is(ds, f, max, b, A.Blk{u, kb, es, us}, flat, has) : Al.Block.is(A.Blk{u, kb, es, us}, b, Nt.Flat.ws(f), end)}
+      +is0 = {Ag.dir.is(ds, f, max, b, x, flat, has) : Al.Block.is(x, b, Nt.Flat.ws(f), end)}
       +ist = {(%sh : Al.Block.is(A.Blk{_, kb, es, us}, b, Nt.Flat.ws(f), end); is0) : Al.Block.is(A.Blk{t, kb, es, us}, b, Nt.Flat.ws(f), end)}
       blk.at(q, a, s0, k0, ou, nn, ii, i, ds, t, b, u, kb, es, us, ea, s, fs, ni, c, mm, ist, at, lt, word, slow, room, Ast.block.of(f, ds, u, b, kb, es, us, a, ea, has, at, rd, is0))
-    case A.Gap{+n}:
+    case A.Gap{_}:
       K.none.some(List<&2, A.Row()>, Read.of(q, [Nt.Wd.arr{a, s0, k0, ou}, nn, ii], s, fs, t, ea, Nat.add(i, s0)), ea, at)
-    case A.Log{+n, +vs}:
+    case A.Log{_, _}:
       K.none.some(List<&2, A.Row()>, Read.of(q, [Nt.Wd.arr{a, s0, k0, ou}, nn, ii], s, fs, t, ea, Nat.add(i, s0)), ea, at)
 
 # LAW: the code gives the element i of a flat array, as Rt.array.get does

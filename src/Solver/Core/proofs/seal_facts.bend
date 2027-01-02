@@ -80,18 +80,18 @@ def unmeant_back(-N: Mg.Names, +s: Pc.Split<N>, -w: Mg.Rows, -t: U32, u: Mg.Unme
 
 def factw_shut(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Weak, p: St.FactW<N, ds, w, x>) -> St.FactW<Sn.Shuts(N), Se.Sealed(ds), w, x>:
   match p:
-    case St.FactW.none{e}:
-      St.FactW.none{e}
-    case St.FactW.is{s, +t, +r, e, nz, +T, +R, pt, pr, +q, q2, tr, nn}:
+    case St.FactW.none{_}:
+      p
+    case St.FactW.is{s, +t, +r, e, nz, +T, +R, pt, pr, +q, _, tr, nn}:
       St.FactW.is{s, t, r, e, nz, T, R, Sn.is_shut(N, no, w, t, T, pt), Sn.is_shut(N, no, w, r, R, pr), (%Equal.sym(List<&2, Bk.Def>, Se.Sealed(Se.Sealed(ds)), Se.Sealed(ds), Sw.sealed_twice(ds)) : MF.Run<_, T, R>; q), q, tr, nn}
     case St.FactW.lost{s, +t, r, e, nz, u, nn}:
       St.FactW.lost{s, t, r, e, nz, unmeant_shut(N, Pc.split(N, no), w, t, u, Pc.Live{t, {==}}), nn}
 
 def facts_shut(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Same, p: St.FactS<N, ds, w, x>) -> St.FactS<Sn.Shuts(N), Se.Sealed(ds), w, x>:
   match p:
-    case St.FactS.none{e}:
-      St.FactS.none{e}
-    case St.FactS.is{s, +a, +b, r, e, nz, +A, +B, pa, pb, +q, q2, nn}:
+    case St.FactS.none{_}:
+      p
+    case St.FactS.is{s, +a, +b, r, e, nz, +A, +B, pa, pb, +q, _, nn}:
       St.FactS.is{s, a, b, r, e, nz, A, B, Sn.is_shut(N, no, w, a, A, pa), Sn.is_shut(N, no, w, b, B, pb), (%Equal.sym(List<&2, Bk.Def>, Se.Sealed(Se.Sealed(ds)), Se.Sealed(ds), Sw.sealed_twice(ds)) : TD.ConvD<_, A, B>; q), q, nn}
     case St.FactS.lost{s, +a, b, r, e, nz, u, nn}:
       St.FactS.lost{s, a, b, r, e, nz, unmeant_shut(N, Pc.split(N, no), w, a, u, Pc.Live{a, {==}}), nn}
@@ -100,18 +100,18 @@ def facts_shut(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.R
 
 def factw_back(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Weak, p: St.FactW<Sn.Shuts(N), Se.Sealed(ds), w, x>) -> St.FactW<N, ds, w, x>:
   match p:
-    case St.FactW.none{e}:
-      St.FactW.none{e}
-    case St.FactW.is{s, +t, +r, e, nz, +T, +R, pt, pr, q, +q2, tr, nn}:
+    case St.FactW.none{_}:
+      p
+    case St.FactW.is{s, +t, +r, e, nz, +T, +R, pt, pr, _, +q2, tr, nn}:
       St.FactW.is{s, t, r, e, nz, T, R, Sh.is_unshut(N, no, w, t, T, pt), Sh.is_unshut(N, no, w, r, R, pr), q2, Hd.run(Se.Sealed(ds), ds, Se.own_heads(ds), T, R, q2), tr, nn}
     case St.FactW.lost{s, +t, r, e, nz, u, nn}:
       St.FactW.lost{s, t, r, e, nz, unmeant_back(N, Pc.split(N, no), w, t, u, Pc.Live{t, {==}}), nn}
 
 def facts_back(-N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, -w: Mg.Rows, -x: S.Same, p: St.FactS<Sn.Shuts(N), Se.Sealed(ds), w, x>) -> St.FactS<N, ds, w, x>:
   match p:
-    case St.FactS.none{e}:
-      St.FactS.none{e}
-    case St.FactS.is{s, +a, +b, r, e, nz, +A, +B, pa, pb, q, +q2, nn}:
+    case St.FactS.none{_}:
+      p
+    case St.FactS.is{s, +a, +b, r, e, nz, +A, +B, pa, pb, _, +q2, nn}:
       St.FactS.is{s, a, b, r, e, nz, A, B, Sh.is_unshut(N, no, w, a, A, pa), Sh.is_unshut(N, no, w, b, B, pb), q2, Hd.convs(Se.Sealed(ds), ds, Se.own_heads(ds), A, B, q2), nn}
     case St.FactS.lost{s, +a, b, r, e, nz, u, nn}:
       St.FactS.lost{s, a, b, r, e, nz, unmeant_back(N, Pc.split(N, no), w, a, u, Pc.Live{a, {==}}), nn}

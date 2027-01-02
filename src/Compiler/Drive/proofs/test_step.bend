@@ -19,7 +19,7 @@ def case.live(q: Bk.Quan, -j: List<&2, Word(8n)>, -t: Cd.Val, -k: List<&2, Word(
   {Cd.Step.case(Cd.Val.tup{q, Cd.Val.lab{j}, t}, k, n, h, m, xs, gs) == Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, t), h, m, xs, gs) : Cd.Step}:
   match q:
     case Bk.Quan.Q0{}:
-      K.ft({Cd.Step.case(Cd.Val.tup{Bk.Quan.Q0{}, Cd.Val.lab{j}, t}, k, n, h, m, xs, gs) == Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, t), h, m, xs, gs) : Cd.Step}, d)
+      K.ft({Cd.Step.case(Cd.Val.tup{q, Cd.Val.lab{j}, t}, k, n, h, m, xs, gs) == Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, t), h, m, xs, gs) : Cd.Step}, d)
     case Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q2{}:
@@ -52,9 +52,9 @@ def case.none(v: Cd.Val, -k: List<&2, Word(8n)>, -n: Nat, -h: Cd.Code, -m: Cd.Co
     case Cd.Val.tup{Bk.Quan.Q0{}, Cd.Val.con{_, _}, _}:
       {==}
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+j}, +t}:
-      K.some.none(R.Ctor, {Cd.Step.case(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, t}, k, n, h, m, xs, gs) == Cd.Step.stuck{} : Cd.Step}, R.Ctor{j, t}, e)
+      K.some.none(R.Ctor, {Cd.Step.case(v, k, n, h, m, xs, gs) == Cd.Step.stuck{} : Cd.Step}, R.Ctor{j, t}, e)
     case Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{+j}, +t}:
-      K.some.none(R.Ctor, {Cd.Step.case(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, t}, k, n, h, m, xs, gs) == Cd.Step.stuck{} : Cd.Step}, R.Ctor{j, t}, e)
+      K.some.none(R.Ctor, {Cd.Step.case(v, k, n, h, m, xs, gs) == Cd.Step.stuck{} : Cd.Step}, R.Ctor{j, t}, e)
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.rfl{}, _}:
       {==}
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.opq{}, _}:
@@ -142,7 +142,7 @@ def fields.not(r: Maybe<&2, Cd.Val>, +n: Nat, +l: Nat, +t: Cd.Val, +ys: Cd.Val, 
     case None{}:
       {==}
     case Some{+zs}:
-      K.ft({Some{zs} == None{} : Maybe<&2, Cd.Val>}, Equal.trans(Bool, True{}, Nat.is_eq(l, n), False{}, Equal.sym(Bool, Nat.is_eq(l, n), True{}, (%S.fields.one(l, n, t, ys, zs, b, e) : R.True(Nat.is_eq(l, _)); Nu.nat.same(l))), d))
+      K.ft({r == None{} : Maybe<&2, Cd.Val>}, Equal.trans(Bool, True{}, Nat.is_eq(l, n), False{}, Equal.sym(Bool, Nat.is_eq(l, n), True{}, (%S.fields.one(l, n, t, ys, zs, b, e) : R.True(Nat.is_eq(l, _)); Nu.nat.same(l))), d))
 
 # it is, but the case takes n fields, which are not l
 def step.other(+v: Cd.Val, +j: List<&2, Word(8n)>, +l: Nat, +ys: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, -h: Cd.Code, -m: Cd.Code, -xs: Cd.Val, -gs: List<&2, Cd.Frame>, w: R.View(v, j, l, ys), e: {Sd.Name.is_eq(j, k) == True{} : Bool}, d: {Nat.is_eq(l, n) == False{} : Bool}) ->
@@ -166,8 +166,8 @@ def mat.miss(+v: Cd.Val, +j: List<&2, Word(8n)>, -k: List<&2, Word(8n)>, -h: Cd.
 
 def mat.none(v: Cd.Val, -k: List<&2, Word(8n)>, -h: Cd.Code, -m: Cd.Code, -xs: Cd.Val, -gs: List<&2, Cd.Frame>, e: {No.Val.is_lab(v) == False{} : Bool}) -> {Cd.Step.mat(v, k, h, m, xs, gs) == Cd.Step.stuck{} : Cd.Step}:
   match v:
-    case Cd.Val.lab{+j}:
-      K.ft({Cd.Step.mat(Cd.Val.lab{j}, k, h, m, xs, gs) == Cd.Step.stuck{} : Cd.Step}, e)
+    case Cd.Val.lab{_}:
+      K.ft({Cd.Step.mat(v, k, h, m, xs, gs) == Cd.Step.stuck{} : Cd.Step}, e)
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:

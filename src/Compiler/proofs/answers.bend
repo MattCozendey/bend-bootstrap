@@ -50,7 +50,7 @@ def no.nil(-X: Type, -q: Bytes(), -qs: List<&2, Bytes()>, h: {Nil{} == Con{q, qs
 def tail(xs: List<&2, Bytes()>) -> List<&2, Bytes()>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{_, rest}:
       rest
 
@@ -84,15 +84,15 @@ def end.cons(e: Nt.End, +q: Bytes(), +tr: Sn.Session.Trace, h: {Nt.End.after(q, 
     case Nt.End.yield{+rs}:
       (Sn.Session.Trace.yield{rs}, {==}, some.of(Nt.End.yield{Con{q, rs}}, tr, h))
     case Nt.End.memory{}:
-      end.no(End.cons(q, Nt.End.memory{}, tr), tr, Nt.End.memory{}, {==}, h)
+      end.no(End.cons(q, e, tr), tr, e, {==}, h)
     case Nt.End.none{}:
-      end.no(End.cons(q, Nt.End.none{}, tr), tr, Nt.End.none{}, {==}, h)
+      end.no(End.cons(q, e, tr), tr, e, {==}, h)
     case Nt.End.trap{}:
-      end.no(End.cons(q, Nt.End.trap{}, tr), tr, Nt.End.trap{}, {==}, h)
+      end.no(End.cons(q, e, tr), tr, e, {==}, h)
     case Nt.End.wrong{}:
-      end.no(End.cons(q, Nt.End.wrong{}, tr), tr, Nt.End.wrong{}, {==}, h)
+      end.no(End.cons(q, e, tr), tr, e, {==}, h)
     case Nt.End.more{}:
-      end.no(End.cons(q, Nt.End.more{}, tr), tr, Nt.End.more{}, {==}, h)
+      end.no(End.cons(q, e, tr), tr, e, {==}, h)
 
 # the first request
 def reqs.head(q: Bytes(), p: Maybe<&2, Sn.Session.Trace>, +tr: Sn.Session.Trace, e: {Sn.Session.trace.cons(q, p) == Some{tr} : Maybe<&2, Sn.Session.Trace>}, +n: {Nil{} == reqs(tr) : List<&2, Bytes()>}, -X: Type) -> X:
@@ -140,8 +140,8 @@ def same.go(rs: List<&2, Bytes()>, qs: List<&2, Bytes()>, t: Nt.Turn, +n: Nat, +
     case Con{_, _} Nil{} Nt.Turn.more{}:
       h
     case Con{+r, +rest} Nil{} Nt.Turn.ask{+q, +s}:
-      no.nil({Nt.End.after(q, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, s), n, p)) == Nu.Trace.end(tr) : Nt.End}, q, Nil{},
-        Equal.trans(List<&2, Bytes()>, Nil{}, reqs(tr), [q], e, Equal.sym(List<&2, Bytes()>, [q], reqs(tr), asked(q, tr, h))))
+      no.nil({Nt.End.after(q, Nt.Program.turns(rest, Nt.Program.turn(n, p, r, s), n, p)) == Nu.Trace.end(tr) : Nt.End}, q, qs,
+        Equal.trans(List<&2, Bytes()>, qs, reqs(tr), [q], e, Equal.sym(List<&2, Bytes()>, [q], reqs(tr), asked(q, tr, h))))
     case Con{_, _} Con{_, _} Nt.Turn.halt{_}:
       h
     case Con{_, _} Con{_, _} Nt.Turn.memory{}:
@@ -171,7 +171,7 @@ def same.run(+n: Nat, p: Nt.Program, +i: Bytes(), +rs: List<&2, Bytes()>, +max: 
   {Nt.Program.run(n, p, i, rs, max, oks) == Nu.Trace.end(tr) : Nt.End}:
   match p:
     case Nt.Program{+ps, +alloc, +run, +gs, +pages}:
-      same.if(Nat.is_le(pages, max), rs, Nt.Program.turn(n, Nt.Program{ps, alloc, run, gs, pages}, i, Nt.State{Nil{}, gs, pages, max, oks}), n, Nt.Program{ps, alloc, run, gs, pages}, tr, h)
+      same.if(Nat.is_le(pages, max), rs, Nt.Program.turn(n, p, i, Nt.State{Nil{}, gs, pages, max, oks}), n, p, tr, h)
 
 # What Eval says
 # --------------
@@ -295,18 +295,18 @@ def eval.go(rs: List<&2, Bytes()>, qs: List<&2, Bytes()>, st: Maybe<&2, Sn.Sessi
   +h: {Sn.Session.gives.turn(ds, rs, st, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Kept(ds, used(rs, qs), st, ns, tr, Sn.Session.largest.turn(ds, rs, st, ns)):
   match rs qs st ns:
     case Nil{} _ +st0 +ns0:
-      (h, ({==}, Kt.le.of_zero(Sn.Session.largest.turn(ds, Nil{}, st0, ns0))))
+      (h, ({==}, Kt.le.of_zero(Sn.Session.largest.turn(ds, rs, st0, ns0))))
     case Con{+r, +rest} +qs0 None{} +ns0:
-      Se.tr.no(Kept(ds, used(Con{r, rest}, qs0), None{}, ns0, tr, Sn.Session.largest.turn(ds, Con{r, rest}, None{}, ns0)), tr, h)
-    case Con{+r, +rest} Nil{} Some{Sn.Session.Step.halt{+o}} +ns0:
+      Se.tr.no(Kept(ds, used(rs, qs0), st, ns0, tr, Sn.Session.largest.turn(ds, rs, st, ns0)), tr, h)
+    case Con{_, _} Nil{} Some{Sn.Session.Step.halt{_}} +ns0:
       (h, ({==}, {==}))
     case Con{+r, +rest} Con{+q0, +qs2} Some{Sn.Session.Step.halt{+o}} +ns0:
-      no.nil(Kept(ds, Con{r, used(rest, qs2)}, Some{Sn.Session.Step.halt{o}}, ns0, tr, Sn.Session.largest.turn(ds, Con{r, rest}, Some{Sn.Session.Step.halt{o}}, ns0)), q0, qs2,
-        Equal.trans(List<&2, Bytes()>, Nil{}, reqs(tr), Con{q0, qs2}, eval.halted(o, tr, h), Equal.sym(List<&2, Bytes()>, Con{q0, qs2}, reqs(tr), e)))
+      no.nil(Kept(ds, Con{r, used(rest, qs2)}, st, ns0, tr, Sn.Session.largest.turn(ds, rs, st, ns0)), q0, qs2,
+        Equal.trans(List<&2, Bytes()>, Nil{}, reqs(tr), qs, eval.halted(o, tr, h), Equal.sym(List<&2, Bytes()>, qs, reqs(tr), e)))
     case Con{+r, +rest} +qs0 Some{Sn.Session.Step.do{+q, +k}} Nil{}:
-      Se.tr.no(Kept(ds, used(Con{r, rest}, qs0), Some{Sn.Session.Step.do{q, k}}, Nil{}, tr, Sn.Session.largest.turn(ds, Con{r, rest}, Some{Sn.Session.Step.do{q, k}}, Nil{})), tr, h)
+      Se.tr.no(Kept(ds, used(rs, qs0), st, ns, tr, Sn.Session.largest.turn(ds, rs, st, ns)), tr, h)
     case Con{+r, +rest} Nil{} Some{Sn.Session.Step.do{+q, +k}} Con{+n, +ns2}:
-      reqs.head(q, Sn.Session.gives.turn(ds, rest, Next(ds, n, k, r), ns2), tr, h, e, Kept(ds, Nil{}, Some{Sn.Session.Step.do{q, k}}, Con{n, ns2}, tr, Sn.Session.largest.turn(ds, Con{r, rest}, Some{Sn.Session.Step.do{q, k}}, Con{n, ns2})))
+      reqs.head(q, Sn.Session.gives.turn(ds, rest, Next(ds, n, k, r), ns2), tr, h, e, Kept(ds, qs, st, ns, tr, Sn.Session.largest.turn(ds, rs, st, ns)))
     case Con{+r, +rest} Con{+q0, +qs2} Some{Sn.Session.Step.do{+q, +k}} Con{+n, +ns2}:
       eval.con(ds, q, k, r, rest, n, ns2, tr, q0, qs2, e, Se.cons.inv(q, Sn.Session.gives.turn(ds, rest, Next(ds, n, k, r), ns2), tr, h), p => g => a => eval.go(rest, qs2, Next(ds, n, k, r), ns2, ds, p, g, a))
 
@@ -332,6 +332,6 @@ def eval.first(+ds: List<&2, Bk.Def>, +n: Nat, +ns: List<&2, Nat>, +i: Bytes(), 
 def eval.used(+ds: List<&2, Bk.Def>, ns: List<&2, Nat>, +i: Bytes(), +rs: List<&2, Bytes()>, +tr: Sn.Session.Trace, h: {Sn.Session.gives.of(Some{ds}, ns, i, rs) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Used(ds, ns, i, rs, used(rs, reqs(tr)), tr):
   match ns:
     case Nil{}:
-      Se.tr.no(Used(ds, Nil{}, i, rs, used(rs, reqs(tr)), tr), tr, h)
+      Se.tr.no(Used(ds, ns, i, rs, used(rs, reqs(tr)), tr), tr, h)
     case Con{+n, +ns2}:
       eval.first(ds, n, ns2, i, rs, used(rs, reqs(tr)), tr, eval.go(rs, reqs(tr), First(ds, n, i), ns2, ds, tr, {==}, h))

@@ -143,7 +143,7 @@ def append.in(e: Fl.Val, +vs: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Par
 
 def view.in(v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(v, bk, ps)) -> R.True(View.in(Fl.Val.view(v), bk, ps)):
   match v:
-    case Fl.Val.ctor{_, vs}:
+    case Fl.Val.ctor{_, _}:
       h
     case Fl.Val.nat{0n}:
       {==}
@@ -367,7 +367,7 @@ def fields.in(n: Nat, +v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, 
 
 def norm.of(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, bk, ps))) -> Ok(Fl.Norm.of(k, m), bk, ps):
   match m:
-    case Some{vs}:
+    case Some{_}:
       h
     case None{}:
       {==}
@@ -601,7 +601,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +bk: Nm.Trie<Bk.
     case Nt.Special.zero{} Fl.Val.con{_, _}:
       h
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{+n}, Fl.Val.nil{}}:
-      pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, bk, ps, h)
+      pack.nat(Nt.Nat.is_top(n), n, k, vs, bk, ps, h)
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.lab{_}}:
       h
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.rfl{}}:
@@ -701,7 +701,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +bk: Nm.Trie<Bk.
     case Nt.Special.wnil{} Fl.Val.con{_, _}:
       h
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{+j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}}:
-      pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, bk, ps, h)
+      pack.con(Nat.is_lt(n, 32n), j, n, w, k, vs, bk, ps, h)
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.lab{_}}}:
       h
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.rfl{}}}:
@@ -847,7 +847,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, +bk: Nm.Trie<Bk.
     case Nt.Special.wcon{} Fl.Val.nil{}:
       h
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}:
-      pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}, bk, ps, h)
+      pack.u32(n, w, k, vs, bk, ps, h)
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.lab{_}}:
       h
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.rfl{}}:
@@ -933,7 +933,7 @@ def atom.in(+e: Fl.Val, a: Fl.Atom, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>
   match a:
     case Fl.Atom.loc{+i}:
       at.in(e, i, bk, ps, h)
-    case Fl.Atom.imm{+v}:
+    case Fl.Atom.imm{_}:
       g
 
 def con.in(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, bk, ps)), g: R.True(May.in(n, bk, ps))) -> R.True(May.in(Fl.Atom.vals.con(m, n), bk, ps)):

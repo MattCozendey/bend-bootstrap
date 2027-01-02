@@ -60,7 +60,7 @@ def res.vals(b: Bool, -ds: List<&2, Bk.Def>, +u: Bk.Term, -o: List<&2, Word(8n)>
 def res.in(r: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, -o: List<&2, Word(8n)>, h: {Pg.Program.result(ds, r) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> RE<ds, r, o>:
   match r:
     case None{}:
-      res.no(RE<ds, None{}, o>, o, h)
+      res.no(RE<ds, r, o>, o, h)
     case Some{+u}:
       res.vals(El.Eval.vals(ds, u, False{}), ds, u, o, {==}, h)
 

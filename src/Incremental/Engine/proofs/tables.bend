@@ -84,7 +84,7 @@ def ifs.fresh(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie
       {==}
     case Con{+d, +rest}:
       %Equal.sym(List<&2, Word(8n)>, Bd.Def.name(Bd.Def.core(d)), Bd.Def.name(d), core.name(d)) :
-        {Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, _, Some{Bd.Def.iface(fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(rest, fd, sg, t))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, rest})), fd, sg, t) : Maybe<&2, Bd.Iface>}
+        {Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, _, Some{Bd.Def.iface(fd, sg, t, Bd.Def.core(d))}, Bd.Defs.ifaces(rest, fd, sg, t))) == Eg.Iface.of(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), fd, sg, t) : Maybe<&2, Bd.Iface>}
       ifs.fresh.if(Sd.Name.is_eq(Bd.Def.name(d), k), d, rest, fd, sg, t, k, {==}, ifs.fresh(rest, fd, sg, t, k))
 
 # Names that are nowhere
@@ -104,7 +104,7 @@ def defs.none(ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>, +k: List<
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, rest})), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(rest)), def.rest(d, rest, k, St.or.no.l(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Defs.names(rest, js), k), o))) : {_ == None{} : Maybe<&2, Bk.Def>}
+      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(rest)), def.rest(d, rest, k, St.or.no.l(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Defs.names(rest, js), k), o))) : {_ == None{} : Maybe<&2, Bk.Def>}
       defs.none(rest, js, k, St.or.no.r(Sd.Name.is_eq(Bd.Def.name(d), k), Eg.Names.has(Eg.Defs.names(rest, js), k), o))
 
 def trie.after(-V: Data, t: Nm.Trie<V>, +js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, o: St.Out(Eg.Trie.names(V, t, js), k)) -> St.Out(js, k):

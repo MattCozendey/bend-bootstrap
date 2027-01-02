@@ -46,31 +46,31 @@ def bool.nxor_eq(c: Bool, d: Bool, h: {Bool.not(Bool.xor(c, d)) == True{} : Bool
     case False{} False{}:
       {==}
     case True{} False{}:
-      Np.ft({True{} == False{} : Bool}, h)
+      Np.ft({c == d : Bool}, h)
     case False{} True{}:
-      Np.ft({False{} == True{} : Bool}, h)
+      Np.ft({c == d : Bool}, h)
 
 def decl.eq(a: I.Decl, b: I.Decl, +h: {R.Decl.is_eq(a, b) == True{} : Bool}) -> {a == b : I.Decl}:
   match a b:
     case I.Decl{+k, +c} I.Decl{+j, +d}:
       +hk = Np.name.eq(k, j, K.and.l(Sd.Name.is_eq(k, j), Bool.not(Bool.xor(c, d)), h))
       +hc = bool.nxor_eq(c, d, K.and.r(Sd.Name.is_eq(k, j), Bool.not(Bool.xor(c, d)), h))
-      %hk : {I.Decl{k, c} == I.Decl{_, d} : I.Decl}
-      %hc : {I.Decl{k, c} == I.Decl{k, _} : I.Decl}
+      %hk : {a == I.Decl{_, d} : I.Decl}
+      %hc : {a == I.Decl{k, _} : I.Decl}
       {==}
 
 def decls.eq(a: List<&2, I.Decl>, b: List<&2, I.Decl>, +h: {R.Decls.is_eq(a, b) == True{} : Bool}) -> {a == b : List<&2, I.Decl>}:
   match a b:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{e, q}:
-      Np.ft({Nil{} == Con{e, q} : List<&2, I.Decl>}, h)
-    case Con{d, r} Nil{}:
-      Np.ft({Con{d, r} == Nil{} : List<&2, I.Decl>}, h)
+    case Nil{} Con{_, _}:
+      Np.ft({a == b : List<&2, I.Decl>}, h)
+    case Con{_, _} Nil{}:
+      Np.ft({a == b : List<&2, I.Decl>}, h)
     case Con{+d, +r} Con{+e, +q}:
       +hd = decl.eq(d, e, K.and.l(R.Decl.is_eq(d, e), R.Decls.is_eq(r, q), h))
       +hr = decls.eq(r, q, K.and.r(R.Decl.is_eq(d, e), R.Decls.is_eq(r, q), h))
-      %hd : {Con{d, r} == Con{_, q} : List<&2, I.Decl>}
+      %hd : {a == Con{_, q} : List<&2, I.Decl>}
       Equal.cong(List<&2, I.Decl>, List<&2, I.Decl>, z => Con{d, z}, r, q, hr)
 
 def items.same.len(ys: List<&2, I.Item>, xs: List<&2, I.Item>, +h: {R.Items.same(ys, xs) == True{} : Bool})
@@ -93,10 +93,10 @@ def range.ok.same_len(ys: List<&2, I.Item>, xs: List<&2, I.Item>, +i: U32,
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{_, q}:
-      Np.ft({True{} == Mb.Range.ok(Con{I.Item{0, Nil{}}, q}, i) : Bool},
+      Np.ft({True{} == Mb.Range.ok(Con{I.Item{0, ys}, q}, i) : Bool},
         Equal.sym(Bool, True{}, False{}, Equal.cong(Nat, Bool, m => nat.is_zero(m), 0n, 1n+List.length(&2, I.Item, q), h)))
     case Con{_, r} Nil{}:
-      Np.ft({Mb.Range.ok(Con{I.Item{0, Nil{}}, r}, i) == True{} : Bool},
+      Np.ft({Mb.Range.ok(Con{I.Item{0, xs}, r}, i) == True{} : Bool},
         Equal.cong(Nat, Bool, m => nat.is_zero(m), 1n+List.length(&2, I.Item, r), 0n, h))
     case Con{_, +r} Con{_, +q}:
       +hp = Equal.cong(Nat, Nat, m => nat.pred(m), 1n+List.length(&2, I.Item, r), 1n+List.length(&2, I.Item, q), h)
@@ -197,8 +197,8 @@ def hits.zero.tab.join(+t: T.Tab<R.Scan>, +f0: U32, +s0: R.Scan, +f: U32, +s: R.
   res: Either<{T.Tab.get(R.Scan, T.Tab.put(R.Scan, t, f0, s0), f) == Some{s} : Maybe<&2, R.Scan>}, {Sd.Name.is_eq(R.Scan.path(s), path) == False{} : Bool}>)
   -> Either<{T.Tab.get(R.Scan, t, f) == Some{s} : Maybe<&2, R.Scan>}, {Sd.Name.is_eq(R.Scan.path(s), path) == False{} : Bool}>:
   match res:
-    case Inr{h}:
-      Inr{h}
+    case Inr{_}:
+      res
     case Inl{hget}:
       hits.zero.tab.k(U32.is_eq(f0, f), t, f0, s0, f, s, path, {==}, hf0, hget)
 
@@ -593,8 +593,8 @@ def add.ref.either.join(+f: U32, +first: U32, +at: U32, +r: List<&2, I.Item>, +e
   res: Either<{T.Tab.get(R.Ref, T.Tab.put(R.Ref, refs, n, R.Ref{f, at, R.Items.next(r, end), first}), k) == Some{R.Ref{rf, rat, rnext, rfirst}} : Maybe<&2, R.Ref>}, {rf == f : U32}>)
   -> Either<{T.Tab.get(R.Ref, refs, k) == Some{R.Ref{rf, rat, rnext, rfirst}} : Maybe<&2, R.Ref>}, {rf == f : U32}>:
   match res:
-    case Inr{e}:
-      Inr{e}
+    case Inr{_}:
+      res
     case Inl{hget}:
       add.ref.f_ge.k(U32.is_eq(n, k), f, first, at, r, end, refs, n, k, rf, rat, rnext, rfirst, {==}, hget)
 
@@ -833,18 +833,18 @@ def edges.of.same_outside.s(ms: Maybe<&2, R.Scan>, +b1: R.Known, +files1: T.Tab<
       R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, T.Tab.get(R.Scan, files2, rf), R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, R.Known.decls(b2), all2), k) : List<&2, U32>}:
   match ms:
     case None{}:
-      %Equal.sym(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files2, rf), None{}, Equal.trans(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files2, rf), T.Tab.get(R.Scan, files1, rf), None{}, Equal.sym(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files1, rf), T.Tab.get(R.Scan, files2, rf), ef), ems)) :
+      %Equal.sym(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files2, rf), ms, Equal.trans(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files2, rf), T.Tab.get(R.Scan, files1, rf), ms, Equal.sym(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files1, rf), T.Tab.get(R.Scan, files2, rf), ef), ems)) :
         {Nil{} == R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, _, R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, R.Known.decls(b2), all2), k) : List<&2, U32>}
       {==}
     case Some{R.Scan{+sp, +sns, +sal, +sxs, +send}}:
-      +ef2 = Equal.trans(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files2, rf), T.Tab.get(R.Scan, files1, rf), Some{R.Scan{sp, sns, sal, sxs, send}},
+      +ef2 = Equal.trans(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files2, rf), T.Tab.get(R.Scan, files1, rf), ms,
         Equal.sym(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files1, rf), T.Tab.get(R.Scan, files2, rf), ef), ems)
       +ep = hp(R.Scan{sp, sns, sal, sxs, send}, ems)
-      %Equal.sym(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files2, rf), Some{R.Scan{sp, sns, sal, sxs, send}}, ef2) :
-        {R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, Some{R.Scan{sp, sns, sal, sxs, send}}, R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, R.Known.decls(b1), all1), k) ==
+      %Equal.sym(Maybe<&2, R.Scan>, T.Tab.get(R.Scan, files2, rf), ms, ef2) :
+        {R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, ms, R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, R.Known.decls(b1), all1), k) ==
          R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, _, R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, R.Known.decls(b2), all2), k) : List<&2, U32>}
-      %ed : {R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, Some{R.Scan{sp, sns, sal, sxs, send}}, R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, R.Known.decls(b1), all1), k) ==
-             R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, Some{R.Scan{sp, sns, sal, sxs, send}}, R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, _, all2), k) : List<&2, U32>}
+      %ed : {R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, ms, R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, R.Known.decls(b1), all1), k) ==
+             R.Walk.edges(R.Walk.visit(k, Some{R.Ref{rf, rat, rnext, rfirst}}, ms, R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, _, all2), k) : List<&2, U32>}
       edges.of.same_outside.pack(k, rf, rat, rnext, rfirst, sp, sns, sal, sxs, send, T.Tip{}, R.Known.decls(b1), all1, all2, ep)
 
 def edges.of.same_outside.some(+b1: R.Known, +files1: T.Tab<R.Scan>, +b2: R.Known, +files2: T.Tab<R.Scan>,
@@ -879,11 +879,11 @@ def edges.of.same_outside.r(mr: Maybe<&2, R.Ref>, +b1: R.Known, +files1: T.Tab<R
   -> {R.Edges.of(R.Memo{b1, files1, Nil{}, T.Tip{}}, all1, k) == R.Edges.of(R.Memo{b2, files2, Nil{}, T.Tip{}}, all2, k) : List<&2, U32>}:
   match mr:
     case None{}:
-      +er2 = Equal.trans(Maybe<&2, R.Ref>, R.Known.ref(b2, k), R.Known.ref(b1, k), None{}, Equal.sym(Maybe<&2, R.Ref>, R.Known.ref(b1, k), R.Known.ref(b2, k), er), emr)
-      %Equal.sym(Maybe<&2, R.Ref>, R.Known.ref(b1, k), None{}, emr) :
+      +er2 = Equal.trans(Maybe<&2, R.Ref>, R.Known.ref(b2, k), R.Known.ref(b1, k), mr, Equal.sym(Maybe<&2, R.Ref>, R.Known.ref(b1, k), R.Known.ref(b2, k), er), emr)
+      %Equal.sym(Maybe<&2, R.Ref>, R.Known.ref(b1, k), mr, emr) :
         {R.Walk.edges(R.Walk.visit(k, _, R.Ref.file(_, files1), R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, R.Known.decls(b1), all1), k) ==
          R.Edges.of(R.Memo{b2, files2, Nil{}, T.Tip{}}, all2, k) : List<&2, U32>}
-      %Equal.sym(Maybe<&2, R.Ref>, R.Known.ref(b2, k), None{}, er2) :
+      %Equal.sym(Maybe<&2, R.Ref>, R.Known.ref(b2, k), mr, er2) :
         {Nil{} == R.Walk.edges(R.Walk.visit(k, _, R.Ref.file(_, files2), R.Walk{T.Tip{}, T.Tip{}, Nil{}, T.Tip{}}, R.Known.decls(b2), all2), k) : List<&2, U32>}
       {==}
     case Some{R.Ref{+rf, +rat, +rnext, +rfirst}}:
@@ -1157,10 +1157,10 @@ def memo.at.false(b: R.Known, +files: T.Tab<R.Scan>, +fs_all: List<&2, R.Scan>, 
   match b:
     case R.Known{decls, refs, n, ok}:
       %Equal.sym(Bool, R.Items.same(ys, xs), False{}, hf) :
-        Edit.Good(R.Known{decls, refs, n, ok}, files, fs_all, path, xs, all, bs, edges,
+        Edit.Good(b, files, fs_all, path, xs, all, bs, edges,
           R.Memo.if(Bool.and(ok, _), u => R.Memo{R.Known{decls, R.Refs.set(xs, fh, ih, ih, end, refs), n, True{}}, T.Tab.put(R.Scan, files, fh, R.Scan{path, ns, al, xs, end}), R.Scans.with(fs_all, path, xs), R.Edges.drop(List.length(&2, I.Item, xs), ih, edges)}))
       %Equal.sym(Bool, Bool.and(ok, False{}), False{}, K.and.f(ok)) :
-        Edit.Good(R.Known{decls, refs, n, ok}, files, fs_all, path, xs, all, bs, edges,
+        Edit.Good(b, files, fs_all, path, xs, all, bs, edges,
           R.Memo.if(_, u => R.Memo{R.Known{decls, R.Refs.set(xs, fh, ih, ih, end, refs), n, True{}}, T.Tab.put(R.Scan, files, fh, R.Scan{path, ns, al, xs, end}), R.Scans.with(fs_all, path, xs), R.Edges.drop(List.length(&2, I.Item, xs), ih, edges)}))
       Unit{}
 
@@ -1225,31 +1225,31 @@ def memo.at.hit.same(cs: Bool, +ps: List<&2, PreStep>, +ih: U32, +path: X.Bytes,
       +bf = R.Known.files(suf, U32.add(fh, 1), b1)
       +ff = R.Files.tab(suf, U32.add(fh, 1), T.Tab.put(R.Scan, t0, fh, R.Scan{path, ns, al, ys, end}))
       +hlen = items.same.len(ys, xs, ecs)
-      +hrx : {Mb.Range.ok(xs, ih) == True{} : Bool} =
-        Equal.trans(Bool, Mb.Range.ok(xs, ih), Mb.Range.ok(ys, ih), True{},
+      +hrx : {Mb.Range.ok(xs, ih) == cs : Bool} =
+        Equal.trans(Bool, Mb.Range.ok(xs, ih), Mb.Range.ok(ys, ih), cs,
           Equal.sym(Bool, Mb.Range.ok(ys, ih), Mb.Range.ok(xs, ih), range.ok.same_len(ys, xs, ih, hlen)), hry)
       +en1 : {R.Known.n(b1) == U32.add(ih, U32.from_nat(List.length(&2, I.Item, ys))) : U32} =
         Equal.trans(U32, R.Known.n(b1), U32.add(R.Known.n(ba), U32.from_nat(List.length(&2, I.Item, ys))), U32.add(ih, U32.from_nat(List.length(&2, I.Item, ys))),
           Mb.add.n(fh, ih, ns, al, ys, end, ba),
           Equal.cong(U32, U32, z => U32.add(z, U32.from_nat(List.length(&2, I.Item, ys))), R.Known.n(ba), ih, Equal.trans(U32, R.Known.n(ba), R.Known.n(b0), ih, known.and.n(b0, U32.is_lt(fh, 4294967295)), eih)))
-      +ebaok : {R.Known.ok(ba) == True{} : Bool} =
-        Equal.trans(Bool, R.Known.ok(ba), Bool.and(R.Known.ok(b0), U32.is_lt(fh, 4294967295)), True{}, known.and.ok(b0, U32.is_lt(fh, 4294967295)),
-          (%Equal.sym(Bool, R.Known.ok(b0), True{}, hb0ok) : {Bool.and(_, U32.is_lt(fh, 4294967295)) == True{} : Bool}; hfh))
-      +eb1ok : {R.Known.ok(b1) == True{} : Bool} =
-        Equal.trans(Bool, R.Known.ok(b1), Bool.and(R.Known.ok(ba), Mb.Range.ok(ys, R.Known.n(ba))), True{},
+      +ebaok : {R.Known.ok(ba) == cs : Bool} =
+        Equal.trans(Bool, R.Known.ok(ba), Bool.and(R.Known.ok(b0), U32.is_lt(fh, 4294967295)), cs, known.and.ok(b0, U32.is_lt(fh, 4294967295)),
+          (%Equal.sym(Bool, R.Known.ok(b0), cs, hb0ok) : {Bool.and(_, U32.is_lt(fh, 4294967295)) == cs : Bool}; hfh))
+      +eb1ok : {R.Known.ok(b1) == cs : Bool} =
+        Equal.trans(Bool, R.Known.ok(b1), Bool.and(R.Known.ok(ba), Mb.Range.ok(ys, R.Known.n(ba))), cs,
           Mb.add.ok.eq(fh, ih, ns, al, ys, end, ba),
-          (%Equal.sym(Bool, R.Known.ok(ba), True{}, ebaok) : {Bool.and(_, Mb.Range.ok(ys, R.Known.n(ba))) == True{} : Bool};
-           %Equal.sym(U32, R.Known.n(ba), ih, Equal.trans(U32, R.Known.n(ba), R.Known.n(b0), ih, known.and.n(b0, U32.is_lt(fh, 4294967295)), eih)) : {Mb.Range.ok(ys, _) == True{} : Bool}; hry))
-      +eb_ok : {R.Known.ok(bf) == True{} : Bool} =
-        Equal.trans(Bool, R.Known.ok(bf), Bool.and(R.Known.ok(b1), Mb.Files.ok(suf, U32.add(fh, 1), R.Known.n(b1))), True{},
+          (%Equal.sym(Bool, R.Known.ok(ba), cs, ebaok) : {Bool.and(_, Mb.Range.ok(ys, R.Known.n(ba))) == cs : Bool};
+           %Equal.sym(U32, R.Known.n(ba), ih, Equal.trans(U32, R.Known.n(ba), R.Known.n(b0), ih, known.and.n(b0, U32.is_lt(fh, 4294967295)), eih)) : {Mb.Range.ok(ys, _) == cs : Bool}; hry))
+      +eb_ok : {R.Known.ok(bf) == cs : Bool} =
+        Equal.trans(Bool, R.Known.ok(bf), Bool.and(R.Known.ok(b1), Mb.Files.ok(suf, U32.add(fh, 1), R.Known.n(b1))), cs,
           Mb.files.ok.eq(suf, U32.add(fh, 1), b1),
-          (%Equal.sym(Bool, R.Known.ok(b1), True{}, eb1ok) : {Bool.and(_, Mb.Files.ok(suf, U32.add(fh, 1), R.Known.n(b1))) == True{} : Bool};
-           %Equal.sym(U32, R.Known.n(b1), U32.add(ih, U32.from_nat(List.length(&2, I.Item, ys))), en1) : {Mb.Files.ok(suf, U32.add(fh, 1), _) == True{} : Bool}; hsuf_ok))
-      +hsuf_ok1 : {Mb.Files.ok(suf, U32.add(fh, 1), R.Known.n(b1)) == True{} : Bool} =
-        (%Equal.sym(U32, R.Known.n(b1), U32.add(ih, U32.from_nat(List.length(&2, I.Item, ys))), en1) : {Mb.Files.ok(suf, U32.add(fh, 1), _) == True{} : Bool}; hsuf_ok)
-      +hle1 : {U32.is_le(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xs))), R.Known.n(b1)) == True{} : Bool} =
-        (%Equal.sym(U32, R.Known.n(b1), U32.add(ih, U32.from_nat(List.length(&2, I.Item, ys))), en1) : {U32.is_le(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xs))), _) == True{} : Bool};
-         %Equal.sym(Nat, List.length(&2, I.Item, ys), List.length(&2, I.Item, xs), hlen) : {U32.is_le(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xs))), U32.add(ih, U32.from_nat(_))) == True{} : Bool};
+          (%Equal.sym(Bool, R.Known.ok(b1), cs, eb1ok) : {Bool.and(_, Mb.Files.ok(suf, U32.add(fh, 1), R.Known.n(b1))) == cs : Bool};
+           %Equal.sym(U32, R.Known.n(b1), U32.add(ih, U32.from_nat(List.length(&2, I.Item, ys))), en1) : {Mb.Files.ok(suf, U32.add(fh, 1), _) == cs : Bool}; hsuf_ok))
+      +hsuf_ok1 : {Mb.Files.ok(suf, U32.add(fh, 1), R.Known.n(b1)) == cs : Bool} =
+        (%Equal.sym(U32, R.Known.n(b1), U32.add(ih, U32.from_nat(List.length(&2, I.Item, ys))), en1) : {Mb.Files.ok(suf, U32.add(fh, 1), _) == cs : Bool}; hsuf_ok)
+      +hle1 : {U32.is_le(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xs))), R.Known.n(b1)) == cs : Bool} =
+        (%Equal.sym(U32, R.Known.n(b1), U32.add(ih, U32.from_nat(List.length(&2, I.Item, ys))), en1) : {U32.is_le(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xs))), _) == cs : Bool};
+         %Equal.sym(Nat, List.length(&2, I.Item, ys), List.length(&2, I.Item, xs), hlen) : {U32.is_le(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xs))), U32.add(ih, U32.from_nat(_))) == cs : Bool};
          Tb.u32.le_refl(U32.add(ih, U32.from_nat(List.length(&2, I.Item, xs)))))
       +bn1 = R.Known.add(fh, ih, ns, al, xs, end, ba)
       +eb_new : {Known.set_refs(bf, R.Refs.set(xs, fh, ih, ih, end, Mb.Known.refs(bf))) == Mw.Memo.b(R.Memo.of(R.Scans.with(fs_all, path, xs))) : R.Known} =
@@ -1267,7 +1267,7 @@ def memo.at.hit.same(cs: Bool, +ps: List<&2, PreStep>, +ih: U32, +path: X.Bytes,
               (%Equal.trans(U32, R.Known.n(ba), R.Known.n(b0), ih, known.and.n(b0, U32.is_lt(fh, 4294967295)), eih) :
                 {Known.set_refs(b1, R.Refs.set(xs, fh, _, ih, end, Mb.Known.refs(b1))) == bn1 : R.Known};
                known.add.same_overwrite(fh, ih, ns, al, ys, xs, end, ba, ecs,
-                 (%Equal.sym(U32, R.Known.n(ba), ih, Equal.trans(U32, R.Known.n(ba), R.Known.n(b0), ih, known.and.n(b0, U32.is_lt(fh, 4294967295)), eih)) : {Mb.Range.ok(ys, _) == True{} : Bool}; hry))))),
+                 (%Equal.sym(U32, R.Known.n(ba), ih, Equal.trans(U32, R.Known.n(ba), R.Known.n(b0), ih, known.and.n(b0, U32.is_lt(fh, 4294967295)), eih)) : {Mb.Range.ok(ys, _) == cs : Bool}; hry))))),
           Equal.trans(R.Known,
             R.Known.files(suf, U32.add(fh, 1), bn1),
             R.Known.files(R.Scans.with(suf, path, xs), U32.add(fh, 1), bn1),
@@ -1354,11 +1354,11 @@ def memo.edit.find.if(c: Bool, +p: X.Bytes, +ns: X.Bytes, +al: List<&2, Ps.Alias
          ew_f)
       +ef_allp : {R.Files.tab(r, U32.add(f0, 1), T.Tab.put(R.Scan, t0, f0, R.Scan{path, ns, al, ys, end})) == Mw.Memo.files(R.Memo.of(fs_all)) : T.Tab<R.Scan>} =
         (%ep : {R.Files.tab(r, U32.add(f0, 1), T.Tab.put(R.Scan, t0, f0, R.Scan{_, ns, al, ys, end})) == Mw.Memo.files(R.Memo.of(fs_all)) : T.Tab<R.Scan>}; ef_all)
-      +he_oldp : {Mw.Edges.ok(R.Memo{R.Known.files(r, U32.add(f0, 1), R.Known.add(f0, i0, ns, al, ys, end, R.Known.and(b0, U32.is_lt(f0, 4294967295)))), R.Files.tab(r, U32.add(f0, 1), T.Tab.put(R.Scan, t0, f0, R.Scan{path, ns, al, ys, end})), fs_all, T.Tip{}}, all, edges) == True{} : Bool} =
+      +he_oldp : {Mw.Edges.ok(R.Memo{R.Known.files(r, U32.add(f0, 1), R.Known.add(f0, i0, ns, al, ys, end, R.Known.and(b0, U32.is_lt(f0, 4294967295)))), R.Files.tab(r, U32.add(f0, 1), T.Tab.put(R.Scan, t0, f0, R.Scan{path, ns, al, ys, end})), fs_all, T.Tip{}}, all, edges) == c : Bool} =
         (%Equal.sym(R.Known, R.Known.files(r, U32.add(f0, 1), R.Known.add(f0, i0, ns, al, ys, end, R.Known.and(b0, U32.is_lt(f0, 4294967295)))), Mw.Memo.b(R.Memo.of(fs_all)), eb_all) :
-          {Mw.Edges.ok(R.Memo{_, R.Files.tab(r, U32.add(f0, 1), T.Tab.put(R.Scan, t0, f0, R.Scan{path, ns, al, ys, end})), fs_all, T.Tip{}}, all, edges) == True{} : Bool};
+          {Mw.Edges.ok(R.Memo{_, R.Files.tab(r, U32.add(f0, 1), T.Tab.put(R.Scan, t0, f0, R.Scan{path, ns, al, ys, end})), fs_all, T.Tip{}}, all, edges) == c : Bool};
          %Equal.sym(T.Tab<R.Scan>, R.Files.tab(r, U32.add(f0, 1), T.Tab.put(R.Scan, t0, f0, R.Scan{path, ns, al, ys, end})), Mw.Memo.files(R.Memo.of(fs_all)), ef_allp) :
-          {Mw.Edges.ok(R.Memo{Mw.Memo.b(R.Memo.of(fs_all)), _, fs_all, T.Tip{}}, all, edges) == True{} : Bool};
+          {Mw.Edges.ok(R.Memo{Mw.Memo.b(R.Memo.of(fs_all)), _, fs_all, T.Tip{}}, all, edges) == c : Bool};
          he_old)
       %Equal.sym(X.Bytes, p, path, ep) :
         Edit.Good(Mw.Memo.b(R.Memo.of(fs_all)), Mw.Memo.files(R.Memo.of(fs_all)), fs_all, path, xs, all, bs, edges,
@@ -1377,7 +1377,7 @@ def memo.edit.find.if(c: Bool, +p: X.Bytes, +ns: X.Bytes, +al: List<&2, Ps.Alias
          %Equal.sym(Bool, U32.is_lt(f0, 4294967295), True{}, hf0) : {Bool.and(_, Bool.and(Mb.Range.ok(ys, R.Known.n(b0)), Bool.and(Bool.not(Sd.Name.is_eq(p, path)), Pre.valid(ps, path)))) == True{} : Bool};
          %Equal.sym(U32, R.Known.n(b0), i0, eih) : {Bool.and(Mb.Range.ok(ys, _), Bool.and(Bool.not(Sd.Name.is_eq(p, path)), Pre.valid(ps, path))) == True{} : Bool};
          %Equal.sym(Bool, Mb.Range.ok(ys, i0), True{}, hry) : {Bool.and(_, Bool.and(Bool.not(Sd.Name.is_eq(p, path)), Pre.valid(ps, path))) == True{} : Bool};
-         %Equal.sym(Bool, Sd.Name.is_eq(p, path), False{}, ec) : {Bool.and(Bool.not(_), Pre.valid(ps, path)) == True{} : Bool}; hv)
+         %Equal.sym(Bool, Sd.Name.is_eq(p, path), c, ec) : {Bool.and(Bool.not(_), Pre.valid(ps, path)) == True{} : Bool}; hv)
       +eb1n : {R.Known.n(b1) == U32.add(i0, U32.from_nat(List.length(&2, I.Item, ys))) : U32} =
         Equal.trans(U32, R.Known.n(b1), U32.add(R.Known.n(ba), U32.from_nat(List.length(&2, I.Item, ys))), U32.add(i0, U32.from_nat(List.length(&2, I.Item, ys))),
           Mb.add.n(f0, R.Known.n(b0), ns, al, ys, end, ba),

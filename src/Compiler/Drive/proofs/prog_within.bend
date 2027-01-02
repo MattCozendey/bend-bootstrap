@@ -249,38 +249,38 @@ def apply.fn(t: Bool, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>) -> R.True(H.
 def rest.in(+t: Bool, xs: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: V.Ok(xs, bk, ps), d: FsIn(fs, bk, ps)) -> FsIn(Fl.Step.apply.rest(t, xs, fs), bk, ps):
   match xs:
     case Fl.Val.con{+a, +b}:
-      held.in(Fl.Rt.apply(t), Fl.Val.con{a, b}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.lab{+x0}:
-      held.in(Fl.Rt.apply(t), Fl.Val.lab{x0}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.rfl{}:
-      held.in(Fl.Rt.apply(t), Fl.Val.rfl{}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.opq{}:
-      held.in(Fl.Rt.apply(t), Fl.Val.opq{}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.tup{+x0, +x1, +x2}:
-      held.in(Fl.Rt.apply(t), Fl.Val.tup{x0, x1, x2}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.ctor{+x0, +x1}:
-      held.in(Fl.Rt.apply(t), Fl.Val.ctor{x0, x1}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.nat{+x0}:
-      held.in(Fl.Rt.apply(t), Fl.Val.nat{x0}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.u32{+x0}:
-      held.in(Fl.Rt.apply(t), Fl.Val.u32{x0}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.word{+x0, +x1}:
-      held.in(Fl.Rt.apply(t), Fl.Val.word{x0, x1}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.odd{+x0}:
-      held.in(Fl.Rt.apply(t), Fl.Val.odd{x0}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.fun{+x0, +x1}:
-      held.in(Fl.Rt.apply(t), Fl.Val.fun{x0, x1}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.exp{+x0, +x1}:
-      held.in(Fl.Rt.apply(t), Fl.Val.exp{x0, x1}, fs, bk, ps, apply.fn(t, bk, ps), h, d)
+      held.in(Fl.Rt.apply(t), xs, fs, bk, ps, apply.fn(t, bk, ps), h, d)
     case Fl.Val.nil{}:
       d
 
 def apply.if(dead: Bool, t: Bool, +bs: List<&2, Fl.Block>, +f: Fl.Val, +x: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hb: R.True(H.Blocks.in(bs, bk, ps)), h: V.Ok(f, bk, ps), g: V.Ok(x, bk, ps), d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.apply.if(dead, t, bs, f, x, fs), bk, ps):
   match dead t:
     case True{} _:
-      app.in(bs, True{}, f, x, fs, bk, ps, hb, h, g, d)
+      app.in(bs, dead, f, x, fs, bk, ps, hb, h, g, d)
     case False{} False{}:
-      app.in(bs, False{}, f, x, fs, bk, ps, hb, h, g, d)
+      app.in(bs, dead, f, x, fs, bk, ps, hb, h, g, d)
     case False{} True{}:
       wait.in(Fl.Rt.app(), x, f, fs, bk, ps, {==}, g, h, d)
 
@@ -546,7 +546,7 @@ def near.in(n: Maybe<&2, Fl.Val>, +z: Fl.Val, +v: Fl.Val, f: Nat -> Nat -> Maybe
     case Some{+s}:
       near.some(z, s, v, f, h, m, e, fs, bk, ps, hc, i, b, d)
     case None{}:
-      found.in(None{}, h, m, e, fs, bk, ps, hc, {==}, b, d)
+      found.in(n, h, m, e, fs, bk, ps, hc, {==}, b, d)
 
 def index.in(near: Bool, +v: Fl.Val, +y: Fl.Val, +z: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, +h: Fl.Code, +m: Fl.Code, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hc: R.True(Bool.and(H.Code.in(h, bk, ps), H.Code.in(m, bk, ps))), i: @+a: Nat -> @+b: Nat -> R.True(V.May.in(f(a, b), bk, ps)), +b: V.Ok(e, bk, ps), +d: FsIn(fs, bk, ps)) -> Step.in(Fl.Step.array(Fl.Val.index(near, v, y, z, f), h, m, e, fs), bk, ps):
   match near:
@@ -899,7 +899,7 @@ def step.if(fine: Bool, +bs: List<&2, Fl.Block>, +c: Fl.Code, +e: Fl.Val, +fs: L
 def step.in(+bs: List<&2, Fl.Block>, s: Fl.State, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, +hb: R.True(H.Blocks.in(bs, bk, ps)), +h: R.True(H.State.in(s, bk, ps))) -> Step.in(Fl.State.step(bs, s), bk, ps):
   match s:
     case Fl.State{+c, +e, +fs}:
-      step.if(Fl.State.is_fine(Fl.State{c, e, fs}), bs, c, e, fs, bk, ps, hb, K.and.l(H.Code.in(c, bk, ps), Bool.and(H.Val.in(e, bk, ps), H.Frames.in(fs, bk, ps)), h),
+      step.if(Fl.State.is_fine(s), bs, c, e, fs, bk, ps, hb, K.and.l(H.Code.in(c, bk, ps), Bool.and(H.Val.in(e, bk, ps), H.Frames.in(fs, bk, ps)), h),
         K.and.l(H.Val.in(e, bk, ps), H.Frames.in(fs, bk, ps), K.and.r(H.Code.in(c, bk, ps), Bool.and(H.Val.in(e, bk, ps), H.Frames.in(fs, bk, ps)), h)), K.and.r(H.Val.in(e, bk, ps), H.Frames.in(fs, bk, ps), K.and.r(H.Code.in(c, bk, ps), Bool.and(H.Val.in(e, bk, ps), H.Frames.in(fs, bk, ps)), h)))
 
 # The law

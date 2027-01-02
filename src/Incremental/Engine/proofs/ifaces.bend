@@ -33,7 +33,7 @@ def Iface.arith(i: Maybe<&2, Bd.Iface>) -> Maybe<&2, Fc.Arith>:
     case Some{Bd.Iface{i0, _}}:
       Info.arith(i0)
     case None{}:
-      None{}
+      i
 
 # what the test takes for equal is equal, when that is so for small defs that are
 # no primitives
@@ -43,168 +43,168 @@ def iface.eq(i: Maybe<&2, Bd.Iface>, j: Maybe<&2, Bd.Iface>, -s: Bool, +h: {Eg.I
     case None{} None{}:
       {==}
     case None{} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}}:
-      K.ff({None{} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
+      K.ff({i == Some{Bd.Iface{Fc.Info{yd, yw, i, i, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
     case None{} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({None{} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
+      K.ff({i == Some{Bd.Iface{Fc.Info{yd, yw, i, i, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
     case None{} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}}:
-      K.ff({None{} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
+      K.ff({i == Some{Bd.Iface{Fc.Info{yd, yw, i, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
     case None{} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({None{} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
+      K.ff({i == Some{Bd.Iface{Fc.Info{yd, yw, i, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
     case None{} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}}:
-      K.ff({None{} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
+      K.ff({i == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, i, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
     case None{} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({None{} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case None{} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}}:
-      K.ff({None{} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case None{} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({None{} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} None{}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == None{} : Maybe<&2, Bd.Iface>}, h)
+      K.ff({i == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, i, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
+    case None{} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case None{} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}} None{}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
     case Some{Bd.Iface{Fc.Info{+xd, +xw, None{}, None{}, +xl}, Nil{}}} Some{Bd.Iface{Fc.Info{+yd, +yw, None{}, None{}, +yl}, Nil{}}}:
-      %Sm.flags.eq(xd, yd, K.and.l(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), K.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{_, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
-      %Ps.nat.eq(xw, yw, K.and.r(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), K.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{xd, _, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
-      %Sm.bool.eq(xl, yl, K.and.r(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h)) : {Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, _}, Nil{}}} : Maybe<&2, Bd.Iface>}
+      %Sm.flags.eq(xd, yd, K.and.l(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), K.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {i == Some{Bd.Iface{Fc.Info{_, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
+      %Ps.nat.eq(xw, yw, K.and.r(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw), K.and.l(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h))) : {i == Some{Bd.Iface{Fc.Info{xd, _, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}
+      %Sm.bool.eq(xl, yl, K.and.r(Bool.and(Eg.Flags.same(xd, yd), Nat.is_eq(xw, yw)), Eg.Bool.same(xl, yl), h)) : {i == Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, _}, Nil{}}} : Maybe<&2, Bd.Iface>}
       {==}
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} None{}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} == None{} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} None{}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} == None{} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} None{}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} == None{} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, None{}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} None{}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} == None{} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}}:
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}} None{}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}} None{}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}} None{}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}} None{}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}}:
       f(h, {==}, {==})
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}}:
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}}:
       f(h, {==}, {==})
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} None{}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} == None{} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}}:
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}} None{}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}}:
       f(h, {==}, {==})
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}}:
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}}:
       f(h, {==}, {==})
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, None{}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} None{}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} == None{} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Nil{}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} None{}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} == None{} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, None{}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, None{}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Nil{}}} : Maybe<&2, Bd.Iface>}, h)
-    case Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}}:
-      K.ff({Some{Bd.Iface{Fc.Info{xd, xw, Some{xb}, Some{xa}, xl}, Con{xk, xr}}} == Some{Bd.Iface{Fc.Info{yd, yw, Some{yb}, Some{ya}, yl}, Con{yk, yr}}} : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}} None{}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}} None{}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, None{}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, None{}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Nil{}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
+    case Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}} Some{Bd.Iface{Fc.Info{_, _, Some{_}, Some{_}, _}, Con{_, _}}}:
+      K.ff({i == j : Maybe<&2, Bd.Iface>}, h)
 
 # Small defs
 # ----------
@@ -248,8 +248,8 @@ def Info.chain(i: Fc.Info) -> Bool:
 # only what a def does with numbers comes from what Prims says
 def info.eq(d: Bk.Def, +c: Cd.Def, +p: Maybe<&2, Pm.Prim>, +q: Maybe<&2, Pm.Prim>, h: {Info.arith(Fc.Def.info(d, u => c, p)) == Info.arith(Fc.Def.info(d, u => c, q)) : Maybe<&2, Fc.Arith>}) -> {Fc.Def.info(d, u => c, p) == Fc.Def.info(d, u => c, q) : Fc.Info}:
   match d:
-    case Bk.Def{+k, +t, +v, +o}:
-      %h : {Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p) == Fc.Info{Info.flags(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p)), Info.words(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p)), Info.body(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p)), _, Info.chain(Fc.Def.info(Bk.Def{k, t, v, o}, u => c, p))} : Fc.Info}
+    case Bk.Def{_, _, _, _}:
+      %h : {Fc.Def.info(d, u => c, p) == Fc.Info{Info.flags(Fc.Def.info(d, u => c, p)), Info.words(Fc.Def.info(d, u => c, p)), Info.body(Fc.Def.info(d, u => c, p)), _, Info.chain(Fc.Def.info(d, u => c, p))} : Fc.Info}
       {==}
 
 # fe is fd, when the test says so
@@ -260,9 +260,9 @@ def fd.eq(a: Bool, b: Bool, h: {Nt.Bool.is_eq(a, b) == True{} : Bool}) -> {b == 
     case False{} False{}:
       {==}
     case True{} False{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({b == a : Bool}, h)
     case False{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == a : Bool}, h)
 
 def small.eq(d: Maybe<&2, Bk.Def>, +fd: Bool, +fg: Nm.Trie<Nv.Sig>, +sg: Nm.Trie<Nv.Sig>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, h: K.Same(Nv.Sig, Eg.Def.names(d), fg, sg),
   p: {Iface.arith(Eg.Iface.of(d, fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}, q: {Iface.arith(Eg.Iface.of(d, fd, sg, ds)) == None{} : Maybe<&2, Fc.Arith>}) -> {Eg.Iface.of(d, fd, fg, es) == Eg.Iface.of(d, fd, sg, ds) : Maybe<&2, Bd.Iface>}:
@@ -290,14 +290,14 @@ def if.other(b: Bool, +k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, r: Eg.Ifa
   match b r:
     case True{} r0:
       {==}
-    case False{} Eg.Ifaces{+ifs, +cs}:
+    case False{} Eg.Ifaces{+ifs, _}:
       Np.get.other(Bd.Iface, j, k, i, ifs, Np.name.sym(k, j, n))
 
 def if.cs(b: Bool, +k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, r: Eg.Ifaces, +j: List<&2, Word(8n)>, o: St.Out(Eg.Ifaces.changed(Eg.Ifaces.if(b, k, i, r)), j)) -> St.Out(Eg.Ifaces.changed(r), j):
   match b r:
     case True{} r0:
       o
-    case False{} Eg.Ifaces{+ifs, +cs}:
+    case False{} Eg.Ifaces{_, +cs}:
       St.or.no.r(Sd.Name.is_eq(k, j), Eg.Names.has(cs, j), o)
 
 def if.changed(b: Bool, +k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, r: Eg.Ifaces, +j: List<&2, Word(8n)>, o: St.Out(Eg.Ifaces.changed(Eg.Ifaces.if(b, k, i, r)), j)) -> {Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(Eg.Ifaces.if(b, k, i, r))) == Nm.Trie.get(Bd.Iface, j, Eg.Ifaces.trie(r)) : Maybe<&2, Bd.Iface>}:
@@ -353,7 +353,7 @@ def step.here(b: Bool, +k: List<&2, Word(8n)>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Tri
           Equal.cong(Bool, Maybe<&2, Bd.Iface>, x => Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), x, fg, es), fe, fd, fd.eq(fd, fe, K.and.l(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss), s))))
         Equal.trans(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Eg.Ifaces.trie(r0)), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fd, fg, es), Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), o,
           small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss, fd, fg, sg, es, ds, l, K.and.r(Nt.Bool.is_eq(fd, fe), Eg.Small.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, ds), ss), s), (%o : {Iface.arith(_) == None{} : Maybe<&2, Fc.Arith>}; p : {Iface.arith(Eg.Iface.of(Nm.Trie.get(Bk.Def, k, es), fd, fg, es)) == None{} : Maybe<&2, Fc.Arith>}), q)))
-    case False{} Eg.Ifaces{+ifs, +cs}:
+    case False{} Eg.Ifaces{+ifs, _}:
       Np.get.same(Bd.Iface, k, Eg.Iface.of(Nm.Trie.get(Bk.Def, k, ds), fd, sg, ds), ifs)
 
 def redo.in.if(c: Bool, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +ds: Nm.Trie<Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ss: Eg.Picked, +fe: Bool, +fg: Nm.Trie<Nv.Sig>, +r: Eg.Ifaces, +j: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(k, j) == c : Bool}, i: {Bool.or(c, Eg.Names.has(rest, j)) == True{} : Bool}, u: St.Once(Con{k, rest}),

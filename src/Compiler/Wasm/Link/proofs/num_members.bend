@@ -69,7 +69,7 @@ def tot.le(+deep: Nat, +g: G.Reg(), +b: U32, +y: Lk.Layout, +w: Lk.Pages, +h: Nt
 def one.none(m: E.One(), h: {C.One(m) == 0n : Nat}) -> {m == None{} : E.One()}:
   match m:
     case Some{+f}:
-      K.zero.succ({Some{f} == None{} : E.One()}, 0n, Equal.sym(Nat, 1n, 0n, h))
+      K.zero.succ({m == None{} : E.One()}, 0n, Equal.sym(Nat, 1n, 0n, h))
     case None{}:
       {==}
 
@@ -177,21 +177,21 @@ def some.is(m: E.One(), h: {m == None{} : E.One()} -> {True{} == False{} : Bool}
 def close.some(l: Re.Where(), +m: U32, +o: Re.Where(), +p: G.Obj(), +h: Nt.Home, +u: Nat, +n: U32, r: Re.Rel(l, Some{m}, o), +i: Ol.Is(E.Of(p, h, u)), e: {n == Number(o) : U32}) -> {Me.Got(p, l, n) == m : U32}:
   match l:
     case Some{+k}:
-      Equal.trans(U32, Me.Got(p, Some{k}, n), k, m, of.home(p, h, u, Some{k}, n, i), Equal.sym(U32, m, k, K.some.inj(U32, m, k, r)))
+      Equal.trans(U32, Me.Got(p, l, n), k, m, of.home(p, h, u, l, n, i), Equal.sym(U32, m, k, K.some.inj(U32, m, k, r)))
     case None{}:
-      Equal.trans(U32, Me.Got(p, None{}, n), n, m, of.home(p, h, u, None{}, n, i), Equal.trans(U32, n, Number(o), m, e, Equal.cong(Re.Where(), U32, x => Number(x), o, Some{m}, r)))
+      Equal.trans(U32, Me.Got(p, l, n), n, m, of.home(p, h, u, l, n, i), Equal.trans(U32, n, Number(o), m, e, Equal.cong(Re.Where(), U32, x => Number(x), o, Some{m}, r)))
 
 def close.none(l: Re.Where(), +o: Re.Where(), +p: G.Obj(), +n: U32, r: Re.Rel(l, None{}, o), e: {n == 0 : U32}) -> {Me.Got(p, l, n) == 0 : U32}:
   match l:
     case Some{+k}:
-      K.none.some(U32, {Me.Got(p, Some{k}, n) == 0 : U32}, k, r)
+      K.none.some(U32, {Me.Got(p, l, n) == 0 : U32}, k, r)
     case None{}:
-      Equal.trans(U32, Me.Got(p, None{}, n), n, 0, Me.got.none(p, n), e)
+      Equal.trans(U32, Me.Got(p, l, n), n, 0, Me.got.none(p, n), e)
 
 def part.fine(p: Lk.Part, +k: U32, +x: U32, +ts: Re.Slots(), h: Pu.Fine(ts)) -> Me.Fines(Lk.Part.puts(p, Lk.Part{k, x, ts}, Nil{})):
   match p:
     case Lk.Part{+j, +i, +ss}:
-      Pu.slots.fine(Lk.Slots.or(Lk.Part.old(Lk.Part{j, i, ss}, Lk.Part{k, x, ts})), ts, x, Nil{}, h, Unit{})
+      Pu.slots.fine(Lk.Slots.or(Lk.Part.old(p, Lk.Part{k, x, ts})), ts, x, Nil{}, h, Unit{})
 
 # w2, w1: where the function is after the step and before it
 def step.num.if(w2: Re.Where(), +l: Re.Where(), +w1: Re.Where(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +d: Ol.Def(h), +hu: Ol.Fits(u), +gi: G.Is(g), +s: Ol.Small(g), +f: E.Fair(es, g),
@@ -201,9 +201,9 @@ def step.num.if(w2: Re.Where(), +l: Re.Where(), +w1: Re.Where(), +es: List<&2, L
   match w2:
     case None{}:
       close.none(l, w1, G.Get(G.Reg.edits(es, g), h), Me.Num(Ol.Now(es, ms), h, u), r,
-        Ol.old.goes(es, g, ms, h, u, c0, d, hu, gi, s, f, no({==}), e => Equal.trans(U32, Me.Num(ms, h, u), Number(w1), 0, old, Equal.cong(Re.Where(), U32, x => Number(x), w1, None{}, was(e)))))
+        Ol.old.goes(es, g, ms, h, u, c0, d, hu, gi, s, f, no({==}), e => Equal.trans(U32, Me.Num(ms, h, u), Number(w1), 0, old, Equal.cong(Re.Where(), U32, x => Number(x), w1, w2, was(e)))))
     case Some{+m}:
-      +i = some.is(St.Fun(G.Reg.edits(es, g), h, u), e => K.none.some(U32, {True{} == False{} : Bool}, m, Equal.sym(Re.Where(), Some{m}, None{}, yes(e))))
+      +i = some.is(St.Fun(G.Reg.edits(es, g), h, u), e => K.none.some(U32, {True{} == False{} : Bool}, m, Equal.sym(Re.Where(), w2, None{}, yes(e))))
       close.some(l, m, w1, G.Get(G.Reg.edits(es, g), h), h, u, Me.Num(Ol.Now(es, ms), h, u), r, i,
         Equal.trans(U32, Me.Num(Ol.Now(es, ms), h, u), Me.Num(ms, h, u), Number(w1), Ol.old.stays(es, g, ms, h, u, c0, d, hu, gi, s, f, i), old))
 
@@ -218,7 +218,7 @@ def step.num(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: 
   {Me.Num(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))), h, u) == Number(Nums(deep, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), F.Fn(h, u, c0))) : U32}:
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:
-      +l = {Lk.Linked{old, ms, ls, n, t} : Lk.Linked}
+      +l = {o : Lk.Linked}
       +m = Lk.Edits.count(es, n)
       +g2 = G.Reg.edits(es, g)
       +en = Sp.paged.count(deep, g, l, p)
@@ -281,12 +281,12 @@ def parts.tree(d: Nat, t: Lk.Pages, +n: Nat, +p: Nat, +a: U32, +y: Lk.Layout, +v
     case 0n Lk.Pages.node{_, _, _}:
       {==}
     case 1n++e Lk.Pages.none{}:
-      %Equal.sym(Re.Where(), W.TAt(1n+e, Lk.Pages.none{}, a, y, z), None{}, tat.nil(1n+e, a, y, z)) : {St.Parts.where(r, z) == E.First(U32, _, St.Parts.where(r, z)) : Re.Where()}
+      %Equal.sym(Re.Where(), W.TAt(1n+e, t, a, y, z), None{}, tat.nil(1n+e, a, y, z)) : {St.Parts.where(r, z) == E.First(U32, _, St.Parts.where(r, z)) : Re.Where()}
       {==}
     case 1n++e Lk.Pages.page{+s, +q}:
       (e1, _) = g
-      K.ft({St.Parts.where(Lk.Pages.parts(1n+e, Lk.Pages.page{s, q}, a, y, r), z) == E.First(U32, W.TAt(1n+e, Lk.Pages.page{s, q}, a, y, z), St.Parts.where(r, z)) : Re.Where()},
-        Equal.cong(Lk.Pages, Bool, x => Page.is(x), Lk.Pages.page{s, q}, Lk.Pages.none{}, e1))
+      K.ft({St.Parts.where(Lk.Pages.parts(1n+e, t, a, y, r), z) == E.First(U32, W.TAt(1n+e, t, a, y, z), St.Parts.where(r, z)) : Re.Where()},
+        Equal.cong(Lk.Pages, Bool, x => Page.is(x), t, Lk.Pages.none{}, e1))
     case 1n++e Lk.Pages.node{_, +lo, +hi}:
       (_, g1) = g
       (gl, gh) = g1
@@ -315,7 +315,7 @@ def step.obj(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: 
   {Me.Its(Lk.Linked.members(Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))), h) == G.Get(G.Reg.edits(es, g), h) : G.Obj()}:
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:
-      +l = {Lk.Linked{old, ms, ls, n, t} : Lk.Linked}
+      +l = {o : Lk.Linked}
       +m = Lk.Edits.count(es, n)
       +g2 = G.Reg.edits(es, g)
       +en = Sp.paged.count(deep, g, l, p)
@@ -359,7 +359,7 @@ def def.not.rt(h: Nt.Home, d: Ol.Def(h)) -> {Cmp.is_eq(Lk.Home.cmp(h, Nt.Home.rt
     case Nt.Home.def{Nt.Side.tree{}, _}:
       {==}
     case Nt.Home.rt{}:
-      K.ff({Cmp.is_eq(Lk.Home.cmp(Nt.Home.rt{}, Nt.Home.rt{})) == False{} : Bool}, d)
+      K.ff({Cmp.is_eq(Lk.Home.cmp(h, h)) == False{} : Bool}, d)
 
 def runtime.none(+rt: Ob.Obj, +z: Lk.Func, +e: {Cmp.is_eq(Lk.Home.cmp(F.H(z), Nt.Home.rt{})) == False{} : Bool}) -> {St.Slots.where(Lk.Runtime.slots(rt), 0, z) == None{} : Re.Where()}:
   +m = Lk.Runtime.free(Lk.Obj.count(rt))
@@ -470,7 +470,7 @@ def num.of(h: Nt.Home, -l: Lk.Linked, -u: Nat, d: Ol.Def(h)) -> {Me.Num(Lk.Linke
     case Nt.Home.def{_, _}:
       {==}
     case Nt.Home.rt{}:
-      K.ff({Me.Num(Lk.Linked.members(l), Nt.Home.rt{}, u) == Nb.Num.fn(l, Nt.Home.rt{}, u) : U32}, d)
+      K.ff({Me.Num(Lk.Linked.members(l), h, u) == Nb.Num.fn(l, h, u) : U32}, d)
 
 # FACT: each function has the number of its slot in the program of the homes ps
 def parts.number(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +h: Nt.Home, +u: Nat, +b: Ob.Body, +new: Ne.New(ps, Ne.Rt(rt)), +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, +d: {E.Def.is(h) == True{} : Bool}, +hu: {N.fits(32n, 1n+u) == True{} : Bool}) ->

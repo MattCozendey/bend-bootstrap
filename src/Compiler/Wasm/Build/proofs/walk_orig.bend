@@ -55,7 +55,7 @@ def small.len(+ss: List<&2, Nu.Slot>, +l: Lk.Linked, h: Mo.Small(ss, l)) -> {Nw.
 def body.first(bs: List<&2, Ob.Body>, u: Nat, -b: Ob.Body, e: {List.get(&2, Ob.Body, bs, u) == Some{b} : Maybe<&2, Ob.Body>}) -> Sigma<&2, &2, Ob.Body, a => {List.get(&2, Ob.Body, bs, 0n) == Some{a} : Maybe<&2, Ob.Body>}>:
   match bs:
     case Nil{}:
-      Nk.some.no(Sigma<&2, &2, Ob.Body, a => {List.get(&2, Ob.Body, Nil{}, 0n) == Some{a} : Maybe<&2, Ob.Body>}>, Ob.Body, b, e)
+      Nk.some.no(Sigma<&2, &2, Ob.Body, a => {List.get(&2, Ob.Body, bs, 0n) == Some{a} : Maybe<&2, Ob.Body>}>, Ob.Body, b, e)
     case Con{+a, _}:
       (a, {==})
 
@@ -111,7 +111,7 @@ def known.of(ss: List<&2, Nu.Slot>, -ps: List<&2, Nu.Part>, h: Nk.Slots.known(ss
       Unit{}
     case Con{Nu.Slot.empty{}, +rest}:
       known.of(rest, ps, h)
-    case Con{Nu.Slot.fn{+g, +u, +b}, +rest}:
+    case Con{Nu.Slot.fn{_, _, _}, +rest}:
       ((+o, (e, f)), k) = h
       (o, (e, (f, known.of(rest, ps, k))))
 
@@ -130,7 +130,7 @@ def module.if(b: Bool, +l: Lk.Linked, +w: List<&2, Word(8n)>, e: {Lk.Linked.modu
     case True{}:
       ({==}, some.eq(Lk.Linked.bytes(l), w, e))
     case False{}:
-      K.ff(K.P2({False{} == True{} : Bool}, {Lk.Linked.bytes(l) == w : List<&2, Word(8n)>}), Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => Maybe.is_some(&2, List<&2, Word(8n)>, m), None{}, Some{w}, e))
+      K.ff(K.P2({b == True{} : Bool}, {Lk.Linked.bytes(l) == w : List<&2, Word(8n)>}), Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => Maybe.is_some(&2, List<&2, Word(8n)>, m), None{}, Some{w}, e))
 
 def module.of(+l: Lk.Linked) -> {Lk.Linked.module(l) == Lk.Linked.module.if(Lk.Linked.fits(l), l) : Maybe<&2, List<&2, Word(8n)>>}:
   {==}
@@ -258,11 +258,11 @@ def cases(+rs: List<&2, Nt.Fun>, +n: Nat, +ds: List<&2, Bk.Def>, m: Maybe<&2, Li
       %first.some(w, u => Bd.Module.first(k0, v => z)) : Any(Ob.Obj.of(rs), n, ds, _)
       any.book(Ob.Obj.of(rs), n, ds, w, book.read(rs, n, ds, w, known, e))
     case None{} Some{+w}:
-      %first.none(Bd.Module.first(Some{w}, v => z)) : Any(Ob.Obj.of(rs), n, ds, _)
+      %first.none(Bd.Module.first(k, v => z)) : Any(Ob.Obj.of(rs), n, ds, _)
       %first.some(w, v => z) : Any(Ob.Obj.of(rs), n, ds, _)
       any.plain(Ob.Obj.of(rs), n, ds, w, book.read(rs, 0n, ds, w, known, f))
     case None{} None{}:
-      %first.none(Bd.Module.first(None{}, v => z)) : Any(Ob.Obj.of(rs), n, ds, _)
+      %first.none(Bd.Module.first(m, v => z)) : Any(Ob.Obj.of(rs), n, ds, _)
       %first.none(z) : Any(Ob.Obj.of(rs), n, ds, _)
       any.none(Ob.Obj.of(rs), n, ds, z, status.read(rs, Bd.Defs.of(ds), z, known, fits))
 

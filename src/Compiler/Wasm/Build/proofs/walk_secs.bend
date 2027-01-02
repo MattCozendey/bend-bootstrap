@@ -121,7 +121,7 @@ def module.bytes(+top: Nat, +n: Nat, +ts: Bs(), +a: Nat, +r: Nat, +m: Nat, +code
 def Types(ss: List<&2, Nu.Slot>) -> List<&2, U32>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{s, rest}:
       Con{Nu.Body.type(Nu.Slot.body(s)), Types(rest)}
 
@@ -156,7 +156,7 @@ def app.fit(xs: List<&2, Sc.Sec>, +ys: List<&2, Sc.Sec>, +h: {Sc.Secs.fit(xs) ==
   match xs:
     case Nil{}:
       g
-    case Con{Sc.Sec{+id, +c}, +rest}:
+    case Con{Sc.Sec{_, +c}, +rest}:
       Kt.and.i(Nw.fits(32n, F.len(c)), Sc.Secs.fit(List.append(&2, Sc.Sec, rest, ys)), Kt.and.l(Nw.fits(32n, F.len(c)), Sc.Secs.fit(rest), h), app.fit(rest, ys, Kt.and.r(Nw.fits(32n, F.len(c)), Sc.Secs.fit(rest), h), g))
 
 # for any contents: the kernel would evaluate the contents of each section to compare two forms of a module

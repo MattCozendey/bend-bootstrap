@@ -80,12 +80,12 @@ def spot.past(+x: U32, +n: Nat, +ss: L.Slots(), +u: Nat, +r: Ns(), +s: Nb.Slot, 
 def parts.free(ps: L.Parts(), +n: Nat, +x: U32, +p: Lk.Part, i: L.In(ps, p), c: P.Chain(ps, n), +h: {S.Part.frees(p, x) == True{} : Bool}) -> Spot(x, n, P.Total(ps), Nb.Parts.slots(ps), Nb.Slot.empty{}):
   match ps i:
     case Nil{} +e:
-      K.ff(Spot(x, n, 0n, Nil{}, Nb.Slot.empty{}), e)
+      K.ff(Spot(x, n, 0n, ps, Nb.Slot.empty{}), e)
     case Con{Lk.Part{+j, +y, +ss}, +rest} Inl{e}:
       (ey, _) = c
       +g = {(%ey : {S.Frees(ss, _, x) == True{} : Bool}; (%Equal.sym(Lk.Part, Lk.Part{j, y, ss}, p, e) : {S.Part.frees(_, x) == True{} : Bool}; h)) : {S.Frees(ss, N.U(n), x) == True{} : Bool}}
       spot.more(x, n, N.Len(ss), P.Total(rest), Nb.Slots.of(ss, Nb.Parts.slots(rest)), Nb.Slot.empty{}, slots.free(ss, n, Nb.Parts.slots(rest), x, g))
-    case Con{Lk.Part{+j, +y, +ss}, +rest} Inr{k}:
+    case Con{Lk.Part{_, _, +ss}, +rest} Inr{k}:
       (_, c2) = c
       spot.past(x, n, ss, P.Total(rest), Nb.Parts.slots(rest), Nb.Slot.empty{}, parts.free(rest, Nat.add(n, N.Len(ss)), x, p, k, c2, h))
 
@@ -155,7 +155,7 @@ def is.same(f: Lk.Func, +h: Nt.Home, +u: Nat, +b: Ob.Body, +c: Ob.Body, o: F.Own
       +e0 = e
       +q = {Equal.cong(Maybe<&2, Nb.Slot>, Nt.Home, s => Slot.h(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0) : {i == h : Nt.Home}}
       +p = {Equal.cong(Maybe<&2, Nb.Slot>, Nat, s => Slot.u(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0) : {v == u : Nat}}
-      %Equal.sym(Lk.Func, Lk.Func{x, i, v, a, ds, m, w, d}, F.Fn(i, v, d), o) : {Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, c), _)) == True{} : Bool}
+      %Equal.sym(Lk.Func, f, F.Fn(i, v, d), o) : {Cmp.is_eq(Lk.Func.cmp(F.Fn(h, u, c), _)) == True{} : Bool}
       %q : {Cmp.is_eq(Lk.Func.cmp(F.Fn(_, u, c), F.Fn(i, v, d))) == True{} : Bool}
       %p : {Cmp.is_eq(Lk.Func.cmp(F.Fn(i, _, c), F.Fn(i, v, d))) == True{} : Bool}
       %Equal.sym(Cmp, Lk.Func.cmp(F.Fn(i, v, c), F.Fn(i, v, d)), EQ{}, F.fn.refl(i, v, c, d)) : {Cmp.is_eq(_) == True{} : Bool}
@@ -203,7 +203,7 @@ def where.if(b: Bool, +n: Nat, +j: Nat, +t: Nat, m: Maybe<&2, U32>, h: {Nat.is_l
   {St.Where.if(b, N.U(n), m) == Some{N.U(Nat.add(n, 1n+j))} : Maybe<&2, U32>}:
   match b:
     case True{}:
-      twice.not({Some{N.U(n)} == Some{N.U(Nat.add(n, 1n+j))} : Maybe<&2, U32>}, True{}, t, h, g, {==})
+      twice.not({Some{N.U(n)} == Some{N.U(Nat.add(n, 1n+j))} : Maybe<&2, U32>}, b, t, h, g, {==})
     case False{}:
       %Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : {m == Some{N.U(_)} : Maybe<&2, U32>}
       ih(h)
@@ -342,7 +342,7 @@ def tree.mine(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +de
       Unit{}
     case 1n++e Lk.Pages.page{+s, +q}:
       (e1, _) = good
-      K.ft(Kn.Tree.All(1n+e, Lk.Pages.page{s, q}, f => Mine(g, f)), Equal.cong(Lk.Pages, Bool, x => Kn.Pages.is_page(x), Lk.Pages.page{s, q}, Lk.Pages.none{}, e1))
+      K.ft(Kn.Tree.All(1n+e, t, f => Mine(g, f)), Equal.cong(Lk.Pages, Bool, x => Kn.Pages.is_page(x), t, Lk.Pages.none{}, e1))
     case 1n++e Lk.Pages.node{+s, +lo, +hi}:
       (_, (gl, gh)) = good
       (sl, sh) = sound
@@ -363,19 +363,19 @@ def slot.holds(f: Lk.Func, -p: Lk.Func -> Data, +h: Nt.Home, +u: Nat, +b: Ob.Bod
   match f:
     case Lk.Func{+x, +i, +v, +y, +ds, +m, +w, +d}:
       +e0 = e
-      (Lk.Func{x, i, v, y, ds, m, w, d}, (a, (Equal.cong(Maybe<&2, Nb.Slot>, Nt.Home, s => Slot.h(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0),
+      (f, (a, (Equal.cong(Maybe<&2, Nb.Slot>, Nt.Home, s => Slot.h(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0),
         (Equal.cong(Maybe<&2, Nb.Slot>, Nat, s => Slot.u(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0), Equal.cong(Maybe<&2, Nb.Slot>, Ob.Body, s => Slot.b(s), Some{Nb.Slot.fn{i, v, d}}, Some{Nb.Slot.fn{h, u, b}}, e0)))))
 
 def slots.holds(ss: L.Slots(), k: Nat, +r: Ns(), -p: Lk.Func -> Data, +h: Nt.Home, +u: Nat, +b: Ob.Body, a: C.Slots.All(ss, p), lt: {Nat.is_lt(k, N.Len(ss)) == True{} : Bool}, g: {At(Nb.Slots.of(ss, r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> Holds(p, h, u, b):
   match ss k:
     case Nil{} +j:
       K.lt.zero(Holds(p, h, u, b), j, lt)
-    case Con{Lk.Slot.free{}, +rest} 0n:
+    case Con{Lk.Slot.free{}, _} 0n:
       empty.not(Holds(p, h, u, b), h, u, b, g)
-    case Con{Lk.Slot.fn{+f}, +rest} 0n:
+    case Con{Lk.Slot.fn{+f}, _} 0n:
       (a1, _) = a
       slot.holds(f, p, h, u, b, a1, g)
-    case Con{+s, +rest} 1n++j:
+    case Con{_, +rest} 1n++j:
       (_, a2) = a
       slots.holds(rest, j, r, p, h, u, b, a2, lt, g)
 
@@ -437,14 +437,14 @@ def Runs(+bs: Fn.Bodies(), +n: Nat, +k: Nat, +h: Nt.Home, +u: Nat, +b: Ob.Body) 
 def runs.at(bs: Fn.Bodies(), k: Nat, +n: Nat, +m: Nat, +r: Ns(), +h: Nt.Home, +u: Nat, +b: Ob.Body, lt: {Nat.is_lt(k, N.Len(Row(bs, n, m))) == True{} : Bool}, g: {At(Nb.Slots.of(Row(bs, n, m), r), k) == Fun(h, u, b) : Maybe<&2, Nb.Slot>}) -> Runs(bs, n, k, h, u, b):
   match bs k:
     case Nil{} +j:
-      empty.not(Runs(Nil{}, n, j, h, u, b), h, u, b, (%free.slot(m, j, r, lt) : {_ == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g))
-    case Con{+b0, +rest} 0n:
+      empty.not(Runs(bs, n, j, h, u, b), h, u, b, (%free.slot(m, j, r, lt) : {_ == Fun(h, u, b) : Maybe<&2, Nb.Slot>}; g))
+    case Con{+b0, _} 0n:
       +g0 = g
       %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : K.P2({Nt.Home.rt{} == h : Nt.Home}, K.P2({_ == u : Nat}, {Some{b0} == Some{b} : Maybe<&2, Ob.Body>}))
       (Equal.cong(Maybe<&2, Nb.Slot>, Nt.Home, s => Slot.h(s), Some{Nb.Slot.fn{Nt.Home.rt{}, n, b0}}, Some{Nb.Slot.fn{h, u, b}}, g0),
         (Equal.cong(Maybe<&2, Nb.Slot>, Nat, s => Slot.u(s), Some{Nb.Slot.fn{Nt.Home.rt{}, n, b0}}, Some{Nb.Slot.fn{h, u, b}}, g0),
           Equal.cong(Ob.Body, Maybe<&2, Ob.Body>, x => Some{x}, b0, b, Equal.cong(Maybe<&2, Nb.Slot>, Ob.Body, s => Slot.b(s), Some{Nb.Slot.fn{Nt.Home.rt{}, n, b0}}, Some{Nb.Slot.fn{h, u, b}}, g0))))
-    case Con{+b0, +rest} 1n++j:
+    case Con{_, +rest} 1n++j:
       %Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : K.P2({Nt.Home.rt{} == h : Nt.Home}, K.P2({_ == u : Nat}, {Fn.At(rest, j) == Some{b} : Maybe<&2, Ob.Body>}))
       runs.at(rest, j, 1n+n, m, r, h, u, b, lt, g)
 
@@ -493,7 +493,7 @@ def cut.frees(+j: U32, +i: U32, +ss: L.Slots(), +rest: L.Parts(), +n: Nat, +k: N
 def parts.frees(ps: L.Parts(), +n: Nat, +k: Nat, ch: P.Chain(ps, n), +g: {At(Nb.Parts.slots(ps), k) == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}) -> FreeIn(ps, N.U(Nat.add(n, k))):
   match ps:
     case Nil{}:
-      K.none.some(Nb.Slot, FreeIn(Nil{}, N.U(Nat.add(n, k))), Nb.Slot.empty{}, (%nil.at(k) : {_ == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}; g))
+      K.none.some(Nb.Slot, FreeIn(ps, N.U(Nat.add(n, k))), Nb.Slot.empty{}, (%nil.at(k) : {_ == Some{Nb.Slot.empty{}} : Maybe<&2, Nb.Slot>}; g))
     case Con{Lk.Part{+j, +i, +ss}, +rest}:
       (e, c2) = ch
       cut.frees(j, i, ss, rest, n, k, e, g, q => parts.frees(rest, Nat.add(n, N.Len(ss)), Nat.sub(k, N.Len(ss)), c2, q), cut(Nat.is_lt(k, N.Len(ss)), k, N.Len(ss), {==}))
@@ -501,7 +501,7 @@ def parts.frees(ps: L.Parts(), +n: Nat, +k: Nat, ch: P.Chain(ps, n), +g: {At(Nb.
 def not.free.if(b: Bool, +ps: L.Parts(), +x: U32, +p: Lk.Part, +h: Nt.Home, +u: Nat, +b0: Ob.Body, i: L.In(ps, p), c: P.Chain(ps, 0n), +fits: {Nu.fits(32n, P.Total(ps)) == True{} : Bool}, g: {At(Nb.Parts.slots(ps), U32.to_nat(x)) == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}, eb: {S.Part.frees(p, x) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      empty.not({True{} == False{} : Bool}, h, u, b0, (%free.at(ps, x, p, i, c, fits, eb) : {_ == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}; g))
+      empty.not({b == False{} : Bool}, h, u, b0, (%free.at(ps, x, p, i, c, fits, eb) : {_ == Fun(h, u, b0) : Maybe<&2, Nb.Slot>}; g))
     case False{}:
       {==}
 
@@ -517,7 +517,7 @@ def subs.more(qs: L.Parts(), +ps: L.Parts(), +p: Lk.Part, h: Subs(qs, ps)) -> Su
   match qs:
     case Nil{}:
       Unit{}
-    case Con{+q, +rest}:
+    case Con{_, +rest}:
       (a, b) = h
       (Inr{a}, subs.more(rest, ps, p, b))
 

@@ -45,54 +45,54 @@ def lt.at(v: Fl.Val, i: Nat, h: Q.T(Nat.is_lt(i, Fl.Val.length(v)))) -> Hp.Ex(Fl
       (x, {==})
     case Fl.Val.con{_, +y} 1n+(+j):
       lt.at(y, j, h)
-    case Fl.Val.lab{+a0} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.lab{a0}, 0n) == Some{x} : E.Mv()}), h)
-    case Fl.Val.lab{+a0} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.lab{a0}, 1n+j) == Some{x} : E.Mv()}), h)
+    case Fl.Val.lab{_} 0n:
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
+    case Fl.Val.lab{_} 1n+(+j):
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
     case Fl.Val.rfl{} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.rfl{}, 0n) == Some{x} : E.Mv()}), h)
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
     case Fl.Val.rfl{} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.rfl{}, 1n+j) == Some{x} : E.Mv()}), h)
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
     case Fl.Val.opq{} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.opq{}, 0n) == Some{x} : E.Mv()}), h)
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
     case Fl.Val.opq{} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.opq{}, 1n+j) == Some{x} : E.Mv()}), h)
-    case Fl.Val.tup{+a0, +a1, +a2} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.tup{a0, a1, a2}, 0n) == Some{x} : E.Mv()}), h)
-    case Fl.Val.tup{+a0, +a1, +a2} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.tup{a0, a1, a2}, 1n+j) == Some{x} : E.Mv()}), h)
-    case Fl.Val.ctor{+a0, +a1} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.ctor{a0, a1}, 0n) == Some{x} : E.Mv()}), h)
-    case Fl.Val.ctor{+a0, +a1} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.ctor{a0, a1}, 1n+j) == Some{x} : E.Mv()}), h)
-    case Fl.Val.nat{+a0} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.nat{a0}, 0n) == Some{x} : E.Mv()}), h)
-    case Fl.Val.nat{+a0} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.nat{a0}, 1n+j) == Some{x} : E.Mv()}), h)
-    case Fl.Val.u32{+a0} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.u32{a0}, 0n) == Some{x} : E.Mv()}), h)
-    case Fl.Val.u32{+a0} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.u32{a0}, 1n+j) == Some{x} : E.Mv()}), h)
-    case Fl.Val.word{+a0, +a1} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.word{a0, a1}, 0n) == Some{x} : E.Mv()}), h)
-    case Fl.Val.word{+a0, +a1} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.word{a0, a1}, 1n+j) == Some{x} : E.Mv()}), h)
-    case Fl.Val.odd{+a0} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.odd{a0}, 0n) == Some{x} : E.Mv()}), h)
-    case Fl.Val.odd{+a0} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.odd{a0}, 1n+j) == Some{x} : E.Mv()}), h)
-    case Fl.Val.fun{+a0, +a1} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.fun{a0, a1}, 0n) == Some{x} : E.Mv()}), h)
-    case Fl.Val.fun{+a0, +a1} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.fun{a0, a1}, 1n+j) == Some{x} : E.Mv()}), h)
-    case Fl.Val.exp{+a0, +a1} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.exp{a0, a1}, 0n) == Some{x} : E.Mv()}), h)
-    case Fl.Val.exp{+a0, +a1} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.exp{a0, a1}, 1n+j) == Some{x} : E.Mv()}), h)
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
+    case Fl.Val.tup{_, _, _} 0n:
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
+    case Fl.Val.tup{_, _, _} 1n+(+j):
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
+    case Fl.Val.ctor{_, _} 0n:
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
+    case Fl.Val.ctor{_, _} 1n+(+j):
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
+    case Fl.Val.nat{_} 0n:
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
+    case Fl.Val.nat{_} 1n+(+j):
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
+    case Fl.Val.u32{_} 0n:
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
+    case Fl.Val.u32{_} 1n+(+j):
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
+    case Fl.Val.word{_, _} 0n:
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
+    case Fl.Val.word{_, _} 1n+(+j):
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
+    case Fl.Val.odd{_} 0n:
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
+    case Fl.Val.odd{_} 1n+(+j):
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
+    case Fl.Val.fun{_, _} 0n:
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
+    case Fl.Val.fun{_, _} 1n+(+j):
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
+    case Fl.Val.exp{_, _} 0n:
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
+    case Fl.Val.exp{_, _} 1n+(+j):
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
     case Fl.Val.nil{} 0n:
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.nil{}, 0n) == Some{x} : E.Mv()}), h)
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 0n) == Some{x} : E.Mv()}), h)
     case Fl.Val.nil{} 1n+(+j):
-      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(Fl.Val.nil{}, 1n+j) == Some{x} : E.Mv()}), h)
+      K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
 
 def there.lt(+g: Fl.Val, +i: Nat, +m: Nat, +l: {Fl.Val.length(g) == m : Nat}, h: Q.T(Nat.is_lt(i, m))) -> Hp.Ex(Fl.Val, +x => {Fl.Val.at(g, i) == Some{x} : E.Mv()}):
   lt.at(g, i, (%Equal.sym(Nat, Fl.Val.length(g), m, l) : Q.T(Nat.is_lt(i, _)); h))
@@ -120,7 +120,7 @@ def if.look(m: E.Mv(), +r: E.Mv(), +w: Fl.Val, h: {Fl.Val.if(m, r) == Some{w} : 
     case Some{+o}:
       (h, (o, {==}))
     case None{}:
-      K.none.some(Fl.Val, K.P2({r == Some{w} : E.Mv()}, Hp.Ex(Fl.Val, +o => {None{} == Some{o} : E.Mv()})), w, h)
+      K.none.some(Fl.Val, K.P2({r == Some{w} : E.Mv()}, Hp.Ex(Fl.Val, +o => {m == Some{o} : E.Mv()})), w, h)
 
 def term.is(+g: Fl.Val, +a: Fl.Atom, +A: Fl.Val, +ha: Sa.Is(g, a, A), t: Q.T(Fl.Val.is_term(A))) -> Q.T(Fl.Atom.is_term(g, a)):
   %Equal.sym(E.Mv(), Fl.Atom.val(g, a), Some{A}, ha) : Q.T(Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))
@@ -172,31 +172,31 @@ def put.near(+bs: List<&2, Fl.Block>, +g: Fl.Val, +F: Y.Frs(), +b: Fl.Atom, +k: 
 # a number, or none
 def num.case(X: Fl.Val) -> Gc.Alt({E.Val.is_num(X) == False{} : Bool}, Hp.Ex(U32, +y => {X == Sa.Num(y) : Fl.Val})):
   match X:
-    case Fl.Val.lab{+a0}:
+    case Fl.Val.lab{_}:
       Inl{{==}}
     case Fl.Val.rfl{}:
       Inl{{==}}
     case Fl.Val.opq{}:
       Inl{{==}}
-    case Fl.Val.tup{+a0, +a1, +a2}:
+    case Fl.Val.tup{_, _, _}:
       Inl{{==}}
-    case Fl.Val.ctor{+a0, +a1}:
+    case Fl.Val.ctor{_, _}:
       Inl{{==}}
-    case Fl.Val.nat{+a0}:
+    case Fl.Val.nat{_}:
       Inl{{==}}
     case Fl.Val.u32{+a0}:
       Inr{(a0, {==})}
-    case Fl.Val.word{+a0, +a1}:
+    case Fl.Val.word{_, _}:
       Inl{{==}}
-    case Fl.Val.odd{+a0}:
+    case Fl.Val.odd{_}:
       Inl{{==}}
-    case Fl.Val.fun{+a0, +a1}:
+    case Fl.Val.fun{_, _}:
       Inl{{==}}
-    case Fl.Val.exp{+a0, +a1}:
+    case Fl.Val.exp{_, _}:
       Inl{{==}}
     case Fl.Val.nil{}:
       Inl{{==}}
-    case Fl.Val.con{+a0, +a1}:
+    case Fl.Val.con{_, _}:
       Inl{{==}}
 
 def term.un(+g: Fl.Val, +a: Fl.Atom, +A: Fl.Val, +ha: Sa.Is(g, a, A), t: Q.T(Fl.Atom.is_term(g, a))) -> Q.T(Fl.Val.is_term(A)):
@@ -240,8 +240,8 @@ def read.num(+p: Js.Twin, +h: Fl.Code, ihh: Sa.Ih(p, h), +b: Fl.Atom, +k: Fl.Ato
 
 def read.some(+p: Js.Twin, +h: Fl.Code, ihh: Sa.Ih(p, h), +b: Fl.Atom, +k: Fl.Atom, +x: Fl.Atom, +a2: Fl.Atom, +f: Fl.Code, +d1: Fl.Code, +d2: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +A: Fl.Val, +X: Fl.Val, +hb: Sa.Is(g, b, A), +hk: Q.T(Fl.Atom.is_nil(k)), +hx: Sa.Is(g, x, X), +ha2: Sa.Is(g, a2, A), +ta: Q.T(Fl.Val.is_term(A)), +N: U32, +hs: {Fl.Val.size(A) == Some{Sa.Num(N)} : E.Mv()}, +h1: Q.T(Rc.Same.code(h, Rc.Mode.wrap{Rc.Wrap.start(None{}, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Rc.Levels.more(ls, 1n, m), 1n+m)}, d1, Rc.Levels.add(ls, None{}), m, ks)), z: Gc.Alt({E.Val.is_num(X) == False{} : Bool}, Hp.Ex(U32, +y => {X == Sa.Num(y) : Fl.Val}))) -> Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), St.At(Fl.Code.at{b, k, x, d1, Fl.Code.len{a2, f, d2}}, g, F)):
   match z:
-    case Inl{nn}:
-      enter(p, h, ihh, None{}, b, x, f, d1, ls, m, ks, e, g, F, inv, A, N, X, Fl.Val.nil{}, (hb, (hx, (hs, Unit{}))), St.At(Fl.Code.at{b, k, x, d1, Fl.Code.len{a2, f, d2}}, g, F), h1, Inr{Inr{Inl{nn}}})
+    case Inl{_}:
+      enter(p, h, ihh, None{}, b, x, f, d1, ls, m, ks, e, g, F, inv, A, N, X, Fl.Val.nil{}, (hb, (hx, (hs, Unit{}))), St.At(Fl.Code.at{b, k, x, d1, Fl.Code.len{a2, f, d2}}, g, F), h1, Inr{Inr{z}})
     case Inr{Tuple{+y, u}}:
       read.num(p, h, ihh, b, k, x, a2, f, d1, d2, ls, m, ks, e, g, F, inv, A, y, hb, hk, (%u : Sa.Is(g, x, _); hx), ha2, ta, N, hs, h1)
 
@@ -277,8 +277,8 @@ def write.num(+p: Js.Twin, +h: Fl.Code, ihh: Sa.Ih(p, h), +b: Fl.Atom, +k: Fl.At
 
 def write.some(+p: Js.Twin, +h: Fl.Code, ihh: Sa.Ih(p, h), +b: Fl.Atom, +k: Fl.Atom, +x: Fl.Atom, +v0: Fl.Atom, +a2: Fl.Atom, +f: Fl.Code, +d1: Fl.Code, +d2: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +A: Fl.Val, +X: Fl.Val, +V: Fl.Val, +hb: Sa.Is(g, b, A), +hk: Q.T(Fl.Atom.is_nil(k)), +hx: Sa.Is(g, x, X), +hv: Sa.Is(g, v0, V), +ha2: Sa.Is(g, a2, A), +ta: Q.T(Fl.Val.is_term(A)), +N: U32, +hs: {Fl.Val.size(A) == Some{Sa.Num(N)} : E.Mv()}, +h1: Q.T(Rc.Same.code(h, Rc.Mode.wrap{Rc.Wrap.start(Some{v0}, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Rc.Levels.more(ls, 1n, m), 1n+m)}, d1, Rc.Levels.add(ls, None{}), m, ks)), z: Gc.Alt({E.Val.is_num(X) == False{} : Bool}, Hp.Ex(U32, +y => {X == Sa.Num(y) : Fl.Val}))) -> Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), St.At(Fl.Code.put{b, k, x, v0, d1, Fl.Code.len{a2, f, d2}}, g, F)):
   match z:
-    case Inl{nn}:
-      enter(p, h, ihh, Some{v0}, b, x, f, d1, ls, m, ks, e, g, F, inv, A, N, X, V, (hb, (hx, (hs, hv))), St.At(Fl.Code.put{b, k, x, v0, d1, Fl.Code.len{a2, f, d2}}, g, F), h1, Inr{Inr{Inl{nn}}})
+    case Inl{_}:
+      enter(p, h, ihh, Some{v0}, b, x, f, d1, ls, m, ks, e, g, F, inv, A, N, X, V, (hb, (hx, (hs, hv))), St.At(Fl.Code.put{b, k, x, v0, d1, Fl.Code.len{a2, f, d2}}, g, F), h1, Inr{Inr{z}})
     case Inr{Tuple{+y, u}}:
       write.num(p, h, ihh, b, k, x, v0, a2, f, d1, d2, ls, m, ks, e, g, F, inv, A, y, V, hb, hk, (%u : Sa.Is(g, x, _); hx), hv, ha2, ta, N, hs, h1)
 

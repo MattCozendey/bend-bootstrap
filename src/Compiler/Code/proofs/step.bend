@@ -48,32 +48,32 @@ def ret.wp(+v: Cd.Val, fs: List<&2, Cd.Frame>, -kd: List<&2, Cd.Def>, +r: K.Sort
   match fs:
     case Nil{}:
       V.one.eq(v, kd, r, K.Sort.term{}, Equal.sym(K.Sort, K.Sort.term{}, r, h), w)
-    case Con{Cd.Frame{f, +vs}, rest}:
+    case Con{Cd.Frame{_, +vs}, _}:
       (+ks, k, wv, kf, hr) = h
       (K.Sorts.snoc(ks, r), k, V.snoc.wf(vs, v, kd, ks, r, wv, w), kf, hr)
 
 def lit.wp(v: Cd.Val, fs: List<&2, Cd.Frame>, -kd: List<&2, Cd.Def>, c: K.True(Ks.Val.is_const(v)), h: K.Fr(fs, kd, K.Sort.term{})) -> K.Wp(Cd.Step.lit(v, fs), kd):
   match v:
     case Cd.Val.lab{+k}:
-      ret.wp(Cd.Val.lab{k}, fs, kd, K.Sort.term{}, Unit{}, h)
+      ret.wp(v, fs, kd, K.Sort.term{}, Unit{}, h)
     case Cd.Val.rfl{}:
-      ret.wp(Cd.Val.rfl{}, fs, kd, K.Sort.term{}, Unit{}, h)
-    case Cd.Val.tup{+q, +a, +b}:
+      ret.wp(v, fs, kd, K.Sort.term{}, Unit{}, h)
+    case Cd.Val.tup{_, +a, +b}:
       +c2 = c
       (Nil{}, K.Sort.term{}, Unit{}, (and.l(Ks.Val.is_const(a), Ks.Val.is_const(b), c2), {==}),
         (Nil{}, K.Sort.term{}, Unit{}, (K.Sort.term{}, (and.r(Ks.Val.is_const(a), Ks.Val.is_const(b), c2), {==}), ({==}, {==}, {==})), h))
     case Cd.Val.opq{}:
-      no(K.Wp(Cd.Step.ret(Cd.Val.opq{}, fs), kd), c)
+      no(K.Wp(Cd.Step.ret(v, fs), kd), c)
     case Cd.Val.fun{+d, +f, +vs}:
-      no(K.Wp(Cd.Step.ret(Cd.Val.fun{d, f, vs}, fs), kd), c)
+      no(K.Wp(Cd.Step.ret(v, fs), kd), c)
     case Cd.Val.exp{+f, +vs}:
-      no(K.Wp(Cd.Step.ret(Cd.Val.exp{f, vs}, fs), kd), c)
+      no(K.Wp(Cd.Step.ret(v, fs), kd), c)
     case Cd.Val.pap{+k, +d, +vs}:
-      no(K.Wp(Cd.Step.ret(Cd.Val.pap{k, d, vs}, fs), kd), c)
+      no(K.Wp(Cd.Step.ret(v, fs), kd), c)
     case Cd.Val.nil{}:
-      no(K.Wp(Cd.Step.ret(Cd.Val.nil{}, fs), kd), c)
+      no(K.Wp(Cd.Step.ret(v, fs), kd), c)
     case Cd.Val.con{+a, +b}:
-      no(K.Wp(Cd.Step.ret(Cd.Val.con{a, b}, fs), kd), c)
+      no(K.Wp(Cd.Step.ret(v, fs), kd), c)
 
 def eval.tup(dead: Bool, +q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, +fs: List<&2, Cd.Frame>, -kd: List<&2, Cd.Def>, wa: K.Wf(a, kd, K.Shape.one{K.Sort.term{}}), wb: K.Wf(b, kd, K.Shape.one{K.Sort.term{}}),
   h: K.Fr(fs, kd, K.Sort.term{})) -> K.Wp(Cd.Step.eval.tup(dead, q, a, b, fs), kd):
@@ -86,26 +86,26 @@ def eval.tup(dead: Bool, +q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, +fs: List<&2, Cd.F
 
 def eval.wp(v: Cd.Val, fs: List<&2, Cd.Frame>, -kd: List<&2, Cd.Def>, w: K.Wf(v, kd, K.Shape.one{K.Sort.term{}}), h: K.Fr(fs, kd, K.Sort.term{})) -> K.Wp(Cd.Step.eval(v, fs), kd):
   match v:
-    case Cd.Val.exp{+f, +vs}:
+    case Cd.Val.exp{_, _}:
       (ks, wv, kf) = w
       (ks, K.Sort.term{}, wv, kf, h)
     case Cd.Val.tup{+q, +a, +b}:
       (wa, wb) = w
       eval.tup(Cd.Quan.is_dead(q), q, a, b, fs, kd, wa, wb, h)
     case Cd.Val.lab{+k}:
-      ret.wp(Cd.Val.lab{k}, fs, kd, K.Sort.term{}, w, h)
+      ret.wp(v, fs, kd, K.Sort.term{}, w, h)
     case Cd.Val.rfl{}:
-      ret.wp(Cd.Val.rfl{}, fs, kd, K.Sort.term{}, w, h)
+      ret.wp(v, fs, kd, K.Sort.term{}, w, h)
     case Cd.Val.opq{}:
-      ret.wp(Cd.Val.opq{}, fs, kd, K.Sort.term{}, w, h)
+      ret.wp(v, fs, kd, K.Sort.term{}, w, h)
     case Cd.Val.fun{+d, +f, +vs}:
-      ret.wp(Cd.Val.fun{d, f, vs}, fs, kd, K.Sort.term{}, w, h)
+      ret.wp(v, fs, kd, K.Sort.term{}, w, h)
     case Cd.Val.pap{+k, +d, +vs}:
-      ret.wp(Cd.Val.pap{k, d, vs}, fs, kd, K.Sort.term{}, w, h)
+      ret.wp(v, fs, kd, K.Sort.term{}, w, h)
     case Cd.Val.nil{}:
-      Empty.absurd(K.Wp(Cd.Step.ret(Cd.Val.nil{}, fs), kd), w)
-    case Cd.Val.con{+a, +b}:
-      Empty.absurd(K.Wp(Cd.Step.ret(Cd.Val.con{a, b}, fs), kd), w)
+      Empty.absurd(K.Wp(Cd.Step.ret(v, fs), kd), w)
+    case Cd.Val.con{+a, _}:
+      Empty.absurd(K.Wp(Cd.Step.ret(v, fs), kd), w)
 
 # Calls
 # -----
@@ -136,7 +136,7 @@ def found(ds: List<&2, Cd.Def>, -kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>, p
 def call.wp(d: Maybe<&2, Cd.Def>, +vs: Cd.Val, fs: List<&2, Cd.Frame>, -kd: List<&2, Cd.Def>, p: Found(d, kd), w: K.Wf(vs, kd, K.Shape.one{K.Sort.list{}}), h: K.Fr(fs, kd, K.Sort.term{})) ->
   K.Wp(Cd.Step.call(d, vs, fs), kd):
   match d:
-    case Some{Cd.Def.fun{_, _, c}}:
+    case Some{Cd.Def.fun{_, _, _}}:
       ([K.Sort.list{}], K.Sort.term{}, (w, Unit{}), p, h)
     case Some{Cd.Def.run{_, _}}:
       Unit{}
@@ -145,7 +145,7 @@ def call.wp(d: Maybe<&2, Cd.Def>, +vs: Cd.Val, fs: List<&2, Cd.Frame>, -kd: List
 
 def jump.wp(d: Maybe<&2, Cd.Def>, fs: List<&2, Cd.Frame>, -kd: List<&2, Cd.Def>, p: Found(d, kd), h: K.Fr(fs, kd, K.Sort.term{})) -> K.Wp(Cd.Step.jump(d, fs), kd):
   match d:
-    case Some{Cd.Def.run{_, c}}:
+    case Some{Cd.Def.run{_, _}}:
       ([K.Sort.list{}], K.Sort.term{}, (Unit{}, Unit{}), p, h)
     case Some{Cd.Def.fun{_, _, _}}:
       Unit{}
@@ -196,7 +196,7 @@ def app.wp(+kd: List<&2, Cd.Def>, +d: Bool, f: Cd.Val, +x: Cd.Val, fs: List<&2, 
 def rest.fr(t: Bool, xs: Cd.Val, +fs: List<&2, Cd.Frame>, -kd: List<&2, Cd.Def>, w: K.Wf(xs, kd, K.Shape.one{K.Sort.list{}}), h: K.Fr(fs, kd, K.Sort.term{})) ->
   K.Fr(Cd.Step.apply.rest(t, xs, fs), kd, K.Sort.term{}):
   match xs:
-    case Cd.Val.con{+a, +b}:
+    case Cd.Val.con{_, _}:
       ([K.Sort.list{}], K.Sort.term{}, (w, Unit{}), ({==}, {==}, {==}), h)
     case Cd.Val.nil{}:
       h
@@ -219,9 +219,9 @@ def apply.if(+kd: List<&2, Cd.Def>, dead: Bool, t: Bool, f: Cd.Val, +x: Cd.Val, 
   wf: K.Wf(f, kd, K.Shape.one{K.Sort.term{}}), wx: K.Wf(x, kd, K.Shape.one{K.Sort.term{}}), h: K.Fr(fs, kd, K.Sort.term{})) -> K.Wp(Cd.Step.apply.if(kd, dead, t, f, x, fs), kd):
   match dead t:
     case True{} _:
-      app.wp(kd, True{}, f, x, fs, p, wf, wx, h)
+      app.wp(kd, dead, f, x, fs, p, wf, wx, h)
     case False{} False{}:
-      app.wp(kd, False{}, f, x, fs, p, wf, wx, h)
+      app.wp(kd, dead, f, x, fs, p, wf, wx, h)
     case False{} True{}:
       ([K.Sort.term{}], K.Sort.term{}, (wx, Unit{}), ({==}, {==}), ([K.Sort.term{}], K.Sort.term{}, (wf, Unit{}), ({==}, {==}, {==}), h))
 

@@ -213,21 +213,21 @@ def Fns.bytes(fs: List<&2, Fn>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Fns.codes(fs: List<&2, Fn>) -> List<&2, Dc.Wasm.Code>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{f, rest}:
       Con{Fn.code(f), Fns.codes(rest)}
 
 def Fns.funcs(fs: List<&2, Fn>) -> List<&2, Sx.Wasm.Func>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{f, rest}:
       Con{Fn.func(f), Fns.funcs(rest)}
 
 def Fns.types(fs: List<&2, Fn>) -> List<&2, U32>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{f, rest}:
       Con{Fn.type(f), Fns.types(rest)}
 
@@ -262,7 +262,7 @@ def codes(fs: List<&2, Fn>, +r: List<&2, Word(8n)>, +k: Nat, +lim: Nat, +h: {Fns
       +q = fn.sized(f, m)
       +g2 = {(%q : {Nat.is_le(len(_), lim) == True{} : Bool}; g : {Nat.is_le(len(Sized(b, m)), lim) == True{} : Bool}) : {Nat.is_le(len(Sized(b, m)), lim) == True{} : Bool}}
       +lb = K.le.trans(len(b), len(Sized(b, m)), lim, sized.le(b, m), g2)
-      %Equal.sym(List<&2, Word(8n)>, Fns.bytes(Con{f, rest}, r), Sized(b, m), q) :
+      %Equal.sym(List<&2, Word(8n)>, Fns.bytes(fs, r), Sized(b, m), q) :
         {Dc.Wasm.decode.items(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, k, 1n+List.length(&2, Fn, rest), _) == L.Got(List<&2, Dc.Wasm.Code>, Con{Fn.code(f), Fns.codes(rest)}, r) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Dc.Wasm.Code>>>}
       %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Code>>, Dc.Wasm.decode.code(k, Sized(b, m)), L.Got(Dc.Wasm.Code, Fn.code(f), m),
         entry(f, m, k, K.and.l(Fn.ok(f), Fns.ok(rest), h), N.fits.le(32n, len(b), lim, lb, e), K.le.trans(len(b), lim, k, lb, l))) :

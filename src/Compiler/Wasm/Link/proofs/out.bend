@@ -63,14 +63,14 @@ def one.more(+z: Nat, +m: Nat) -> {Nat.add(1n+z, m) == Nat.add(z, 1n+m) : Nat}:
 # one byte
 def byte(+b: U32, o: Ob.Out, +n: Nu.Nums, +t: Ob.Tables, +r: Bs()) -> Wr(o, Ob.Out.byte(b, o), n, t, r, U321.Put(b, r)):
   match o:
-    case Ob.Out{0n, +w, +ps, +z, +tb}:
+    case Ob.Out{0n, _, _, +z, _}:
       ({==}, ({==}, one.more(z, F.len(r))))
-    case Ob.Out{1n, +w, +ps, +z, +tb}:
+    case Ob.Out{1n, +w, +ps, +z, _}:
       ({==}, (Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(ps, Nu.Rows(n, t), x), U321.Put(Pk.More1(w, b), U321.Put(U32.shrn(Pk.More1(w, b), 8n), r)), U321.Put(w, U321.Put(b, r)), Pk.more1(w, b, r)), one.more(z, F.len(r))))
-    case Ob.Out{2n, +w, +ps, +z, +tb}:
+    case Ob.Out{2n, +w, +ps, +z, _}:
       ({==}, (Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(ps, Nu.Rows(n, t), x), U321.Put(Pk.More2(w, b), U321.Put(U32.shrn(Pk.More2(w, b), 8n), U321.Put(U32.shrn(Pk.More2(w, b), 16n), r))),
         U321.Put(w, U321.Put(U32.shrn(w, 8n), U321.Put(b, r))), Pk.more2(w, b, r)), one.more(z, F.len(r))))
-    case Ob.Out{3n+_, +w, +ps, +z, +tb}:
+    case Ob.Out{3n+_, +w, +ps, +z, _}:
       ({==}, (Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(ps, Nu.Rows(n, t), x), Pk.Four(Pk.More3(w, b), r), U321.Put(w, U321.Put(U32.shrn(w, 8n), U321.Put(U32.shrn(w, 16n), U321.Put(b, r)))), Pk.more3(w, b, r)), one.more(z, F.len(r))))
 
 # Numbers in LEB128

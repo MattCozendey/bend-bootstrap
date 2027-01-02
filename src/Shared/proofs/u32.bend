@@ -16,7 +16,7 @@ import ./double.bend as Dou
 def sign.ge.of(c: Cmp, x: Bool, g: {Cmp.is_ge(c) == True{} : Bool}) -> {x == Cmp.is_ge(W.seq(Bool.cmp(x, True{}), c)) : Bool}:
   match x:
     case True{}:
-      Equal.sym(Bool, Cmp.is_ge(c), True{}, g)
+      Equal.sym(Bool, Cmp.is_ge(c), x, g)
     case False{}:
       {==}
 
@@ -146,4 +146,4 @@ def Put(b: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def back(u: U32) -> {U32.from_nat(U32.to_nat(u)) == u : U32}:
   match u:
     case U32{+x}:
-      Equal.trans(U32, U32.from_nat(N.to(32n, x)), U32{N.from(32n, N.to(32n, x))}, U32{x}, N.u32.from(N.to(32n, x)), Equal.cong(Word(32n), U32, y => U32{y}, N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x)))
+      Equal.trans(U32, U32.from_nat(N.to(32n, x)), U32{N.from(32n, N.to(32n, x))}, u, N.u32.from(N.to(32n, x)), Equal.cong(Word(32n), U32, y => U32{y}, N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x)))

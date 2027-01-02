@@ -163,7 +163,7 @@ def nil_if(-h: Se.Lt, -t: Se.Lts, -rows: Ar.Tree<R.Letter>, k: Se.LtOk<h, t, row
 def nil_at(l: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(l, rows), h: {Nat.is_eq(Se.Len(l), 0n) == False{} : Bool}) -> Rn.At<l, 0, Nil{}>:
   match l:
     case Nil{}:
-      K.ft(Rn.At<Nil{}, 0, Nil{}>, h)
+      K.ft(Rn.At<l, 0, l>, h)
     case Con{h0, t}:
       nil_if(h0, t, rows, ok, r => q => nil_at(t, rows, r, q))
 
@@ -216,7 +216,7 @@ def Bytes(bs: List<&2, U32>) -> Bool:
 def not_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -238,7 +238,7 @@ def of(bs: List<&2, U32>, +n: Da.NM, +l: Se.Lts, +M: Mg.Names, +e: Nat, +tb: Rn.
 def go_has(M: Mg.Names, i: Nat, h: {Nat.is_lt(i, List.length(&2, Mg.Name, M)) == True{} : Bool}) -> {Th.Names.has(M, Mg.Names.go(M, i)) == True{} : Bool}:
   match M i:
     case Nil{} i:
-      K.lt.zero({Th.Names.has(Nil{}, Mg.Names.go(Nil{}, i)) == True{} : Bool}, i, h)
+      K.lt.zero({Th.Names.has(M, Mg.Names.go(M, i)) == True{} : Bool}, i, h)
     case Con{+k, +rest} 0n:
       Rn.miss_or(Sd.Name.is_eq(k, k), Th.Names.has(rest, k), Pr.name.refl(k))
     case Con{+k, +rest} 1n++j:

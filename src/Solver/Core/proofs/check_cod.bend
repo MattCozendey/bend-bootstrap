@@ -116,21 +116,21 @@ def bool_ft(-G: Type, -b: Bool, h: {b == False{} : Bool}, e: {b == True{} : Bool
 def or_right(a: Bool, -b: Bool, h: {Bool.or(a, b) == True{} : Bool}, e: {a == False{} : Bool}) -> {b == True{} : Bool}:
   match a:
     case True{}:
-      K.ft({b == True{} : Bool}, e)
+      K.ft({b == a : Bool}, e)
     case False{}:
       h
 
 # when its type is not named, any two arguments give the same
 def cod_any(-c: St.Ctx, -w: Mg.Rows, k: Ch.Cod, +K0: Bk.Term, p: B.CodIs(c, w, k, K0), +a: Bk.Term, +b: Bk.Term, e: {Ch.Cod.is_named(k) == False{} : Bool}) -> {Ev.Term.inst(K0, a) == Ev.Term.inst(K0, b) : Bk.Term}:
   match k p:
-    case Ch.Cod.at{+named, _, _} B.AtIs{+P, +es, pp, pe, cv, nm, eK}:
+    case Ch.Cod.at{+named, _, _} B.AtIs{+P, +es, _, _, _, nm, eK}:
       %Equal.sym(Bk.Term, K0, Ev.Term.subst(P, es, 1n), eK) : {Ev.Term.inst(_, a) == Ev.Term.inst(_, b) : Bk.Term}
       %Equal.sym(Bk.Term, Ev.Term.inst(Ev.Term.subst(P, es, 1n), a), Ev.Term.subst(P, Con{a, es}, 0n), Sb.subst_inst(P, es, a)) : {_ == Ev.Term.inst(Ev.Term.subst(P, es, 1n), b) : Bk.Term}
       %Equal.sym(Bk.Term, Ev.Term.inst(Ev.Term.subst(P, es, 1n), b), Ev.Term.subst(P, Con{b, es}, 0n), Sb.subst_inst(P, es, b)) : {Ev.Term.subst(P, Con{a, es}, 0n) == _ : Bk.Term}
       lacks_subst(P, a, b, es, 0n, or_right(named, Mg.Term.lacks(P, 0n), nm, e))
     case Ch.Cod.fst{_, _, _, _, _} _:
       K.ft({Ev.Term.inst(K0, a) == Ev.Term.inst(K0, b) : Bk.Term}, e)
-    case Ch.Cod.snd{+q, _, +k2} B.SndIs{+X, +K2, hq, px, tx, pk, eK}:
+    case Ch.Cod.snd{+q, _, +k2} B.SndIs{+X, +K2, _, _, _, pk, eK}:
       %Equal.sym(Bk.Term, K0, Ev.Term.inst(Ev.Term.shift(K2, 1n, 1n), Bk.Term.Tup{Mg.Quan.of(q), Th.Term.up(X), Bk.Term.Var{0n}}), eK) : {Ev.Term.inst(_, a) == Ev.Term.inst(_, b) : Bk.Term}
       %Equal.sym(Bk.Term, Ev.Term.inst(Ev.Term.inst(Ev.Term.shift(K2, 1n, 1n), Bk.Term.Tup{Mg.Quan.of(q), Th.Term.up(X), Bk.Term.Var{0n}}), a), Ev.Term.inst(K2, Bk.Term.Tup{Mg.Quan.of(q), X, a}), TO.pair_inst(Mg.Quan.of(q), K2, X, a)) : {_ == Ev.Term.inst(Ev.Term.inst(Ev.Term.shift(K2, 1n, 1n), Bk.Term.Tup{Mg.Quan.of(q), Th.Term.up(X), Bk.Term.Var{0n}}), b) : Bk.Term}
       %Equal.sym(Bk.Term, Ev.Term.inst(Ev.Term.inst(Ev.Term.shift(K2, 1n, 1n), Bk.Term.Tup{Mg.Quan.of(q), Th.Term.up(X), Bk.Term.Var{0n}}), b), Ev.Term.inst(K2, Bk.Term.Tup{Mg.Quan.of(q), X, b}), TO.pair_inst(Mg.Quan.of(q), K2, X, b)) : {Ev.Term.inst(K2, Bk.Term.Tup{Mg.Quan.of(q), X, a}) == _ : Bk.Term}
@@ -170,7 +170,7 @@ type Tupled<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -K2: Bk.Term, -Z:
 
 def cod_tup.made(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -K2: Bk.Term, -Z: Bk.Term, tz: Sl.Tight(Z), p: Sl.made(c, w, m, r, Z)) -> Tupled<c, w, m, r, K2, Z>:
   match p:
-    case St.Ran{w2, +m2, +t, +T, e, ok, la, pt, ol, md, so}:
+    case St.Ran{w2, +m2, +t, +T, e, ok, la, pt, _, md, so}:
       Tupled{w2, m2, t, T, e, ok, la, pt, made_tight(T, Z, md, tz), B.may_map(m2, {T == Z : Bk.Term}, {Ev.Term.inst(K2, T) == Ev.Term.inst(K2, Z) : Bk.Term}, h => Equal.cong(Bk.Term, Bk.Term, h => Ev.Term.inst(K2, h), T, Z, h), so)}
 
 # the pair of X0 and X, or any term when k2 is not named
@@ -202,7 +202,7 @@ def cod_go(
   +px: St.Is(c, w, x, X), +tx: Sl.Tight(X)
 ) -> Went<c, w, m, Ch.Cod.go(k, (St.st(m), x)), Ev.Term.inst(K0, X)>:
   match k p:
-    case Ch.Cod.at{named, +q, +e} B.AtIs{+P, +es, pp, pe, cv, nm, eK}:
+    case Ch.Cod.at{_, +q, +e} B.AtIs{+P, +es, pp, pe, cv, _, eK}:
       Went{w, m, Ch.Ex.ty{q, Con{x, e}}, Ev.Term.subst(P, Con{X, es}, 0n), {==}, ok, Sl.later_refl(w, m),
         B.Valued{P, Con{X, es}, pp, Su.Both{Su.Both{px, tx}, pe}, cv, {==}},
         St.May.yes{

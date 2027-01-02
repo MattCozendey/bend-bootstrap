@@ -108,7 +108,7 @@ def arg.code(+me: Maybe<&2, List<&2, Word(8n)>>, v: Maybe<&2, Nat>, +dead: Bool,
       arg.found(me, Nv.Ops.entry(Nv.Mask.rank(s, i), Nv.Atom.e(), 3n, Nil{}), dead, s, Nv.Mask.one(i), t, ps, c, kd,
         O.tr.entry(Nv.Mask.rank(s, i), kd, Nv.Atom.e(), 3n, Nil{}, X, X, M.count(m), {==}, {==}, Equal.cong(K.Sh, Maybe<&2, K.Sh>, w => Some{w}, M.Wk(m), K.Sh.list{M.count(m)}, wk.var(s, i))), k)
     case None{}:
-      %M.or.nil(s) : Ou.Fits(Nv.Call.arg.code(me, None{}, dead, s, t, ps, c), kd, C.E3(_, ps, me))
+      %M.or.nil(s) : Ou.Fits(Nv.Call.arg.code(me, v, dead, s, t, ps, c), kd, C.E3(_, ps, me))
       +X = C.E3(Nv.Mask.or(s, Nil{}), ps, me)
       arg.found(me, Nv.Ops{Nil{}, Cd.Atom.bad{}, 3n}, dead, s, Nil{}, t, ps, c, kd, (X, ({==}, (O.ext.refl(X), ((K.Sh.bad{}, ({==}, Unit{})), {==})))), k)
 
@@ -124,11 +124,11 @@ def arg.out(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +s: List<&
     case Nil{} None{}:
       (gc, kc) = k
       Ou.run.k(s, Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.nil{}, Cd.Atom.nil{}], c}, kd, g,
-        (gc, Mo.mono(c, kd, C.E3(s, Nil{}, None{}), [M.Wk(s), K.Sh.nil{}, K.Sh.nil{}], False{}, (L.le.refl(M.Wk(s)), ({==}, ({==}, Unit{}))), kc)))
+        (gc, Mo.mono(c, kd, C.E3(s, ps, me), [M.Wk(s), K.Sh.nil{}, K.Sh.nil{}], False{}, (L.le.refl(M.Wk(s)), ({==}, ({==}, Unit{}))), kc)))
     case Nil{} Some{+n}:
-      Ou.value.k(s, c, kd, Nil{}, Some{n}, g, k)
+      Ou.value.k(s, c, kd, ps, me, g, k)
     case Con{+d, +rest} +m:
-      Ou.value.k(s, c, kd, Con{d, rest}, m, g, k)
+      Ou.value.k(s, c, kd, ps, m, g, k)
 
 # Calls of a def
 # --------------
@@ -198,7 +198,7 @@ def spine.args(ds: List<&2, Bool>, +sf: List<&2, Bool>, +a: Cd.Code, +sx: List<&
   match ds:
     case Nil{}:
       (gc, kc) = kx
-      %Equal.sym(List<&2, Bool>, sf, Nil{}, ka) : K.P2(K.True(Ps.Code.gives(Nv.Spine.args(Nil{}, sf, a, sx, x))), K.Kd(Nv.Spine.args(Nil{}, sf, a, sx, x), kd, C.E1(Nv.Mask.or(_, sx)), True{}))
+      %Equal.sym(List<&2, Bool>, sf, ds, ka) : K.P2(K.True(Ps.Code.gives(Nv.Spine.args(ds, sf, a, sx, x))), K.Kd(Nv.Spine.args(ds, sf, a, sx, x), kd, C.E1(Nv.Mask.or(_, sx)), True{}))
       ({==}, push.k(Nv.Spine.first(), x, kd, sx, True{}, False{}, {==}, gc, ({==}, ({==}, {==})), kc))
     case Con{_, _}:
       (ga, kc) = ka
@@ -211,14 +211,14 @@ def spine.run(ds: List<&2, Bool>, +sf: List<&2, Bool>, +k: List<&2, Word(8n)>, +
   match ds:
     case Nil{}:
       (gc, kc) = kx
-      %Equal.sym(List<&2, Bool>, sf, Nil{}, hf({==})) : Ou.Fits(Nv.Spine.run(Nil{}, k, d, a, x), kd, C.E1(Nv.Mask.or(_, sx)))
+      %Equal.sym(List<&2, Bool>, sf, ds, hf({==})) : Ou.Fits(Nv.Spine.run(ds, k, d, a, x), kd, C.E1(Nv.Mask.or(_, sx)))
       ({==}, push.k(Cd.Code.call{k, [Nv.Atom.flag(d), Cd.Atom.loc{0n}]}, x, kd, sx, False{}, False{}, {==}, gc, ({==}, {==}), kc))
     case Con{+e, +rest}:
       (ga, kc) = ka
-      +f = Nv.Spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{})
-      +gf = {call.gives(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}) : K.False(Ps.Code.gives(f))}
+      +f = Nv.Spine.call(Con{d, ds}, Nv.Atom.e(), 1n, k, Nil{})
+      +gf = {call.gives(Con{d, ds}, Nv.Atom.e(), 1n, k, Nil{}) : K.False(Ps.Code.gives(f))}
       (gf, push.k(f, a, kd, Nv.Mask.or(sf, sx), False{}, True{}, gf, ga,
-        spine.call(Con{e, rest}, Cd.Atom.loc{2n}, 3n, k, Nv.Atom.flag(d), [Cd.Atom.loc{1n}], kd, [K.Sh.list{1n}, K.Sh.term{}, K.Sh.list{0n}], 0n, {==}, {==}, {==}), kc))
+        spine.call(ds, Cd.Atom.loc{2n}, 3n, k, Nv.Atom.flag(d), [Cd.Atom.loc{1n}], kd, [K.Sh.list{1n}, K.Sh.term{}, K.Sh.list{0n}], 0n, {==}, {==}, {==}), kc))
 
 def is_nil(m: List<&2, Bool>) -> Bool:
   match m:

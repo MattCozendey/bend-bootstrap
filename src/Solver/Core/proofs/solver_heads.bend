@@ -44,7 +44,7 @@ def opaque_keep_if(b: Bool, +n: Fi.Name(), +t: Bk.Term, +v: Bk.Term, +o: Bool, +
     case True{}:
       Equal.cong(Bool, Bool, x => Bool.or(Bool.and(Bool.or(Sd.Name.is_eq(k, n), False{}), o), x), Sl.Defs.is_opaque(kept, k), r, ih)
     case False{}:
-      Equal.trans(Bool, Sl.Defs.is_opaque(kept, k), r, Bool.or(Bool.and(Bool.or(Sd.Name.is_eq(k, n), False{}), o), r), ih, opaque_out(Sd.Name.is_eq(k, n), n, k, js, o, r, {==}, eb, hk))
+      Equal.trans(Bool, Sl.Defs.is_opaque(kept, k), r, Bool.or(Bool.and(Bool.or(Sd.Name.is_eq(k, n), b), o), r), ih, opaque_out(Sd.Name.is_eq(k, n), n, k, js, o, r, {==}, eb, hk))
 
 def opaque_keep(ds: Fi.Defs(), +js: Fi.Names(), +k: Fi.Name(), +hk: Is(Th.Names.has(js, k))) -> {Sl.Defs.is_opaque(D.Defs.keep(ds, js), k) == Sl.Defs.is_opaque(ds, k) : Bool}:
   match ds:
@@ -57,7 +57,7 @@ def opaque_fill(ds: Fi.Defs(), +open: Fi.Names(), +w: Fi.World(), +k: Fi.Name())
   match ds:
     case Nil{}:
       {==}
-    case Con{Bk.Def{+n, +t, +v, +o}, +rest}:
+    case Con{Bk.Def{+n, _, _, +o}, +rest}:
       Equal.cong(Bool, Bool, x => Bool.or(Bool.and(Bool.or(Sd.Name.is_eq(k, n), False{}), o), x), Sl.Defs.is_opaque(D.Defs.fill(rest, open, w), k), Sl.Defs.is_opaque(rest, k), opaque_fill(rest, open, w, k))
 
 def opaque_book(i: D.Instance, +w: Fi.World(), +ks: Fi.Names(), +k: Fi.Name(), +hk: Is(Th.Names.has(ks, k))) -> {Sl.Defs.is_opaque(H.Kept(i, w, ks), k) == Sl.Defs.is_opaque(Sl.Instance.book(i), k) : Bool}:
@@ -108,9 +108,9 @@ def pick_same(b: Bool, c: Bool, h: Is(Bool.pick(Bool, b, c, Bool.not(c)))) -> {b
     case True{} True{}:
       {==}
     case True{} False{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == c : Bool}, h)
     case False{} True{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({b == c : Bool}, h)
     case False{} False{}:
       {==}
 

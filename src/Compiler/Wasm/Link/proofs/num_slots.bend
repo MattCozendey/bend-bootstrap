@@ -170,7 +170,7 @@ def names(ss: Ss(), +n: Nat, +ns: Ns(), +r: B.Bs(), o: Owned(ss)) -> {Lk.Slots.n
     case Con{Lk.Slot.fn{+f}, +rest}:
       (e, k) = o
       %Equal.sym(Nat, Nat.add(n, 1n+Len(rest)), 1n+Nat.add(n, Len(rest)), K.add.succ(n, Len(rest))) :
-        {Lk.Slots.names(Con{Lk.Slot.fn{f}, rest}, U(n), B.Then(Nb.Slots.names(ns, U(_)), r)) == B.Then(Nb.Slots.names(Nb.Slots.of(Con{Lk.Slot.fn{f}, rest}, ns), U(n)), r) : B.Bs()}
+        {Lk.Slots.names(ss, U(n), B.Then(Nb.Slots.names(ns, U(_)), r)) == B.Then(Nb.Slots.names(Nb.Slots.of(ss, ns), U(n)), r) : B.Bs()}
       %Equal.sym(Lk.Func, f, F.Fn(F.H(f), F.U(f), F.B(f)), F.own.eq(f, e)) :
         {Lk.Slots.names(Con{Lk.Slot.fn{_}, rest}, U(n), B.Then(Nb.Slots.names(ns, U(1n+Nat.add(n, Len(rest)))), r)) == B.Then(Nb.Slots.names(Nb.Slots.of(Con{Lk.Slot.fn{_}, rest}, ns), U(n)), r) : B.Bs()}
       names.fn(F.H(f), F.U(f), n, Lk.Slots.names(rest, U(1n+n), B.Then(Nb.Slots.names(ns, U(1n+Nat.add(n, Len(rest)))), r)), Nb.Slots.of(rest, ns), r, names(rest, 1n+n, ns, r, k))
@@ -225,7 +225,7 @@ def names.size(ss: Ss(), +n: Nat, +ns: Ns(), o: Owned(ss)) -> {B.Size(Nb.Slots.n
     case Con{Lk.Slot.fn{+f}, +rest}:
       (e, k) = o
       %Equal.sym(Nat, Nat.add(n, 1n+Len(rest)), 1n+Nat.add(n, Len(rest)), K.add.succ(n, Len(rest))) :
-        {B.Size(Nb.Slots.names(Nb.Slots.of(Con{Lk.Slot.fn{f}, rest}, ns), U(n))) == Nat.add(Exact(Con{Lk.Slot.fn{f}, rest}, U(n)), B.Size(Nb.Slots.names(ns, U(_)))) : Nat}
+        {B.Size(Nb.Slots.names(Nb.Slots.of(ss, ns), U(n))) == Nat.add(Exact(ss, U(n)), B.Size(Nb.Slots.names(ns, U(_)))) : Nat}
       %Equal.sym(Lk.Func, f, F.Fn(F.H(f), F.U(f), F.B(f)), F.own.eq(f, e)) :
         {B.Size(Nb.Slots.names(Nb.Slots.of(Con{Lk.Slot.fn{_}, rest}, ns), U(n))) == Nat.add(Exact(Con{Lk.Slot.fn{_}, rest}, U(n)), B.Size(Nb.Slots.names(ns, U(1n+Nat.add(n, Len(rest)))))) : Nat}
       names.size.fn(F.H(f), F.U(f), U(n), Nb.Slots.names(Nb.Slots.of(rest, ns), U(1n+n)), Exact(rest, U(1n+n)), B.Size(Nb.Slots.names(ns, U(1n+Nat.add(n, Len(rest))))), names.size(rest, 1n+n, ns, k))
@@ -276,13 +276,13 @@ def short.name(h: Nt.Home, u: Nat, +l: Lk.Linked, +x: B.Bs()) -> {Lk.Short.name(
 def short.then(h: Nt.Home, u: Nat, +l: Lk.Linked, +x: B.Bs(), +r: B.Bs()) -> {B.Then(Nb.Name.short(h, u, l, x), r) == Nb.Name.short(h, u, l, B.Then(x, r)) : B.Bs()}:
   match h u:
     case Nt.Home.rt{} 0n:
-      full.then(Nt.Home.rt{}, 0n, x, r)
+      full.then(h, 0n, x, r)
     case Nt.Home.rt{} 1n++v:
-      full.then(Nt.Home.rt{}, 1n+v, x, r)
+      full.then(h, 1n+v, x, r)
     case Nt.Home.def{+s, +k} 0n:
-      full.then(Nt.Home.def{s, k}, 0n, x, r)
+      full.then(h, 0n, x, r)
     case Nt.Home.def{+s, +k} 1n+_:
-      +ds = Nb.Digits.of(U32.to_nat(Nb.Num.fn(l, Nt.Home.def{s, k}, 0n)))
+      +ds = Nb.Digits.of(U32.to_nat(Nb.Num.fn(l, h, 0n)))
       +m = List.length(&2, U32, ds)
       Equal.trans(B.Bs(), B.Then(By.Uleb.nat(m, Lk.Digits.put(ds, x)), r), By.Uleb.nat(m, B.Then(Lk.Digits.put(ds, x), r)), By.Uleb.nat(m, Lk.Digits.put(ds, B.Then(x, r))), B.nat.app(m, Lk.Digits.put(ds, x), r),
         Equal.cong(B.Bs(), B.Bs(), y => By.Uleb.nat(m, y), B.Then(Lk.Digits.put(ds, x), r), Lk.Digits.put(ds, B.Then(x, r)), B.digits.app(ds, x, r)))
@@ -309,7 +309,7 @@ def short(ss: Ss(), +n: Nat, +ns: Ns(), +l: Lk.Linked, +r: B.Bs(), o: Owned(ss))
     case Con{Lk.Slot.fn{+f}, +rest}:
       (e, k) = o
       %Equal.sym(Nat, Nat.add(n, 1n+Len(rest)), 1n+Nat.add(n, Len(rest)), K.add.succ(n, Len(rest))) :
-        {Lk.Slots.short(Con{Lk.Slot.fn{f}, rest}, U(n), Lk.Linked.members(l), B.Then(Nb.Slots.short(ns, U(_), l), r)) == B.Then(Nb.Slots.short(Nb.Slots.of(Con{Lk.Slot.fn{f}, rest}, ns), U(n), l), r) : B.Bs()}
+        {Lk.Slots.short(ss, U(n), Lk.Linked.members(l), B.Then(Nb.Slots.short(ns, U(_), l), r)) == B.Then(Nb.Slots.short(Nb.Slots.of(ss, ns), U(n), l), r) : B.Bs()}
       %Equal.sym(Lk.Func, f, F.Fn(F.H(f), F.U(f), F.B(f)), F.own.eq(f, e)) :
         {Lk.Slots.short(Con{Lk.Slot.fn{_}, rest}, U(n), Lk.Linked.members(l), B.Then(Nb.Slots.short(ns, U(1n+Nat.add(n, Len(rest))), l), r)) == B.Then(Nb.Slots.short(Nb.Slots.of(Con{Lk.Slot.fn{_}, rest}, ns), U(n), l), r) : B.Bs()}
       short.fn(F.H(f), F.U(f), l, n, Lk.Slots.short(rest, U(1n+n), Lk.Linked.members(l), B.Then(Nb.Slots.short(ns, U(1n+Nat.add(n, Len(rest))), l), r)), Nb.Slots.of(rest, ns), r, short(rest, 1n+n, ns, l, r, k))
@@ -353,7 +353,7 @@ def short.size(ss: Ss(), +n: Nat, +ns: Ns(), +l: Lk.Linked, o: Owned(ss)) -> {B.
     case Con{Lk.Slot.fn{+f}, +rest}:
       (e, k) = o
       %Equal.sym(Nat, Nat.add(n, 1n+Len(rest)), 1n+Nat.add(n, Len(rest)), K.add.succ(n, Len(rest))) :
-        {B.Size(Nb.Slots.short(Nb.Slots.of(Con{Lk.Slot.fn{f}, rest}, ns), U(n), l)) == Nat.add(Lk.Slots.short.size(Con{Lk.Slot.fn{f}, rest}, U(n), Lk.Linked.members(l)), B.Size(Nb.Slots.short(ns, U(_), l))) : Nat}
+        {B.Size(Nb.Slots.short(Nb.Slots.of(ss, ns), U(n), l)) == Nat.add(Lk.Slots.short.size(ss, U(n), Lk.Linked.members(l)), B.Size(Nb.Slots.short(ns, U(_), l))) : Nat}
       %Equal.sym(Lk.Func, f, F.Fn(F.H(f), F.U(f), F.B(f)), F.own.eq(f, e)) :
         {B.Size(Nb.Slots.short(Nb.Slots.of(Con{Lk.Slot.fn{_}, rest}, ns), U(n), l)) == Nat.add(Lk.Slots.short.size(Con{Lk.Slot.fn{_}, rest}, U(n), Lk.Linked.members(l)), B.Size(Nb.Slots.short(ns, U(1n+Nat.add(n, Len(rest))), l))) : Nat}
       short.size.fn(F.H(f), F.U(f), l, U(n), Nb.Slots.short(Nb.Slots.of(rest, ns), U(1n+n), l), Lk.Slots.short.size(rest, U(1n+n), Lk.Linked.members(l)), B.Size(Nb.Slots.short(ns, U(1n+Nat.add(n, Len(rest))), l)), short.size(rest, 1n+n, ns, l, k))
@@ -376,7 +376,7 @@ def code(ss: Ss(), +ns: Ns(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked
     case Con{Lk.Slot.free{}, +rest}:
       (_, k) = h
       Equal.cong(B.Bs(), B.Bs(), x => Ob.Body.bytes(Ob.Body.filler(), Lk.Rows.none(), x), Lk.Slots.code(rest, ts, t0, Nb.Slots.code(ns, rt, ps, l, r)), Nb.Slots.code(Nb.Slots.of(rest, ns), rt, ps, l, r), code(rest, ns, rt, ps, l, ts, t0, r, k))
-    case Con{Lk.Slot.fn{Lk.Func{_, +hm, +u, +a, _, _, _, +b}}, +rest}:
+    case Con{Lk.Slot.fn{Lk.Func{_, +hm, _, +a, _, _, _, +b}}, +rest}:
       (e, k) = h
       %e : {Ob.Body.bytes(b, Lk.Homes.row(hm, a, ts, t0), Lk.Slots.code(rest, ts, t0, Nb.Slots.code(ns, rt, ps, l, r))) == Ob.Body.bytes(b, _, Nb.Slots.code(Nb.Slots.of(rest, ns), rt, ps, l, r)) : B.Bs()}
       Equal.cong(B.Bs(), B.Bs(), x => Ob.Body.bytes(b, Lk.Homes.row(hm, a, ts, t0), x), Lk.Slots.code(rest, ts, t0, Nb.Slots.code(ns, rt, ps, l, r)), Nb.Slots.code(Nb.Slots.of(rest, ns), rt, ps, l, r), code(rest, ns, rt, ps, l, ts, t0, r, k))
@@ -434,12 +434,12 @@ def back(+a: U32, +b: U32, -c: Cmp, h: {U32.cmp(a, b) == c : Cmp}) -> {U32.cmp(b
 def max.comm.if(c: Cmp, +a: U32, +b: U32, +h: {U32.cmp(a, b) == c : Cmp}) -> {U32.max(a, b) == U32.max(b, a) : U32}:
   match c:
     case LT{}:
-      Equal.trans(U32, U32.max(a, b), b, U32.max(b, a), max.lt(a, b, h), Equal.sym(U32, U32.max(b, a), b, max.no(b, a, no.lt(U32.cmp(b, a), GT{}, back(a, b, LT{}, h), {==}))))
+      Equal.trans(U32, U32.max(a, b), b, U32.max(b, a), max.lt(a, b, h), Equal.sym(U32, U32.max(b, a), b, max.no(b, a, no.lt(U32.cmp(b, a), GT{}, back(a, b, c, h), {==}))))
     case EQ{}:
       %Ord.u32.eq(a, b, h) : {U32.max(a, _) == U32.max(_, a) : U32}
       {==}
     case GT{}:
-      Equal.trans(U32, U32.max(a, b), a, U32.max(b, a), max.no(a, b, no.lt(U32.cmp(a, b), GT{}, h, {==})), Equal.sym(U32, U32.max(b, a), a, max.lt(b, a, back(a, b, GT{}, h))))
+      Equal.trans(U32, U32.max(a, b), a, U32.max(b, a), max.no(a, b, no.lt(U32.cmp(a, b), c, h, {==})), Equal.sym(U32, U32.max(b, a), a, max.lt(b, a, back(a, b, c, h))))
 
 def max.comm(+a: U32, +b: U32) -> {U32.max(a, b) == U32.max(b, a) : U32}:
   max.comm.if(U32.cmp(a, b), a, b, {==})
@@ -460,9 +460,9 @@ def cmp.lt(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {c == LT{} : Cmp}:
     case LT{}:
       {==}
     case EQ{}:
-      K.ff({EQ{} == LT{} : Cmp}, h)
+      K.ff({c == LT{} : Cmp}, h)
     case GT{}:
-      K.ff({GT{} == LT{} : Cmp}, h)
+      K.ff({c == LT{} : Cmp}, h)
 
 def max.twice(+a: U32, +c: U32) -> {U32.max(a, U32.max(a, c)) == U32.max(a, c) : U32}:
   max.twice.if(Cmp.is_lt(U32.cmp(a, c)), a, c, {==}, h => max.lt(a, c, cmp.lt(U32.cmp(a, c), h)))
@@ -475,30 +475,30 @@ def max.assoc.if(p: Cmp, q: Cmp, +a: U32, +b: U32, +c: U32, +hp: {U32.cmp(a, b) 
       Equal.sym(U32, U32.max(a, c), c, max.lt(a, c, Ord.u32.trans(a, b, c, hp, hq)))
     case LT{} EQ{}:
       %Equal.sym(U32, U32.max(a, b), b, max.lt(a, b, hp)) : {U32.max(_, c) == U32.max(a, U32.max(b, c)) : U32}
-      %Equal.sym(U32, U32.max(b, c), b, max.no(b, c, no.lt(U32.cmp(b, c), EQ{}, hq, {==}))) : {_ == U32.max(a, _) : U32}
+      %Equal.sym(U32, U32.max(b, c), b, max.no(b, c, no.lt(U32.cmp(b, c), q, hq, {==}))) : {_ == U32.max(a, _) : U32}
       Equal.sym(U32, U32.max(a, b), b, max.lt(a, b, hp))
     case LT{} GT{}:
       %Equal.sym(U32, U32.max(a, b), b, max.lt(a, b, hp)) : {U32.max(_, c) == U32.max(a, U32.max(b, c)) : U32}
-      %Equal.sym(U32, U32.max(b, c), b, max.no(b, c, no.lt(U32.cmp(b, c), GT{}, hq, {==}))) : {_ == U32.max(a, _) : U32}
+      %Equal.sym(U32, U32.max(b, c), b, max.no(b, c, no.lt(U32.cmp(b, c), q, hq, {==}))) : {_ == U32.max(a, _) : U32}
       Equal.sym(U32, U32.max(a, b), b, max.lt(a, b, hp))
     case EQ{} _:
       %Ord.u32.eq(a, b, hp) : {U32.max(U32.max(a, _), c) == U32.max(a, U32.max(_, c)) : U32}
       %Equal.sym(U32, U32.max(a, a), a, max.self(a)) : {U32.max(_, c) == U32.max(a, U32.max(a, c)) : U32}
       Equal.sym(U32, U32.max(a, U32.max(a, c)), U32.max(a, c), max.twice(a, c))
     case GT{} LT{}:
-      %Equal.sym(U32, U32.max(a, b), a, max.no(a, b, no.lt(U32.cmp(a, b), GT{}, hp, {==}))) : {U32.max(_, c) == U32.max(a, U32.max(b, c)) : U32}
+      %Equal.sym(U32, U32.max(a, b), a, max.no(a, b, no.lt(U32.cmp(a, b), p, hp, {==}))) : {U32.max(_, c) == U32.max(a, U32.max(b, c)) : U32}
       %Equal.sym(U32, U32.max(b, c), c, max.lt(b, c, hq)) : {U32.max(a, c) == U32.max(a, _) : U32}
       {==}
     case GT{} EQ{}:
       %Ord.u32.eq(b, c, hq) : {U32.max(U32.max(a, b), _) == U32.max(a, U32.max(b, _)) : U32}
       %Equal.sym(U32, U32.max(b, b), b, max.self(b)) : {U32.max(U32.max(a, b), b) == U32.max(a, _) : U32}
-      %Equal.sym(U32, U32.max(a, b), a, max.no(a, b, no.lt(U32.cmp(a, b), GT{}, hp, {==}))) : {U32.max(_, b) == _ : U32}
-      max.no(a, b, no.lt(U32.cmp(a, b), GT{}, hp, {==}))
+      %Equal.sym(U32, U32.max(a, b), a, max.no(a, b, no.lt(U32.cmp(a, b), p, hp, {==}))) : {U32.max(_, b) == _ : U32}
+      max.no(a, b, no.lt(U32.cmp(a, b), p, hp, {==}))
     case GT{} GT{}:
-      %Equal.sym(U32, U32.max(a, b), a, max.no(a, b, no.lt(U32.cmp(a, b), GT{}, hp, {==}))) : {U32.max(_, c) == U32.max(a, U32.max(b, c)) : U32}
-      %Equal.sym(U32, U32.max(b, c), b, max.no(b, c, no.lt(U32.cmp(b, c), GT{}, hq, {==}))) : {U32.max(a, c) == U32.max(a, _) : U32}
-      %Equal.sym(U32, U32.max(a, b), a, max.no(a, b, no.lt(U32.cmp(a, b), GT{}, hp, {==}))) : {U32.max(a, c) == _ : U32}
-      max.no(a, c, no.lt(U32.cmp(a, c), GT{}, back(c, a, LT{}, Ord.u32.trans(c, b, a, back(b, c, GT{}, hq), back(a, b, GT{}, hp))), {==}))
+      %Equal.sym(U32, U32.max(a, b), a, max.no(a, b, no.lt(U32.cmp(a, b), p, hp, {==}))) : {U32.max(_, c) == U32.max(a, U32.max(b, c)) : U32}
+      %Equal.sym(U32, U32.max(b, c), b, max.no(b, c, no.lt(U32.cmp(b, c), p, hq, {==}))) : {U32.max(a, c) == U32.max(a, _) : U32}
+      %Equal.sym(U32, U32.max(a, b), a, max.no(a, b, no.lt(U32.cmp(a, b), p, hp, {==}))) : {U32.max(a, c) == _ : U32}
+      max.no(a, c, no.lt(U32.cmp(a, c), p, back(c, a, LT{}, Ord.u32.trans(c, b, a, back(b, c, p, hq), back(a, b, p, hp))), {==}))
 
 def max.assoc(+a: U32, +b: U32, +c: U32) -> {U32.max(U32.max(a, b), c) == U32.max(a, U32.max(b, c)) : U32}:
   max.assoc.if(U32.cmp(a, b), U32.cmp(b, c), a, b, c, {==}, {==})
@@ -516,7 +516,7 @@ def max.zero.if(c: Cmp, +x: U32, +h: {U32.cmp(0, x) == c : Cmp}) -> {U32.max(0, 
       %Ord.u32.eq(0, x, h) : {U32.max(0, _) == _ : U32}
       {==}
     case GT{}:
-      K.ft({U32.max(0, x) == x : U32}, (%back(0, x, GT{}, h) : {Cmp.is_lt(_) == False{} : Bool}; zero.least(x)))
+      K.ft({U32.max(0, x) == x : U32}, (%back(0, x, c, h) : {Cmp.is_lt(_) == False{} : Bool}; zero.least(x)))
 
 def max.zero(+x: U32) -> {U32.max(0, x) == x : U32}:
   max.zero.if(U32.cmp(0, x), x, {==})

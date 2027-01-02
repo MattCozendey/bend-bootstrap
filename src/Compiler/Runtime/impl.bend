@@ -695,7 +695,7 @@ def Fun.apply(+t: Bool) -> Nt.Fun:
 def Call.live(t: Bool) -> Nt.Ins:
   match t:
     case False{}:
-      Sl.Ins.app(False{}, L(1n), L(2n), L(3n))
+      Sl.Ins.app(t, L(1n), L(2n), L(3n))
     case True{}:
       Frame(Fl.Rt.app(), L(3n), L(1n), Sl.Ins.eval(L(2n), L(4n)))
 

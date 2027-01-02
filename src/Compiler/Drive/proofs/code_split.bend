@@ -39,14 +39,14 @@ def split.ask(d: Bool, asks: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.S
   R.Act.is(Dr.St.split.ask(d, asks, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), c2, e, i, e0), x, env):
   match d asks:
     case False{} True{}:
-      Ma.norm.if(R.Node.is_closure(Dr.Ent.node(e0)), e0, i, Dr.Run.code{Cd.Code.split{False{}, a0, c2}, e}, fs, t, o, x, env, r, n, h, v, m, en, {==},
+      Ma.norm.if(R.Node.is_closure(Dr.Ent.node(e0)), e0, i, Dr.Run.code{Cd.Code.split{d, a0, c2}, e}, fs, t, o, x, env, r, n, h, v, m, en, {==},
         nv => Ma.split.stuck(c2, e, x, r, 1n+n, v, xs, gs, b, w, nv, k, f1, f2))
     case False{} False{}:
-      Pa.split.new(False{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
+      Pa.split.new(d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
     case True{} True{}:
-      Pa.split.new(True{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
+      Pa.split.new(d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
     case True{} False{}:
-      Pa.split.new(True{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
+      Pa.split.new(d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k)
 
 # what the optimizer knows of the components
 def split.of(q: Dr.Parts, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),

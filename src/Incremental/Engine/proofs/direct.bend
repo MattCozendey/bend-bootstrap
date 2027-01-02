@@ -58,7 +58,7 @@ def infos.has(ks: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +k: List<
 
 def has.in(r: Bd.Scope, +f: Nm.Trie<Bd.Iface>, +k: List<&2, Word(8n)>, fit: Fit(r, f), h: {Bd.Scope.has(r, k) == True{} : Bool}) -> St.In(Bd.Scope.names(r), k):
   match r:
-    case Bd.Scope{+ns, +ks, _}:
+    case Bd.Scope{_, +ks, _}:
       infos.has(ks, f, k, (%fit : {Maybe.is_some(&2, Fc.Info, Nm.Trie.get(Fc.Info, k, _)) == True{} : Bool}; h : {Maybe.is_some(&2, Fc.Info, Nm.Trie.get(Fc.Info, k, Infos(ks, f))) == True{} : Bool}))
 
 # Steps
@@ -67,11 +67,11 @@ def has.in(r: Bd.Scope, +f: Nm.Trie<Bd.Iface>, +k: List<&2, Word(8n)>, fit: Fit(
 def add.fit(i: Maybe<&2, Bd.Iface>, +k: List<&2, Word(8n)>, +f: Nm.Trie<Bd.Iface>, r: Bd.Scope, e: {Nm.Trie.get(Bd.Iface, k, f) == i : Maybe<&2, Bd.Iface>}, fit: Fit(r, f)) -> Fit(Bd.Scope.add(k, i, r), f):
   match i r:
     case Some{Bd.Iface{+i0, +js}} Bd.Scope{+ns, +ks, _}:
-      %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, f), Some{Bd.Iface{i0, js}}, e) : {Nm.Trie.set(Fc.Info, k, Some{i0}, ns) == Infos.add(k, _, Infos(ks, f)) : Nm.Trie<Fc.Info>}
+      %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, f), i, e) : {Nm.Trie.set(Fc.Info, k, Some{i0}, ns) == Infos.add(k, _, Infos(ks, f)) : Nm.Trie<Fc.Info>}
       %fit : {Nm.Trie.set(Fc.Info, k, Some{i0}, ns) == Nm.Trie.set(Fc.Info, k, Some{i0}, _) : Nm.Trie<Fc.Info>}
       {==}
     case None{} Bd.Scope{+ns, +ks, _}:
-      %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, f), None{}, e) : {ns == Infos.add(k, _, Infos(ks, f)) : Nm.Trie<Fc.Info>}
+      %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, f), i, e) : {ns == Infos.add(k, _, Infos(ks, f)) : Nm.Trie<Fc.Info>}
       fit
 
 def look.fit(b: Bool, +k: List<&2, Word(8n)>, +f: Nm.Trie<Bd.Iface>, +r: Bd.Scope, fit: Fit(r, f)) -> Fit(Bd.Scope.look(b, k, f, r), f):
@@ -115,10 +115,10 @@ def go.keep(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +r:
       h
     case 1n+p Con{+k, +rest} +r0:
       go.keep(p, rest, f, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0), j, look.keep(Bd.Scope.has(r0, k), k, f, r0, j, h))
-    case 1n+p Nil{} Bd.Scope{+ns, +ks, Nil{}}:
+    case 1n+p Nil{} Bd.Scope{_, _, Nil{}}:
       h
     case 1n+p Nil{} Bd.Scope{+ns, +ks, Con{+l, +ls}}:
-      go.keep(p, Bd.Names.queue(Con{l, ls}, Nil{}), f, Bd.Scope{ns, ks, Nil{}}, j, h)
+      go.keep(p, Bd.Names.queue(Con{l, ls}, js), f, Bd.Scope{ns, ks, js}, j, h)
 
 # The names of the def
 # --------------------
@@ -134,7 +134,7 @@ def go.direct.if(b: Bool, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(
 def go.direct(js: List<&2, List<&2, Word(8n)>>, +m: Nat, +f: Nm.Trie<Bd.Iface>, +r: Bd.Scope, +fit: Fit(r, f), +j: List<&2, Word(8n)>, i: St.In(js, j)) -> St.In(Bd.Scope.names(Bd.Scope.go(Nat.add(List.length(&2, List<&2, Word(8n)>, js), m), js, f, r)), j):
   match js:
     case Nil{}:
-      K.ff(St.In(Bd.Scope.names(Bd.Scope.go(m, Nil{}, f, r)), j), i)
+      K.ff(St.In(Bd.Scope.names(Bd.Scope.go(m, js, f, r)), j), i)
     case Con{+k, +rest}:
       go.direct.if(Sd.Name.is_eq(k, j), k, rest, Nat.add(List.length(&2, List<&2, Word(8n)>, rest), m), f, r, fit, j, {==}, i, x => go.direct(rest, m, f, Bd.Scope.look(Bd.Scope.has(r, k), k, f, r), look.fit(Bd.Scope.has(r, k), k, f, r, fit), j, x))
 

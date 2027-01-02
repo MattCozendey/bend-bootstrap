@@ -50,7 +50,7 @@ def Later(h: Ss.Here, +k: Ss.Here) -> Data:
 
 def later.same(h: Ss.Here, +m: List<&2, Nt.Wd>, -a: Nat, -k: Nat, keeps: Ds.Here.keeps(h, m, a, k)) -> Later(h, Ds.Here.with(h, m)):
   match h keeps:
-    case Ss.Here{+m0, +r, +g, +new, +old} Tuple{keep, _}:
+    case Ss.Here{_, +r, +g, +new, +old} Tuple{keep, _}:
       (m, (Gc.Regs.end(r), (g, (Equal.cong(Gc.Regs, Ss.Here, s => Ss.Here{m, s, g, new, old}, r, Hp.Regs.ended(r, Gc.Regs.end(r)), ended.self(r)), keep))))
 
 def later.on(+m: List<&2, Nt.Wd>, +r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +e: Nat, +i: Hp.Eng, +j: Ss.Here, +g: Hp.Eng, +keep: Ah.Keeps(m, new, old, n, new, old), two: Later(Ss.Here{n, Hp.Regs.ended(r, e), i, new, old}, j)) ->
@@ -124,8 +124,8 @@ def past.keep(r: Gc.Regs, -e: Nat, +a: Nat, h: Gc.Le(Nat.add(Fl.Split.room(), Gc
 # LEMMA: all this is so in a later heap
 def later.frame(x: Ss.Fix, h: Ss.Here, +k: Ss.Here, +a: Nat, +z: Maybe<&2, Gc.Tree>, later: Later(h, k), f: Frame(x, h, a, z)) -> Frame(x, k, a, z):
   match x h later f:
-    case Ss.Fix{+y, +q, +max, +st, +ps} Ss.Here{+m, +r, +g, +new, +old} Tuple{+n, Tuple{+e, Tuple{+i, Tuple{ek, +keep}}}} Tuple{s, Tuple{p, Tuple{ef, nx}}}:
-      %Equal.sym(Ss.Here, k, Ss.Here{n, Hp.Regs.ended(r, e), i, new, old}, ek) : Frame(Ss.Fix{y, q, max, st, ps}, _, a, z)
+    case Ss.Fix{+y, _, _, _, _} Ss.Here{+m, +r, +g, +new, +old} Tuple{+n, Tuple{+e, Tuple{+i, Tuple{ek, +keep}}}} Tuple{s, Tuple{p, Tuple{ef, nx}}}:
+      %Equal.sym(Ss.Here, k, Ss.Here{n, Hp.Regs.ended(r, e), i, new, old}, ek) : Frame(x, _, a, z)
       (spare.keep(y, r, e, s), (past.keep(r, e, a, p), (Equal.trans(Nat, Hp.Regs.free(y, Hp.Regs.ended(r, e)), Hp.Regs.free(y, r), a, ended.free(y, r, e), ef), next.keep(z, m, r, g, new, old, n, e, i, keep, nx))))
 
 # The bytes
@@ -147,7 +147,7 @@ def Here.bytes(h: Ss.Here, +a: Nat, +bs: List<&2, Word(8n)>) -> Data:
 
 def bytes.with(h: Ss.Here, +m: List<&2, Nt.Wd>, +a: Nat, +bs: List<&2, Word(8n)>, keeps: Ds.Here.keeps(h, m, a, Nt.Byte.words(By.len(bs))), b: Here.bytes(h, a, bs)) -> Here.bytes(Ds.Here.with(h, m), a, bs):
   match h keeps b:
-    case Ss.Here{+m0, +r, _, _, _} Tuple{_, Tuple{same, _}} Tuple{ws, bound}:
+    case Ss.Here{+m0, _, _, _, _} Tuple{_, Tuple{same, _}} Tuple{ws, bound}:
       (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(Nt.Byte.words(By.len(bs)), m, a), Hp.Mem.words(Nt.Byte.words(By.len(bs)), m0, a), Nt.Bytes.words(bs), same, ws), bound)
 
 def live.with(x: Ss.Fix, h: Ss.Here, +m: List<&2, Nt.Wd>, -a: Nat, -k: Nat, keeps: Ds.Here.keeps(h, m, a, k), live: Ss.Here.live(x, h)) -> Ss.Here.live(x, Ds.Here.with(h, m)):

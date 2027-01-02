@@ -34,16 +34,16 @@ def us(p: Pm.Prim) -> List<&2, Pm.Prim>:
 
 def pick(ps: List<&2, Pm.Prim>, ns: List<&2, List<&2, Word(8n)>>, i: Nat, -ds: List<&2, Bk.Def>, h: G.Goods(ds, ps, ns), +e: {has(ps, i) == True{} : Bool}) -> G.Good<ds, I.nth(ps, i), Pm.Names.at(ns, i)>:
   match ps ns i:
-    case Con{+p, +ps2} Con{+n, +ns2} 0n:
+    case Con{_, _} Con{_, _} 0n:
       (g, _) = h
       g
-    case Con{+p, +ps2} Con{+n, +ns2} 1n+j:
+    case Con{_, +ps2} Con{_, +ns2} 1n+j:
       (_, r) = h
       pick(ps2, ns2, j, ds, r, e)
     case Nil{} +ms +j:
-      K.ff(G.Good<ds, I.nth(Nil{}, j), Pm.Names.at(ms, j)>, e)
+      K.ff(G.Good<ds, I.nth(ps, j), Pm.Names.at(ms, j)>, e)
     case Con{+p, +ps2} Nil{} +j:
-      Empty.absurd(G.Good<ds, I.nth(Con{p, ps2}, j), Pm.Names.at(Nil{}, j)>, h)
+      Empty.absurd(G.Good<ds, I.nth(ps, j), Pm.Names.at(ns, j)>, h)
 
 # Constants
 # ---------
@@ -77,11 +77,11 @@ def to_u32(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.
   match g b:
     case G.Good.mk{+ns, +hb, +hg} False{}:
       +k = Pm.Names.at(ns, 0n)
-      E.cl(ds, n, [W.A.l{Sp.T.bool(False{})}], Sp.T.u32(0), G.tm(Pm.Prim.bool_to_u32{}, Con{n, ns}), E.X.f{k, E.X.nil{}, Sp.T.u32(0)}, hb, {==},
+      E.cl(ds, n, [W.A.l{Sp.T.bool(b)}], Sp.T.u32(0), G.tm(Pm.Prim.bool_to_u32{}, Con{n, ns}), E.X.f{k, E.X.nil{}, Sp.T.u32(0)}, hb, {==},
         (Unit{}, U.lit0(ds, k, G.i0(ds, k, Pm.Prim.u32_lit0{}, pick(us(Pm.Prim.bool_to_u32{}), ns, 0n, ds, hg, {==}), {==}))), {==})
     case G.Good.mk{+ns, +hb, +hg} True{}:
       +k = Pm.Names.at(ns, 1n)
-      E.cl(ds, n, [W.A.l{Sp.T.bool(True{})}], Sp.T.u32(1), G.tm(Pm.Prim.bool_to_u32{}, Con{n, ns}), E.X.f{k, E.X.nil{}, Sp.T.u32(1)}, hb, {==},
+      E.cl(ds, n, [W.A.l{Sp.T.bool(b)}], Sp.T.u32(1), G.tm(Pm.Prim.bool_to_u32{}, Con{n, ns}), E.X.f{k, E.X.nil{}, Sp.T.u32(1)}, hb, {==},
         (Unit{}, lit1(ds, k, G.i0(ds, k, Pm.Prim.u32_lit1{}, pick(us(Pm.Prim.bool_to_u32{}), ns, 1n, ds, hg, {==}), {==}))), {==})
 
 # U32.popcount
@@ -185,7 +185,7 @@ def l3(m: Nat, x: U32, b: Nat) -> List<&2, W.A>:
 
 def log2_go(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.u32_log2_go{}, n>, m: Nat, +x: U32, +b: Nat) -> E.Cl<ds, n, l3(m, x, b), Sp.T.nat(U32.log2.go(m, x, b))>:
   match g m:
-    case G.Good.mk{+ns, +hb, +hg} 0n:
+    case G.Good.mk{+ns, +hb, _} 0n:
       E.cl(ds, n, l3(0n, x, b), Sp.T.nat(b), G.tm(Pm.Prim.u32_log2_go{}, Con{n, ns}), E.X.v{Sp.T.nat(b)}, hb, {==}, P.nat(b), {==})
     case G.Good.mk{+ns, +hb, +hg} 1n++p:
       +k1 = Pm.Names.at(ns, 0n)
@@ -219,7 +219,7 @@ def log2_go(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim
       +g2 = {tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Bk.Term.Var{0n}) : Bk.Term}
       E.cl(ds, n, l3(1n+p, x, b), Sp.T.nat(U32.log2.go(p, v8, v9)), G.tm(Pm.Prim.u32_log2_go{}, Con{n, ns}), E.X.let{Bk.Quan.Q2{}, x2, g1, E.X.let{Bk.Quan.Q2{}, x7, g2, E.X.f{n, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.nat(p)}, E.X.arg{Bk.Quan.Q2{}, x8, E.X.arg{Bk.Quan.Q1{}, x9, E.X.nil{}}}}, Sp.T.nat(U32.log2.go(p, v8, v9))}}}, hb, {==},
         (({==}, ((({==}, ((({==}, (Unit{}, lit1(ds, k3, G.i0(ds, k3, Pm.Prim.u32_lit1{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 2n, ds, hg, {==}), {==})))), (({==}, P.nat(p)), Unit{})), U.shln(ds, k2, G.i1(ds, k2, Pm.Prim.u32_shln{}, Pm.Prim.u32_shl{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 1n, ds, hg, {==}), {==}), 1, p))), Unit{}), U.to_nat(ds, k1, G.i1(ds, k1, Pm.Prim.u32_to_nat{}, Pm.Prim.word_to_nat{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 0n, ds, hg, {==}), {==}), v1))), (tm.fst(n, k1, k4, k5, k6, k7, k8, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Sp.T.nat(v2), P.nat(p), P.u32(x), P.nat(b)),
-          (({==}, ((({==}, P.nat(v2)), (({==}, ((({==}, ((({==}, ((({==}, ((({==}, P.u32(x)), (({==}, P.nat(v2)), Unit{})), U.shrn(ds, k7, G.i1(ds, k7, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 6n, ds, hg, {==}), {==}), x, v2))), (({==}, (Unit{}, U.lit0(ds, k8, G.i0(ds, k8, Pm.Prim.u32_lit0{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 7n, ds, hg, {==}), {==})))), Unit{})), U.is_ne(ds, k6, G.i3(ds, k6, Pm.Prim.u32_is_ne{}, Pm.Prim.bool_not{}, Pm.Prim.cmp_is_eq{}, Pm.Prim.u32_cmp{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 5n, ds, hg, {==}), {==}), v3, 0))), Unit{}), to_u32(ds, k5, pick(us(Pm.Prim.u32_log2_go{}), ns, 4n, ds, hg, {==}), v4))), Unit{}), U.to_nat(ds, k1, G.i1(ds, k1, Pm.Prim.u32_to_nat{}, Pm.Prim.word_to_nat{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 0n, ds, hg, {==}), {==}), v5))), Unit{})), Nt.mul(ds, k4, G.i1(ds, k4, Pm.Prim.nat_mul{}, Pm.Prim.nat_add{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 3n, ds, hg, {==}), {==}), v2, v6))), (tm.snd(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Sp.T.nat(v7), P.nat(p), P.u32(x), P.nat(b)), ((({==}, P.nat(p)), (({==}, ((({==}, P.u32(x)), (({==}, P.nat(v7)), Unit{})), U.shrn(ds, k7, G.i1(ds, k7, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 6n, ds, hg, {==}), {==}), x, v7))), (({==}, ((({==}, P.nat(b)), (({==}, P.nat(v7)), Unit{})), Nt.add(ds, k9, G.i0(ds, k9, Pm.Prim.nat_add{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 8n, ds, hg, {==}), {==}), b, v7))), Unit{}))), log2_go(ds, n, G.Good.mk{ns, hb, hg}, p, v8, v9)))))), {==})
+          (({==}, ((({==}, P.nat(v2)), (({==}, ((({==}, ((({==}, ((({==}, ((({==}, P.u32(x)), (({==}, P.nat(v2)), Unit{})), U.shrn(ds, k7, G.i1(ds, k7, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 6n, ds, hg, {==}), {==}), x, v2))), (({==}, (Unit{}, U.lit0(ds, k8, G.i0(ds, k8, Pm.Prim.u32_lit0{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 7n, ds, hg, {==}), {==})))), Unit{})), U.is_ne(ds, k6, G.i3(ds, k6, Pm.Prim.u32_is_ne{}, Pm.Prim.bool_not{}, Pm.Prim.cmp_is_eq{}, Pm.Prim.u32_cmp{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 5n, ds, hg, {==}), {==}), v3, 0))), Unit{}), to_u32(ds, k5, pick(us(Pm.Prim.u32_log2_go{}), ns, 4n, ds, hg, {==}), v4))), Unit{}), U.to_nat(ds, k1, G.i1(ds, k1, Pm.Prim.u32_to_nat{}, Pm.Prim.word_to_nat{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 0n, ds, hg, {==}), {==}), v5))), Unit{})), Nt.mul(ds, k4, G.i1(ds, k4, Pm.Prim.nat_mul{}, Pm.Prim.nat_add{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 3n, ds, hg, {==}), {==}), v2, v6))), (tm.snd(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Sp.T.nat(v7), P.nat(p), P.u32(x), P.nat(b)), ((({==}, P.nat(p)), (({==}, ((({==}, P.u32(x)), (({==}, P.nat(v7)), Unit{})), U.shrn(ds, k7, G.i1(ds, k7, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 6n, ds, hg, {==}), {==}), x, v7))), (({==}, ((({==}, P.nat(b)), (({==}, P.nat(v7)), Unit{})), Nt.add(ds, k9, G.i0(ds, k9, Pm.Prim.nat_add{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 8n, ds, hg, {==}), {==}), b, v7))), Unit{}))), log2_go(ds, n, g, p, v8, v9)))))), {==})
 
 # U32.log2
 def log2(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.u32_log2{}, n>, +m: U32) -> E.Cl<ds, n, U.u1(m), Sp.T.nat(U32.log2(m))>:

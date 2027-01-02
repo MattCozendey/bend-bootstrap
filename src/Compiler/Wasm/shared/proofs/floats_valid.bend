@@ -126,7 +126,7 @@ def set(+n: V.Cn, +t: U32, +lb: Lb(), +k: Nat, +vs: List<&2, Bool>, +r: V.Code()
 def get(+n: V.Cn, +t: U32, +lb: Lb(), +k: Nat, +os: Operands(), +r: V.Code(), +h: V.InLocals(t, k)) -> Is(Con{Bl.Is.instr(Fo.Is.get{}, t), r}, n, lb, k, os, r, Con{V.O(True{}), os}):
   match n:
     case V.Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
-      Equal.cong(Maybe<&2, Vd.Wasm.Local>, Maybe<&2, Vd.Wasm.Stack>, l => Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.local_get.of(l, St(os, k)), s => V.go(r, V.Cn{ts, canon, fs, tl, ml, g, refs}, True{}, lb, s)),
+      Equal.cong(Maybe<&2, Vd.Wasm.Local>, Maybe<&2, Vd.Wasm.Stack>, l => Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.local_get.of(l, St(os, k)), s => V.go(r, n, True{}, lb, s)),
         Vd.Wasm.at(Vd.Wasm.Local, V.Ls(True{}, k), t), Some{V.Local(True{})}, V.rep.at(Vd.Wasm.Local, V.Local(True{}), k, t, h))
 
 def two(+o: F32.Flo, +n: V.Cn, +t: U32, +lb: Lb(), +k: Nat, +vs: List<&2, Bool>, +r: V.Code(), +h: V.InLocals(t, k), ho: {Flo.from(o, V.Os(vs)) == Con{Float(), Con{Float(), V.Os(vs)}} : Operands()}) ->
@@ -154,7 +154,7 @@ def convert(+n: V.Cn, +t: U32, +lb: Lb(), +k: Nat, +vs: List<&2, Bool>, +r: V.Co
 def Takes(two: Bool, vs: List<&2, Bool>) -> List<&2, Bool>:
   match two:
     case True{}:
-      Con{True{}, Con{True{}, vs}}
+      Con{two, Con{two, vs}}
     case False{}:
       Con{True{}, vs}
 
@@ -162,20 +162,20 @@ def code(o: F32.Flo, +n: V.Cn, +t: U32, +lb: Lb(), +k: Nat, +vs: List<&2, Bool>,
   {V.go(Bl.Is.code(Fo.Flo.code(o), t, r), n, True{}, lb, V.St(True{}, Takes(F32.Flo.is_two(o), vs), k)) == V.go(r, n, True{}, lb, V.St(True{}, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   match o:
     case F32.Flo.add{}:
-      two(F32.Flo.add{}, n, t, lb, k, vs, r, h, {==})
+      two(o, n, t, lb, k, vs, r, h, {==})
     case F32.Flo.sub{}:
-      two(F32.Flo.sub{}, n, t, lb, k, vs, r, h, {==})
+      two(o, n, t, lb, k, vs, r, h, {==})
     case F32.Flo.mul{}:
-      two(F32.Flo.mul{}, n, t, lb, k, vs, r, h, {==})
+      two(o, n, t, lb, k, vs, r, h, {==})
     case F32.Flo.div{}:
-      two(F32.Flo.div{}, n, t, lb, k, vs, r, h, {==})
+      two(o, n, t, lb, k, vs, r, h, {==})
     case F32.Flo.sqrt{}:
-      one(F32.Flo.sqrt{}, n, t, lb, k, vs, V.Os(vs), r, h, {==})
+      one(o, n, t, lb, k, vs, V.Os(vs), r, h, {==})
     case F32.Flo.floor{}:
-      one(F32.Flo.floor{}, n, t, lb, k, vs, V.Os(vs), r, h, {==})
+      one(o, n, t, lb, k, vs, V.Os(vs), r, h, {==})
     case F32.Flo.ceil{}:
-      one(F32.Flo.ceil{}, n, t, lb, k, vs, V.Os(vs), r, h, {==})
+      one(o, n, t, lb, k, vs, V.Os(vs), r, h, {==})
     case F32.Flo.trunc{}:
-      one(F32.Flo.trunc{}, n, t, lb, k, vs, V.Os(vs), r, h, {==})
+      one(o, n, t, lb, k, vs, V.Os(vs), r, h, {==})
     case F32.Flo.convert{}:
       convert(n, t, lb, k, vs, r, h)

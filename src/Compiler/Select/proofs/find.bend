@@ -30,33 +30,33 @@ def side.eq(s: Nt.Side, t: Nt.Side, h: T(Nt.Side.is_eq(s, t))) -> {s == t : Nt.S
     case Nt.Side.tree{} Nt.Side.tree{}:
       {==}
     case Nt.Side.call{} Nt.Side.value{}:
-      K.ff({Nt.Side.call{} == Nt.Side.value{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.call{} Nt.Side.tree{}:
-      K.ff({Nt.Side.call{} == Nt.Side.tree{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.value{} Nt.Side.call{}:
-      K.ff({Nt.Side.value{} == Nt.Side.call{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.value{} Nt.Side.tree{}:
-      K.ff({Nt.Side.value{} == Nt.Side.tree{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.tree{} Nt.Side.call{}:
-      K.ff({Nt.Side.tree{} == Nt.Side.call{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.tree{} Nt.Side.value{}:
-      K.ff({Nt.Side.tree{} == Nt.Side.value{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
 
 def fn.eq(f: Nt.Fn, g: Nt.Fn, h: T(Nt.Fn.is_eq(f, g))) -> {f == g : Nt.Fn}:
   match f g:
     case Nt.Fn.def{+s, +k, +i} Nt.Fn.def{+t, +j, +u}:
       +c = {h : T(Nt.Side.is_eq(s, t) && Sd.Name.is_eq(k, j) && Nat.is_eq(i, u))}
       +d = K.and.l(Nt.Side.is_eq(s, t) && Sd.Name.is_eq(k, j), Nat.is_eq(i, u), c)
-      %side.eq(s, t, K.and.l(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {Nt.Fn.def{s, k, i} == Nt.Fn.def{_, j, u} : Nt.Fn}
-      %Nm.name.eq(k, j, K.and.r(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {Nt.Fn.def{s, k, i} == Nt.Fn.def{s, _, u} : Nt.Fn}
-      %K.eq.nat(i, u, K.and.r(Nt.Side.is_eq(s, t) && Sd.Name.is_eq(k, j), Nat.is_eq(i, u), c)) : {Nt.Fn.def{s, k, i} == Nt.Fn.def{s, k, _} : Nt.Fn}
+      %side.eq(s, t, K.and.l(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {f == Nt.Fn.def{_, j, u} : Nt.Fn}
+      %Nm.name.eq(k, j, K.and.r(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {f == Nt.Fn.def{s, _, u} : Nt.Fn}
+      %K.eq.nat(i, u, K.and.r(Nt.Side.is_eq(s, t) && Sd.Name.is_eq(k, j), Nat.is_eq(i, u), c)) : {f == Nt.Fn.def{s, k, _} : Nt.Fn}
       {==}
     case Nt.Fn.rt{+i} Nt.Fn.rt{+j}:
       Equal.cong(Nat, Nt.Fn, n => Nt.Fn.rt{n}, i, j, K.eq.nat(i, j, h))
-    case Nt.Fn.def{+s, +k, +i} Nt.Fn.rt{+j}:
-      K.ff({Nt.Fn.def{s, k, i} == Nt.Fn.rt{j} : Nt.Fn}, h)
-    case Nt.Fn.rt{+j} Nt.Fn.def{+s, +k, +i}:
-      K.ff({Nt.Fn.rt{j} == Nt.Fn.def{s, k, i} : Nt.Fn}, h)
+    case Nt.Fn.def{_, _, _} Nt.Fn.rt{_}:
+      K.ff({f == g : Nt.Fn}, h)
+    case Nt.Fn.rt{_} Nt.Fn.def{_, _, _}:
+      K.ff({f == g : Nt.Fn}, h)
 
 # Lists of functions and of blocks
 # --------------------------------
@@ -296,9 +296,9 @@ def block.takes(b: Fl.Block, +m: Nat, h: T(Fs.Block.takes(Some{b}, m))) -> T(May
   match b:
     case Fl.Block{+f, Fl.Way.run{}, +n, +c}:
       gen.takes(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), f, 1n+n, 1n+m, h)
-    case Fl.Block{+f, Fl.Way.fun{+d}, +n, +c}:
-      K.ff(T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Block.fun(Fl.Block{f, Fl.Way.fun{d}, n, c})}, 1n+m))), h)
-    case Fl.Block{+f, Fl.Way.exp{}, +n, +c}:
-      K.ff(T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Block.fun(Fl.Block{f, Fl.Way.exp{}, n, c})}, 1n+m))), h)
-    case Fl.Block{+f, Fl.Way.frame{}, +n, +c}:
-      K.ff(T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Block.fun(Fl.Block{f, Fl.Way.frame{}, n, c})}, 1n+m))), h)
+    case Fl.Block{_, Fl.Way.fun{_}, _, _}:
+      K.ff(T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Block.fun(b)}, 1n+m))), h)
+    case Fl.Block{_, Fl.Way.exp{}, _, _}:
+      K.ff(T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Block.fun(b)}, 1n+m))), h)
+    case Fl.Block{_, Fl.Way.frame{}, _, _}:
+      K.ff(T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Block.fun(b)}, 1n+m))), h)

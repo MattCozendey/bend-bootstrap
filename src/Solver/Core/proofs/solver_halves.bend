@@ -77,8 +77,8 @@ def keeps_if(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
       {==}
     case 1n+m True{}:
       %Equal.sym(Asks(), F.Asks.now(Nat.is_eq(F.Compiled.found(c), F.Compiled.found(c2)), T.Compiled.asks(c, qs), c2, qs), T.Compiled.asks(c2, qs), kp) :
-        {Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, _, F.Compiled.found(c2), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c2, held, _, u)) == Go(~X, ~make, ~edit, ~propose, ~steps, 1n+m, qs, T.Compiled.asks(c2, qs), F.Compiled.found(c2), F.Step{c2, held, u, True{}}) : F.Step<X>}
-      %Equal.sym(Bool, Nat.is_eq(F.Compiled.found(c2), F.Compiled.found(c2)), True{}, eq_refl(F.Compiled.found(c2))) :
+        {Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, _, F.Compiled.found(c2), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c2, held, _, u)) == Go(~X, ~make, ~edit, ~propose, ~steps, 1n+m, qs, T.Compiled.asks(c2, qs), F.Compiled.found(c2), F.Step{c2, held, u, b}) : F.Step<X>}
+      %Equal.sym(Bool, Nat.is_eq(F.Compiled.found(c2), F.Compiled.found(c2)), b, eq_refl(F.Compiled.found(c2))) :
         {Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c2, qs), F.Compiled.found(c2), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c2, held, T.Compiled.asks(c2, qs), u)) ==
           Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, F.Asks.now(_, T.Compiled.asks(c2, qs), c2, qs), F.Compiled.found(c2), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c2, held, F.Asks.now(_, T.Compiled.asks(c2, qs), c2, qs), u)) : F.Step<X>}
       {==}
@@ -230,7 +230,7 @@ def wait_stops(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> 
   {Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(b, t, c, need, k), c, held, k)) == F.Step{Later(c, t, k), held, 0, False{}} : F.Step<X>}:
   match b:
     case True{}:
-      K.ft({Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(True{}, t, c, need, k), c, held, k)) == F.Step{Later(c, t, k), held, 0, False{}} : F.Step<X>}, h)
+      K.ft({Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(b, t, c, need, k), c, held, k)) == F.Step{Later(c, t, k), held, 0, False{}} : F.Step<X>}, h)
     case False{}:
       go_stop(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, Later(c, t, k), held, 0)
 

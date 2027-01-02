@@ -80,7 +80,7 @@ def yes.if(b: Bool, h: {is_yes(Em.Known.if(b)) == True{} : Bool}) -> {b == True{
 def no.if(b: Bool, h: {is_no(Em.Known.if(b)) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.sym(Bool, False{}, True{}, h)
+      Equal.sym(Bool, False{}, b, h)
     case False{}:
       {==}
 
@@ -89,7 +89,7 @@ def not.no.if(b: Bool, h: {is_no(Em.Known.if(b)) == False{} : Bool}) -> {b == Tr
     case True{}:
       {==}
     case False{}:
-      Equal.sym(Bool, True{}, False{}, h)
+      Equal.sym(Bool, True{}, b, h)
 
 # the word of an expression that Emit knows
 def yes.one(e: Nt.Exp, +w: Nt.Wd, -ws: Sa.Wds(), -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, a: {Nt.Exp.run(e, ws, m, gs, pages) == Some{w} : Maybe<&2, Nt.Wd>}, h: {is_yes(Em.Exp.known(e)) == True{} : Bool}) -> {Nt.Wd.is_data(w) == True{} : Bool}:
@@ -177,7 +177,7 @@ def no.con(+e: Nt.Exp, +rest: List<&2, Nt.Exp>, -us: Sa.Wds(), -x0: Maybe<&2, Nt
 def yes.all(es: List<&2, Nt.Exp>, +us: Sa.Wds(), +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}, h: {is_yes(Em.Exps.known(es)) == True{} : Bool}) -> {Nt.Wd.all_data(us) == True{} : Bool}:
   match es:
     case Nil{}:
-      %K.some.inj(Sa.Wds(), Nil{}, us, eu) : {Nt.Wd.all_data(_) == True{} : Bool}
+      %K.some.inj(Sa.Wds(), es, us, eu) : {Nt.Wd.all_data(_) == True{} : Bool}
       {==}
     case Con{+e, +rest}:
       yes.con(e, rest, us, Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), Ie.cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu), h, w => a => k => yes.one(e, w, ws, m, gs, pages, a, k), vs => b => k => yes.all(rest, vs, ws, m, gs, pages, b, k))

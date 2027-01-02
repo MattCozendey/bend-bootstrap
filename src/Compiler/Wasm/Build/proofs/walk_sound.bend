@@ -40,7 +40,7 @@ def No.nums() -> Ns.Nums:
 
 def one.sized(b: Ob.Body, -f: Em.Body, +t: Ob.Tables, h: Oj.One(b, f, No.nums(), t)) -> Cd.Sized(b):
   match b:
-    case Ob.Body{+y, +m, +ps}:
+    case Ob.Body{_, +m, +ps}:
       (_, (hm, hp)) = h
       +c = Ob.Parts.bytes(ps, Ns.Rows(No.nums(), t), Nil{})
       Equal.trans(Nat, m, F.len(c), Cd.Parts.size(ps), (%Equal.sym(Cd.Bs(), c, F.Fn.body(Lo.Low.fn(f, No.nums()), Nil{}), hp) : {m == F.len(_) : Nat}; hm),
@@ -53,8 +53,8 @@ def all.sized(bs: List<&2, Ob.Body>, fs: List<&2, Em.Body>, +t: Ob.Tables, h: Oj
     case Con{+b, +rest} Con{+f, +more}:
       (x, y) = h
       (one.sized(b, f, t, x), all.sized(rest, more, t, y))
-    case Con{+b, +rest} Nil{}:
-      K.ft(Bodies.sized(Con{b, rest}), h)
+    case Con{_, _} Nil{}:
+      K.ft(Bodies.sized(bs), h)
 
 # the object of the functions fs, from nothing
 def Made(fs: List<&2, Em.Body>) -> Ob.Obj:
@@ -132,11 +132,11 @@ def get.sized(bs: List<&2, Ob.Body>, u: Nat, +b: Ob.Body, h: Bodies.sized(bs), e
   match bs u:
     case Nil{} +n:
       none.body(Cd.Sized(b), b, e)
-    case Con{+x, +rest} 0n:
+    case Con{+x, _} 0n:
       (a, _) = h
       %Equal.cong(Maybe<&2, Ob.Body>, Ob.Body, m => body.or(m, x), Some{x}, Some{b}, e) : Cd.Sized(_)
       a
-    case Con{+x, +rest} 1n+p:
+    case Con{_, +rest} 1n+p:
       (_, y) = h
       get.sized(rest, p, b, y, e)
 

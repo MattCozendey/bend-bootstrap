@@ -238,7 +238,7 @@ def Next(k: Bool, +M: Nat, +w: Mg.Rows) -> Nat:
 def Base(w: Mg.Rows) -> Mg.Rows:
   match w:
     case Nil{}:
-      Nil{}
+      w
     case Con{Mg.Ent{+i, +m, +a, +b, +c}, +rest}:
       Bool.pick(Mg.Rows, Mg.Ref.is_new(i), Base(rest), Con{Mg.Ent{i, m, a, b, c}, Base(rest)})
 
@@ -607,7 +607,7 @@ def ent_row(e: Mg.Ent, next: U32) -> S.Row:
 
 def row_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, ok: Rows.Ok(k, M, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows)) -> Held<rows, S.Ref.at(i), m, a, b, c>:
   match ok:
-    case Row.Ok{+i2, m2, a2, b2, c2, +next, +ee, ei, +ea, nz, at, op, bo, nx, r}:
+    case Row.Ok{+i2, m2, a2, b2, c2, +next, +ee, _, +ea, _, at, _, _, _, _}:
       Held{next,
         (%Equal.sym(U32, i, i2, Equal.cong(Mg.Ent, U32, ent_i, Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, S.Ref.at(_)) == S.Row{m, a, b, c, next} : S.Row};
          %Equal.sym(S.Row, S.Row{m, a, b, c, next}, S.Row{m2, a2, b2, c2, next}, Equal.cong(Mg.Ent, S.Row, h => ent_row(h, next), Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, S.Ref.at(i2)) == _ : S.Row};
@@ -616,7 +616,7 @@ def row_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row
 
 def row_rest(-k: Bool, -M: Nat, -h: Mg.Ent, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: Rows.Ok(k, M, Con{h, t}, all, rows)) -> Rows.Ok(k, M, t, all, rows):
   match ok:
-    case Row.Ok{i, m, a, b, c, next, ee, ei, ea, nz, at, op, bo, nx, r}:
+    case Row.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, _, r}:
       r
 
 def row_held(-k: Bool, -M: Nat, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, in: Mg.In<w, Mg.Ent{i, m, a, b, c}>, ok: Rows.Ok(k, M, w, all, rows)) -> Held<rows, S.Ref.at(i), m, a, b, c>:
@@ -628,7 +628,7 @@ def row_held(-k: Bool, -M: Nat, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row
 
 def view_st(m: M, -mm: U32, -a: U32, -b: U32, -c: U32) -> {S.View{S.St{Ar.arr(S.Row, M.rows(m)), M.left(m), S.Stay{Ar.arr(S.Head, M.heads(m)), M.mask(m), Ar.arr(S.Weak, M.weak(m)), M.n(m), M.g(m), M.new(m), wo(M.w(m))}}, mm, a, b, c} == S.View{st(m), mm, a, b, c} : S.View}:
   match m:
-    case M{rows, heads, mask, weak, n, g, new, left, w}:
+    case M{_, _, _, _, _, _, _, _, _}:
       {==}
 
 # the parts of a row that an entry has
@@ -641,19 +641,19 @@ def row_view(+m: M, +t: U32, -mm: U32, -a: U32, -b: U32, -c: U32, h: Held<M.rows
 
 def rows_ok(-k: Bool, -M: Nat, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, h: Rows.Held<k, M, w, rows>) -> Rows.Ok(k, M, w, w, rows):
   match h:
-    case Rows.Held{v, e, ok}:
+    case Rows.Held{_, e, ok}:
       %e : Rows.Ok(k, M, _, _, rows)
       ok
 
 def ok_rows(-c: Ctx, -w: Mg.Rows, -m: M, ok: Ok<c, w, m>) -> Rows.Ok(Ctx.checks(c), Mark(m), w, w, M.rows(m)):
   match ok:
-    case Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case Ok{_, _, _, _, _, rk, _, _, _, _, _, _, _, _, _}:
       rows_ok(Ctx.checks(c), Mark(m), w, M.rows(m), rk)
 
 # the row of a term, in a good state
 def view_is(-x: Ctx, -w: Mg.Rows, +m: M, ok: Ok<x, w, m>, +t: U32, -mm: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term, r: Mg.Rowed<w, t, mm, a, b, c, T>) -> {S.Row.view(st(m), t) == S.View{st(m), mm, a, b, c} : S.View}:
   match r:
-    case Mg.Rowed{in, km, lm, cl, nf}:
+    case Mg.Rowed{in, _, _, _, _}:
       row_view(m, t, mm, a, b, c, (%Mg.at_idx(t) : Held<M.rows(m), _, mm, a, b, c>; row_held(Ctx.checks(x), Mark(m), w, w, M.rows(m), Mg.Idx(t), mm, a, b, c, in, ok_rows(x, w, m, ok))))
 
 # while the book is read, no name is cut

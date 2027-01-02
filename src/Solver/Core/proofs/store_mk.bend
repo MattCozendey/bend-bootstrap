@@ -68,9 +68,9 @@ type Knows<-b: Bool> is Data:
 
 def knows(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Knows<St.Ctx.checks(c)>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.read{e, _, _, _, _, _, _, _, _, _}, wk}:
+    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _, _, _, _}, _}:
       Knows{False{}, Equal.sym(Bool, St.Ctx.checks(c), False{}, e)}
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.check{e, _, _, _, _, _, _, _, _, _, _}, wk}:
+    case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.check{e, _, _, _, _, _, _, _, _, _, _}, _}:
       Knows{True{}, Equal.sym(Bool, St.Ctx.checks(c), True{}, e)}
 
 # A new row
@@ -82,7 +82,7 @@ def Mode(k: Bool, +M: Nat, +w: Mg.Rows) -> Bool:
 
 def mode_of(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ml: St.Based<c, w, m>) -> {Mode(St.Ctx.checks(c), St.Mark(m), w) == True{} : Bool}:
   match ml:
-    case St.Based.read{+e, _, _, _, _, _, _, mz, nc, ze}:
+    case St.Based.read{+e, _, _, _, _, _, _, mz, nc, _}:
       %Equal.sym(Bool, St.Ctx.checks(c), False{}, e) : {Mode(_, St.Mark(m), w) == True{} : Bool}
       %Equal.sym(Nat, St.Mark(m), 0n, mz) : {Bool.and(Nat.is_eq(_, 0n), Nat.is_eq(St.Nc(w), 0n)) == True{} : Bool}
       %Equal.sym(Nat, St.Nc(w), 0n, nc) : {Bool.and(Nat.is_eq(0n, 0n), Nat.is_eq(_, 0n)) == True{} : Bool}
@@ -191,12 +191,12 @@ def next_of(
 ) -> Next<k, M, w, n, new, left, d, m, a, b, c>:
   match k:
     case True{}:
-      %Equal.sym(U32, n, U.U(Nat.add(St.Nc(w), M)), en) : Next<True{}, M, w, _, new, left, d, m, a, b, c>
-      %Equal.sym(U32, new, 2147483648, nw) : Next<True{}, M, w, U.U(Nat.add(St.Nc(w), M)), _, left, d, m, a, b, c>
+      %Equal.sym(U32, n, U.U(Nat.add(St.Nc(w), M)), en) : Next<k, M, w, _, new, left, d, m, a, b, c>
+      %Equal.sym(U32, new, 2147483648, nw) : Next<k, M, w, U.U(Nat.add(St.Nc(w), M)), _, left, d, m, a, b, c>
       next_check(M, w, left, d, hd, m, a, b, c, ro, nz, md)
     case False{}:
-      %Equal.sym(U32, n, U.U(1n+St.Nb(w)), en) : Next<False{}, M, w, _, new, left, d, m, a, b, c>
-      %Equal.sym(U32, new, 0, nw) : Next<False{}, M, w, U.U(1n+St.Nb(w)), _, left, d, m, a, b, c>
+      %Equal.sym(U32, n, U.U(1n+St.Nb(w)), en) : Next<k, M, w, _, new, left, d, m, a, b, c>
+      %Equal.sym(U32, new, 0, nw) : Next<k, M, w, U.U(1n+St.Nb(w)), _, left, d, m, a, b, c>
       next_read(M, w, left, d, hd, m, a, b, c, ro, nz, md)
 
 def knows_b(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ml: St.Based<c, w, m>) -> Knows<St.Ctx.checks(c)>:
@@ -226,7 +226,7 @@ def next_ok(
   ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, nz: {U32.is_zero(left) == False{} : Bool}, -m: U32, -a: U32, -b: U32, -c3: U32
 ) -> Next<St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), w, n, new, left, St.Ctx.d(c), m, a, b, c3>:
   match ok:
-    case St.Ok{no, x0, +d, St.Room{+hd, +eh}, fr, St.Rows.Held{+u, +eu, rk}, en, ro, hs, ws, nw, gb, mk, +ml, wk}:
+    case St.Ok{_, _, +d, St.Room{+hd, +eh}, _, St.Rows.Held{+u, +eu, _}, en, ro, _, _, nw, _, _, +ml, _}:
       %eu : Next<St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), _, n, new, left, St.Ctx.d(c), m, a, b, c3>
       %eh : Next<St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), u, n, new, left, _, m, a, b, c3>
       next_kn(c, u, rows, heads, mask, weak, n, g, new, left, v, knows_b(c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, ml), d, hd,
@@ -251,17 +251,17 @@ def num_old(-w: Mg.Rows, +f: U32, n: St.Num<False{}, w, f>) -> {Mg.Ref.is_new(f)
     case St.Num.none{e}:
       %Equal.sym(U32, f, 0, U.zero.eq(f, e)) : {Mg.Ref.is_new(_) == False{} : Bool}
       {==}
-    case St.Num.some{m, a, b, c, nz, in, km, lm, nw, ol}:
+    case St.Num.some{_, _, _, _, _, _, _, _, _, ol}:
       Rs.not_true(Mg.Ref.is_new(f), ol)
 
 def stays_x(x: Bool, -w: Mg.Rows, +o: U32, +m: U32, +a: U32, +b: U32, +c: U32, +f: U32, nn: {Mg.Ref.is_new(o) == x : Bool}, op: {St.Parts.ok(x, m, a, b, c) == True{} : Bool}, nf: St.Num<x, w, f>) -> {St.Stays(o, a, b, c, f) == True{} : Bool}:
   match x:
     case True{}:
-      %Equal.sym(Bool, Mg.Ref.is_new(o), True{}, nn) : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, f)))))) == True{} : Bool}
+      %Equal.sym(Bool, Mg.Ref.is_new(o), x, nn) : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, f)))))) == x : Bool}
       {==}
     case False{}:
-      %Equal.sym(Bool, Mg.Ref.is_new(o), False{}, nn) : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, f)))))) == True{} : Bool}
-      %Equal.sym(Bool, Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, f)))), False{}, old4(a, b, c, f, Rs.not_true(Mg.Ref.is_new(U32.or(a, U32.or(b, c))), and_l(Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c)))), Bool.or(Bool.not(U32.is_eq(U32.shrn(m, 27n), 24)), S.Ref.is_closed(b)), op)), num_old(w, f, nf))) : {Bool.or(False{}, Bool.not(_)) == True{} : Bool}
+      %Equal.sym(Bool, Mg.Ref.is_new(o), x, nn) : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, f)))))) == True{} : Bool}
+      %Equal.sym(Bool, Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, f)))), x, old4(a, b, c, f, Rs.not_true(Mg.Ref.is_new(U32.or(a, U32.or(b, c))), and_l(Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c)))), Bool.or(Bool.not(U32.is_eq(U32.shrn(m, 27n), 24)), S.Ref.is_closed(b)), op)), num_old(w, f, nf))) : {Bool.or(x, Bool.not(_)) == True{} : Bool}
       {==}
 
 # the row that is made stays when its number has no bit 31
@@ -278,10 +278,10 @@ def based_row(
   p: St.Based<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>
 ) -> St.Based<c, Con{Mg.Ent{o, m, a, b, c3}, w}, St.M{rows2, heads2, mask, weak, n2, g, new, left2, v}>:
   match p:
-    case St.Based.read{+e, fr, eg, zw, zs, zb, uc, mz, nc, ze}:
+    case St.Based.read{+e, _, eg, zw, zs, zb, uc, mz, _, ze}:
       +md2 : {Bool.and(Nat.is_eq(U32.to_nat(St.World.mark(v)), 0n), Nat.is_eq(St.Nc(Con{Mg.Ent{o, m, a, b, c3}, w}), 0n)) == True{} : Bool} = (%e : {Mode(_, U32.to_nat(St.World.mark(v)), Con{Mg.Ent{o, m, a, b, c3}, w}) == True{} : Bool}; md)
       St.Based.read{e, fr2, eg, zw, zs, zb, uc, mz, eq_zero(St.Nc(Con{Mg.Ent{o, m, a, b, c3}, w}), and_r(Nat.is_eq(U32.to_nat(St.World.mark(v)), 0n), Nat.is_eq(St.Nc(Con{Mg.Ent{o, m, a, b, c3}, w}), 0n), md2)), ze}
-    case St.Based.check{+e, fr, et, tm, b0, ob, dn, fd, fn, ln, de}:
+    case St.Based.check{+e, _, et, _, b0, ob, dn, fd, fn, ln, de}:
       +nb2 : {St.Nb(Con{Mg.Ent{o, m, a, b, c3}, w}) == St.Nb(w) : Nat} = (%e : {St.Nb(Con{Mg.Ent{o, m, a, b, c3}, w}) == Bool.pick(Nat, _, St.Nb(w), 1n+St.Nb(w)) : Nat}; nb)
       St.Based.check{e, fr2,
         (%Equal.sym(Nat, St.Nb(Con{Mg.Ent{o, m, a, b, c3}, w}), St.Nb(w), nb2) : {St.World.top(v) == U.U(1n+_) : U32}; et),
@@ -295,7 +295,7 @@ def row_ok(
   nx: Next<St.Ctx.checks(c), U32.to_nat(St.World.mark(v)), w, n, new, left, St.Ctx.d(c), m, a, b, c3>
 ) -> St.Ok<c, Con{Mg.Ent{U32.or(n, new), m, a, b, c3}, w}, St.M{P.With(S.Row, rows, n, S.Row{m, a, b, c3, first}), P.With(S.Head, heads, h, S.Head{g, t}), mask, weak, U32.inc(n), g, new, U32.sub(left, 1), v}>:
   match ok nx:
-    case St.Ok{no, +x0, +d, St.Room{+hd, +eh}, +fr, +rk, en, ro, hs, ws, nw, gb, mk, +ml, wk} Next{+ei, +ea, +nz2, +ep, +nn, +hb, +hc, +hp, +wb, +wc, +en2, +ro2, +md, +nb}:
+    case St.Ok{no, +x0, +d, St.Room{+hd, +eh}, +fr, +rk, _, _, hs, ws, nw, gb, mk, +ml, wk} Next{+ei, +ea, +nz2, +ep, +nn, +hb, +hc, +hp, +wb, +wc, +en2, +ro2, +md, +nb}:
       +M0 = U32.to_nat(St.World.mark(v))
       +o = U32.or(n, new)
       +e1 = {Mg.Ent{o, m, a, b, c3} : Mg.Ent}

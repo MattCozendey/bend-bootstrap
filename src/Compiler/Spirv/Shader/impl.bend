@@ -61,7 +61,7 @@ def Ks.with(ks: List<&2, U32>, +x: U32) -> List<&2, U32>:
     case Nil{}:
       [x]
     case Con{+k, +rest}:
-      Bool.pick(List<&2, U32>, U32.is_eq(k, x), Con{k, rest}, Con{k, Ks.with(rest, x)})
+      Bool.pick(List<&2, U32>, U32.is_eq(k, x), ks, Con{k, Ks.with(rest, x)})
 
 def Exp.ks(e: Exp, ks: List<&2, U32>) -> List<&2, U32>:
   match e:

@@ -33,65 +33,65 @@ def fl.lam(d: Bool, m: Maybe<&2, Nat>, n: Nat, e: {Nv.Mat.fields.lam(d, m) == So
     case False{} Some{+k} +n:
       (k, {==}, {==}, Equal.cong(Maybe<&2, Nat>, Nat, Kj.mget, Some{1n+k}, Some{n}, e))
     case False{} None{} +n:
-      Pd.mn.no(Sigma<&2, &2, Nat, k => K.P2({False{} == False{} : Bool}, K.P2({None{} == Some{k} : Maybe<&2, Nat>}, {1n+k == n : Nat}))>, n, e)
+      Pd.mn.no(Sigma<&2, &2, Nat, k => K.P2({d == d : Bool}, K.P2({m == Some{k} : Maybe<&2, Nat>}, {1n+k == n : Nat}))>, n, e)
     case True{} Some{+j} +n:
-      Pd.mn.no(Sigma<&2, &2, Nat, k => K.P2({True{} == False{} : Bool}, K.P2({Some{j} == Some{k} : Maybe<&2, Nat>}, {1n+k == n : Nat}))>, n, e)
+      Pd.mn.no(Sigma<&2, &2, Nat, k => K.P2({d == False{} : Bool}, K.P2({m == Some{k} : Maybe<&2, Nat>}, {1n+k == n : Nat}))>, n, e)
     case True{} None{} +n:
-      Pd.mn.no(Sigma<&2, &2, Nat, k => K.P2({True{} == False{} : Bool}, K.P2({None{} == Some{k} : Maybe<&2, Nat>}, {1n+k == n : Nat}))>, n, e)
+      Pd.mn.no(Sigma<&2, &2, Nat, k => K.P2({d == False{} : Bool}, K.P2({m == Some{k} : Maybe<&2, Nat>}, {1n+k == n : Nat}))>, n, e)
 
 def fl.end(ok: Bool, n: Nat, e: {Nv.Mat.fields.end(ok) == Some{n} : Maybe<&2, Nat>}) -> K.P2({ok == True{} : Bool}, {0n == n : Nat}):
   match ok n:
     case True{} +n:
       ({==}, Equal.cong(Maybe<&2, Nat>, Nat, Kj.mget, Some{0n}, Some{n}, e))
     case False{} +n:
-      Pd.mn.no(K.P2({False{} == True{} : Bool}, {0n == n : Nat}), n, e)
+      Pd.mn.no(K.P2({ok == True{} : Bool}, {0n == n : Nat}), n, e)
 
 def fl.mat(m: Bk.Term, +k: List<&2, Word(8n)>, +h: Bk.Term, n: Nat, e: {Nv.Mat.fields(Bk.Term.Mat{k, h, m}) == Some{n} : Maybe<&2, Nat>}) ->
   K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})):
   match m n:
     case Bk.Term.Efq{} n:
       ({==}, fl.end(Sd.Name.is_eq(k, Cd.Name.unit()), n, e))
-    case Bk.Term.Var{z0} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Var{z0} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Ref{z0} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Ref{z0} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Ann{z0, z1} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Ann{z0, z1} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Let{z0, z1, z2} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Let{z0, z1, z2} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Typ{z0} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Typ{z0} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Min{z0, z1} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Min{z0, z1} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.All{z0, z1, z2} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.All{z0, z1, z2} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Lam{z0, z1} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Lam{z0, z1} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.App{z0, z1, z2} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.App{z0, z1, z2} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Sig{z0, z1, z2} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Sig{z0, z1, z2} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Tup{z0, z1, z2} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Tup{z0, z1, z2} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Prj{z0} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Prj{z0} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Enu{z0} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Enu{z0} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Lab{z0} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Lab{z0} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Mat{z0, z1, z2} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Mat{z0, z1, z2} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Eql{z0, z1, z2} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Eql{z0, z1, z2} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Var{_} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Ref{_} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Ann{_, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Let{_, _, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Typ{_} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Min{_, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.All{_, _, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Lam{_, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.App{_, _, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Sig{_, _, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Tup{_, _, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Prj{_} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Enu{_} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Lab{_} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Mat{_, _, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Eql{_, _, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
     case Bk.Term.Rfl{} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Rfl{} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
-    case Bk.Term.Rwt{z0, z1, z2} +n:
-      Pd.mn.no(K.P2({Bk.Term.Efq{} == Bk.Term.Rwt{z0, z1, z2} : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
+    case Bk.Term.Rwt{_, _, _} +n:
+      Pd.mn.no(K.P2({Bk.Term.Efq{} == m : Bk.Term}, K.P2({Sd.Name.is_eq(k, Cd.Name.unit()) == True{} : Bool}, {0n == n : Nat})), n, e)
 
 def fc.none(d: Bool, -a: Cd.Val, m: Maybe<&2, Cd.Val>, hd: {d == False{} : Bool}, e: {Cd.Val.fields.con(d, a, m) == None{} : Maybe<&2, Cd.Val>}) -> {m == None{} : Maybe<&2, Cd.Val>}:
   match d m:
     case False{} Some{+x}:
-      K.ft({Some{x} == None{} : Maybe<&2, Cd.Val>}, Equal.cong(Maybe<&2, Cd.Val>, Bool, mo.is, Some{Cd.Val.con{a, x}}, None{}, e))
+      K.ft({m == None{} : Maybe<&2, Cd.Val>}, Equal.cong(Maybe<&2, Cd.Val>, Bool, mo.is, Some{Cd.Val.con{a, x}}, None{}, e))
     case False{} None{}:
       {==}
     case True{} _:
@@ -100,7 +100,7 @@ def fc.none(d: Bool, -a: Cd.Val, m: Maybe<&2, Cd.Val>, hd: {d == False{} : Bool}
 def fe.none(ok: Bool, e: {Cd.Val.fields.end(ok) == None{} : Maybe<&2, Cd.Val>}) -> {ok == False{} : Bool}:
   match ok:
     case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.cong(Maybe<&2, Cd.Val>, Bool, mo.is, Some{Cd.Val.nil{}}, None{}, e))
+      K.ft({ok == False{} : Bool}, Equal.cong(Maybe<&2, Cd.Val>, Bool, mo.is, Some{Cd.Val.nil{}}, None{}, e))
     case False{}:
       {==}
 
@@ -112,13 +112,13 @@ def bind.dead(p: Bk.Quan, q: Bk.Quan, -x: Bk.Term, h: {El.Quan.binds(p, q, x) ==
     case Bk.Quan.Q0{} _:
       K.ft({Cd.Quan.is_dead(q) == False{} : Bool}, hp)
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({Cd.Quan.is_dead(Bk.Quan.Q0{}) == False{} : Bool}, h)
+      K.ff({Cd.Quan.is_dead(q) == False{} : Bool}, h)
     case Bk.Quan.Q1{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
       {==}
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({Cd.Quan.is_dead(Bk.Quan.Q0{}) == False{} : Bool}, h)
+      K.ff({Cd.Quan.is_dead(q) == False{} : Bool}, h)
     case Bk.Quan.Q2{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q2{} Bk.Quan.Q2{}:

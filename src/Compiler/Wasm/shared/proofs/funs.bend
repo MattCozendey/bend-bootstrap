@@ -68,14 +68,14 @@ def Types(-m: M.Mod, -t: U32, -ty: It.Ty) -> Data:
 def func(m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +i: Nat, -f: F.Fn, +hi: {N.fits(32n, i) == True{} : Bool}, +h: Has(m, i, f)) ->
   {Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(In.Fx(m, lim, bits)), U32.from_nat(i)) == Some{F.Fn.func(f)} : Maybe<&2, Sx.Wasm.Func>}:
   match m:
-    case M.Mod{+ts, +fs, +p, +gs, +xs, +ns}:
+    case M.Mod{_, +fs, _, _, _, _}:
       Equal.trans(Maybe<&2, Sx.Wasm.Func>, Ex.Wasm.at(Sx.Wasm.Func, F.Fns.funcs(fs), U32.from_nat(i)), List.get(&2, Sx.Wasm.Func, F.Fns.funcs(fs), i), Some{F.Fn.func(f)},
         I.at(Sx.Wasm.Func, F.Fns.funcs(fs), i, hi), funcs.get(fs, i, f, h))
 
 def sig(m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +t: U32, +ty: It.Ty, +h: Types(m, t, ty)) ->
   {Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(In.Fx(m, lim, bits)), t) == Some{It.Ty.type(ty)} : Maybe<&2, Sx.Wasm.Functype>}:
   match m:
-    case M.Mod{+ts, +fs, +p, +gs, +xs, +ns}:
+    case M.Mod{+ts, _, _, _, _, _}:
       Equal.trans(Maybe<&2, Sx.Wasm.Functype>, Ex.Wasm.at(Sx.Wasm.Functype, It.Tys.types(ts), t), Vd.Wasm.at(Sx.Wasm.Functype, It.Tys.types(ts), t), Some{It.Ty.type(ty)},
         at.same(Sx.Wasm.Functype, It.Tys.types(ts), t),
         Equal.trans(Maybe<&2, Sx.Wasm.Functype>, Vd.Wasm.at(Sx.Wasm.Functype, It.Tys.types(ts), t), V.Type.of(Vd.Wasm.at(It.Ty, ts, t)), Some{It.Ty.type(ty)},

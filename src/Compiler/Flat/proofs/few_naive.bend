@@ -53,7 +53,7 @@ def good.fit(+c: Cd.Code, -xs: N.Keys(), -cap: Nat, h: Good(c, xs, cap)) -> O.Fi
 
 def good.le(+c: Cd.Code, -xs: N.Keys(), +cap: Nat, h: Good(c, xs, cap)) -> {Nat.is_le(1n+Nat.add(F.Code.funs(c), F.Code.funs(c)), cap) == True{} : Bool}:
   match h:
-    case Tuple{fst, snd}:
+    case Tuple{_, snd}:
       snd
 
 def value(-s: O.Mask(), +c: Cd.Code, +ds: O.Pends(), -xs: N.Keys(), +cap: Nat, +h: Good(c, xs, Nat.add(Wait(ds), cap))) -> Res(Nv.Out.value(s, c), ds, xs, cap):
@@ -94,9 +94,9 @@ def leaf(ds: O.Pends(), me: O.Me(), +o: Nv.Out, -xs: N.Keys(), +cap: Nat, +q: S.
     case Nil{} None{}:
       h
     case Nil{} Some{+k}:
-      leaf.with(Nil{}, Some{k}, o, xs, cap, q, h)
+      leaf.with(ds, me, o, xs, cap, q, h)
     case Con{+d, +rest} +me0:
-      leaf.with(Con{d, rest}, me0, o, xs, cap, q, h)
+      leaf.with(ds, me0, o, xs, cap, q, h)
 
 def fun.code(+dead: Bool, +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), h: O.Fit(c, xs, m)) -> O.Fit(Nv.Fun.code(dead, c), xs, m):
   O.flagged(dead, 2n, Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.loc{3n}, Cd.Atom.nil{}], c}, xs, m, q, h)
@@ -110,12 +110,12 @@ def more.good(+c: Cd.Code, -k: N.Key(), -dead: Bool, -xs: N.Keys(), +m: Nat, +ca
 def fun(ds: O.Pends(), me: O.Me(), +dead: Bool, -s: O.Mask(), +c: Cd.Code, -xs: N.Keys(), +m: Nat, +cap: Nat, +q: S.Quans(xs), +h: O.Fit(c, xs, m), +g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> Res(Nv.Fun.out(ds, me, dead, s, c), ds, xs, cap):
   match ds me:
     case Nil{} None{}:
-      value(s, Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, Nil{}, xs, cap, exp.good(Nv.Fun.code(dead, c), xs, m, cap, fun.code(dead, c, xs, m, q, h), g))
+      value(s, Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, ds, xs, cap, exp.good(Nv.Fun.code(dead, c), xs, m, cap, fun.code(dead, c, xs, m, q, h), g))
     case Nil{} Some{+k}:
-      value(s, Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{k, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, Nil{}, xs, cap, more.good(c, k, dead, xs, m, cap, h, g))
+      value(s, Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{k, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, ds, xs, cap, more.good(c, k, dead, xs, m, cap, h, g))
     case Con{+d, +rest} _:
       +n = Nat.add(m, m)
-      value(s, c, Con{d, rest}, xs, cap, good(c, xs, m, 2n+cap, h, L.le([n, cap], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{1n}}, (g, {==}))))
+      value(s, c, ds, xs, cap, good(c, xs, m, 2n+cap, h, L.le([n, cap], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{1n}}, (g, {==}))))
 
 # The numbers of each kind of term
 # --------------------------------
@@ -124,7 +124,7 @@ def wait.most(ds: O.Pends()) -> {Nat.is_le(Wait(ds), 2n) == True{} : Bool}:
   match ds:
     case Nil{}:
       {==}
-    case Con{head, tail}:
+    case Con{_, _}:
       {==}
 
 def two.more(+w: Nat, +f: Nat, +cap: Nat, h: {Nat.is_le(1n+Nat.add(f, f), Nat.add(w, cap)) == True{} : Bool}, g: {Nat.is_le(w, 2n) == True{} : Bool}) -> {Nat.is_le(3n+Nat.add(f, f), 4n+cap) == True{} : Bool}:

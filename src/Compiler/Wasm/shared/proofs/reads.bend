@@ -87,7 +87,7 @@ def const32(x: U32, +m: List<&2, Word(8n)>, +h: {U32.is_lt(x, 64) == True{} : Bo
     case U32{+w}:
       Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Word(32n)>>, Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>,
         u => Dc.Wasm.decode.bind(Word(32n), Dc.Wasm.Token, u, v => r => Dc.Wasm.decode.as(Sx.Wasm.Instr.const{Sx.Wasm.Value.i32{U32{v}}}, r)),
-        Dc.Wasm.decode.sleb(32n, U321.Put(U32{w}, m)), L.Got(Word(32n), w, m), byte.i32(U32{w}, m, h))
+        Dc.Wasm.decode.sleb(32n, U321.Put(x, m)), L.Got(Word(32n), w, m), byte.i32(x, m, h))
 
 def mask(k: C.Mask, -m: List<&2, Word(8n)>) -> R.Tok(Sd.Byte.from_u32(66), C.Mask.bytes(k, m), Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{C.Mask.word(k)}}, m):
   match k:
@@ -214,51 +214,51 @@ def flo(js: List<&2, Fo.Is>, +t: U32, +m: List<&2, Word(8n)>, +xs: List<&2, Sx.W
     case Nil{}:
       q(f, ys)
     case Con{Fo.Is.op{+o}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.op{o}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.op{o}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.op{o}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.op{o}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         flo.op(o, C.Is.bytes(js2, t, m), ys, st, f),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.op{o}, t), ys}, st, h, q))
     case Con{Fo.Is.wrap{}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.wrap{}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.wrap{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.wrap{}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.wrap{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         (f, {==}),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.wrap{}, t), ys}, st, h, q))
     case Con{Fo.Is.from{}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.from{}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.from{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.from{}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.from{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         (f, {==}),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.from{}, t), ys}, st, h, q))
     case Con{Fo.Is.bits{}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.bits{}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.bits{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.bits{}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.bits{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         (f, {==}),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.bits{}, t), ys}, st, h, q))
     case Con{Fo.Is.wide{}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.wide{}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.wide{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.wide{}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.wide{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         (f, {==}),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.wide{}, t), ys}, st, h, q))
     case Con{Fo.Is.and{}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.and{}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.and{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.and{}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.and{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         (f, {==}),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.and{}, t), ys}, st, h, q))
     case Con{Fo.Is.less{}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.less{}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.less{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.less{}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.less{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         (f, {==}),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.less{}, t), ys}, st, h, q))
     case Con{Fo.Is.pick{}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.pick{}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.pick{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.pick{}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.pick{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         (f, {==}),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.pick{}, t), ys}, st, h, q))
     case Con{Fo.Is.set{}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.set{}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.set{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.set{}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.set{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         R.tok(Sd.Byte.from_u32(33), L.Uleb(t, C.Is.bytes(js2, t, m)), C.Is.bytes(js2, t, m), Sx.Wasm.Instr.local_set{t}, ys, st, f, R.skip.uleb(t, C.Is.bytes(js2, t, m)), index(j => Sx.Wasm.Instr.local_set{j}, L.Uleb(t, C.Is.bytes(js2, t, m)), t, C.Is.bytes(js2, t, m), L.u32(t, C.Is.bytes(js2, t, m)))),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.set{}, t), ys}, st, h, q))
     case Con{Fo.Is.tee{}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.tee{}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.tee{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.tee{}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.tee{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         R.tok(Sd.Byte.from_u32(34), L.Uleb(t, C.Is.bytes(js2, t, m)), C.Is.bytes(js2, t, m), Sx.Wasm.Instr.local_tee{t}, ys, st, f, R.skip.uleb(t, C.Is.bytes(js2, t, m)), index(j => Sx.Wasm.Instr.local_tee{j}, L.Uleb(t, C.Is.bytes(js2, t, m)), t, C.Is.bytes(js2, t, m), L.u32(t, C.Is.bytes(js2, t, m)))),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.tee{}, t), ys}, st, h, q))
     case Con{Fo.Is.get{}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.get{}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.get{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.get{}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.get{}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         R.tok(Sd.Byte.from_u32(32), L.Uleb(t, C.Is.bytes(js2, t, m)), C.Is.bytes(js2, t, m), Sx.Wasm.Instr.local_get{t}, ys, st, f, R.skip.uleb(t, C.Is.bytes(js2, t, m)), index(j => Sx.Wasm.Instr.local_get{j}, L.Uleb(t, C.Is.bytes(js2, t, m)), t, C.Is.bytes(js2, t, m), L.u32(t, C.Is.bytes(js2, t, m)))),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.get{}, t), ys}, st, h, q))
     case Con{Fo.Is.num{+hi, +lo}, +js2}:
-      R.then(f, C.Is.bytes(Con{Fo.Is.num{hi, lo}, js2}, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.num{hi, lo}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(Con{Fo.Is.num{hi, lo}, js2}, t, xs), ys), st,
+      R.then(f, C.Is.bytes(js, t, m), ys, st, C.Is.bytes(js2, t, m), Con{Bl.Is.instr(Fo.Is.num{hi, lo}, t), ys}, st, r, K.rev(Sx.Wasm.Instr, Bl.Is.code(js, t, xs), ys), st,
         R.tok(Sd.Byte.from_u32(66), L.Sleb(hi, lo, C.Is.bytes(js2, t, m)), C.Is.bytes(js2, t, m), Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys, st, f, R.skip.sleb(hi, lo, C.Is.bytes(js2, t, m)), const64(L.Sleb(hi, lo, C.Is.bytes(js2, t, m)), H.W64(hi, lo), C.Is.bytes(js2, t, m), S.sleb(hi, lo, C.Is.bytes(js2, t, m), K.not.t(H.sign(hi), K.and.l(Bool.not(H.sign(hi)), Is.fits(js2), h))))),
         +g => flo(js2, t, m, xs, r, g, Con{Bl.Is.instr(Fo.Is.num{hi, lo}, t), ys}, st, K.and.r(Bool.not(H.sign(hi)), Is.fits(js2), h), q))
 
@@ -295,31 +295,31 @@ def reads(xs: List<&2, C.As>, +r: List<&2, Word(8n)>, +f: Nat, +ys: List<&2, Sx.
     case Con{C.As.flo{+o, +t}, +rest}:
       flo(Fo.Flo.code(o), t, C.As.bytes(rest, r), C.As.code(rest, Nil{}), r, f, ys, st, flo.fits(o), g => zs => reads(rest, r, g, zs, st, h))
     case Con{C.As.op{+o}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.op{o}, rest}, r), ys, st, C.As.bytes(rest, r), Con{C.Op.instr(o), ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.op{o}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{C.Op.instr(o), ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.op(o, C.As.bytes(rest, r), ys, st, f, K.and.l(C.As.fits(C.As.op{o}), C.As.ok(rest), h)),
         +g => reads(rest, r, g, Con{C.Op.instr(o), ys}, st, K.and.r(C.As.fits(C.As.op{o}), C.As.ok(rest), h)))
     case Con{C.As.i32{+x}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.i32{x}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i32{x}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.i32{x}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i32{x}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(65), U321.Put(x, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.const{Sx.Wasm.Value.i32{x}}, ys, st, f, R.skip.one(Sd.Byte.from_u32(x), C.As.bytes(rest, r)), const32(x, C.As.bytes(rest, r), K.and.l(C.As.fits(C.As.i32{x}), C.As.ok(rest), h))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i32{x}}, ys}, st, K.and.r(C.As.fits(C.As.i32{x}), C.As.ok(rest), h)))
     case Con{C.As.i64{+hi, +lo}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.i64{hi, lo}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.i64{hi, lo}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(66), L.Sleb(hi, lo, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys, st, f, R.skip.sleb(hi, lo, C.As.bytes(rest, r)), const64(L.Sleb(hi, lo, C.As.bytes(rest, r)), H.W64(hi, lo), C.As.bytes(rest, r), S.sleb(hi, lo, C.As.bytes(rest, r), K.not.t(H.sign(hi), K.and.l(C.As.fits(C.As.i64{hi, lo}), C.As.ok(rest), h))))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys}, st, K.and.r(C.As.fits(C.As.i64{hi, lo}), C.As.ok(rest), h)))
     case Con{C.As.ten{+hi, +lo}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.ten{hi, lo}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.ten{hi, lo}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(66), Fx.Ten(9n, hi, lo, U32.is_ge(hi, 2147483648), C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys, st, f, R.skip.ten(9n, hi, lo, U32.is_ge(hi, 2147483648), C.As.bytes(rest, r)), const64(Fx.Ten(9n, hi, lo, U32.is_ge(hi, 2147483648), C.As.bytes(rest, r)), H.W64(hi, lo), C.As.bytes(rest, r), Fx.ten(hi, lo, U32.is_ge(hi, 2147483648), C.As.bytes(rest, r), U321.sign.ge(hi)))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys}, st, h))
     case Con{C.As.low{+hi, +lo}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.low{hi, lo}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.low{hi, lo}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(66), Fx.Low(hi, lo, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys, st, f, R.skip.low(hi, lo, C.As.bytes(rest, r)), const64(Fx.Low(hi, lo, C.As.bytes(rest, r)), H.W64(hi, lo), C.As.bytes(rest, r), Fx.low(hi, lo, C.As.bytes(rest, r), K.and.l(Fx.High(hi), Fx.is_cut(lo), K.and.l(C.As.fits(C.As.low{hi, lo}), C.As.ok(rest), h)), K.and.r(Fx.High(hi), Fx.is_cut(lo), K.and.l(C.As.fits(C.As.low{hi, lo}), C.As.ok(rest), h))))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}, ys}, st, K.and.r(C.As.fits(C.As.low{hi, lo}), C.As.ok(rest), h)))
     case Con{C.As.four{+x}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.four{x}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(0, x)}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.four{x}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(0, x)}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(66), Fx.Four(x, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(0, x)}}, ys, st, f, R.skip.four(x, C.As.bytes(rest, r)), const64(Fx.Four(x, C.As.bytes(rest, r)), H.W64(0, x), C.As.bytes(rest, r), Fx.i64(x, C.As.bytes(rest, r), K.and.l(C.As.fits(C.As.four{x}), C.As.ok(rest), h)))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(0, x)}}, ys}, st, K.and.r(C.As.fits(C.As.four{x}), C.As.ok(rest), h)))
     case Con{C.As.mask{+m}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.mask{m}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{C.Mask.word(m)}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.mask{m}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{C.Mask.word(m)}}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(66), C.Mask.bytes(m, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{C.Mask.word(m)}}, ys, st, f, R.skip.mask(m, C.As.bytes(rest, r)), mask(m, C.As.bytes(rest, r))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{C.Mask.word(m)}}, ys}, st, h))
     case Con{C.As.get{+i}, +rest}:
@@ -343,35 +343,35 @@ def reads(xs: List<&2, C.As>, +r: List<&2, Word(8n)>, +f: Nat, +ys: List<&2, Sx.
         R.tok(Sd.Byte.from_u32(36), U321.Put(i, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.global_set{i}, ys, st, f, R.skip.one(Sd.Byte.from_u32(i), C.As.bytes(rest, r)), index(j => Sx.Wasm.Instr.global_set{j}, U321.Put(i, C.As.bytes(rest, r)), i, C.As.bytes(rest, r), byte.u32(i, C.As.bytes(rest, r), K.and.l(C.As.fits(C.As.reg_set{i}), C.As.ok(rest), h)))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.global_set{i}, ys}, st, K.and.r(C.As.fits(C.As.reg_set{i}), C.As.ok(rest), h)))
     case Con{C.As.load{+o}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.load{o}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(o)}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.load{o}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(o)}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(41), U321.Put(3, L.Uleb(o, C.As.bytes(rest, r))), C.As.bytes(rest, r), Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(o)}, ys, st, f, R.skip.put(Sd.Byte.from_u32(3), L.Uleb(o, C.As.bytes(rest, r)), C.As.bytes(rest, r), R.skip.uleb(o, C.As.bytes(rest, r))), memarg(a => Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, a}, o, C.As.bytes(rest, r))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(o)}, ys}, st, h))
     case Con{C.As.store{+o}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.store{o}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(o)}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.store{o}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(o)}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(55), U321.Put(3, L.Uleb(o, C.As.bytes(rest, r))), C.As.bytes(rest, r), Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(o)}, ys, st, f, R.skip.put(Sd.Byte.from_u32(3), L.Uleb(o, C.As.bytes(rest, r)), C.As.bytes(rest, r), R.skip.uleb(o, C.As.bytes(rest, r))), memarg(a => Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, a}, o, C.As.bytes(rest, r))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg8(o)}, ys}, st, h))
     case Con{C.As.load8{}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.load8{}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.load8{}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(49), U321.Put(0, U321.Put(0, C.As.bytes(rest, r))), C.As.bytes(rest, r), Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, ys, st, f, R.skip.put(Sd.Byte.from_u32(0), U321.Put(0, C.As.bytes(rest, r)), C.As.bytes(rest, r), R.skip.one(Sd.Byte.from_u32(0), C.As.bytes(rest, r))), {==}),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, Some{Sx.Wasm.Pack{8n, False{}}}, C.arg1()}, ys}, st, h))
     case Con{C.As.store8{}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.store8{}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.store8{}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(60), U321.Put(0, U321.Put(0, C.As.bytes(rest, r))), C.As.bytes(rest, r), Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, ys, st, f, R.skip.put(Sd.Byte.from_u32(0), U321.Put(0, C.As.bytes(rest, r)), C.As.bytes(rest, r), R.skip.one(Sd.Byte.from_u32(0), C.As.bytes(rest, r))), {==}),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, Some{8n}, C.arg1()}, ys}, st, h))
     case Con{C.As.grow{}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.grow{}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.memory_grow{0}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.grow{}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.memory_grow{0}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(64), U321.Put(0, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.memory_grow{0}, ys, st, f, R.skip.one(Sd.Byte.from_u32(0), C.As.bytes(rest, r)), {==}),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.memory_grow{0}, ys}, st, h))
     case Con{C.As.far_load{}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.far_load{}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.far_load{}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(41), U321.Put(67, U321.Put(1, U321.Put(0, C.As.bytes(rest, r)))), C.As.bytes(rest, r), Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys, st, f, R.skip.put(Sd.Byte.from_u32(67), U321.Put(1, U321.Put(0, C.As.bytes(rest, r))), C.As.bytes(rest, r), R.skip.put(Sd.Byte.from_u32(1), U321.Put(0, C.As.bytes(rest, r)), C.As.bytes(rest, r), R.skip.one(Sd.Byte.from_u32(0), C.As.bytes(rest, r)))), {==}),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys}, st, h))
     case Con{C.As.far_store{}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.far_store{}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.far_store{}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(55), U321.Put(67, U321.Put(1, U321.Put(0, C.As.bytes(rest, r)))), C.As.bytes(rest, r), Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys, st, f, R.skip.put(Sd.Byte.from_u32(67), U321.Put(1, U321.Put(0, C.As.bytes(rest, r))), C.As.bytes(rest, r), R.skip.put(Sd.Byte.from_u32(1), U321.Put(0, C.As.bytes(rest, r)), C.As.bytes(rest, r), R.skip.one(Sd.Byte.from_u32(0), C.As.bytes(rest, r)))), {==}),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, ys}, st, h))
     case Con{C.As.far_grow{}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.far_grow{}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.memory_grow{1}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.far_grow{}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.memory_grow{1}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(64), U321.Put(1, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.memory_grow{1}, ys, st, f, R.skip.one(Sd.Byte.from_u32(1), C.As.bytes(rest, r)), {==}),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.memory_grow{1}, ys}, st, h))
     case Con{C.As.call{+i}, +rest}:
@@ -383,7 +383,7 @@ def reads(xs: List<&2, C.As>, +r: List<&2, Word(8n)>, +f: Nat, +ys: List<&2, Sx.
         R.tok(Sd.Byte.from_u32(18), C.Num.put(y, i, C.As.bytes(rest, r)), C.As.bytes(rest, r), Sx.Wasm.Instr.return_call{i}, ys, st, f, skip.num(y, i, C.As.bytes(rest, r)), index(j => Sx.Wasm.Instr.return_call{j}, C.Num.put(y, i, C.As.bytes(rest, r)), i, C.As.bytes(rest, r), num(y, i, C.As.bytes(rest, r), K.and.l(C.As.fits(C.As.tail{y, i}), C.As.ok(rest), h)))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.return_call{i}, ys}, st, K.and.r(C.As.fits(C.As.tail{y, i}), C.As.ok(rest), h)))
     case Con{C.As.goto{+t}, +rest}:
-      R.then(f, C.As.bytes(Con{C.As.goto{t}, rest}, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.return_call_indirect{0, t}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(Con{C.As.goto{t}, rest}, Nil{}), ys), st,
+      R.then(f, C.As.bytes(xs, r), ys, st, C.As.bytes(rest, r), Con{Sx.Wasm.Instr.return_call_indirect{0, t}, ys}, st, r, K.rev(Sx.Wasm.Instr, C.As.code(xs, Nil{}), ys), st,
         R.tok(Sd.Byte.from_u32(19), L.Uleb(t, U321.Put(0, C.As.bytes(rest, r))), C.As.bytes(rest, r), Sx.Wasm.Instr.return_call_indirect{0, t}, ys, st, f, skip.goto(t, C.As.bytes(rest, r)), goto(t, C.As.bytes(rest, r))),
         +g => reads(rest, r, g, Con{Sx.Wasm.Instr.return_call_indirect{0, t}, ys}, st, h))
     case Con{C.As.if{+a, +b}, +rest}:

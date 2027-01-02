@@ -44,7 +44,7 @@ def within_step(b: Bool, +j: Name(), +k: Name(), +rest: Names(), +ps: Names(), e
   go: {Th.Names.within(rest, ps) == True{} : Bool} -> {Th.Names.has(rest, k) == True{} : Bool} -> {Th.Names.has(ps, k) == True{} : Bool}) -> {Th.Names.has(ps, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(j, k, eb) : {Th.Names.has(ps, _) == True{} : Bool}
+      %Np.name.eq(j, k, eb) : {Th.Names.has(ps, _) == b : Bool}
       K.and.l(Th.Names.has(ps, j), Th.Names.within(rest, ps), h)
     case False{}:
       go(K.and.r(Th.Names.has(ps, j), Th.Names.within(rest, ps), h), e)
@@ -67,14 +67,14 @@ def Meet.if(b: Bool, k: Name(), rest: Names()) -> Names():
 def Meet(cs: Names(), +ks: Names()) -> Names():
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{+k, rest}:
       Meet.if(Th.Names.has(ks, k), k, Meet(rest, ks))
 
 def left_step(b: Bool, +k: Name(), +m: Names(), +rest: Names(), +ih: {Th.Names.within(m, rest) == True{} : Bool}) -> {Th.Names.within(Meet.if(b, k, m), Con{k, rest}) == True{} : Bool}:
   match b:
     case True{}:
-      K.and.i(Th.Names.has(Con{k, rest}, k), Th.Names.within(m, Con{k, rest}), (%Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Bool.or(_, Th.Names.has(rest, k)) == True{} : Bool}; {==}), Pb.within_more(m, rest, k, ih))
+      K.and.i(Th.Names.has(Con{k, rest}, k), Th.Names.within(m, Con{k, rest}), (%Equal.sym(Bool, Sd.Name.is_eq(k, k), b, Np.name.refl(k)) : {Bool.or(_, Th.Names.has(rest, k)) == b : Bool}; {==}), Pb.within_more(m, rest, k, ih))
     case False{}:
       Pb.within_more(m, rest, k, ih)
 
@@ -103,13 +103,13 @@ def meet_step(m: Bool, b: Bool, +j: Name(), +rest: Names(), +ks: Names(), +k: Na
   hc: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool}, ih: {Th.Names.has(rest, k) == True{} : Bool} -> {Th.Names.has(Meet(rest, ks), k) == True{} : Bool}) -> {Th.Names.has(Meet.if(m, j, Meet(rest, ks)), k) == True{} : Bool}:
   match m b:
     case True{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : {Bool.or(_, Th.Names.has(Meet(rest, ks), k)) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), m, eb) : {Bool.or(_, Th.Names.has(Meet(rest, ks), k)) == m : Bool}
       {==}
     case True{} False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, eb) : {Bool.or(_, Th.Names.has(Meet(rest, ks), k)) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {Bool.or(_, Th.Names.has(Meet(rest, ks), k)) == m : Bool}
       ih(hc)
     case False{} True{}:
-      K.ff({Th.Names.has(Meet(rest, ks), k) == True{} : Bool}, (%em : {_ == True{} : Bool}; (%Equal.sym(Name(), j, k, Np.name.eq(j, k, eb)) : {Th.Names.has(ks, _) == True{} : Bool}; hk)))
+      K.ff({Th.Names.has(Meet(rest, ks), k) == b : Bool}, (%em : {_ == b : Bool}; (%Equal.sym(Name(), j, k, Np.name.eq(j, k, eb)) : {Th.Names.has(ks, _) == b : Bool}; hk)))
     case False{} False{}:
       ih(hc)
 
@@ -122,39 +122,39 @@ def meet_has(cs: Names(), +ks: Names(), +k: Name(), hc: {Th.Names.has(cs, k) == 
 
 def within_meet(t: Bk.Term, +cs: Names(), +ks: Names(), +a: {Sl.Term.within(t, cs) == True{} : Bool}, +b: {Sl.Term.within(t, ks) == True{} : Bool}) -> {Sl.Term.within(t, Meet(cs, ks)) == True{} : Bool}:
   match t:
-    case Bk.Term.Var{i}:
+    case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+k}:
       meet_has(cs, ks, k, a, b)
     case Bk.Term.Ann{+x, +T}:
       K.and.i(Sl.Term.within(x, Meet(cs, ks)), Sl.Term.within(T, Meet(cs, ks)), within_meet(x, cs, ks, K.and.l(Sl.Term.within(x, cs), Sl.Term.within(T, cs), a), K.and.l(Sl.Term.within(x, ks), Sl.Term.within(T, ks), b)), within_meet(T, cs, ks, K.and.r(Sl.Term.within(x, cs), Sl.Term.within(T, cs), a), K.and.r(Sl.Term.within(x, ks), Sl.Term.within(T, ks), b)))
-    case Bk.Term.Let{q, +v, +f}:
+    case Bk.Term.Let{_, +v, +f}:
       K.and.i(Sl.Term.within(v, Meet(cs, ks)), Sl.Term.within(f, Meet(cs, ks)), within_meet(v, cs, ks, K.and.l(Sl.Term.within(v, cs), Sl.Term.within(f, cs), a), K.and.l(Sl.Term.within(v, ks), Sl.Term.within(f, ks), b)), within_meet(f, cs, ks, K.and.r(Sl.Term.within(v, cs), Sl.Term.within(f, cs), a), K.and.r(Sl.Term.within(v, ks), Sl.Term.within(f, ks), b)))
     case Bk.Term.Typ{+x}:
       within_meet(x, cs, ks, a, b)
     case Bk.Term.Min{+x, +y}:
       K.and.i(Sl.Term.within(x, Meet(cs, ks)), Sl.Term.within(y, Meet(cs, ks)), within_meet(x, cs, ks, K.and.l(Sl.Term.within(x, cs), Sl.Term.within(y, cs), a), K.and.l(Sl.Term.within(x, ks), Sl.Term.within(y, ks), b)), within_meet(y, cs, ks, K.and.r(Sl.Term.within(x, cs), Sl.Term.within(y, cs), a), K.and.r(Sl.Term.within(x, ks), Sl.Term.within(y, ks), b)))
-    case Bk.Term.All{q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       K.and.i(Sl.Term.within(A, Meet(cs, ks)), Sl.Term.within(B, Meet(cs, ks)), within_meet(A, cs, ks, K.and.l(Sl.Term.within(A, cs), Sl.Term.within(B, cs), a), K.and.l(Sl.Term.within(A, ks), Sl.Term.within(B, ks), b)), within_meet(B, cs, ks, K.and.r(Sl.Term.within(A, cs), Sl.Term.within(B, cs), a), K.and.r(Sl.Term.within(A, ks), Sl.Term.within(B, ks), b)))
-    case Bk.Term.Lam{q, +f}:
+    case Bk.Term.Lam{_, +f}:
       within_meet(f, cs, ks, a, b)
-    case Bk.Term.App{q, +f, +x}:
+    case Bk.Term.App{_, +f, +x}:
       K.and.i(Sl.Term.within(f, Meet(cs, ks)), Sl.Term.within(x, Meet(cs, ks)), within_meet(f, cs, ks, K.and.l(Sl.Term.within(f, cs), Sl.Term.within(x, cs), a), K.and.l(Sl.Term.within(f, ks), Sl.Term.within(x, ks), b)), within_meet(x, cs, ks, K.and.r(Sl.Term.within(f, cs), Sl.Term.within(x, cs), a), K.and.r(Sl.Term.within(f, ks), Sl.Term.within(x, ks), b)))
-    case Bk.Term.Sig{q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       K.and.i(Sl.Term.within(A, Meet(cs, ks)), Sl.Term.within(B, Meet(cs, ks)), within_meet(A, cs, ks, K.and.l(Sl.Term.within(A, cs), Sl.Term.within(B, cs), a), K.and.l(Sl.Term.within(A, ks), Sl.Term.within(B, ks), b)), within_meet(B, cs, ks, K.and.r(Sl.Term.within(A, cs), Sl.Term.within(B, cs), a), K.and.r(Sl.Term.within(A, ks), Sl.Term.within(B, ks), b)))
-    case Bk.Term.Tup{q, +x, +y}:
+    case Bk.Term.Tup{_, +x, +y}:
       K.and.i(Sl.Term.within(x, Meet(cs, ks)), Sl.Term.within(y, Meet(cs, ks)), within_meet(x, cs, ks, K.and.l(Sl.Term.within(x, cs), Sl.Term.within(y, cs), a), K.and.l(Sl.Term.within(x, ks), Sl.Term.within(y, ks), b)), within_meet(y, cs, ks, K.and.r(Sl.Term.within(x, cs), Sl.Term.within(y, cs), a), K.and.r(Sl.Term.within(x, ks), Sl.Term.within(y, ks), b)))
     case Bk.Term.Prj{+g}:
       within_meet(g, cs, ks, a, b)
-    case Bk.Term.Mat{k, +g, +m}:
+    case Bk.Term.Mat{_, +g, +m}:
       K.and.i(Sl.Term.within(g, Meet(cs, ks)), Sl.Term.within(m, Meet(cs, ks)), within_meet(g, cs, ks, K.and.l(Sl.Term.within(g, cs), Sl.Term.within(m, cs), a), K.and.l(Sl.Term.within(g, ks), Sl.Term.within(m, ks), b)), within_meet(m, cs, ks, K.and.r(Sl.Term.within(g, cs), Sl.Term.within(m, cs), a), K.and.r(Sl.Term.within(g, ks), Sl.Term.within(m, ks), b)))
     case Bk.Term.Eql{+x, +y, +T}:
       K.and.i(Bool.and(Sl.Term.within(x, Meet(cs, ks)), Sl.Term.within(y, Meet(cs, ks))), Sl.Term.within(T, Meet(cs, ks)), K.and.i(Sl.Term.within(x, Meet(cs, ks)), Sl.Term.within(y, Meet(cs, ks)), within_meet(x, cs, ks, K.and.l(Sl.Term.within(x, cs), Sl.Term.within(y, cs), K.and.l(Bool.and(Sl.Term.within(x, cs), Sl.Term.within(y, cs)), Sl.Term.within(T, cs), a)), K.and.l(Sl.Term.within(x, ks), Sl.Term.within(y, ks), K.and.l(Bool.and(Sl.Term.within(x, ks), Sl.Term.within(y, ks)), Sl.Term.within(T, ks), b))), within_meet(y, cs, ks, K.and.r(Sl.Term.within(x, cs), Sl.Term.within(y, cs), K.and.l(Bool.and(Sl.Term.within(x, cs), Sl.Term.within(y, cs)), Sl.Term.within(T, cs), a)), K.and.r(Sl.Term.within(x, ks), Sl.Term.within(y, ks), K.and.l(Bool.and(Sl.Term.within(x, ks), Sl.Term.within(y, ks)), Sl.Term.within(T, ks), b)))), within_meet(T, cs, ks, K.and.r(Bool.and(Sl.Term.within(x, cs), Sl.Term.within(y, cs)), Sl.Term.within(T, cs), a), K.and.r(Bool.and(Sl.Term.within(x, ks), Sl.Term.within(y, ks)), Sl.Term.within(T, ks), b)))
     case Bk.Term.Rwt{+u, +Q, +f}:
       K.and.i(Bool.and(Sl.Term.within(u, Meet(cs, ks)), Sl.Term.within(Q, Meet(cs, ks))), Sl.Term.within(f, Meet(cs, ks)), K.and.i(Sl.Term.within(u, Meet(cs, ks)), Sl.Term.within(Q, Meet(cs, ks)), within_meet(u, cs, ks, K.and.l(Sl.Term.within(u, cs), Sl.Term.within(Q, cs), K.and.l(Bool.and(Sl.Term.within(u, cs), Sl.Term.within(Q, cs)), Sl.Term.within(f, cs), a)), K.and.l(Sl.Term.within(u, ks), Sl.Term.within(Q, ks), K.and.l(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(Q, ks)), Sl.Term.within(f, ks), b))), within_meet(Q, cs, ks, K.and.r(Sl.Term.within(u, cs), Sl.Term.within(Q, cs), K.and.l(Bool.and(Sl.Term.within(u, cs), Sl.Term.within(Q, cs)), Sl.Term.within(f, cs), a)), K.and.r(Sl.Term.within(u, ks), Sl.Term.within(Q, ks), K.and.l(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(Q, ks)), Sl.Term.within(f, ks), b)))), within_meet(f, cs, ks, K.and.r(Bool.and(Sl.Term.within(u, cs), Sl.Term.within(Q, cs)), Sl.Term.within(f, cs), a), K.and.r(Bool.and(Sl.Term.within(u, ks), Sl.Term.within(Q, ks)), Sl.Term.within(f, ks), b)))
-    case Bk.Term.Enu{ks0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{k0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Efq{}:
       {==}
@@ -175,10 +175,10 @@ def keep_step(p: Bool, b: Bool, +ps: Names(), +cs: Names(), +k: Name(), +T: Bk.T
   ih: {D.Defs.keep(r, cs) == D.Defs.keep(D.Defs.keep(r, ps), cs) : Defs()}) -> {D.Defs.keep.if(b, Bk.Def{k, T, v, o}, D.Defs.keep(r, cs)) == D.Defs.keep(D.Defs.keep.if(p, Bk.Def{k, T, v, o}, D.Defs.keep(r, ps)), cs) : Defs()}:
   match p b:
     case True{} True{}:
-      %Equal.sym(Bool, Th.Names.has(cs, k), True{}, eb) : {Con{Bk.Def{k, T, v, o}, D.Defs.keep(r, cs)} == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(D.Defs.keep(r, ps), cs)) : Defs()}
+      %Equal.sym(Bool, Th.Names.has(cs, k), p, eb) : {Con{Bk.Def{k, T, v, o}, D.Defs.keep(r, cs)} == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(D.Defs.keep(r, ps), cs)) : Defs()}
       Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, v, o}, x}, D.Defs.keep(r, cs), D.Defs.keep(D.Defs.keep(r, ps), cs), ih)
     case True{} False{}:
-      %Equal.sym(Bool, Th.Names.has(cs, k), False{}, eb) : {D.Defs.keep(r, cs) == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(D.Defs.keep(r, ps), cs)) : Defs()}
+      %Equal.sym(Bool, Th.Names.has(cs, k), b, eb) : {D.Defs.keep(r, cs) == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(D.Defs.keep(r, ps), cs)) : Defs()}
       ih
     case False{} True{}:
       K.ff({Con{Bk.Def{k, T, v, o}, D.Defs.keep(r, cs)} == D.Defs.keep(D.Defs.keep(r, ps), cs) : Defs()}, hp({==}))
@@ -199,14 +199,14 @@ def rank_step(p: Bool, +ps: Names(), +cs: Names(), +k: Name(), -T: Bk.Term, -v: 
       Equal.cong(Nat, Nat, x => Pb.rank.if(Th.Names.has(cs, k), x), Pb.rank(r, j, cs), Pb.rank(D.Defs.keep(r, ps), Pb.rank(r, j, ps), cs), ih)
     case False{}:
       not_has(Th.Names.has(cs, k), {Pb.rank.if(Th.Names.has(cs, k), Pb.rank(r, j, cs)) == Pb.rank(D.Defs.keep(r, ps), Pb.rank(r, j, ps), cs) : Nat}, hp,
-        e => (%Equal.sym(Bool, Th.Names.has(cs, k), False{}, e) : {Pb.rank.if(_, Pb.rank(r, j, cs)) == Pb.rank(D.Defs.keep(r, ps), Pb.rank(r, j, ps), cs) : Nat}; ih))
+        e => (%Equal.sym(Bool, Th.Names.has(cs, k), p, e) : {Pb.rank.if(_, Pb.rank(r, j, cs)) == Pb.rank(D.Defs.keep(r, ps), Pb.rank(r, j, ps), cs) : Nat}; ih))
 
 def rank_sub(ds: Defs(), i: Nat, +ps: Names(), +cs: Names(), +h: {Th.Names.within(cs, ps) == True{} : Bool}) -> {Pb.rank(ds, i, cs) == Pb.rank(D.Defs.keep(ds, ps), Pb.rank(ds, i, ps), cs) : Nat}:
   match ds i:
     case Nil{} _:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +r} 0n:
-      Equal.sym(Nat, Pb.rank(D.Defs.keep(Con{Bk.Def{k, T, v, o}, r}, ps), 0n, cs), 0n, Pa.rank_zero(D.Defs.keep(Con{Bk.Def{k, T, v, o}, r}, ps), cs))
+      Equal.sym(Nat, Pb.rank(D.Defs.keep(ds, ps), 0n, cs), 0n, Pa.rank_zero(D.Defs.keep(ds, ps), cs))
     case Con{Bk.Def{+k, +T, +v, +o}, +r} 1n++j:
       rank_step(Th.Names.has(ps, k), ps, cs, k, T, v, o, r, j, x => within_has(cs, ps, k, h, x), rank_sub(r, j, ps, cs, h))
 
@@ -250,7 +250,7 @@ def get_later(p: Bool, -k: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +r: Defs(
 def get_sub(ds: Defs(), i: Nat, +ps: Names(), +ek: {Pb.kept(ds, i, ps) == True{} : Bool}) -> {List.get(&2, Bk.Def, ds, i) == List.get(&2, Bk.Def, D.Defs.keep(ds, ps), Pb.rank(ds, i, ps)) : Maybe<&2, Bk.Def>}:
   match ds i:
     case Nil{} _:
-      K.ff({List.get(&2, Bk.Def, Nil{}, i) == List.get(&2, Bk.Def, Nil{}, 0n) : Maybe<&2, Bk.Def>}, ek)
+      K.ff({List.get(&2, Bk.Def, ds, i) == List.get(&2, Bk.Def, ds, 0n) : Maybe<&2, Bk.Def>}, ek)
     case Con{Bk.Def{+k, +T, +v, +o}, +r} 0n:
       get_here(Th.Names.has(ps, k), k, T, v, o, D.Defs.keep(r, ps), ek)
     case Con{Bk.Def{+k, +T, +v, +o}, +r} 1n++j:
@@ -295,9 +295,9 @@ def meet_and(m: Bool, a: Bool, b: Bool, ha: {m == True{} : Bool} -> {a == True{}
     case True{} True{} True{}:
       {==}
     case True{} True{} False{}:
-      Equal.sym(Bool, False{}, True{}, hb({==}))
+      Equal.sym(Bool, b, m, hb({==}))
     case True{} False{} _:
-      Equal.sym(Bool, False{}, True{}, ha({==}))
+      Equal.sym(Bool, a, m, ha({==}))
     case False{} True{} True{}:
       hm({==}, {==})
     case False{} True{} False{}:
@@ -314,10 +314,10 @@ def keep_meet_step(a: Bool, b: Bool, +ks: Names(), +k: Name(), +T: Bk.Term, +v: 
     case False{} _:
       ih
     case True{} True{}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), True{}, eb) : {Con{Bk.Def{k, T, v, o}, x} == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(y, ks)) : Defs()}
+      %Equal.sym(Bool, Th.Names.has(ks, k), a, eb) : {Con{Bk.Def{k, T, v, o}, x} == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(y, ks)) : Defs()}
       Equal.cong(Defs(), Defs(), z => Con{Bk.Def{k, T, v, o}, z}, x, D.Defs.keep(y, ks), ih)
     case True{} False{}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), False{}, eb) : {x == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(y, ks)) : Defs()}
+      %Equal.sym(Bool, Th.Names.has(ks, k), b, eb) : {x == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(y, ks)) : Defs()}
       ih
 
 def keep_meet(ds: Defs(), +cs: Names(), +ks: Names()) -> {D.Defs.keep(ds, Meet(cs, ks)) == D.Defs.keep(D.Defs.keep(ds, cs), ks) : Defs()}:
@@ -341,7 +341,7 @@ def rank_meet(ds: Defs(), i: Nat, +cs: Names(), +ks: Names()) -> {Pb.rank(ds, i,
     case Nil{} _:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +r} 0n:
-      Equal.sym(Nat, Pb.rank(D.Defs.keep(Con{Bk.Def{k, T, v, o}, r}, cs), 0n, ks), 0n, Pa.rank_zero(D.Defs.keep(Con{Bk.Def{k, T, v, o}, r}, cs), ks))
+      Equal.sym(Nat, Pb.rank(D.Defs.keep(ds, cs), 0n, ks), 0n, Pa.rank_zero(D.Defs.keep(ds, cs), ks))
     case Con{Bk.Def{+k, +T, +v, +o}, +r} 1n++j:
       %Equal.sym(Bool, Th.Names.has(Meet(cs, ks), k), Bool.and(Th.Names.has(cs, k), Th.Names.has(ks, k)), meet_is(cs, ks, k)) : {Pb.rank.if(_, Pb.rank(r, j, Meet(cs, ks))) == Pb.rank(D.Defs.keep.if(Th.Names.has(cs, k), Bk.Def{k, T, v, o}, D.Defs.keep(r, cs)), Pb.rank.if(Th.Names.has(cs, k), Pb.rank(r, j, cs)), ks) : Nat}
       rank_meet_step(Th.Names.has(cs, k), ks, k, T, v, o, D.Defs.keep(r, cs), Pb.rank(r, j, cs), Pb.rank(r, j, Meet(cs, ks)), rank_meet(r, j, cs, ks))
@@ -353,7 +353,7 @@ def heads_refl(ds: Defs()) -> Hd.Heads(ds, ds):
   match ds:
     case Nil{}:
       Unit{}
-    case Con{Bk.Def{k, T, v, o}, +r}:
+    case Con{Bk.Def{_, T, _, _}, +r}:
       ({==}, ({==}, (Hd.BodyOf.same{{==}}, heads_refl(r))))
 
 def kept_heads(a: Defs(), b: Defs(), i: Nat, +ks: Names(), h: Hd.Heads(a, b)) -> Same(Pb.kept(a, i, ks), Pb.kept(b, i, ks)):
@@ -361,12 +361,12 @@ def kept_heads(a: Defs(), b: Defs(), i: Nat, +ks: Names(), h: Hd.Heads(a, b)) ->
     case Nil{} Nil{} _ _:
       {==}
     case Nil{} Con{_, _} _ h:
-      Empty.absurd(Same(Pb.kept(Nil{}, i, ks), Pb.kept(b, i, ks)), h)
+      Empty.absurd(Same(Pb.kept(a, i, ks), Pb.kept(b, i, ks)), h)
     case Con{_, _} Nil{} _ h:
-      Empty.absurd(Same(Pb.kept(a, i, ks), Pb.kept(Nil{}, i, ks)), h)
-    case Con{Bk.Def{+k, T, v, o}, _} Con{Bk.Def{k2, T2, v2, o2}, _} 0n Tuple{ek, _}:
+      Empty.absurd(Same(Pb.kept(a, i, ks), Pb.kept(b, i, ks)), h)
+    case Con{Bk.Def{+k, T, _, _}, _} Con{Bk.Def{k2, T2, _, _}, _} 0n Tuple{ek, _}:
       Equal.cong(Name(), Bool, z => Th.Names.has(ks, z), k, k2, ek)
-    case Con{Bk.Def{k, T, v, o}, r} Con{Bk.Def{k2, T2, v2, o2}, r2} 1n+j Tuple{_, Tuple{_, Tuple{_, h}}}:
+    case Con{Bk.Def{_, T, _, _}, r} Con{Bk.Def{_, T2, _, _}, r2} 1n+j Tuple{_, Tuple{_, Tuple{_, h}}}:
       kept_heads(r, r2, j, ks, h)
 
 def rank_heads(a: Defs(), b: Defs(), i: Nat, +ks: Names(), h: Hd.Heads(a, b)) -> {Pb.rank(a, i, ks) == Pb.rank(b, i, ks) : Nat}:
@@ -374,12 +374,12 @@ def rank_heads(a: Defs(), b: Defs(), i: Nat, +ks: Names(), h: Hd.Heads(a, b)) ->
     case Nil{} Nil{} _ _:
       {==}
     case Nil{} Con{_, _} _ h:
-      Empty.absurd({Pb.rank(Nil{}, i, ks) == Pb.rank(b, i, ks) : Nat}, h)
+      Empty.absurd({Pb.rank(a, i, ks) == Pb.rank(b, i, ks) : Nat}, h)
     case Con{_, _} Nil{} _ h:
-      Empty.absurd({Pb.rank(a, i, ks) == Pb.rank(Nil{}, i, ks) : Nat}, h)
-    case Con{Bk.Def{+k, T, v, o}, _} Con{Bk.Def{k2, T2, v2, o2}, _} 0n _:
+      Empty.absurd({Pb.rank(a, i, ks) == Pb.rank(b, i, ks) : Nat}, h)
+    case Con{Bk.Def{_, T, _, _}, _} Con{Bk.Def{_, T2, _, _}, _} 0n _:
       {==}
-    case Con{Bk.Def{+k, T, v, o}, +r} Con{Bk.Def{k2, T2, v2, o2}, +r2} 1n++j Tuple{ek, Tuple{_, Tuple{_, h}}}:
+    case Con{Bk.Def{+k, T, _, _}, +r} Con{Bk.Def{_, T2, _, _}, +r2} 1n++j Tuple{ek, Tuple{_, Tuple{_, h}}}:
       %ek : {Pb.rank.if(Th.Names.has(ks, k), Pb.rank(r, j, ks)) == Pb.rank.if(Th.Names.has(ks, _), Pb.rank(r2, j, ks)) : Nat}
       Equal.cong(Nat, Nat, z => Pb.rank.if(Th.Names.has(ks, k), z), Pb.rank(r, j, ks), Pb.rank(r2, j, ks), rank_heads(r, r2, j, ks, h))
 
@@ -395,10 +395,10 @@ def heads_keep(a: Defs(), b: Defs(), +ks: Names(), h: Hd.Heads(a, b)) -> Hd.Head
     case Nil{} Nil{} _:
       Unit{}
     case Nil{} Con{_, _} h:
-      Empty.absurd(Hd.Heads(Nil{}, D.Defs.keep(b, ks)), h)
+      Empty.absurd(Hd.Heads(a, D.Defs.keep(b, ks)), h)
     case Con{_, _} Nil{} h:
-      Empty.absurd(Hd.Heads(D.Defs.keep(a, ks), Nil{}), h)
-    case Con{Bk.Def{+k, +T, +v, +o}, +r} Con{Bk.Def{k2, T2, +v2, +o2}, +r2} Tuple{ek, Tuple{eT, Tuple{hb, h}}}:
+      Empty.absurd(Hd.Heads(D.Defs.keep(a, ks), b), h)
+    case Con{Bk.Def{+k, +T, +v, +o}, +r} Con{Bk.Def{_, T2, +v2, +o2}, +r2} Tuple{ek, Tuple{eT, Tuple{hb, h}}}:
       %ek : Hd.Heads(D.Defs.keep.if(Th.Names.has(ks, k), Bk.Def{k, T, v, o}, D.Defs.keep(r, ks)), D.Defs.keep.if(Th.Names.has(ks, _), Bk.Def{_, T2, v2, o2}, D.Defs.keep(r2, ks)))
       %eT : Hd.Heads(D.Defs.keep.if(Th.Names.has(ks, k), Bk.Def{k, T, v, o}, D.Defs.keep(r, ks)), D.Defs.keep.if(Th.Names.has(ks, k), Bk.Def{k, _, v2, o2}, D.Defs.keep(r2, ks)))
       heads_step(Th.Names.has(ks, k), k, T, v, o, v2, o2, D.Defs.keep(r, ks), D.Defs.keep(r2, ks), hb, heads_keep(r, r2, ks, h))
@@ -412,11 +412,11 @@ def part_in_step(a: Bool, b: Bool, +cs: Names(), +ks: Names(), +k: Name(), +T: B
     case False{} +b:
       ih(Rc.in_later(b, Bk.Def{k, T, v, o}, x, ks, k, T, v, o, {==}, h))
     case True{} True{}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), True{}, eb) : In(D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(y, ks)), ks)
+      %Equal.sym(Bool, Th.Names.has(ks, k), a, eb) : In(D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(y, ks)), ks)
       K.and.i(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(D.Defs.keep(y, ks), ks), K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(x, ks), h),
         ih(K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(x, ks), h)))
     case True{} False{}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), False{}, eb) : In(D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(y, ks)), ks)
+      %Equal.sym(Bool, Th.Names.has(ks, k), b, eb) : In(D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(y, ks)), ks)
       ih(h)
 
 # the defs of closed names name nothing else, also in a part of the book
@@ -468,8 +468,8 @@ def closed_heads(a: Defs(), b: Defs(), +cs: Names(), +ks: Names(), h: Hd.Heads(a
 
 def seal_less(-bs: Defs(), -j: Nat, +S: Defs(), +T: Defs(), -o: Bool, +ls: Names(), sl: Se.Seal<bs, j, S, T, o>) -> Se.Seal<bs, j, D.Defs.keep(S, ls), D.Defs.keep(T, ls), o>:
   match sl:
-    case Se.Seal.opaque{e}:
-      Se.Seal.opaque{e}
+    case Se.Seal.opaque{_}:
+      sl
     case Se.Seal.both{e, h}:
       Se.Seal.both{e, (%Equal.sym(Defs(), Se.Sealed(D.Defs.keep(S, ls)), D.Defs.keep(Se.Sealed(S), ls), Se.seal_keep(S, ls)) : Hd.Heads(_, Se.Sealed(D.Defs.keep(T, ls)));
         %Equal.sym(Defs(), Se.Sealed(D.Defs.keep(T, ls)), D.Defs.keep(Se.Sealed(T), ls), Se.seal_keep(T, ls)) : Hd.Heads(D.Defs.keep(Se.Sealed(S), ls), _); heads_keep(Se.Sealed(S), Se.Sealed(T), ls, h))}
@@ -652,7 +652,7 @@ def covered_step(b: Bool, +j: Name(), +rest: Names(), +ks: Names(), +js: Names()
   go: {Covered(rest, ks, js) == True{} : Bool} -> {Th.Names.has(rest, k) == True{} : Bool} -> {Bool.or(Th.Names.has(ks, k), Th.Names.has(js, k)) == True{} : Bool}) -> {Bool.or(Th.Names.has(ks, k), Th.Names.has(js, k)) == True{} : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(j, k, eb) : {Bool.or(Th.Names.has(ks, _), Th.Names.has(js, _)) == True{} : Bool}
+      %Np.name.eq(j, k, eb) : {Bool.or(Th.Names.has(ks, _), Th.Names.has(js, _)) == b : Bool}
       K.and.l(Bool.or(Th.Names.has(ks, j), Th.Names.has(js, j)), Covered(rest, ks, js), h)
     case False{}:
       go(K.and.r(Bool.or(Th.Names.has(ks, j), Th.Names.has(js, j)), Covered(rest, ks, js), h), hk)

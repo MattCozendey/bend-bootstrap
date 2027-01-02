@@ -34,7 +34,7 @@ def and_low(d: Nat, w: Nat, x: Word(w)) -> {Nat.is_lt(Word.to_nat(w, Word.and(w,
     case 1n++p 0n WNil{}:
       P.pow_pos(1n+p)
     case 1n++p 1n++w WCon{+b, +t}:
-      %Equal.sym(Word(1n+w), N.from(1n+w, P.Ones(1n+p)), WCon{True{}, N.from(w, P.Ones(p))}, Q.from.bit(True{}, P.Ones(p), w)) : {Nat.is_lt(Word.to_nat(1n+w, Word.and(1n+w, WCon{b, t}, _)), P.Pow(1n+p)) == True{} : Bool}
+      %Equal.sym(Word(1n+w), N.from(1n+w, P.Ones(1n+p)), WCon{True{}, N.from(w, P.Ones(p))}, Q.from.bit(True{}, P.Ones(p), w)) : {Nat.is_lt(Word.to_nat(1n+w, Word.and(1n+w, x, _)), P.Pow(1n+p)) == True{} : Bool}
       %Equal.sym(Nat, N.to(1n+w, WCon{Bool.and(b, True{}), Word.and(w, t, N.from(w, P.Ones(p)))}), Q.bit(Bool.and(b, True{}), N.to(w, Word.and(w, t, N.from(w, P.Ones(p))))), Q.to.bit(w, Bool.and(b, True{}), Word.and(w, t, N.from(w, P.Ones(p))))) : {Nat.is_lt(_, P.Pow(1n+p)) == True{} : Bool}
       B.bit_lt(Bool.and(b, True{}), Word.to_nat(w, Word.and(w, t, N.from(w, P.Ones(p)))), P.Pow(p), and_low(p, w, t))
 

@@ -33,19 +33,19 @@ def from(-fx: Ex.Wasm.Fixed, +e: S.Env, -t: U32, -w: Word(32n), -k: Code(), -st:
   {R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.from{}, t), k}, Con{S.I(U32{w}), st}, ls, s)) == S.At(e, k, Con{F(w), st}, ls, s) : R.Cfg}:
   match e:
     case S.Env{+labels, +results, +callers, +cs}:
-      S.kept(S.Env{labels, results, callers, cs}, k, Con{F(w), st}, ls, s, R.Cfg.step(fx, S.At(S.Env{labels, results, callers, cs}, Con{Bl.Is.instr(Fo.Is.from{}, t), k}, Con{S.I(U32{w}), st}, ls, s)), {==})
+      S.kept(e, k, Con{F(w), st}, ls, s, R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.from{}, t), k}, Con{S.I(U32{w}), st}, ls, s)), {==})
 
 def bits(-fx: Ex.Wasm.Fixed, +e: S.Env, -t: U32, -w: Word(32n), -k: Code(), -st: Lc.Values(), -ls: Lc.Values(), +s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.bits{}, t), k}, Con{F(w), st}, ls, s)) == S.At(e, k, Con{S.I(U32{w}), st}, ls, s) : R.Cfg}:
   match e:
     case S.Env{+labels, +results, +callers, +cs}:
-      S.kept(S.Env{labels, results, callers, cs}, k, Con{S.I(U32{w}), st}, ls, s, R.Cfg.step(fx, S.At(S.Env{labels, results, callers, cs}, Con{Bl.Is.instr(Fo.Is.bits{}, t), k}, Con{F(w), st}, ls, s)), {==})
+      S.kept(e, k, Con{S.I(U32{w}), st}, ls, s, R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.bits{}, t), k}, Con{F(w), st}, ls, s)), {==})
 
 def convert(-fx: Ex.Wasm.Fixed, +e: S.Env, -t: U32, -w: Word(32n), -k: Code(), -st: Lc.Values(), -ls: Lc.Values(), +s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.op{F32.Flo.convert{}}, t), k}, Con{S.I(U32{w}), st}, ls, s)) == S.At(e, k, Con{F(F32.Float32.convert(w)), st}, ls, s) : R.Cfg}:
   match e:
     case S.Env{+labels, +results, +callers, +cs}:
-      S.kept(S.Env{labels, results, callers, cs}, k, Con{F(F32.Float32.convert(w)), st}, ls, s, R.Cfg.step(fx, S.At(S.Env{labels, results, callers, cs}, Con{Bl.Is.instr(Fo.Is.op{F32.Flo.convert{}}, t), k}, Con{S.I(U32{w}), st}, ls, s)), {==})
+      S.kept(e, k, Con{F(F32.Float32.convert(w)), st}, ls, s, R.Cfg.step(fx, S.At(e, Con{Bl.Is.instr(Fo.Is.op{F32.Flo.convert{}}, t), k}, Con{S.I(U32{w}), st}, ls, s)), {==})
 
 # the low half of a word
 def low(-fx: Ex.Wasm.Fixed, +e: S.Env, -t: U32, +h: U32, +l: U32, -k: Code(), -st: Lc.Values(), -ls: Lc.Values(), +s: Ex.Wasm.Store) ->
@@ -81,11 +81,11 @@ def step(-fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +w: Word(32n), -v: Sx.Wasm.Valu
   match e:
     case S.Env{+labels, +results, +callers, +cs}:
       %Equal.sym(Bl.How, Bl.How.of(x, us), Bl.How.float{w, st}, hw) :
-        {R.Cfg.blind(Bl.Blind.instr(_, fx, x, Bl.Is.code(Fo.Canon(), t, k), labels, results, us, ls, s), s, callers, cs) == S.At(S.Env{labels, results, callers, cs}, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s) : R.Cfg}
+        {R.Cfg.blind(Bl.Blind.instr(_, fx, x, Bl.Is.code(Fo.Canon(), t, k), labels, results, us, ls, s), s, callers, cs) == S.At(e, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s) : R.Cfg}
       %Equal.sym(Maybe<&2, Code()>, Bl.After(Fo.Canon(), t, Bl.Is.code(Fo.Canon(), t, k)), Some{k}, canon.found(t, k)) :
-        {R.Cfg.blind(Bl.Blind.float(_, Ex.Wasm.at(Sx.Wasm.Value, ls, t), t, w, labels, results, st, ls, s), s, callers, cs) == S.At(S.Env{labels, results, callers, cs}, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s) : R.Cfg}
+        {R.Cfg.blind(Bl.Blind.float(_, Ex.Wasm.at(Sx.Wasm.Value, ls, t), t, w, labels, results, st, ls, s), s, callers, cs) == S.At(e, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s) : R.Cfg}
       %Equal.sym(Maybe<&2, Sx.Wasm.Value>, Ex.Wasm.at(Sx.Wasm.Value, ls, t), Some{v}, hv) :
-        {R.Cfg.blind(Bl.Blind.float(Some{k}, _, t, w, labels, results, st, ls, s), s, callers, cs) == S.At(S.Env{labels, results, callers, cs}, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s) : R.Cfg}
+        {R.Cfg.blind(Bl.Blind.float(Some{k}, _, t, w, labels, results, st, ls, s), s, callers, cs) == S.At(e, Bl.Nops(11n, k), Con{Bl.Canon.value(w), st}, Lc.put(ls, t, Bl.Canon.value(w)), s) : R.Cfg}
       {==}
 
 # the same, up to the end of Canon

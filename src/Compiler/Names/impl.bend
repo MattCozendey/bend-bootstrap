@@ -39,7 +39,7 @@ def Name.rest(same: Bool, rest: Unit -> Bool) -> Bool:
     case True{}:
       rest(Unit{})
     case False{}:
-      False{}
+      same
 
 # Sd.Name.is_eq, but it stops at the first byte that differs, and needs no frame for a byte
 def Name.same(j: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Bool:
@@ -59,7 +59,7 @@ def Same.if(same: Bool, j: List<&2, Word(8n)>, k: List<&2, Word(8n)>) -> Bool:
     case True{}:
       Name.same(j, k)
     case False{}:
-      False{}
+      same
 
 # whether a node with the hash i and the name j has the name k, whose hash is h
 def Node.has(i: U32, j: List<&2, Word(8n)>, h: U32, k: List<&2, Word(8n)>) -> Bool:
@@ -113,7 +113,7 @@ def Put.if(-V: Data, has: Bool, zero: Bool, here: Unit -> Trie<V>, lo: Unit -> T
 def Trie.put(-V: Data, t: Trie<V>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, +v: Maybe<&2, V>) -> Trie<V>:
   match t:
     case Trie.empty{}:
-      Trie.node{h, k, v, Trie.empty{}, Trie.empty{}}
+      Trie.node{h, k, v, t, t}
     case Trie.node{+i, +j, +u, +lo, +hi}:
       Put.if(V, Node.has(i, j, h, k), Bit.is_zero(b),
         x => Trie.node{i, j, v, lo, hi},

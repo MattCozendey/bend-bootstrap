@@ -43,14 +43,14 @@ def Find(hs: List<&2, Home>, +h: Nt.Home) -> Maybe<&2, Hm.Ss()>:
 def Objs(hs: List<&2, Home>) -> List<&2, Nb.Part>:
   match hs:
     case Nil{}:
-      Nil{}
+      hs
     case Con{Home{h, ts}, rest}:
       Con{Nb.Part{h, Hm.Obj(ts)}, Objs(rest)}
 
 def Homes(ps: List<&2, Nt.Part>) -> List<&2, Home>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Nt.Part{h, fs}, rest}:
       Con{Home{h, Hm.Funs(fs, Nil{})}, Homes(rest)}
 
@@ -90,7 +90,7 @@ def find.if(b: Bool, +ts: Hm.Ss(), +o: Ob.Obj, -m: Maybe<&2, Ob.Obj>, -l: Maybe<
 def find(hs: List<&2, Home>, +h: Nt.Home, +o: Ob.Obj, e: {Nb.Parts.find(Objs(hs), h) == Some{o} : Maybe<&2, Ob.Obj>}) -> Is(hs, h, o):
   match hs:
     case Nil{}:
-      K.none.some(Ob.Obj, Is(Nil{}, h, o), o, e)
+      K.none.some(Ob.Obj, Is(hs, h, o), o, e)
     case Con{Home{+i, +ts}, +rest}:
       find.if(Nb.Home.is_eq(h, i), ts, o, Nb.Parts.find(Objs(rest), h), Find(rest, h), e, x => find(rest, h, o, x))
 
@@ -112,7 +112,7 @@ def found(hs: List<&2, Home>, +h: Nt.Home, +us: Hm.Ss(), e: {Find(hs, h) == Some
 def home.no.if(b: Bool, +g: Nt.Home, +h: Nt.Home, n: {Nt.Home.is_eq(g, h) == False{} : Bool}, e: {Nb.Home.is_eq(g, h) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.trans(Bool, True{}, Nt.Home.is_eq(g, g), False{}, Equal.sym(Bool, Nt.Home.is_eq(g, g), True{}, Sam.home.refl(g)),
+      Equal.trans(Bool, b, Nt.Home.is_eq(g, g), False{}, Equal.sym(Bool, Nt.Home.is_eq(g, g), b, Sam.home.refl(g)),
         (%Equal.sym(Nt.Home, g, h, O.home.eq(g, h, Lt.is.eq(Lk.Home.cmp(g, h), e))) : {Nt.Home.is_eq(g, _) == False{} : Bool}; n))
     case False{}:
       {==}
@@ -204,7 +204,7 @@ def apart.more(ps: List<&2, Nt.Part>, +qs: List<&2, Nb.Part>, +h: Nt.Home, +o: O
 def not.of(b: Bool, h: {b == False{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
   match b:
     case True{}:
-      K.ft({False{} == True{} : Bool}, h)
+      K.ft({False{} == b : Bool}, h)
     case False{}:
       {==}
 

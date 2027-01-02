@@ -46,7 +46,7 @@ def Hit.go(copy: Bool, m: Maybe<&2, Dr.Act>, +s: Dr.St, w: Dr.World) -> Dr.Acted
     case True{}:
       Dr.Acted{Dr.Act.step{Dr.St.shared(s, False{})}, w}
     case False{}:
-      Dr.Acted{Dr.Act.or(m, u => Dr.Act.step{Dr.St.shared(s, False{})}), w}
+      Dr.Acted{Dr.Act.or(m, u => Dr.Act.step{Dr.St.shared(s, copy)}), w}
 
 # Dr.Recall.hit, for the act m of the jump
 def Hit.acted(i: Dr.Hit, m: Maybe<&2, Dr.Act>, +s: Dr.St, +g: Dr.Tpl, +w: Dr.World) -> Dr.Acted:
@@ -77,7 +77,7 @@ def go.ok(copy: Bool, m: Maybe<&2, Dr.Act>, +s: Dr.St, -w: Dr.World, +x: R.Cx, +
     case True{}:
       on.ok(s, x, env, h)
     case False{}:
-      or.ok(m, u => Dr.Act.step{Dr.St.shared(s, False{})}, x, env, l, on.ok(s, x, env, h))
+      or.ok(m, u => Dr.Act.step{Dr.St.shared(s, copy)}, x, env, l, on.ok(s, x, env, h))
 
 def acted.ok(i: Dr.Hit, m: Maybe<&2, Dr.Act>, +s: Dr.St, +g: Dr.Tpl, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(m, x, env)) -> Acted.right(Hit.acted(i, m, s, g, w), x, env):
   match i:
@@ -97,7 +97,7 @@ def boxes.ok(copy: Bool, +s: Dr.St, -w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.R
     case True{}:
       on.ok(s, x, env, h)
     case False{}:
-      or.ok(Dr.St.box(s), u => Dr.Act.step{Dr.St.shared(s, False{})}, x, env, l, on.ok(s, x, env, h))
+      or.ok(Dr.St.box(s), u => Dr.Act.step{Dr.St.shared(s, copy)}, x, env, l, on.ok(s, x, env, h))
 
 def box.ok(i: Dr.Hit, +s: Dr.St, +g: Dr.Tpl, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), l: A.Maybe.right(Dr.St.box(s), x, env)) -> Acted.right(Dr.Recall.box(i, s, g, w), x, env):
   match i:
@@ -141,7 +141,7 @@ def made.ok(m: Dr.Made, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>,
     case Dr.Made.ok{+g, +as}:
       few.ok(Nat.is_le(List.length(&2, Fl.Atom, as), Dr.Jump.limit()), Dr.St{Dr.Run.code{c, e}, fs, t, o}, g, as, w, x, env, (r, (n, h)), Ou.leave.run(Dr.Run.code{c, e}, fs, t, o, x, env, r, n, h, g, as, q))
     case Dr.Made.miss{+i, +g}:
-      Ac.task.act(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n, h, i, code.miss(c, e, fs, t, o, x, env, r, n, h, i, g, (%Fu.top.is(c, e, fs, t, o) : {_ == Dr.Made.miss{i, g} : Dr.Made}; q)))
+      Ac.task.act(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n, h, i, code.miss(c, e, fs, t, o, x, env, r, n, h, i, g, (%Fu.top.is(c, e, fs, t, o) : {_ == m : Dr.Made}; q)))
     case Dr.Made.no{}:
       on.ok(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, (r, (n, h)))
 
@@ -156,14 +156,14 @@ def recall.of(there: Bool, s: Dr.St, +w: Dr.World, +x: R.Cx, +env: Fl.Val, h: R.
     case True{} Dr.St{Dr.Run.code{+c, +e}, +fs, +t, +o}:
       (+r, q) = h
       (+n, +ok) = q
-      %Equal.sym(Dr.Acted, Dr.Recall.of(True{}, Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o}), w), Dr.Recall.made(Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})), Dr.St{Dr.Run.code{c, e}, fs, t, o}, w), Fu.recall.is(Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o}), w)) : Acted.right(_, x, env)
-      made.ok(Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})), c, e, fs, t, o, w, x, env, r, n, ok, {==})
+      %Equal.sym(Dr.Acted, Dr.Recall.of(there, s, Dr.St.topped(s), w), Dr.Recall.made(Dr.St.made(Dr.St.topped(s)), s, w), Fu.recall.is(s, Dr.St.topped(s), w)) : Acted.right(_, x, env)
+      made.ok(Dr.St.made(Dr.St.topped(s)), c, e, fs, t, o, w, x, env, r, n, ok, {==})
     case True{} Dr.St{Dr.Run.val{+y}, +fs, +t, +o}:
-      on.ok(Dr.St{Dr.Run.val{y}, fs, t, o}, x, env, h)
+      on.ok(s, x, env, h)
     case True{} Dr.St{Dr.Run.app{+d, +f, +y}, +fs, +t, +o}:
-      on.ok(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, h)
+      on.ok(s, x, env, h)
     case True{} Dr.St{Dr.Run.args{+k, +p}, +fs, +t, +o}:
-      on.ok(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, h)
+      on.ok(s, x, env, h)
 
 def W.recall.ok(x, s, env, h, w, a, w2, e):
   %e : Acted.right(_, x, env)

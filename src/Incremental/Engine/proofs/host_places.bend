@@ -142,8 +142,8 @@ def spot.next(-p: Lk.Part, -rest: L.Parts(), +n: Nat, -q: Lk.Part, h: Spot(rest,
 def spot(ps: L.Parts(), +n: Nat, +q: Lk.Part, i: L.In(ps, q), c: J.Places(ps, n)) -> Spot(ps, n, q):
   match ps i:
     case Nil{} +e:
-      K.ff(Spot(Nil{}, n, q), e)
-    case Con{+p, +rest} Inl{+e}:
+      K.ff(Spot(ps, n, q), e)
+    case Con{+p, _} Inl{+e}:
       (a, _) = c
       (0n, ((%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {A.Index(q) == N.U(_) : U32}; (%e : {A.Index(_) == N.U(n) : U32}; a)), ({==}, Equal.cong(Lk.Part, Maybe<&2, Lk.Part>, x => Some{x}, p, q, e))))
     case Con{+p, +rest} Inr{j}:

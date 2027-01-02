@@ -104,12 +104,12 @@ def Iface.of(i: Fc.Info, d: Bk.Def) -> Iface:
   match i:
     # the names of a def that calls itself would fill the scope, and only a call that knows all
     # its arguments goes into its body
-    case Fc.Info{ds, w, Some{Fc.Body.rec{z, e}}, a, c}:
-      Iface{Fc.Info{ds, w, Some{Fc.Body.rec{z, e}}, a, c}, Nil{}}
-    case Fc.Info{ds, w, Some{b}, a, c}:
-      Iface{Fc.Info{ds, w, Some{b}, a, c}, Def.names(d)}
-    case Fc.Info{ds, w, None{}, a, c}:
-      Iface{Fc.Info{ds, w, None{}, a, c}, Nil{}}
+    case Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, _, _}:
+      Iface{i, Nil{}}
+    case Fc.Info{_, _, Some{_}, _, _}:
+      Iface{i, Def.names(d)}
+    case Fc.Info{_, _, None{}, a, _}:
+      Iface{i, Nil{}}
 
 # the code of the def d, whose signatures are sg. fd: our solver found the book, so its
 # programs are typed and a pair of the quantity Q2 may be one of Q1 (Cd.Def.whole)
@@ -201,7 +201,7 @@ def Scope.go(n: Nat, js: List<&2, List<&2, Word(8n)>>, +ifs: Nm.Trie<Iface>, +r:
     case 1n+p Con{+k, rest} _:
       Scope.go(p, rest, ifs, Scope.look(Scope.has(r, k), k, ifs, r))
     case 1n+p Nil{} Scope{ns, ks, Con{l, ls}}:
-      Scope.go(p, Names.queue(Con{l, ls}, Nil{}), ifs, Scope{ns, ks, Nil{}})
+      Scope.go(p, Names.queue(Con{l, ls}, js), ifs, Scope{ns, ks, js})
     case _ _ r0:
       r0
 
@@ -231,7 +231,7 @@ def Scope.run(n: Nat, js: List<&2, List<&2, Word(8n)>>, +ifs: Nm.Trie<Iface>, +r
       +h = Nm.Name.hash(k)
       Scope.run(p, rest, ifs, Scope.see(Scope.seen(r, k, h), k, h, ifs, r))
     case 1n+p Nil{} Scope{ns, ks, Con{l, ls}}:
-      Scope.run(p, Names.queue(Con{l, ls}, Nil{}), ifs, Scope{ns, ks, Nil{}})
+      Scope.run(p, Names.queue(Con{l, ls}, js), ifs, Scope{ns, ks, js})
     case _ _ r0:
       r0
 
@@ -301,7 +301,7 @@ def Iface.info(i: Maybe<&2, Iface>) -> Fc.Info:
     case Some{Iface{i0, _}}:
       i0
     case None{}:
-      Fc.Info{Nil{}, 0n, None{}, None{}, False{}}
+      Fc.Info{Nil{}, 0n, i, i, False{}}
 
 # the blocks of the side s of the def with the code d. i: what is known of it; ns:
 # what is known of the defs in its scope
@@ -387,9 +387,9 @@ def Bytes.few.go(p: List<&2, Word(8n)>, few: Bool, +n: U32) -> Bool:
     case Con{_, rest} True{}:
       Bytes.few.go(rest, U32.is_lt(n, 67108863), U32.inc(n))
     case Nil{} True{}:
-      True{}
+      few
     case _ False{}:
-      False{}
+      few
 
 def Bytes.are_few(p: List<&2, Word(8n)>, n: U32) -> Bool:
   Bytes.few.go(p, True{}, n)

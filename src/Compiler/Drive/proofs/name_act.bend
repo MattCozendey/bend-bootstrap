@@ -48,23 +48,23 @@ def build.ent(e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word
     case Dr.Ent{None{}, Dr.Node.tup{_, _, _}, Dr.Sort.num{_}, _}:
       Unit{}
     case Dr.Ent{None{}, Dr.Node.tup{+qn, +a, +b}, Dr.Sort.any{}, +up}:
-      Bu.tup.ok(qn, a, b, Dr.Sort.any{}, y => w => Unit{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.tup{qn, a, b}, Dr.Sort.any{}, up}, x, i, env, r, v, he))
+      Bu.tup.ok(qn, a, b, Dr.Sort.any{}, y => w => Unit{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.tup{+qn, +a, +b}, Dr.Sort.free{}, +up}:
-      Bu.tup.ok(qn, a, b, Dr.Sort.free{}, y => w => Unit{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.tup{qn, a, b}, Dr.Sort.free{}, up}, x, i, env, r, v, he))
+      Bu.tup.ok(qn, a, b, Dr.Sort.free{}, y => w => Unit{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.tup{+qn, +a, +b}, Dr.Sort.data{}, +up}:
-      Bu.tup.ok(qn, a, b, Dr.Sort.data{}, y => w => Unit{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.tup{qn, a, b}, Dr.Sort.data{}, up}, x, i, env, r, v, he))
+      Bu.tup.ok(qn, a, b, Dr.Sort.data{}, y => w => Unit{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Nil{}}, Dr.Sort.num{Nt.Num.nat{}}, +up}:
-      ctor.num(k, Nil{}, Nt.Num.nat{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Nil{}}, Dr.Sort.num{Nt.Num.nat{}}, up}, x, i, env, r, v, he))
+      ctor.num(k, Nil{}, Nt.Num.nat{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Nil{}}, Dr.Sort.num{Nt.Num.u32{}}, +up}:
-      ctor.num(k, Nil{}, Nt.Num.u32{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Nil{}}, Dr.Sort.num{Nt.Num.u32{}}, up}, x, i, env, r, v, he))
+      ctor.num(k, Nil{}, Nt.Num.u32{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Nil{}}, Dr.Sort.num{Nt.Num.word{+w}}, +up}:
       ctor.num(k, Nil{}, Nt.Num.word{w}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Nil{}}, Dr.Sort.num{Nt.Num.word{w}}, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Nil{}}, Dr.Sort.any{}, +up}:
-      Bu.ctor.ok(k, Nil{}, Dr.Sort.any{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Nil{}}, Dr.Sort.any{}, up}, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
+      Bu.ctor.ok(k, Nil{}, Dr.Sort.any{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Nil{}}, Dr.Sort.free{}, +up}:
-      Bu.ctor.ok(k, Nil{}, Dr.Sort.free{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Nil{}}, Dr.Sort.free{}, up}, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
+      Bu.ctor.ok(k, Nil{}, Dr.Sort.free{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Nil{}}, Dr.Sort.data{}, +up}:
-      Bu.ctor.ok(k, Nil{}, Dr.Sort.data{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Nil{}}, Dr.Sort.data{}, up}, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
+      Bu.ctor.ok(k, Nil{}, Dr.Sort.data{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Con{+p, Nil{}}}, Dr.Sort.num{Nt.Num.nat{}}, +up}:
       Bu.succ.ok(k, p, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, [p]}, Dr.Sort.num{Nt.Num.nat{}}, up}, x, i, env, r, v, he), En.ent.sorted(Dr.Ent{None{}, Dr.Node.ctor{k, [p]}, Dr.Sort.num{Nt.Num.nat{}}, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Con{+p, Nil{}}}, Dr.Sort.num{Nt.Num.u32{}}, +up}:
@@ -78,27 +78,27 @@ def build.ent(e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Con{+p, Nil{}}}, Dr.Sort.data{}, +up}:
       Bu.ctor.ok(k, [p], Dr.Sort.data{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, [p]}, Dr.Sort.data{}, up}, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Con{+p, Con{+p2, +rest}}}, Dr.Sort.num{Nt.Num.nat{}}, +up}:
-      ctor.num(k, Con{p, Con{p2, rest}}, Nt.Num.nat{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Con{p, Con{p2, rest}}}, Dr.Sort.num{Nt.Num.nat{}}, up}, x, i, env, r, v, he))
+      ctor.num(k, Con{p, Con{p2, rest}}, Nt.Num.nat{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Con{+p, Con{+p2, +rest}}}, Dr.Sort.num{Nt.Num.u32{}}, +up}:
-      ctor.num(k, Con{p, Con{p2, rest}}, Nt.Num.u32{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Con{p, Con{p2, rest}}}, Dr.Sort.num{Nt.Num.u32{}}, up}, x, i, env, r, v, he))
+      ctor.num(k, Con{p, Con{p2, rest}}, Nt.Num.u32{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Con{+p, Con{+p2, +rest}}}, Dr.Sort.num{Nt.Num.word{+w}}, +up}:
       ctor.num(k, Con{p, Con{p2, rest}}, Nt.Num.word{w}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Con{p, Con{p2, rest}}}, Dr.Sort.num{Nt.Num.word{w}}, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Con{+p, Con{+p2, +rest}}}, Dr.Sort.any{}, +up}:
-      Bu.ctor.ok(k, Con{p, Con{p2, rest}}, Dr.Sort.any{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Con{p, Con{p2, rest}}}, Dr.Sort.any{}, up}, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
+      Bu.ctor.ok(k, Con{p, Con{p2, rest}}, Dr.Sort.any{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Con{+p, Con{+p2, +rest}}}, Dr.Sort.free{}, +up}:
-      Bu.ctor.ok(k, Con{p, Con{p2, rest}}, Dr.Sort.free{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Con{p, Con{p2, rest}}}, Dr.Sort.free{}, up}, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
+      Bu.ctor.ok(k, Con{p, Con{p2, rest}}, Dr.Sort.free{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
     case Dr.Ent{None{}, Dr.Node.ctor{+k, Con{+p, Con{+p2, +rest}}}, Dr.Sort.data{}, +up}:
-      Bu.ctor.ok(k, Con{p, Con{p2, rest}}, Dr.Sort.data{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.ctor{k, Con{p, Con{p2, rest}}}, Dr.Sort.data{}, up}, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
+      Bu.ctor.ok(k, Con{p, Con{p2, rest}}, Dr.Sort.data{}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he), ys => d => as => ea => vs => ev => Unit{})
     case Dr.Ent{None{}, Dr.Node.part{+p, +fst, +j}, +so, +up}:
-      Ha.part.ok(p, fst, j, s, x, env, r, n, h, i, v, hi, En.ent.known(Dr.Ent{None{}, Dr.Node.part{p, fst, j}, so, up}, x, i, env, r, v, he))
+      Ha.part.ok(p, fst, j, s, x, env, r, n, h, i, v, hi, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.rest{+p, +m}, +so, +up}:
-      Re.rest.ok(p, m, so, s, x, env, r, n, h, i, v, hi, En.ent.clean(Dr.Ent{None{}, Dr.Node.rest{p, m}, so, up}, x, i, env, r, v, he), En.ent.sorted(Dr.Ent{None{}, Dr.Node.rest{p, m}, so, up}, x, i, env, r, v, he), En.ent.known(Dr.Ent{None{}, Dr.Node.rest{p, m}, so, up}, x, i, env, r, v, he))
+      Re.rest.ok(p, m, so, s, x, env, r, n, h, i, v, hi, En.ent.clean(e, x, i, env, r, v, he), En.ent.sorted(e, x, i, env, r, v, he), En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.tail{+p, +m, Con{+a, +as}}, +so, +up}:
       tail.ok(p, m, a, as, so, s, x, env, r, n, h, i, v, hi, En.ent.clean(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he), En.ent.sorted(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he), En.ent.known(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.tail{+p, +m, Nil{}}, +so, +up}:
-      Empty.absurd(R.Act.is(Dr.St.build(Dr.Ent{None{}, Dr.Node.tail{p, m, Nil{}}, so, up}, cx, s, i), x, env), En.ent.known(Dr.Ent{None{}, Dr.Node.tail{p, m, Nil{}}, so, up}, x, i, env, r, v, he))
+      Empty.absurd(R.Act.is(Dr.St.build(e, cx, s, i), x, env), En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.prim{+p, +a, +b}, Dr.Sort.num{+t0}, +up}:
-      Bu.prim.ok(p, a, b, t0, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.prim{p, a, b}, Dr.Sort.num{t0}, up}, x, i, env, r, v, he), En.ent.sorted(Dr.Ent{None{}, Dr.Node.prim{p, a, b}, Dr.Sort.num{t0}, up}, x, i, env, r, v, he))
+      Bu.prim.ok(p, a, b, t0, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he), En.ent.sorted(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.prim{_, _, _}, Dr.Sort.any{}, _}:
       Unit{}
     case Dr.Ent{None{}, Dr.Node.prim{_, _, _}, Dr.Sort.free{}, _}:
@@ -106,13 +106,13 @@ def build.ent(e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word
     case Dr.Ent{None{}, Dr.Node.prim{_, _, _}, Dr.Sort.data{}, _}:
       Unit{}
     case Dr.Ent{None{}, Dr.Node.pick{+o, +a, +b, +s1, +s2}, Dr.Sort.num{+t0}, +up}:
-      Bu.pick.num(o, a, b, s1, s2, t0, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.pick{o, a, b, s1, s2}, Dr.Sort.num{t0}, up}, x, i, env, r, v, he))
+      Bu.pick.num(o, a, b, s1, s2, t0, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.pick{+o, +a, +b, +s1, +s2}, Dr.Sort.any{}, +up}:
-      Bu.pick.ok(o, a, b, s1, s2, Dr.Sort.any{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.pick{o, a, b, s1, s2}, Dr.Sort.any{}, up}, x, i, env, r, v, he))
+      Bu.pick.ok(o, a, b, s1, s2, Dr.Sort.any{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.pick{+o, +a, +b, +s1, +s2}, Dr.Sort.free{}, +up}:
-      Bu.pick.ok(o, a, b, s1, s2, Dr.Sort.free{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.pick{o, a, b, s1, s2}, Dr.Sort.free{}, up}, x, i, env, r, v, he))
+      Bu.pick.ok(o, a, b, s1, s2, Dr.Sort.free{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.pick{+o, +a, +b, +s1, +s2}, Dr.Sort.data{}, +up}:
-      Bu.pick.ok(o, a, b, s1, s2, Dr.Sort.data{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(Dr.Ent{None{}, Dr.Node.pick{o, a, b, s1, s2}, Dr.Sort.data{}, up}, x, i, env, r, v, he))
+      Bu.pick.ok(o, a, b, s1, s2, Dr.Sort.data{}, {==}, up, s, x, env, r, n, h, i, v, hi, q, he, En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.row{Con{+a, +as}}, +so, +up}:
       Re.row.ok(a, as, s, x, env, r, n, h, i, v, hi, En.ent.clean(Dr.Ent{None{}, Dr.Node.row{Con{a, as}}, so, up}, x, i, env, r, v, he), En.ent.known(Dr.Ent{None{}, Dr.Node.row{Con{a, as}}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.row{Nil{}}, _, _}:

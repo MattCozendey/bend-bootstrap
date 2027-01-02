@@ -29,8 +29,8 @@ def first.waits(E: D.Env, q: Bk.Quan, h: {Cd.Quan.is_dead(q) == False{} : Bool})
       ({==}, ({==}, {==}))
     case D.Env{_, _} Bk.Quan.Q2{}:
       ({==}, ({==}, {==}))
-    case D.Env{+bk, +ts} Bk.Quan.Q0{}:
-      K.ft(Waits(D.Env{bk, ts}, Fl.Rt.pair_a(Bk.Quan.Q0{}), Cd.Code.pair_a(Bk.Quan.Q0{})), h)
+    case D.Env{_, _} Bk.Quan.Q0{}:
+      K.ft(Waits(E, Fl.Rt.pair_a(q), Cd.Code.pair_a(q)), h)
 
 def second.waits(E: D.Env, q: Bk.Quan) -> Waits(E, Fl.Rt.pair_b(q), Cd.Code.pair_b(q)):
   match E q:

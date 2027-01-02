@@ -214,7 +214,7 @@ def Cases.list(cs: Sh.Code, +i: U32, +j: U32) -> List<&2, Sx.Case>:
     case Sh.Code.case{_, rest}:
       match i:
         case U32{+w}:
-          Con{Sx.Case{Sd.Word.pad(32n, 32n, w), U32.inc(j)}, Cases.list(rest, U32.inc(U32{w}), U32.inc(j))}
+          Con{Sx.Case{Sd.Word.pad(32n, 32n, w), U32.inc(j)}, Cases.list(rest, U32.inc(i), U32.inc(j))}
     case _:
       Nil{}
 

@@ -129,7 +129,7 @@ def Inv(z: Zone, p: Phase) -> Data:
 # the word w has become v
 def Moved.at(z: Zone, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd) -> Data:
   match z:
-    case Zone{+lo, +hi, _, _, _, _, _, _, +fl}:
+    case Zone{+lo, +hi, _, _, _, _, _, _, _}:
       Sm.Moved(lo, hi, f, w, v)
 
 def Zone.at(z: Zone) -> Nat:
@@ -165,12 +165,12 @@ def Zone.old(z: Zone) -> List<&2, Sp.Spot>:
 # the address a is not between lo and hi, or it is
 def Zone.out(z: Zone, +a: Nat) -> Data:
   match z:
-    case Zone{+lo, +hi, _, _, _, _, _, _, +fl}:
+    case Zone{+lo, +hi, _, _, _, _, _, _, _}:
       Sp.Alt(Sp.Le(1n+a, lo), Sp.Le(hi, a))
 
 def Zone.in(z: Zone, +a: Nat) -> Data:
   match z:
-    case Zone{+lo, +hi, _, _, _, _, _, _, +fl}:
+    case Zone{+lo, +hi, _, _, _, _, _, _, _}:
       Sp.And(Sp.Le(lo, a), Sp.Le(1n+a, hi))
 
 # Order
@@ -207,7 +207,7 @@ def none(-G: Type, +i: Nat, +top: Nat, +n: {i == top : Nat}, +lt: Sp.Le(1n+i, to
 def skip(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, q: Sp.Tree, es: List<&2, Bool>, +zs: Sp.Tree, +inv: Inv(z, Phase{h, m, top, ns, i, j, q, es, zs}), +lt: Sp.Le(1n+i, top),
   w: Moved.at(z, m, Nt.Mem.get(h, i), Nt.Mem.get(m, i))) -> Inv(z, Phase{h, m, top, ns, 1n+i, 1n+j, So.Tree.tail(q), So.Flags.tail(es), zs}):
   match z q es inv:
-    case Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Sp.Tree.con{_, +rest} Con{_, +more} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{Tuple{_, same}, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, Tuple{all, Tuple{r, Tuple{Tuple{_, hq}, Tuple{hz, Tuple{hx, Tuple{Tuple{_, pq}, pz}}}}}}}}}}}}}}:
+    case Zone{+lo, +hi, +at, _, _, _, _, _, _} Sp.Tree.con{_, +rest} Con{_, _} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{Tuple{_, same}, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, Tuple{all, Tuple{r, Tuple{Tuple{_, hq}, Tuple{hz, Tuple{hx, Tuple{Tuple{_, pq}, pz}}}}}}}}}}}}}}:
       +k = Sp.Tree.count(rest)
       (cells, (keeps, (W.moves.snoc(j, lo, hi, m, h, at, m, at, mv, (%Equal.sym(Nat, Nat.add(j, at), i, e) : Sm.Moved(lo, hi, m, Nt.Mem.get(h, _), Nt.Mem.get(m, _)); w : Sm.Moved(lo, hi, m, Nt.Mem.get(h, Nat.add(j, at)), Nt.Mem.get(m, Nat.add(j, at))))),
         (same, (fit, (left,
@@ -215,11 +215,11 @@ def skip(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List
     case Zone{_, _, _, _, _, _, _, _, _} Sp.Tree.con{_, _} Nil{} Tuple{_, Tuple{_, Tuple{_, Tuple{g, _}}}}:
       match g:
     case Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Sp.Tree.nil{} +es0 Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{n, _}}}}}}}}:
-      none(Inv(Zone{lo, hi, at, base, ens, new, old, xs, fl}, Phase{h, m, top, ns, 1n+i, 1n+j, Sp.Tree.nil{}, So.Flags.tail(es0), zs}), i, top, n, lt)
+      none(Inv(z, Phase{h, m, top, ns, 1n+i, 1n+j, q, So.Flags.tail(es0), zs}), i, top, n, lt)
     case Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Sp.Tree.leaf{_} +es0 Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{n, _}}}}}}}}:
-      none(Inv(Zone{lo, hi, at, base, ens, new, old, xs, fl}, Phase{h, m, top, ns, 1n+i, 1n+j, Sp.Tree.nil{}, So.Flags.tail(es0), zs}), i, top, n, lt)
+      none(Inv(z, Phase{h, m, top, ns, 1n+i, 1n+j, Sp.Tree.nil{}, So.Flags.tail(es0), zs}), i, top, n, lt)
     case Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Sp.Tree.cell{_, _, _} +es0 Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{n, _}}}}}}}}:
-      none(Inv(Zone{lo, hi, at, base, ens, new, old, xs, fl}, Phase{h, m, top, ns, 1n+i, 1n+j, Sp.Tree.nil{}, So.Flags.tail(es0), zs}), i, top, n, lt)
+      none(Inv(z, Phase{h, m, top, ns, 1n+i, 1n+j, Sp.Tree.nil{}, So.Flags.tail(es0), zs}), i, top, n, lt)
 
 # a write past all cells but the new ones
 def keeps.past(+lo: Nat, +hi: Nat, +at: Nat, +m: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +vs: List<&2, Nt.Wd>, +i: Nat, +fo: Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), four: Sp.Le(4n, i), le: Sp.Le(at, i)) ->
@@ -236,7 +236,7 @@ def kept.past(+lo: Nat, +hi: Nat, +at: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt
 def early(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fine: Zone.fine(z), +inv: Inv(z, Phase{h, m, top, ns, i, j, q, es, zs}), +v: Nt.Wd,
   +lt: Sp.Le(1n+Nat.add(c, i), top), +w: So.Early(Zone.lo(z), Zone.hi(z), m, Nt.Mem.get(h, Nat.add(c, i)), v)) -> Inv(z, Phase{h, Nt.Wds.set(m, Nat.add(c, i), v), top, ns, i, j, q, So.Flags.set(es, c), zs}):
   match z fine inv:
-    case Zone{+lo, +hi, +at, +base, +ens, +new, +old, +xs, +fl} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, rest}}}}}}}}:
+    case Zone{+lo, +hi, +at, +base, +ens, +new, +old, _, +fl} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, rest}}}}}}}}:
       +b = Nat.add(c, i)
       +m2 = Nt.Wds.set(m, b, v)
       +ord = order(lo, hi, at, i, j, new, old, four, fn, fo, e)

@@ -85,7 +85,7 @@ def has_lab(+ds: List<&2, Bk.Def>, +j: List<&2, Word(8n)>, +A: Bk.Term, +ks: Lis
 def shift_closed.var(b: Bool, +i: Nat, +d: Nat, +n: Nat, +h: {Nat.is_lt(i, n) == True{} : Bool}) -> {Nat.is_lt(Ev.Term.shift.at(b, i, d), Nat.add(n, d)) == True{} : Bool}:
   match b:
     case True{}:
-      Equal.sym(Bool, True{}, Nat.is_lt(i, Nat.add(n, d)), Sb.lt_add(i, n, d, Equal.sym(Bool, Nat.is_lt(i, n), True{}, h)))
+      Equal.sym(Bool, b, Nat.is_lt(i, Nat.add(n, d)), Sb.lt_add(i, n, d, Equal.sym(Bool, Nat.is_lt(i, n), b, h)))
     case False{}:
       %MS.lt_cancel(i, n, d) : {_ == True{} : Bool}
       h
@@ -270,7 +270,7 @@ def par_closed(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t,
     case Th.Par.var{+i, et, eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Var{i}, eu) : {Th.Term.is_closed(_, d) == True{} : Bool}
       closed_eq(t, Bk.Term.Var{i}, d, et, ht)
-    case Th.Par.ref{+k, et, eu}:
+    case Th.Par.ref{+k, _, eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Ref{k}, eu) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
     case Th.Par.ann{+x, +x2, +T, +T2, px, pT, et, eu}:
@@ -313,17 +313,17 @@ def par_closed(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t,
       +h0 = closed_eq(t, Bk.Term.Prj{h}, d, et, ht)
       %Equal.sym(Bk.Term, u, Bk.Term.Prj{h2}, eu) : {Th.Term.is_closed(_, d) == True{} : Bool}
       par_closed(ds, h, h2, ph, d, h0)
-    case Th.Par.enu{ks, et, eu}:
+    case Th.Par.enu{ks, _, eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Enu{ks}, eu) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
-    case Th.Par.lab{k, et, eu}:
+    case Th.Par.lab{k, _, eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Lab{k}, eu) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
     case Th.Par.mat{k, +h, +h2, +m, +m2, ph, pm, et, eu}:
       +h0 = closed_eq(t, Bk.Term.Mat{k, h, m}, d, et, ht)
       %Equal.sym(Bk.Term, u, Bk.Term.Mat{k, h2, m2}, eu) : {Th.Term.is_closed(_, d) == True{} : Bool}
       K.and.i(Th.Term.is_closed(h2, d), Th.Term.is_closed(m2, d), par_closed(ds, h, h2, ph, d, K.and.l(Th.Term.is_closed(h, d), Th.Term.is_closed(m, d), h0)), par_closed(ds, m, m2, pm, d, K.and.r(Th.Term.is_closed(h, d), Th.Term.is_closed(m, d), h0)))
-    case Th.Par.efq{et, eu}:
+    case Th.Par.efq{_, eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Efq{}, eu) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
     case Th.Par.eql{+a, +a2, +b, +b2, +T, +T2, pa, pb, pT, et, eu}:
@@ -333,7 +333,7 @@ def par_closed(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t,
       K.and.i(Bool.and(Th.Term.is_closed(a2, d), Th.Term.is_closed(b2, d)), Th.Term.is_closed(T2, d),
         K.and.i(Th.Term.is_closed(a2, d), Th.Term.is_closed(b2, d), par_closed(ds, a, a2, pa, d, K.and.l(Th.Term.is_closed(a, d), Th.Term.is_closed(b, d), hab)), par_closed(ds, b, b2, pb, d, K.and.r(Th.Term.is_closed(a, d), Th.Term.is_closed(b, d), hab))),
         par_closed(ds, T, T2, pT, d, K.and.r(Bool.and(Th.Term.is_closed(a, d), Th.Term.is_closed(b, d)), Th.Term.is_closed(T, d), h0)))
-    case Th.Par.rfl{et, eu}:
+    case Th.Par.rfl{_, eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Rfl{}, eu) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
     case Th.Par.rwt{+e, +e2, +P, +P2, +f, +f2, pe, pP, pf, et, eu}:
@@ -493,9 +493,9 @@ def fit_all_back(+ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds
   match p:
     case TD.FitsD.conv{c1}:
       FitAllBack{C, D, RC.conv(ds, U, T1, Bk.Term.All{q, C, D}, (%t1 : TD.ConvD<ds, U, _>; c1), c), RC.fits_refl(ds, C), RC.fits_refl(ds, D)}
-    case TD.FitsD.typ{+g, +h, _, _, eT}:
+    case TD.FitsD.typ{_, +h, _, _, eT}:
       RF.apart(FitAllBack<ds, U, q, C, D>, ds, Bk.Term.Typ{h}, Bk.Term.All{q, C, D}, 0n, 1n, RF.at_form(ds, T, Bk.Term.Typ{h}, Bk.Term.All{q, C, D}, T1, t1, eT, c), {==}, {==}, {==})
-    case TD.FitsD.enu{+ks, +js, _, _, eT}:
+    case TD.FitsD.enu{_, +js, _, _, eT}:
       RF.apart(FitAllBack<ds, U, q, C, D>, ds, Bk.Term.Enu{js}, Bk.Term.All{q, C, D}, 3n, 1n, RF.at_form(ds, T, Bk.Term.Enu{js}, Bk.Term.All{q, C, D}, T1, t1, eT, c), {==}, {==}, {==})
     case TD.FitsD.all{+q0, +A0, +B0, +C0, +D0, pA, pB, eU, eT}:
       fit_all_back.at(ds, U, q0, A0, B0, C0, D0, q, C, D, pA, pB, eU, RC.same_all(ds, q0, C0, D0, q, C, D, RF.at_form(ds, T, Bk.Term.All{q0, C0, D0}, Bk.Term.All{q, C, D}, T1, t1, eT, c)))

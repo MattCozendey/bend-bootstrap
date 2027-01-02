@@ -132,8 +132,8 @@ def Col.next(+b: U32, +col: U32) -> U32:
 
 def Cur.next(c: Cur) -> Cur:
   match c:
-    case Cur{Nil{}, at, col, nl, sp}:
-      Cur{Nil{}, at, col, nl, sp}
+    case Cur{Nil{}, _, _, _, _}:
+      c
     case Cur{Con{b, r}, at, col, nl, _}:
       +x = Sd.Byte.to_u32(b)
       +s = Code.is_space(x)
@@ -170,13 +170,13 @@ def Cur.skip.if(stop: Bool, c: Cur, rest: Unit -> Cur) -> Cur:
 def Cur.skip.go(bs: Bytes, +at: U32, +col: U32, +nl: Bool, +sp: Bool, +com: Bool) -> Cur:
   match bs:
     case Nil{}:
-      Cur{Nil{}, at, col, nl, sp}
+      Cur{bs, at, col, nl, sp}
     case Con{+b, +r}:
       +x = Sd.Byte.to_u32(b)
       +s = Code.is_space(x)
       +end = U32.is_eq(x, 10)
       +inn = Bool.and(Bool.not(end), Bool.or(com, U32.is_eq(x, 35)))
-      Cur.skip.if(Bool.not(Bool.or(s, inn)), Cur{Con{b, r}, at, col, nl, sp},
+      Cur.skip.if(Bool.not(Bool.or(s, inn)), Cur{bs, at, col, nl, sp},
         u => Cur.skip.go(r, U32.add(at, 1), Col.next(x, col), Bool.or(end, Bool.and(nl, s)), s, inn))
 
 def Cur.skip(c: Cur) -> Cur:
@@ -189,7 +189,7 @@ def Bytes.starts.if(same: Bool, rest: Unit -> Bool) -> Bool:
     case True{}:
       rest(Unit{})
     case False{}:
-      False{}
+      same
 
 # whether bs starts with the ASCII text s
 def Bytes.starts(s: String, bs: Bytes) -> Bool:
@@ -216,7 +216,7 @@ def Cur.has_word.if(hit: Bool, n: Nat, c: Cur) -> Bool:
     case True{}:
       Bool.not(Code.is_name(Cur.peek(Cur.move(n, c))))
     case False{}:
-      False{}
+      hit
 
 # whether the word s is here, and ends here
 def Cur.has_word(+c: Cur, +s: String) -> Bool:
@@ -233,7 +233,7 @@ def Bytes.name.if(hit: Bool, bs: Unit -> Bytes) -> Bytes:
 def Bytes.name(bs: Bytes) -> Bytes:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{+b, r}:
       Bytes.name.if(Code.is_name(Sd.Byte.to_u32(b)), u => Con{b, Bytes.name(r)})
 
@@ -283,7 +283,7 @@ def Lex.if(hit: Bool, more: Unit -> Lex, +h: U32, rest: Bytes) -> Lex:
 def Lex.read(+bs: Bytes, +h: U32) -> Lex:
   match bs:
     case Nil{}:
-      Lex{Nil{}, 0n, h, True{}, Nil{}}
+      Lex{bs, 0n, h, True{}, bs}
     case Con{+b, +r}:
       +x = Sd.Byte.to_u32(b)
       Lex.if(Code.is_name(x), u => Lex.con(b, U32.is_eq(x, 46), Bytes.peek(r), Lex.read(r, U32.mul(U32.xor(h, x), 16777619))), h, bs)
@@ -372,7 +372,7 @@ def Bool.and_then(a: Bool, b: Unit -> Bool) -> Bool:
     case True{}:
       b(Unit{})
     case False{}:
-      False{}
+      a
 
 # p with all bytes of bs after it: Pack.read of them all, with no count of them first
 def Pack.all(bs: Bytes, p: Pack) -> Pack:

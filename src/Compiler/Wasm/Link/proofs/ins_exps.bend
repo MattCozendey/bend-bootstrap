@@ -49,32 +49,32 @@ def row.len(us: Sa.Wds(), xs: Pc.Els(), -n: Nu.Nums, h: Row(n, us, xs)) -> {K.le
   match us xs:
     case Nil{} Nil{}:
       {==}
-    case Con{+w, +rest} Con{Fg.El.w{+hi, +lo}, +xr}:
+    case Con{_, +rest} Con{Fg.El.w{_, _}, +xr}:
       (_, b) = h
       Equal.cong(Nat, Nat, k => 1n+k, K.len(Sx.Wasm.Value, Values(xr)), Sa.Len(rest), row.len(rest, xr, n, b))
-    case Nil{} Con{+x, +xr}:
-      K.ff({K.len(Sx.Wasm.Value, Values(Con{x, xr})) == 0n : Nat}, h)
-    case Con{+w, +rest} Nil{}:
-      K.ff({0n == Sa.Len(Con{w, rest}) : Nat}, h)
-    case Con{+w, +rest} Con{Fg.El.u{+x}, +xr}:
-      K.ff({K.len(Sx.Wasm.Value, Values(Con{Fg.El.u{x}, xr})) == Sa.Len(Con{w, rest}) : Nat}, h)
-    case Con{+w, +rest} Con{Fg.El.t{+x}, +xr}:
-      K.ff({K.len(Sx.Wasm.Value, Values(Con{Fg.El.t{x}, xr})) == Sa.Len(Con{w, rest}) : Nat}, h)
+    case Nil{} Con{_, _}:
+      K.ff({K.len(Sx.Wasm.Value, Values(xs)) == 0n : Nat}, h)
+    case Con{_, _} Nil{}:
+      K.ff({0n == Sa.Len(us) : Nat}, h)
+    case Con{_, _} Con{Fg.El.u{_}, _}:
+      K.ff({K.len(Sx.Wasm.Value, Values(xs)) == Sa.Len(us) : Nat}, h)
+    case Con{_, _} Con{Fg.El.t{_}, _}:
+      K.ff({K.len(Sx.Wasm.Value, Values(xs)) == Sa.Len(us) : Nat}, h)
 
 # they are the first locals of a function that gets them
 def row.locs(us: Sa.Wds(), xs: Pc.Els(), +zs: Pc.Values(), -n: Nu.Nums, h: Row(n, us, xs)) -> Sa.Locs(us, List.append(&2, Sx.Wasm.Value, Values(xs), zs), n):
   match us xs:
     case Nil{} +xs0:
       Unit{}
-    case Con{+w, +rest} Con{Fg.El.w{+hi, +lo}, +xr}:
+    case Con{_, +rest} Con{Fg.El.w{+hi, +lo}, +xr}:
       (a, b) = h
       ((hi, (lo, ({==}, a))), row.locs(rest, xr, zs, n, b))
-    case Con{+w, +rest} Nil{}:
-      K.ff(Sa.Locs(Con{w, rest}, zs, n), h)
-    case Con{+w, +rest} Con{Fg.El.u{+x}, +xr}:
-      K.ff(Sa.Locs(Con{w, rest}, List.append(&2, Sx.Wasm.Value, Values(Con{Fg.El.u{x}, xr}), zs), n), h)
-    case Con{+w, +rest} Con{Fg.El.t{+x}, +xr}:
-      K.ff(Sa.Locs(Con{w, rest}, List.append(&2, Sx.Wasm.Value, Values(Con{Fg.El.t{x}, xr}), zs), n), h)
+    case Con{_, _} Nil{}:
+      K.ff(Sa.Locs(us, zs, n), h)
+    case Con{_, _} Con{Fg.El.u{_}, _}:
+      K.ff(Sa.Locs(us, List.append(&2, Sx.Wasm.Value, Values(xs), zs), n), h)
+    case Con{_, _} Con{Fg.El.t{_}, _}:
+      K.ff(Sa.Locs(us, List.append(&2, Sx.Wasm.Value, Values(xs), zs), n), h)
 
 # The code
 # --------
@@ -88,9 +88,9 @@ def cons.inv(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Sa.Wds()>, -us: Sa.Wds(), e: {Nt.
     case Some{+w} Some{+vs}:
       (w, (vs, ({==}, ({==}, K.some.inj(Sa.Wds(), Con{w, vs}, us, e)))))
     case Some{+w0} None{}:
-      K.none.some(Sa.Wds(), Sigma<&2, &2, Nt.Wd, w => Sigma<&2, &2, Sa.Wds(), vs => K.P2({Some{w0} == Some{w} : Maybe<&2, Nt.Wd>}, K.P2({None{} == Some{vs} : Maybe<&2, Sa.Wds()>}, {Con{w, vs} == us : Sa.Wds()}))>>, us, e)
+      K.none.some(Sa.Wds(), Sigma<&2, &2, Nt.Wd, w => Sigma<&2, &2, Sa.Wds(), vs => K.P2({a == Some{w} : Maybe<&2, Nt.Wd>}, K.P2({b == Some{vs} : Maybe<&2, Sa.Wds()>}, {Con{w, vs} == us : Sa.Wds()}))>>, us, e)
     case None{} +b0:
-      K.none.some(Sa.Wds(), Sigma<&2, &2, Nt.Wd, w => Sigma<&2, &2, Sa.Wds(), vs => K.P2({None{} == Some{w} : Maybe<&2, Nt.Wd>}, K.P2({b0 == Some{vs} : Maybe<&2, Sa.Wds()>}, {Con{w, vs} == us : Sa.Wds()}))>>, us, e)
+      K.none.some(Sa.Wds(), Sigma<&2, &2, Nt.Wd, w => Sigma<&2, &2, Sa.Wds(), vs => K.P2({a == Some{w} : Maybe<&2, Nt.Wd>}, K.P2({b0 == Some{vs} : Maybe<&2, Sa.Wds()>}, {Con{w, vs} == us : Sa.Wds()}))>>, us, e)
 
 def exps.last(+w: Nt.Wd, +vs: Sa.Wds(), +p: Pc.Pl, +xs: Pc.Is(), +ys: Pc.Is(), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hi: U32, +lo: U32, +h2: U32, +l2: U32, ri: Re.Is(Pc.Pl.n(p), w, hi, lo), to: Pc.To(p, xs, st, h, l, ys, Con{Fg.El.w{hi, lo}, st}, h2, l2),
   b: Rows(p, ys, Con{Fg.El.w{hi, lo}, st}, h2, l2, ps, vs)) -> Rows(p, xs, st, h, l, ps, Con{w, vs}):
@@ -121,8 +121,8 @@ def exps(es: List<&2, Nt.Exp>, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, 
   +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Rows(p, Em.Exp.puts(es, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, ps, us):
   match es:
     case Nil{}:
-      %K.some.inj(Sa.Wds(), Nil{}, us, eu) : Rows(p, ps, st, h, l, ps, _)
-      (Nil{}, (Unit{}, Pc.none(p, ps, st, h, l)))
+      %K.some.inj(Sa.Wds(), es, us, eu) : Rows(p, ps, st, h, l, ps, _)
+      (es, (Unit{}, Pc.none(p, ps, st, h, l)))
     case Con{+e, +rest}:
       exps.con(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), ps, st, h, l, us, Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu),
         w => ew => Se.exp(e, p, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, w, r, md, hp, ws, m, gs, pages, few, s, K.p2.fst(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.l(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(rest, Sa.Len(ws)), v), ew),
@@ -140,6 +140,6 @@ def runs.con(+rest: List<&2, Nt.Exp>, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Sa.W
 def runs.len(es: List<&2, Nt.Exp>, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +us: Sa.Wds(), eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> {List.length(&2, Nt.Exp, es) == Sa.Len(us) : Nat}:
   match es:
     case Nil{}:
-      Equal.cong(Sa.Wds(), Nat, x => Sa.Len(x), Nil{}, us, K.some.inj(Sa.Wds(), Nil{}, us, eu))
+      Equal.cong(Sa.Wds(), Nat, x => Sa.Len(x), es, us, K.some.inj(Sa.Wds(), es, us, eu))
     case Con{+e, +rest}:
       runs.con(rest, Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu), vs => ev => runs.len(rest, ws, m, gs, pages, vs, ev))

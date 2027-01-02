@@ -26,10 +26,10 @@ def go(+c: Bool, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +a: F
   low: @p: {Fl.Val.look(a, Wk.Hf(n), i) == Some{x} : E.Mv()} -> Wr.Wrong(bs, Wk.pt.st(h, l, r, a, Wk.Hf(n), i, w, ty, Con{Fl.Frame{l, Wk.E1(b, Wk.E1(ty, Fl.Val.nil{}))}, fs})), high: @p: {Fl.Val.look(b, Wk.Hf(n), Nat.sub(i, Wk.Hf(n))) == Some{x} : E.Mv()} -> @+j: W.Fits(Nat.sub(i, Wk.Hf(n))) -> Wr.Wrong(bs, Wk.pt.st(h, l, r, b, Wk.Hf(n), Nat.sub(i, Wk.Hf(n)), w, ty, Con{Fl.Frame{r, Wk.E1(a, Wk.E1(ty, Fl.Val.nil{}))}, fs}))) -> Wr.Wrong(bs, Wk.pt.st(h, l, r, W.Node(a, b), n, i, w, ty, fs)):
   match c:
     case True{}:
-      Wr.wrong.run(10n, bs, Wk.pt.st(h, l, r, W.Node(a, b), n, i, w, ty, fs), Wk.pt.st(h, l, r, a, Wk.Hf(n), i, w, ty, Con{Fl.Frame{l, Wk.E1(b, Wk.E1(ty, Fl.Val.nil{}))}, fs}), Wk.pt.low(bs, h, l, r, a, b, n, i, w, ty, fs, find, f, Wk.low.eq(True{}, n, i, f, g, e)), low(q))
+      Wr.wrong.run(10n, bs, Wk.pt.st(h, l, r, W.Node(a, b), n, i, w, ty, fs), Wk.pt.st(h, l, r, a, Wk.Hf(n), i, w, ty, Con{Fl.Frame{l, Wk.E1(b, Wk.E1(ty, Fl.Val.nil{}))}, fs}), Wk.pt.low(bs, h, l, r, a, b, n, i, w, ty, fs, find, f, Wk.low.eq(c, n, i, f, g, e)), low(q))
     case False{}:
       +le = {K.lt.not(i, Wk.Hf(n), e) : W.T(Nat.is_le(Wk.Hf(n), i))}
-      Wr.wrong.run(12n, bs, Wk.pt.st(h, l, r, W.Node(a, b), n, i, w, ty, fs), Wk.pt.st(h, l, r, b, Wk.Hf(n), Nat.sub(i, Wk.Hf(n)), w, ty, Con{Fl.Frame{r, Wk.E1(a, Wk.E1(ty, Fl.Val.nil{}))}, fs}), Wk.pt.high(bs, h, l, r, a, b, n, i, w, ty, fs, find, f, Wk.low.eq(False{}, n, i, f, g, e), le), high(q, Wk.fits.sub(i, Wk.Hf(n), le, g)))
+      Wr.wrong.run(12n, bs, Wk.pt.st(h, l, r, W.Node(a, b), n, i, w, ty, fs), Wk.pt.st(h, l, r, b, Wk.Hf(n), Nat.sub(i, Wk.Hf(n)), w, ty, Con{Fl.Frame{r, Wk.E1(a, Wk.E1(ty, Fl.Val.nil{}))}, fs}), Wk.pt.high(bs, h, l, r, a, b, n, i, w, ty, fs, find, f, Wk.low.eq(c, n, i, f, g, e), le), high(q, Wk.fits.sub(i, Wk.Hf(n), le, g)))
 
 def one(+k: List<&2, Word(8n)>, +e: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +n: Nat, +i: Nat, +w: Fl.Val, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, +x: Fl.Val, +ek: {k == Sl.Name.leaf() : List<&2, Word(8n)>}, +nw: Wr.No(w)) -> Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Wk.E1(e, Fl.Val.nil{})}, n, i, w, ty, fs)):
   %Equal.sym(List<&2, Word(8n)>, k, Sl.Name.leaf(), ek) : Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{_, Wk.E1(e, Fl.Val.nil{})}, n, i, w, ty, fs))
@@ -52,96 +52,96 @@ def put.no(v: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, 
           p => put.no(a, bs, h, l, r, Wk.Hf(n), i, w, ty, Con{Fl.Frame{l, Wk.E1(b, Wk.E1(ty, Fl.Val.nil{}))}, fs}, x, find, Wk.fits.hf(n, f), g, nw, p),
           p => j => put.no(b, bs, h, l, r, Wk.Hf(n), Nat.sub(i, Wk.Hf(n)), w, ty, Con{Fl.Frame{r, Wk.E1(a, Wk.E1(ty, Fl.Val.nil{}))}, fs}, x, find, Wk.fits.hf(n, f), j, nw, p)))
     case Fl.Val.lab{+a1}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.lab{a1}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.rfl{}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.rfl{}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.opq{}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.opq{}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.tup{+a1, +a2, +a3}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.tup{a1, a2, a3}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.nat{+a1}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.nat{a1}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.u32{+a1}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.u32{a1}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.word{+a1, +a2}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.word{a1, a2}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.odd{+a1}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.odd{a1}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.fun{+a1, +a2}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.fun{a1, a2}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.exp{+a1, +a2}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.exp{a1, a2}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.nil{}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.nil{}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.con{+a1, +a2}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.con{a1, a2}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.lab{+a1}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.lab{a1}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.rfl{}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.rfl{}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.opq{}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.opq{}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.tup{+a1, +a2, +a3}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.tup{a1, a2, a3}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.ctor{+a1, +a2}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.ctor{a1, a2}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.nat{+a1}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.nat{a1}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.u32{+a1}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.u32{a1}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.word{+a1, +a2}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.word{a1, a2}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.odd{+a1}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.odd{a1}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.fun{+a1, +a2}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.fun{a1, a2}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.exp{+a1, +a2}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.exp{a1, a2}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.nil{}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.lab{+a1}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.lab{a1}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.rfl{}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.rfl{}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.opq{}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.opq{}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.tup{+a1, +a2, +a3}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.tup{a1, a2, a3}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.ctor{+a1, +a2}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.ctor{a1, a2}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.nat{+a1}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.nat{a1}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.u32{+a1}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.u32{a1}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.word{+a1, +a2}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.word{a1, a2}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.odd{+a1}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.odd{a1}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.fun{+a1, +a2}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.fun{a1, a2}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.exp{+a1, +a2}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.exp{a1, a2}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.lab{+a1}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.lab{a1}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.rfl{}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.rfl{}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.opq{}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.opq{}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.tup{+a1, +a2, +a3}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.tup{a1, a2, a3}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.ctor{+a1, +a2}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.ctor{a1, a2}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.nat{+a1}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.nat{a1}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.u32{+a1}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.u32{a1}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.word{+a1, +a2}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.word{a1, a2}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.odd{+a1}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.odd{a1}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.fun{+a1, +a2}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.fun{a1, a2}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.exp{+a1, +a2}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.exp{a1, a2}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)
     case Fl.Val.ctor{+k, Fl.Val.con{+b1, Fl.Val.con{+b2, Fl.Val.con{+a1, +a2}}}}:
-      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, Fl.Val.ctor{k, Fl.Val.con{b1, Fl.Val.con{b2, Fl.Val.con{a1, a2}}}}, n, i, w, ty, fs)), x, q)
+      E.none.at(Wr.Wrong(bs, Wk.pt.st(h, l, r, v, n, i, w, ty, fs)), x, q)

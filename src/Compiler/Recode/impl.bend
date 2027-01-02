@@ -293,10 +293,10 @@ def Seens() -> Data:
 
 def Seens.more(ks: Seens(), p: Fl.Op, j: Nat) -> Seens():
   match p:
-    case Fl.Op.prim{t, a, b}:
-      Con{Seen{Fl.Op.prim{t, a, b}, j}, ks}
-    case Fl.Op.pick{r, a, b, x, y}:
-      Con{Seen{Fl.Op.pick{r, a, b, x, y}, j}, ks}
+    case Fl.Op.prim{_, _, _}:
+      Con{Seen{p, j}, ks}
+    case Fl.Op.pick{_, _, _, _, _}:
+      Con{Seen{p, j}, ks}
     case _:
       ks
 
@@ -724,46 +724,46 @@ def Same.code(c: Fl.Code, t: Mode, +d: Fl.Code, +ls: Levels(), +m: Nat, +ks: See
     case Fl.Code.at{+b, +k, +j, +h, +e} Mode.wrap{Wrap{Some{+v}, False{}, +a, +x, +n, +s, +i, +l, +f, +zs, +z}}:
       Wrap.is(ls, a, n, i, b, k, j) && (Is.at(zs, b, k, j, f) &&
         (Same.code(h, Mode.wrap{Wrap{Some{v}, True{}, a, x, n, s, i, 1n+l, Code.one(f), Levels.add(zs, Some{z}), 1n+z}}, d, Levels.add(ls, None{}), m, ks) && Same.code(e, Mode.same{}, Code.two(f), zs, z, ks)))
-    case Fl.Code.put{+b, +k, +j, +w, +h, +e} Mode.wrap{Wrap{+v, True{}, +a, +x, +n, _, +i, _, +f, +zs, +z}}:
+    case Fl.Code.put{+b, +k, +j, +w, +h, +e} Mode.wrap{Wrap{+v, True{}, +a, _, +n, _, +i, _, +f, +zs, +z}}:
       Wrap.is(ls, a, n, i, b, k, j) && (Write.is(ls, v, w) && (Same.code(h, Mode.same{}, d, Levels.add(ls, Some{m}), 1n+m, ks) && Same.code(e, Mode.same{}, f, zs, z, ks)))
     case _ Mode.wrap{_}:
       False{}
     case Fl.Code.op{+o, +c1} Mode.same{}:
-      Bool.if(Is.op(ls, o, d), u => Same.code(c1, Mode.same{}, Code.one(d), Levels.add(ls, Some{m}), 1n+m, Seens.next(ks, d, m)),
-        u => Op.is_plain(o) && Same.code(c1, Mode.same{}, d, Levels.add(ls, Seens.find(ks, ls, o)), m, ks))
+      Bool.if(Is.op(ls, o, d), u => Same.code(c1, t, Code.one(d), Levels.add(ls, Some{m}), 1n+m, Seens.next(ks, d, m)),
+        u => Op.is_plain(o) && Same.code(c1, t, d, Levels.add(ls, Seens.find(ks, ls, o)), m, ks))
     case Fl.Code.push{f, as, +c1} Mode.same{}:
-      Is.push(ls, f, as, d) && Same.code(c1, Mode.same{}, Code.one(d), ls, m, ks)
+      Is.push(ls, f, as, d) && Same.code(c1, t, Code.one(d), ls, m, ks)
     case Fl.Code.open{a, +c1} Mode.same{}:
-      Is.open(ls, a, d) && Same.code(c1, Mode.same{}, Code.one(d), Levels.more(ls, 2n, m), 2n+m, ks)
+      Is.open(ls, a, d) && Same.code(c1, t, Code.one(d), Levels.more(ls, 2n, m), 2n+m, ks)
     case Fl.Code.split{q, a, +c1} Mode.same{}:
-      Is.split(ls, q, a, d) && Same.code(c1, Mode.same{}, Code.one(d), Levels.more(ls, 2n, m), 2n+m, ks)
+      Is.split(ls, q, a, d) && Same.code(c1, t, Code.one(d), Levels.more(ls, 2n, m), 2n+m, ks)
     case Fl.Code.unpair{a, +c1} Mode.same{}:
-      Is.unpair(ls, a, d) && Same.code(c1, Mode.same{}, Code.one(d), Levels.more(ls, 3n, m), 3n+m, ks)
+      Is.unpair(ls, a, d) && Same.code(c1, t, Code.one(d), Levels.more(ls, 3n, m), 3n+m, ks)
     case Fl.Code.pair{q, a, +c1} Mode.same{}:
-      Is.pair(ls, q, a, d) && Same.code(c1, Mode.same{}, Code.one(d), Levels.more(ls, 2n, m), 2n+m, ks)
+      Is.pair(ls, q, a, d) && Same.code(c1, t, Code.one(d), Levels.more(ls, 2n, m), 2n+m, ks)
     case Fl.Code.data{a, +c1} Mode.same{}:
-      Is.data(ls, a, d) && Same.code(c1, Mode.same{}, Code.one(d), ls, m, ks)
+      Is.data(ls, a, d) && Same.code(c1, t, Code.one(d), ls, m, ks)
     case Fl.Code.rfl{a, +c1} Mode.same{}:
-      Is.rfl(ls, a, d) && Same.code(c1, Mode.same{}, Code.one(d), ls, m, ks)
+      Is.rfl(ls, a, d) && Same.code(c1, t, Code.one(d), ls, m, ks)
     case Fl.Code.mat{a, k, +h, +e} Mode.same{}:
-      Is.mat(ls, a, k, d) && (Same.code(h, Mode.same{}, Code.one(d), ls, m, ks) && Same.code(e, Mode.same{}, Code.two(d), ls, m, ks))
+      Is.mat(ls, a, k, d) && (Same.code(h, t, Code.one(d), ls, m, ks) && Same.code(e, t, Code.two(d), ls, m, ks))
     case Fl.Code.norm{a, +c1} Mode.same{}:
-      Is.norm(ls, a, d) && Same.code(c1, Mode.same{}, Code.one(d), Levels.more(ls, 1n, m), 1n+m, ks)
+      Is.norm(ls, a, d) && Same.code(c1, t, Code.one(d), Levels.more(ls, 1n, m), 1n+m, ks)
     case Fl.Code.arm{a, k, +n, +h, +o, +e} Mode.same{}:
-      Is.arm(ls, a, k, n, d) && (Same.code(h, Mode.same{}, Code.one(d), Levels.more(ls, n, m), Nat.add(n, m), ks) &&
-          (Same.code(o, Mode.same{}, Code.two(d), ls, m, ks) && Same.code(e, Mode.same{}, Code.three(d), ls, m, ks)))
+      Is.arm(ls, a, k, n, d) && (Same.code(h, t, Code.one(d), Levels.more(ls, n, m), Nat.add(n, m), ks) &&
+          (Same.code(o, t, Code.two(d), ls, m, ks) && Same.code(e, t, Code.three(d), ls, m, ks)))
     case Fl.Code.more{a, +h, +e} Mode.same{}:
-      Is.more(ls, a, d) && (Same.code(h, Mode.same{}, Code.one(d), ls, m, ks) && Same.code(e, Mode.same{}, Code.two(d), ls, m, ks))
+      Is.more(ls, a, d) && (Same.code(h, t, Code.one(d), ls, m, ks) && Same.code(e, t, Code.two(d), ls, m, ks))
     case Fl.Code.num{t, a, +h, +e} Mode.same{}:
       Is.num(ls, t, a, d) && (Same.code(h, Mode.same{}, Code.one(d), ls, m, ks) && Same.code(e, Mode.same{}, Code.two(d), ls, m, ks))
     case Fl.Code.test{r, a, b, +h, +e} Mode.same{}:
-      Is.test(ls, r, a, b, d) && (Same.code(h, Mode.same{}, Code.one(d), ls, m, ks) && Same.code(e, Mode.same{}, Code.two(d), ls, m, ks))
+      Is.test(ls, r, a, b, d) && (Same.code(h, t, Code.one(d), ls, m, ks) && Same.code(e, t, Code.two(d), ls, m, ks))
     case Fl.Code.len{+a, +h, +e} Mode.same{}:
-      Near.if(Mode.near(ls, a, d, m), u => Is.len(ls, a, d) && (Same.code(h, Mode.same{}, Code.one(d), Levels.more(ls, 1n, m), 1n+m, ks) && Same.code(e, Mode.same{}, Code.two(d), ls, m, ks)), w => Same.code(h, Mode.wrap{w}, Code.one(d), Levels.add(ls, None{}), m, ks) && Same.code(e, Mode.same{}, Code.two(Code.two(d)), ls, m, ks))
+      Near.if(Mode.near(ls, a, d, m), u => Is.len(ls, a, d) && (Same.code(h, t, Code.one(d), Levels.more(ls, 1n, m), 1n+m, ks) && Same.code(e, t, Code.two(d), ls, m, ks)), w => Same.code(h, Mode.wrap{w}, Code.one(d), Levels.add(ls, None{}), m, ks) && Same.code(e, t, Code.two(Code.two(d)), ls, m, ks))
     case Fl.Code.at{a, n, i, +h, +e} Mode.same{}:
-      Is.at(ls, a, n, i, d) && (Same.code(h, Mode.same{}, Code.one(d), Levels.more(ls, 1n, m), 1n+m, ks) && Same.code(e, Mode.same{}, Code.two(d), ls, m, ks))
+      Is.at(ls, a, n, i, d) && (Same.code(h, t, Code.one(d), Levels.more(ls, 1n, m), 1n+m, ks) && Same.code(e, t, Code.two(d), ls, m, ks))
     case Fl.Code.put{a, n, i, v, +h, +e} Mode.same{}:
-      Is.put(ls, a, n, i, v, d) && (Same.code(h, Mode.same{}, Code.one(d), Levels.more(ls, 1n, m), 1n+m, ks) && Same.code(e, Mode.same{}, Code.two(d), ls, m, ks))
+      Is.put(ls, a, n, i, v, d) && (Same.code(h, t, Code.one(d), Levels.more(ls, 1n, m), 1n+m, ks) && Same.code(e, t, Code.two(d), ls, m, ks))
     case Fl.Code.ret{a} Mode.same{}:
       Is.ret(ls, a, d)
     case Fl.Code.eval{a} Mode.same{}:

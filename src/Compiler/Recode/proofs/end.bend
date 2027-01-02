@@ -38,13 +38,13 @@ def start(z: Bool, z2: Bool, +p: Js.Twin, +n: Nat, +c: Fl.Code, +d: Fl.Code, +vs
 def enter.some(b: Fl.Block, b2: Fl.Block, +p: Js.Twin, +w: Fl.Way, +vs: Fl.Val, +F: Y.Frs(), h: Js.Becomes(b, b2)) ->
   Rn.R(p, Fl.Step.enter(Some{b}, w, vs, F), Fl.Step.enter(Some{b2}, w, vs, F)):
   match b:
-    case Fl.Block{+g, +w2, +n, +c}:
+    case Fl.Block{_, +w2, +n, +c}:
       match h:
         case Inl{q}:
-          %q : Rn.R(p, Fl.Step.enter(Some{Fl.Block{g, w2, n, c}}, w, vs, F), Fl.Step.enter(Some{_}, w, vs, F))
+          %q : Rn.R(p, Fl.Step.enter(Some{b}, w, vs, F), Fl.Step.enter(Some{_}, w, vs, F))
           Inl{{==}}
         case Inr{Tuple{+d, Tuple{i, q}}}:
-          %q : Rn.R(p, Fl.Step.enter(Some{Fl.Block{g, w2, n, c}}, w, vs, F), Fl.Step.enter(Some{_}, w, vs, F))
+          %q : Rn.R(p, Fl.Step.enter(Some{b}, w, vs, F), Fl.Step.enter(Some{_}, w, vs, F))
           start(Fl.Way.is_eq(w2, w), Nat.is_eq(n, Fl.Val.length(vs)), p, n, c, d, vs, F, {==}, i)
 
 def enter.of(a: Mb(), b: Mb(), +p: Js.Twin, +w: Fl.Way, +vs: Fl.Val, +F: Y.Frs(), h: Js.Pairs(a, b)) -> Rn.R(p, Fl.Step.enter(a, w, vs, F), Fl.Step.enter(b, w, vs, F)):
@@ -53,10 +53,10 @@ def enter.of(a: Mb(), b: Mb(), +p: Js.Twin, +w: Fl.Way, +vs: Fl.Val, +F: Y.Frs()
       Inl{{==}}
     case Some{+x} Some{+y}:
       enter.some(x, y, p, w, vs, F, h)
-    case Some{+x} None{}:
-      Empty.absurd(Rn.R(p, Fl.Step.enter(Some{x}, w, vs, F), Fl.Step.enter(None{}, w, vs, F)), h)
-    case None{} Some{+y}:
-      Empty.absurd(Rn.R(p, Fl.Step.enter(None{}, w, vs, F), Fl.Step.enter(Some{y}, w, vs, F)), h)
+    case Some{_} None{}:
+      Empty.absurd(Rn.R(p, Fl.Step.enter(a, w, vs, F), Fl.Step.enter(b, w, vs, F)), h)
+    case None{} Some{_}:
+      Empty.absurd(Rn.R(p, Fl.Step.enter(a, w, vs, F), Fl.Step.enter(b, w, vs, F)), h)
 
 def enter(+p: Js.Twin, +ok: Ok(p), +f: Nt.Fn, +w: Fl.Way, +vs: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.enter(Fl.Block.find(Js.Raw(p), f), w, vs, F), Fl.Step.enter(Fl.Block.find(Js.Mid(p), f), w, vs, F)):
   enter.of(Fl.Block.find(Js.Raw(p), f), Fl.Block.find(Js.Mid(p), f), p, w, vs, F, Js.find(Js.Raw(p), Js.Mid(p), f, ok))
@@ -89,10 +89,10 @@ def app.some(b: Fl.Block, b2: Fl.Block, +p: Js.Twin, +d: Bool, +vs: Fl.Val, +F: 
     case Fl.Block{+g, +w2, +n, +c}:
       match h:
         case Inl{q}:
-          %q : Rn.R(p, Fl.Step.app.enter(Some{Fl.Block{g, w2, n, c}}, d, vs, F), Fl.Step.app.enter(Some{_}, d, vs, F))
+          %q : Rn.R(p, Fl.Step.app.enter(Some{b}, d, vs, F), Fl.Step.app.enter(Some{_}, d, vs, F))
           Inl{{==}}
         case Inr{Tuple{+c2, Tuple{i, q}}}:
-          %q : Rn.R(p, Fl.Step.app.enter(Some{Fl.Block{g, w2, n, c}}, d, vs, F), Fl.Step.app.enter(Some{_}, d, vs, F))
+          %q : Rn.R(p, Fl.Step.app.enter(Some{b}, d, vs, F), Fl.Step.app.enter(Some{_}, d, vs, F))
           app.fun(w2, p, d, g, n, c, c2, vs, F, i)
 
 def app.of(a: Mb(), b: Mb(), +p: Js.Twin, +d: Bool, +vs: Fl.Val, +F: Y.Frs(), h: Js.Pairs(a, b)) -> Rn.R(p, Fl.Step.app.enter(a, d, vs, F), Fl.Step.app.enter(b, d, vs, F)):
@@ -101,10 +101,10 @@ def app.of(a: Mb(), b: Mb(), +p: Js.Twin, +d: Bool, +vs: Fl.Val, +F: Y.Frs(), h:
       Inl{{==}}
     case Some{+x} Some{+y}:
       app.some(x, y, p, d, vs, F, h)
-    case Some{+x} None{}:
-      Empty.absurd(Rn.R(p, Fl.Step.app.enter(Some{x}, d, vs, F), Fl.Step.app.enter(None{}, d, vs, F)), h)
-    case None{} Some{+y}:
-      Empty.absurd(Rn.R(p, Fl.Step.app.enter(None{}, d, vs, F), Fl.Step.app.enter(Some{y}, d, vs, F)), h)
+    case Some{_} None{}:
+      Empty.absurd(Rn.R(p, Fl.Step.app.enter(a, d, vs, F), Fl.Step.app.enter(b, d, vs, F)), h)
+    case None{} Some{_}:
+      Empty.absurd(Rn.R(p, Fl.Step.app.enter(a, d, vs, F), Fl.Step.app.enter(b, d, vs, F)), h)
 
 # Steps
 # -----
@@ -120,7 +120,7 @@ def two(t: Maybe<&2, Fl.Two>, +p: Js.Twin, +ok: Ok(p), +v: Fl.Val, +F: Y.Frs()) 
   match t:
     case None{}:
       ret(F, p, ok, v)
-    case Some{Fl.Two{+q, +a, +b}}:
+    case Some{Fl.Two{_, _, _}}:
       Inl{{==}}
 
 def eval.if(z: Bool, v: Fl.Val, +p: Js.Twin, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.eval.if(z, Js.Raw(p), v, F), Fl.Step.eval.if(z, Js.Mid(p), v, F)):
@@ -130,29 +130,29 @@ def eval.if(z: Bool, v: Fl.Val, +p: Js.Twin, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p,
     case False{} Fl.Val.exp{+f, +vs}:
       enter(p, ok, f, Fl.Way.exp{}, vs, F)
     case False{} Fl.Val.lab{+a1}:
-      two(Fl.Val.two(Fl.Val.lab{a1}), p, ok, Fl.Val.lab{a1}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.rfl{}:
-      two(Fl.Val.two(Fl.Val.rfl{}), p, ok, Fl.Val.rfl{}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.opq{}:
-      two(Fl.Val.two(Fl.Val.opq{}), p, ok, Fl.Val.opq{}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.tup{+a1, +a2, +a3}:
-      two(Fl.Val.two(Fl.Val.tup{a1, a2, a3}), p, ok, Fl.Val.tup{a1, a2, a3}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.ctor{+a1, +a2}:
-      two(Fl.Val.two(Fl.Val.ctor{a1, a2}), p, ok, Fl.Val.ctor{a1, a2}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.nat{+a1}:
-      two(Fl.Val.two(Fl.Val.nat{a1}), p, ok, Fl.Val.nat{a1}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.u32{+a1}:
-      two(Fl.Val.two(Fl.Val.u32{a1}), p, ok, Fl.Val.u32{a1}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.word{+a1, +a2}:
-      two(Fl.Val.two(Fl.Val.word{a1, a2}), p, ok, Fl.Val.word{a1, a2}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.odd{+a1}:
-      two(Fl.Val.two(Fl.Val.odd{a1}), p, ok, Fl.Val.odd{a1}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.fun{+a1, +a2}:
-      two(Fl.Val.two(Fl.Val.fun{a1, a2}), p, ok, Fl.Val.fun{a1, a2}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.nil{}:
-      two(Fl.Val.two(Fl.Val.nil{}), p, ok, Fl.Val.nil{}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
     case False{} Fl.Val.con{+a1, +a2}:
-      two(Fl.Val.two(Fl.Val.con{a1, a2}), p, ok, Fl.Val.con{a1, a2}, F)
+      two(Fl.Val.two(v), p, ok, v, F)
 
 def app(f: Fl.Val, +p: Js.Twin, +ok: Ok(p), +d: Bool, +x: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.app(Js.Raw(p), d, f, x, F), Fl.Step.app(Js.Mid(p), d, f, x, F)):
   match f:
@@ -186,9 +186,9 @@ def app(f: Fl.Val, +p: Js.Twin, +ok: Ok(p), +d: Bool, +x: Fl.Val, +F: Y.Frs()) -
 def apply.if(z: Bool, t: Bool, +p: Js.Twin, +ok: Ok(p), +f: Fl.Val, +x: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.apply.if(z, t, Js.Raw(p), f, x, F), Fl.Step.apply.if(z, t, Js.Mid(p), f, x, F)):
   match z t:
     case True{} +t0:
-      app(f, p, ok, True{}, x, F)
+      app(f, p, ok, z, x, F)
     case False{} False{}:
-      app(f, p, ok, False{}, x, F)
+      app(f, p, ok, z, x, F)
     case False{} True{}:
       Inl{{==}}
 

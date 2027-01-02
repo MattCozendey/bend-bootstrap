@@ -47,27 +47,27 @@ def ev(u: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +f
     case Bk.Term.App{+q, +f, +x}:
       Sh.ev.app(q, f, x, ds, kf, es, fs, hs, hf, Mk.cv(El.Term.takes(El.Term.head(f)), Cd.Quan.is_dead(q), x, Gh.tns(es)))
     case Bk.Term.Lam{+q, +b}:
-      Sf.ev.node(Bk.Term.Lam{q, b}, ds, kf, es, fs, hs, hf, {==})
+      Sf.ev.node(u, ds, kf, es, fs, hs, hf, {==})
     case Bk.Term.Prj{+h}:
-      Sf.ev.node(Bk.Term.Prj{h}, ds, kf, es, fs, hs, hf, {==})
+      Sf.ev.node(u, ds, kf, es, fs, hs, hf, {==})
     case Bk.Term.Mat{+k, +a, +b}:
-      Sf.ev.node(Bk.Term.Mat{k, a, b}, ds, kf, es, fs, hs, hf, {==})
+      Sf.ev.node(u, ds, kf, es, fs, hs, hf, {==})
     case Bk.Term.Efq{}:
-      Sf.ev.node(Bk.Term.Efq{}, ds, kf, es, fs, hs, hf, {==})
+      Sf.ev.node(u, ds, kf, es, fs, hs, hf, {==})
     case Bk.Term.Lab{+k}:
-      Sf.ev.val(Bk.Term.Lab{k}, ds, kf, es, fs, hs, hf, Gh.G.lab{k}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(u, ds, kf, es, fs, hs, hf, Gh.G.lab{k}, {==}, {==}, {==}, {==}, (0n, {==}))
     case Bk.Term.Rfl{}:
-      Sf.ev.val(Bk.Term.Rfl{}, ds, kf, es, fs, hs, hf, Gh.G.rfl{}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(u, ds, kf, es, fs, hs, hf, Gh.G.rfl{}, {==}, {==}, {==}, {==}, (0n, {==}))
     case Bk.Term.Typ{+q}:
-      Sf.ev.val(Bk.Term.Typ{q}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Typ{q}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(u, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(u, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
     case Bk.Term.All{+q, +A, +B}:
-      Sf.ev.val(Bk.Term.All{q, A, B}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.All{q, A, B}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(u, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(u, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
     case Bk.Term.Sig{+q, +A, +B}:
-      Sf.ev.val(Bk.Term.Sig{q, A, B}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Sig{q, A, B}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(u, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(u, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
     case Bk.Term.Enu{+ks}:
-      Sf.ev.val(Bk.Term.Enu{ks}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Enu{ks}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(u, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(u, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      Sf.ev.val(Bk.Term.Eql{a, b, T}, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(Bk.Term.Eql{a, b, T}, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
+      Sf.ev.val(u, ds, kf, es, fs, hs, hf, Gh.G.opq{El.Term.subst(u, Gh.te(es), 0n)}, {==}, {==}, {==}, {==}, (0n, {==}))
 
 # the value g goes to the frame f
 def ret(f: S.Fr, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), h: S.FrOk(f, ds)) -> S.Res<ds, kf, S.Cf.ret{g, Con{f, fs}}>:

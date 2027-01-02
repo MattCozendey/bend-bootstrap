@@ -54,7 +54,7 @@ def part.same(so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -b: Maybe<&2, Fl.Atom>, -x: 
   match so:
     case Dr.Sort.data{}:
       h
-    case Dr.Sort.num{+t}:
+    case Dr.Sort.num{_}:
       (+z, h1) = h
       (e, _) = h1
       %Equal.sym(Cd.Val, v, D.K.num(z), e) : R.True(Cd.Val.is_data(_))
@@ -67,7 +67,7 @@ def part.same(so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -b: Maybe<&2, Fl.Atom>, -x: 
 def half.ent(e: Dr.Ent, +n: Nat, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: R.EntOk(e, x, i, env, r, v), d: R.Is(D.Vals.den(Fl.Val.at(env, n), R.Cx.env(x)), v)) ->
   R.EntOk(Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, Dr.Sort.part(Dr.Ent.sort(e)), None{}}, x, i, env, r, v):
   match e:
-    case Dr.Ent{+at, +nd, +so, +up}:
+    case Dr.Ent{+at, _, +so, _}:
       match h:
         case (c, (_, (_, (s, _)))):
           (c, (d, (Unit{}, (part.same(so, at, Some{Fl.Atom.loc{n}}, x, i, env, v, s), (Unit{}, Unit{})))))
@@ -96,17 +96,17 @@ def halves.ok(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x,
 def halves.bind(+t: Dr.Tab, fst: Bool, +i: Nat, +j: Maybe<&2, Nat>, +n: Nat) -> {Dr.Tab.halves(Dr.Tab.bind(t), fst, i, j, n) == Dr.Tab.bind(Dr.Tab.halves(t, fst, i, j, n)) : Dr.Tab}:
   match fst:
     case True{}:
-      Equal.trans(Dr.Tab, Dr.Tab.half(Dr.Tab.half(Dr.Tab.bind(t), Some{i}, Fl.Atom.loc{n}), j, Fl.Atom.loc{1n+n}), Dr.Tab.half(Dr.Tab.bind(Dr.Tab.half(t, Some{i}, Fl.Atom.loc{n})), j, Fl.Atom.loc{1n+n}), Dr.Tab.bind(Dr.Tab.halves(t, True{}, i, j, n)),
+      Equal.trans(Dr.Tab, Dr.Tab.half(Dr.Tab.half(Dr.Tab.bind(t), Some{i}, Fl.Atom.loc{n}), j, Fl.Atom.loc{1n+n}), Dr.Tab.half(Dr.Tab.bind(Dr.Tab.half(t, Some{i}, Fl.Atom.loc{n})), j, Fl.Atom.loc{1n+n}), Dr.Tab.bind(Dr.Tab.halves(t, fst, i, j, n)),
         Equal.cong(Dr.Tab, Dr.Tab, a => Dr.Tab.half(a, j, Fl.Atom.loc{1n+n}), Dr.Tab.half(Dr.Tab.bind(t), Some{i}, Fl.Atom.loc{n}), Dr.Tab.bind(Dr.Tab.half(t, Some{i}, Fl.Atom.loc{n})), half.bind(t, Some{i}, Fl.Atom.loc{n})),
         half.bind(Dr.Tab.half(t, Some{i}, Fl.Atom.loc{n}), j, Fl.Atom.loc{1n+n}))
     case False{}:
-      Equal.trans(Dr.Tab, Dr.Tab.half(Dr.Tab.half(Dr.Tab.bind(t), j, Fl.Atom.loc{n}), Some{i}, Fl.Atom.loc{1n+n}), Dr.Tab.half(Dr.Tab.bind(Dr.Tab.half(t, j, Fl.Atom.loc{n})), Some{i}, Fl.Atom.loc{1n+n}), Dr.Tab.bind(Dr.Tab.halves(t, False{}, i, j, n)),
+      Equal.trans(Dr.Tab, Dr.Tab.half(Dr.Tab.half(Dr.Tab.bind(t), j, Fl.Atom.loc{n}), Some{i}, Fl.Atom.loc{1n+n}), Dr.Tab.half(Dr.Tab.bind(Dr.Tab.half(t, j, Fl.Atom.loc{n})), Some{i}, Fl.Atom.loc{1n+n}), Dr.Tab.bind(Dr.Tab.halves(t, fst, i, j, n)),
         Equal.cong(Dr.Tab, Dr.Tab, a => Dr.Tab.half(a, Some{i}, Fl.Atom.loc{1n+n}), Dr.Tab.half(Dr.Tab.bind(t), j, Fl.Atom.loc{n}), Dr.Tab.bind(Dr.Tab.half(t, j, Fl.Atom.loc{n})), half.bind(t, j, Fl.Atom.loc{n})),
         half.bind(Dr.Tab.half(t, j, Fl.Atom.loc{n}), Some{i}, Fl.Atom.loc{1n+n}))
 
 def vals.of(t: Dr.Tab, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), h: R.TabOk(t, x, env, r)) -> {Dr.Tab.vals(t) == Fl.Val.length(env) : Nat}:
   match t:
-    case Dr.Tab{+es, +m, +n}:
+    case Dr.Tab{_, _, _}:
       match h:
         case (_, (_, (e, _))):
           e
@@ -163,7 +163,7 @@ def part.two(m: Maybe<&2, Fl.Two>, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(
               (%Equal.sym(Cd.Val, y, y2, Equal.cong(Cd.Val, Cd.Val, v => fst.of(v, y), Cd.Val.tup{q, y, z}, Cd.Val.tup{q2, y2, z2}, e)) : R.Is(D.Val.den(R.Cx.env(x), u), _); du),
               (%Equal.sym(Cd.Val, z, z2, Equal.cong(Cd.Val, Cd.Val, v => snd.of(v, z), Cd.Val.tup{q, y, z}, Cd.Val.tup{q2, y2, z2}, e)) : R.Is(D.Val.den(R.Cx.env(x), w), _); dw)))))
     case None{}:
-      K.ft(R.Ran.is(R.Ran.step(Fl.Step.split(False{}, None{}, Fl.Code.stuck{}, env, Nil{})), x, Part.next(s, fst, i, j)), l)
+      K.ft(R.Ran.is(R.Ran.step(Fl.Step.split(False{}, m, Fl.Code.stuck{}, env, Nil{})), x, Part.next(s, fst, i, j)), l)
 
 # the pair is at the atom a, as w
 def part.act(+a: Fl.Atom, +w: Fl.Val, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +fst: Bool, +i: Nat, +j: Maybe<&2, Nat>, +q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, live: {Cd.Quan.is_dead(q) == False{} : Bool},

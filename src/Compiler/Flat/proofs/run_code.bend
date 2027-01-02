@@ -33,7 +33,7 @@ def Atom.at(ls: List<&2, Ps.Lv>, a: Cd.Atom) -> Fl.Atom:
 def Atoms.at(+ls: List<&2, Ps.Lv>, as: List<&2, Cd.Atom>) -> List<&2, Fl.Atom>:
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{Atom.at(ls, a), Atoms.at(ls, rest)}
 
@@ -41,14 +41,14 @@ def Held.atoms.con(a: Fl.Atom, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
   match a:
     case Fl.Atom.imm{_}:
       as
-    case Fl.Atom.loc{i}:
-      Con{Fl.Atom.loc{i}, as}
+    case Fl.Atom.loc{_}:
+      Con{a, as}
 
 # the values that a site with the levels ls captures: those that are no constants
 def Held.atoms(ls: List<&2, Ps.Lv>) -> List<&2, Fl.Atom>:
   match ls:
     case Nil{}:
-      Nil{}
+      ls
     case Con{l, rest}:
       Held.atoms.con(Ps.Lv.at(l), Held.atoms(rest))
 
@@ -89,7 +89,7 @@ def Test.code(a: Fl.Atom, ok: Fl.Val -> Bool, c: Unit -> Fl.Code, f: Fl.Code -> 
 def Mat.code(a: Fl.Atom, +k: List<&2, Word(8n)>, h: Unit -> Fl.Code, m: Unit -> Fl.Code) -> Fl.Code:
   match a:
     case Fl.Atom.loc{+i}:
-      Fa.Code.or(h(Unit{}), m(Unit{}), ch => cm => Fl.Code.mat{Fl.Atom.loc{i}, k, ch, cm})
+      Fa.Code.or(h(Unit{}), m(Unit{}), ch => cm => Fl.Code.mat{a, k, ch, cm})
     case Fl.Atom.imm{Fl.Val.lab{j}}:
       Code.if(Sd.Name.is_eq(j, k), h, m)
     case Fl.Atom.imm{_}:
@@ -164,7 +164,7 @@ def Code.plain(c: Cd.Code, +o: Fa.Place, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat)
       +xs = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n)
       +v = Nat.add(Sites.count(f, Ps.Lvs.append(xs, [Ps.Lv.first(Ps.Code.gives(c2))]), 1n+Ps.Held.count(xs)), u)
       Fa.Code.with(Code.plain(c2, o, ls, n, 1n+v), d => Fl.Code.push{Fa.Place.fn(o, v), Held.atoms(Ps.Atoms.lvs(ls, as)), d})
-    case Cd.Code.clo{+d, +f, +as, _}:
+    case Cd.Code.clo{_, +f, +as, _}:
       +xs = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n)
       +g = Fa.Place.fn(o, Nat.add(Sites.count(f, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs)), u))
       +cs = Held.atoms(Ps.Atoms.lvs(ls, as))

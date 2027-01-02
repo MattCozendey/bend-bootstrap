@@ -64,13 +64,13 @@ def Sp.a_run_is_never_wrong(p, ok, i, rs, safe, n, max, few, oks):
 def said.more(e: Nt.End, -q: Nt.End, +x: {q == Sp.End.said(e) : Nt.End}, h: T(Sp.End.is_said(e))) -> Jt.F(Rf.End.is_more(q)):
   match e:
     case Nt.End.halt{+a, +b}:
-      %Equal.sym(Nt.End, q, Nt.End.halt{a, b}, x) : Jt.F(Rf.End.is_more(_))
+      %Equal.sym(Nt.End, q, e, x) : Jt.F(Rf.End.is_more(_))
       {==}
     case Nt.End.yield{+a}:
-      %Equal.sym(Nt.End, q, Nt.End.yield{a}, x) : Jt.F(Rf.End.is_more(_))
+      %Equal.sym(Nt.End, q, e, x) : Jt.F(Rf.End.is_more(_))
       {==}
     case Nt.End.none{}:
-      %Equal.sym(Nt.End, q, Nt.End.none{}, x) : Jt.F(Rf.End.is_more(_))
+      %Equal.sym(Nt.End, q, e, x) : Jt.F(Rf.End.is_more(_))
       {==}
     case Nt.End.trap{}:
       %Equal.sym(Nt.End, q, Nt.End.none{}, x) : Jt.F(Rf.End.is_more(_))
@@ -107,8 +107,8 @@ def joined.low(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +ok: T(Fs.Prog.i
 def joined(p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), +n: Nat, +max: Nat, few: Sp.Pages.fit(max), +oks: List<&2, Bool>) -> Joined(p, i, rs, Nt.Program.run(n, Rup.Source.program(Raw.Prog.sel(J.Prog.join(p))), i, rs, max, oks)):
   match p:
     case Fs.Prog{+st, +ps}:
-      %join.eq(st, ps) : Joined(Fs.Prog{st, ps}, i, rs, Nt.Program.run(n, Rup.Source.program(Raw.Prog.sel(_)), i, rs, max, oks))
-      joined.low(st, ps, (%Equal.sym(Fs.Prog, Fs.Prog{Sl.Home.blocks(st), J.Parts.join(ps)}, J.Prog.join(Fs.Prog{st, ps}), join.eq(st, ps)) : T(Fs.Prog.is_ok(_)); Be.ok(Fs.Prog{st, ps}, ok)), i, rs, n, max, few, oks)
+      %join.eq(st, ps) : Joined(p, i, rs, Nt.Program.run(n, Rup.Source.program(Raw.Prog.sel(_)), i, rs, max, oks))
+      joined.low(st, ps, (%Equal.sym(Fs.Prog, Fs.Prog{Sl.Home.blocks(st), J.Parts.join(ps)}, J.Prog.join(p), join.eq(st, ps)) : T(Fs.Prog.is_ok(_)); Be.ok(p, ok)), i, rs, n, max, few, oks)
 
 def says.got(+p: Fs.Prog, +ok: T(Fs.Prog.is_ok(p)), +i: In(), +rs: Rs(), safe: Fs.Safe(p, i, rs), +e: Nt.End, +said: T(Sp.End.is_said(e)), +m: Nat, +x: {Fs.Flow.run(m, J.Prog.join(p), i, rs) == Sp.End.said(e) : Nt.End}) -> Some.run(p, i, rs, e):
   back(p, i, rs, m, e, x, Jt.back(p, ok, i, rs, m, safe, said.more(e, Fs.Flow.run(m, J.Prog.join(p), i, rs), x, said)))

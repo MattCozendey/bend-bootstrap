@@ -150,15 +150,15 @@ def less.snoc2(p: D.Rho(), q: D.Rho(), a: Maybe<&2, Cd.Val>, -b: Maybe<&2, Cd.Va
       Unit{}
     case Nil{} Nil{} Some{+v}:
       (f(v, {==}), Unit{})
-    case Nil{} Con{c, s} a0:
-      zero.succ(L.Less([a0], D.Rho.snoc(Con{c, s}, b)), D.Rho.length(s), e)
+    case Nil{} Con{_, s} a0:
+      zero.succ(L.Less([a0], D.Rho.snoc(q, b)), D.Rho.length(s), e)
     case Con{None{}, r} Con{_, s} a0:
       less.snoc2(r, s, a0, b, l, succ.inj(D.Rho.length(r), D.Rho.length(s), e), f)
     case Con{Some{_}, r} Con{_, s} a0:
       (i, m) = l
       (i, less.snoc2(r, s, a0, b, m, succ.inj(D.Rho.length(r), D.Rho.length(s), e), f))
-    case Con{c, r} Nil{} a0:
-      succ.zero(L.Less(D.Rho.snoc(Con{c, r}, a0), [b]), D.Rho.length(r), e)
+    case Con{_, r} Nil{} a0:
+      succ.zero(L.Less(D.Rho.snoc(p, a0), [b]), D.Rho.length(r), e)
 
 def ent.less(e: Dr.Ent, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +hs: D.Rho(), +p: D.Rho(), +q: D.Rho(), +g: L.Less(gs, hs), +l: L.Less(p, q), -v: Cd.Val, h: R.Is(D.Ent.eval(kd, e, gs, p), v)) -> R.Is(D.Ent.eval(kd, e, hs, q), v):
   match e:
@@ -220,15 +220,15 @@ def has.grow(so: Dr.Sort, m: Maybe<&2, Fl.Val>, -m2: Maybe<&2, Fl.Val>, f: @-y: 
     case Dr.Sort.free{} _:
       {==}
     case Dr.Sort.data{} Some{y}:
-      %Equal.sym(Maybe<&2, Fl.Val>, m2, Some{y}, f(y, {==})) : R.True(D.Sort.has(Dr.Sort.data{}, _))
+      %Equal.sym(Maybe<&2, Fl.Val>, m2, m, f(y, {==})) : R.True(D.Sort.has(so, _))
       h
-    case Dr.Sort.num{t} Some{y}:
-      %Equal.sym(Maybe<&2, Fl.Val>, m2, Some{y}, f(y, {==})) : R.True(D.Sort.has(Dr.Sort.num{t}, _))
+    case Dr.Sort.num{_} Some{y}:
+      %Equal.sym(Maybe<&2, Fl.Val>, m2, m, f(y, {==})) : R.True(D.Sort.has(so, _))
       h
     case Dr.Sort.data{} None{}:
-      K.ff(R.True(D.Sort.has(Dr.Sort.data{}, m2)), h)
-    case Dr.Sort.num{t} None{}:
-      K.ff(R.True(D.Sort.has(Dr.Sort.num{t}, m2)), h)
+      K.ff(R.True(D.Sort.has(so, m2)), h)
+    case Dr.Sort.num{_} None{}:
+      K.ff(R.True(D.Sort.has(so, m2)), h)
 
 def fits.grow(e: Dr.Ent, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), h: R.True(D.Ent.fits(e, env))) -> R.True(D.Ent.fits(e, env2)):
   match e:
@@ -325,8 +325,8 @@ def ctor.sort(-k: List<&2, Word(8n)>, -as: List<&2, Dr.Sym>, so: Dr.Sort, -t: Dr
 def sort.again(nd: Dr.Node, so: Dr.Sort, +t: Dr.Tab) -> R.True(Dr.Sort.is_eq(Dr.Node.sort(nd, so, t), Dr.Node.sort(nd, Dr.Node.sort(nd, so, t), t))):
   match nd so:
     case Dr.Node.ctor{+k, +as} +so0:
-      %Equal.sym(Dr.Sort, Dr.Node.sort(Dr.Node.ctor{k, as}, so0, t), Dr.Ctor.sort(Nt.Special.of(k), as, t), ctor.sort(k, as, so0, t)) : R.True(Dr.Sort.is_eq(_, Dr.Node.sort(Dr.Node.ctor{k, as}, _, t)))
-      %Equal.sym(Dr.Sort, Dr.Node.sort(Dr.Node.ctor{k, as}, Dr.Ctor.sort(Nt.Special.of(k), as, t), t), Dr.Ctor.sort(Nt.Special.of(k), as, t), ctor.sort(k, as, Dr.Ctor.sort(Nt.Special.of(k), as, t), t))
+      %Equal.sym(Dr.Sort, Dr.Node.sort(nd, so0, t), Dr.Ctor.sort(Nt.Special.of(k), as, t), ctor.sort(k, as, so0, t)) : R.True(Dr.Sort.is_eq(_, Dr.Node.sort(nd, _, t)))
+      %Equal.sym(Dr.Sort, Dr.Node.sort(nd, Dr.Ctor.sort(Nt.Special.of(k), as, t), t), Dr.Ctor.sort(Nt.Special.of(k), as, t), ctor.sort(k, as, Dr.Ctor.sort(Nt.Special.of(k), as, t), t))
         : R.True(Dr.Sort.is_eq(Dr.Ctor.sort(Nt.Special.of(k), as, t), _))
       sort.same(Dr.Ctor.sort(Nt.Special.of(k), as, t))
     case Dr.Node.any{} Dr.Sort.any{}:

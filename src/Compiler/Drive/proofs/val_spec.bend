@@ -95,7 +95,7 @@ def Norm.is(w: Maybe<&2, Fl.Val>, -E: D.Env, -x: Cd.Val) -> Data:
     case Some{y}:
       R.Norm(y, E, x)
     case None{}:
-      {R.K.view(x) == None{} : Maybe<&2, R.Ctor>}
+      {R.K.view(x) == w : Maybe<&2, R.Ctor>}
 
 law val.norm:
   for +E: D.Env

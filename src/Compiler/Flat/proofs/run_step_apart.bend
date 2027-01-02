@@ -92,48 +92,48 @@ def norm.step(+a: Fl.Atom, -c: Fl.Code, +env: Fl.Val, -fs: List<&2, Fl.Frame>, -
 
 def two.eq(+xs: Cd.Val, +y: Cd.Val, +z: Cd.Val) -> {Cd.Val.snoc(Cd.Val.snoc(xs, y), z) == Cd.Val.append(xs, Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}}) : Cd.Val}:
   match xs:
-    case Cd.Val.lab{k}:
+    case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
       {==}
-    case Cd.Val.tup{q, a, b}:
+    case Cd.Val.tup{_, _, _}:
       {==}
-    case Cd.Val.fun{d, f, vs}:
+    case Cd.Val.fun{_, _, _}:
       {==}
-    case Cd.Val.exp{f1, vs1}:
+    case Cd.Val.exp{_, _}:
       {==}
-    case Cd.Val.pap{k1, d1, vs2}:
+    case Cd.Val.pap{_, _, _}:
       {==}
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.con{a1, b1}:
       %Equal.sym(Cd.Val, Cd.Val.snoc(Cd.Val.snoc(b1, y), z), Cd.Val.append(b1, Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}}), two.eq(b1, y, z)) :
-        {Cd.Val.con{a1, _} == Cd.Val.append(Cd.Val.con{a1, b1}, Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}}) : Cd.Val}
+        {Cd.Val.con{a1, _} == Cd.Val.append(xs, Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}}) : Cd.Val}
       {==}
 
 def three.eq(+xs: Cd.Val, +w: Cd.Val, +y: Cd.Val, +z: Cd.Val) -> {Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(xs, w), y), z) == Cd.Val.append(xs, Cd.Val.con{w, Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}}}) : Cd.Val}:
   match xs:
-    case Cd.Val.lab{k}:
+    case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
       {==}
-    case Cd.Val.tup{q, a, b}:
+    case Cd.Val.tup{_, _, _}:
       {==}
-    case Cd.Val.fun{d, f, vs}:
+    case Cd.Val.fun{_, _, _}:
       {==}
-    case Cd.Val.exp{f1, vs1}:
+    case Cd.Val.exp{_, _}:
       {==}
-    case Cd.Val.pap{k1, d1, vs2}:
+    case Cd.Val.pap{_, _, _}:
       {==}
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.con{a1, b1}:
       %Equal.sym(Cd.Val, Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(b1, w), y), z), Cd.Val.append(b1, Cd.Val.con{w, Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}}}), three.eq(b1, w, y, z)) :
-        {Cd.Val.con{a1, _} == Cd.Val.append(Cd.Val.con{a1, b1}, Cd.Val.con{w, Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}}}) : Cd.Val}
+        {Cd.Val.con{a1, _} == Cd.Val.append(xs, Cd.Val.con{w, Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}}}) : Cd.Val}
       {==}
 
 # Constants
@@ -154,62 +154,62 @@ def plain.two(v: Fl.Val, h: R.True(Re.Imm.is_plain(v))) -> {Fl.Val.two(v) == Non
       {==}
     case Fl.Val.exp{_, _}:
       {==}
-    case Fl.Val.tup{+q, +a, +b}:
-      Tk.ff({Fl.Val.two(Fl.Val.tup{q, a, b}) == None{} : Maybe<&2, Fl.Two>}, h)
-    case Fl.Val.ctor{+k, +vs}:
-      Tk.ff({Fl.Val.two(Fl.Val.ctor{k, vs}) == None{} : Maybe<&2, Fl.Two>}, h)
-    case Fl.Val.nat{+n}:
-      Tk.ff({Fl.Val.two(Fl.Val.nat{n}) == None{} : Maybe<&2, Fl.Two>}, h)
-    case Fl.Val.u32{+x}:
-      Tk.ff({Fl.Val.two(Fl.Val.u32{x}) == None{} : Maybe<&2, Fl.Two>}, h)
-    case Fl.Val.word{+n, +w}:
-      Tk.ff({Fl.Val.two(Fl.Val.word{n, w}) == None{} : Maybe<&2, Fl.Two>}, h)
-    case Fl.Val.odd{+k}:
-      Tk.ff({Fl.Val.two(Fl.Val.odd{k}) == None{} : Maybe<&2, Fl.Two>}, h)
-    case Fl.Val.con{+a, +b}:
-      Tk.ff({Fl.Val.two(Fl.Val.con{a, b}) == None{} : Maybe<&2, Fl.Two>}, h)
+    case Fl.Val.tup{_, _, _}:
+      Tk.ff({Fl.Val.two(v) == None{} : Maybe<&2, Fl.Two>}, h)
+    case Fl.Val.ctor{_, _}:
+      Tk.ff({Fl.Val.two(v) == None{} : Maybe<&2, Fl.Two>}, h)
+    case Fl.Val.nat{_}:
+      Tk.ff({Fl.Val.two(v) == None{} : Maybe<&2, Fl.Two>}, h)
+    case Fl.Val.u32{_}:
+      Tk.ff({Fl.Val.two(v) == None{} : Maybe<&2, Fl.Two>}, h)
+    case Fl.Val.word{_, _}:
+      Tk.ff({Fl.Val.two(v) == None{} : Maybe<&2, Fl.Two>}, h)
+    case Fl.Val.odd{_}:
+      Tk.ff({Fl.Val.two(v) == None{} : Maybe<&2, Fl.Two>}, h)
+    case Fl.Val.con{+a, _}:
+      Tk.ff({Fl.Val.two(v) == None{} : Maybe<&2, Fl.Two>}, h)
 
 # K is stuck where it wants a pair
 def split.none(q: Bool, y: Cd.Val, -d: Cd.Code, -xs: Cd.Val, -kf: List<&2, Cd.Frame>, h: {R.K.is_pair(y) == False{} : Bool}) -> {Cd.Step.split(q, y, d, xs, kf) == Cd.Step.stuck{} : Cd.Step}:
   match y:
-    case Cd.Val.lab{k}:
+    case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
       {==}
-    case Cd.Val.tup{q1, a, b}:
-      Empty.absurd({Cd.Step.split(q, Cd.Val.tup{q1, a, b}, d, xs, kf) == Cd.Step.stuck{} : Cd.Step}, {(%h : {\{False: Empty; \{True: Unit; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-    case Cd.Val.fun{d1, f, vs}:
+    case Cd.Val.tup{_, _, _}:
+      Empty.absurd({Cd.Step.split(q, y, d, xs, kf) == Cd.Step.stuck{} : Cd.Step}, {(%h : {\{False: Empty; \{True: Unit; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+    case Cd.Val.fun{_, _, _}:
       {==}
-    case Cd.Val.exp{f1, vs1}:
+    case Cd.Val.exp{_, _}:
       {==}
-    case Cd.Val.pap{k1, d2, vs2}:
+    case Cd.Val.pap{_, _, _}:
       {==}
     case Cd.Val.nil{}:
       {==}
-    case Cd.Val.con{a1, b1}:
+    case Cd.Val.con{_, _}:
       {==}
 
 def unpair.none(y: Cd.Val, -d: Cd.Code, -xs: Cd.Val, -kf: List<&2, Cd.Frame>, h: {R.K.is_pair(y) == False{} : Bool}) -> {Cd.Step.unpair(y, d, xs, kf) == Cd.Step.stuck{} : Cd.Step}:
   match y:
-    case Cd.Val.lab{k}:
+    case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
       {==}
-    case Cd.Val.tup{q, a, b}:
-      Empty.absurd({Cd.Step.unpair(Cd.Val.tup{q, a, b}, d, xs, kf) == Cd.Step.stuck{} : Cd.Step}, {(%h : {\{False: Empty; \{True: Unit; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-    case Cd.Val.fun{d1, f, vs}:
+    case Cd.Val.tup{_, _, _}:
+      Empty.absurd({Cd.Step.unpair(y, d, xs, kf) == Cd.Step.stuck{} : Cd.Step}, {(%h : {\{False: Empty; \{True: Unit; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+    case Cd.Val.fun{_, _, _}:
       {==}
-    case Cd.Val.exp{f1, vs1}:
+    case Cd.Val.exp{_, _}:
       {==}
-    case Cd.Val.pap{k1, d2, vs2}:
+    case Cd.Val.pap{_, _, _}:
       {==}
     case Cd.Val.nil{}:
       {==}
-    case Cd.Val.con{a1, b1}:
+    case Cd.Val.con{_, _}:
       {==}
 
 # Pairs
@@ -219,10 +219,10 @@ def unpair.none(y: Cd.Val, -d: Cd.Code, -xs: Cd.Val, -kf: List<&2, Cd.Frame>, h:
 # its two components
 def Stored(-u: Fl.Val, w: Maybe<&2, Fl.Two>) -> Data:
   match w:
-    case Some{Fl.Two{q, a, b}}:
-      N.Alt({Fl.Val.pair(u) == Some{Fl.Two{q, a, b}} : Maybe<&2, Fl.Two>}, R.P2({Fl.Val.pair(u) == None{} : Maybe<&2, Fl.Two>}, Sigma<&2, &2, List<&2, Word(8n)>, k => {a == Fl.Val.lab{k} : Fl.Val}>))
+    case Some{Fl.Two{_, a, _}}:
+      N.Alt({Fl.Val.pair(u) == w : Maybe<&2, Fl.Two>}, R.P2({Fl.Val.pair(u) == None{} : Maybe<&2, Fl.Two>}, Sigma<&2, &2, List<&2, Word(8n)>, k => {a == Fl.Val.lab{k} : Fl.Val}>))
     case None{}:
-      {Fl.Val.pair(u) == None{} : Maybe<&2, Fl.Two>}
+      {Fl.Val.pair(u) == w : Maybe<&2, Fl.Two>}
 
 def stored.view(m: Maybe<&2, Fl.View>, -u: Fl.Val, e: {Fl.Val.pair(u) == None{} : Maybe<&2, Fl.Two>}) -> Stored(u, Fl.View.two(m)):
   match m:
@@ -236,29 +236,29 @@ def stored(u: Fl.Val) -> Stored(u, Fl.Val.two(u)):
     case Fl.Val.tup{_, _, _}:
       (True{}, {==})
     case Fl.Val.lab{+k}:
-      stored.view(Fl.Val.view(Fl.Val.lab{k}), Fl.Val.lab{k}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.rfl{}:
-      stored.view(Fl.Val.view(Fl.Val.rfl{}), Fl.Val.rfl{}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.opq{}:
-      stored.view(Fl.Val.view(Fl.Val.opq{}), Fl.Val.opq{}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.ctor{+k, +vs}:
-      stored.view(Fl.Val.view(Fl.Val.ctor{k, vs}), Fl.Val.ctor{k, vs}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.nat{+n}:
-      stored.view(Fl.Val.view(Fl.Val.nat{n}), Fl.Val.nat{n}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.u32{+x}:
-      stored.view(Fl.Val.view(Fl.Val.u32{x}), Fl.Val.u32{x}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.word{+n, +w}:
-      stored.view(Fl.Val.view(Fl.Val.word{n, w}), Fl.Val.word{n, w}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.odd{+k}:
-      stored.view(Fl.Val.view(Fl.Val.odd{k}), Fl.Val.odd{k}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.fun{+f, +vs}:
-      stored.view(Fl.Val.view(Fl.Val.fun{f, vs}), Fl.Val.fun{f, vs}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.exp{+f, +vs}:
-      stored.view(Fl.Val.view(Fl.Val.exp{f, vs}), Fl.Val.exp{f, vs}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.nil{}:
-      stored.view(Fl.Val.view(Fl.Val.nil{}), Fl.Val.nil{}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.con{+a, +b}:
-      stored.view(Fl.Val.view(Fl.Val.con{a, b}), Fl.Val.con{a, b}, {==})
+      stored.view(Fl.Val.view(u), u, {==})
 
 # the two components are values of terms
 def comps(+E: D.Env, +u: Fl.Val, +q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, d: R.Is(D.Val.den(E, u), Cd.Val.tup{q, y, z})) -> R.P2(Bi.IsTerm(y), Bi.IsTerm(z)):
@@ -340,12 +340,12 @@ def split.goes(cells: Bool, +q0: Bool, +i: Nat, +c2: Fl.Code, +p: Fs.Prog, +x: R
 def pair.none(w: Maybe<&2, Fl.Two>, +q0: Bool, -u: Fl.Val, -c2: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>, o: Stored(u, w), e: {Fl.Step.split(q0, w, c2, env, fs) == Fl.Step.stuck{} : Fl.Step}) -> {Fl.Step.split(q0, Fl.Val.pair(u), c2, env, fs) == Fl.Step.stuck{} : Fl.Step}:
   match w o:
     case None{} o0:
-      %Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.pair(u), None{}, o0) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.stuck{} : Fl.Step}
+      %Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.pair(u), w, o0) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.stuck{} : Fl.Step}
       {==}
     case Some{Fl.Two{+q1, +a, +b}} Tuple{True{}, o1}:
-      %Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.pair(u), Some{Fl.Two{q1, a, b}}, o1) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.stuck{} : Fl.Step}
+      %Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.pair(u), w, o1) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.stuck{} : Fl.Step}
       e
-    case Some{Fl.Two{+q1, +a, +b}} Tuple{False{}, Tuple{o1, _}}:
+    case Some{Fl.Two{_, _, _}} Tuple{False{}, Tuple{o1, _}}:
       %Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.pair(u), None{}, o1) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.stuck{} : Fl.Step}
       {==}
 
@@ -390,18 +390,18 @@ def split.pick(b: Bool, +q0: Bool, +q1: Bk.Quan, +eb: {Cd.Bool.is_eq(q0, Cd.Quan
       +xs2 = {Cd.Val.append(xs, Cd.Val.con{y1, Cd.Val.con{z1, Cd.Val.nil{}}}) : Cd.Val}
       +h = {k(env2)(Bi.here.next(d, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, g, x, n0, env2, fs, m, Cd.State{Cd.Code.split{q0, a, d}, xs, kf}, xs2, kf, l, e,
         Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.split{q0, a, d}, xs, kf}), Cd.Step.split(q0, Cd.Val.tup{q1, y1, z1}, d, xs, kf), Cd.Step.next{Cd.State{d, xs2, kf}}, st,
-          (%Equal.sym(Bool, Cd.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), True{}, eb) : {Cd.Step.if(_, Cd.State{d, Cd.Val.snoc(Cd.Val.snoc(xs, y1), z1), kf}) == Cd.Step.next{Cd.State{d, xs2, kf}} : Cd.Step};
+          (%Equal.sym(Bool, Cd.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), b, eb) : {Cd.Step.if(_, Cd.State{d, Cd.Val.snoc(Cd.Val.snoc(xs, y1), z1), kf}) == Cd.Step.next{Cd.State{d, xs2, kf}} : Cd.Step};
             Equal.cong(Cd.Val, Cd.Step, z => Cd.Step.next{Cd.State{d, z, kf}}, Cd.Val.snoc(Cd.Val.snoc(xs, y1), z1), xs2, two.eq(xs, y1, z1)))),
         two.are(ls, Ps.Lv.term{Fl.Atom.loc{1n+n}}, xs, y1, z1, R.Cx.env(x), env, a1, b1, n, s, i, da, ty, (Op.last.is(Fl.Val.snoc(env, a1), b1, 1n+n, R.Cx.env(x), z1, Op.last.length(env, a1, n, s), db), tz)), two.length(env, a1, b1, n, s), b0)) :
           N.Runs(p, x, n0, q, Fl.State{c2, env2, fs})}
       Sk.with.runs(c2, c => Fa.Split.code(q0, Fl.Atom.loc{j}, n, c), p, x, n0, q, env, fs, env2, fs, h,
-        split.goes(Fa.Code.needs_pair(c2, n, 8n), q0, j, c2, p, x, n0, q, env, fs, u, e2, tu, q1, a1, b1, n, {==}, s, et, quan.is(q0, Cd.Quan.is_dead(q1), True{}, eb), h))
+        split.goes(Fa.Code.needs_pair(c2, n, 8n), q0, j, c2, p, x, n0, q, env, fs, u, e2, tu, q1, a1, b1, n, {==}, s, et, quan.is(q0, Cd.Quan.is_dead(q1), b, eb), h))
     case False{}:
       +stk = {Sk.stuck.now(x, m, Cd.State{Cd.Code.split{q0, a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.split{q0, a, d}, xs, kf}), Cd.Step.split(q0, Cd.Val.tup{q1, y1, z1}, d, xs, kf), Cd.Step.stuck{}, st,
-        (%Equal.sym(Bool, Cd.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), False{}, eb) : {Cd.Step.if(_, Cd.State{d, Cd.Val.snoc(Cd.Val.snoc(xs, y1), z1), kf}) == Cd.Step.stuck{} : Cd.Step}; {==}))) : R.Stuck(x)}
+        (%Equal.sym(Bool, Cd.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), b, eb) : {Cd.Step.if(_, Cd.State{d, Cd.Val.snoc(Cd.Val.snoc(xs, y1), z1), kf}) == Cd.Step.stuck{} : Cd.Step}; {==}))) : R.Stuck(x)}
       Sk.with.stuck(c2, c => Fa.Split.code(q0, Fl.Atom.loc{j}, n, c), p, x, n0, q, env, fs, stk, split.stops(Fa.Code.needs_pair(c2, n, 8n), q0, j, c2, p, x, n0, q, env, fs, u, e2, tu,
         (%Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.two(u), Some{Fl.Two{q1, a1, b1}}, et) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.stuck{} : Fl.Step};
-          (%Equal.sym(Bool, Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), False{}, quan.is(q0, Cd.Quan.is_dead(q1), False{}, eb)) : {Fl.Step.if(_, Fl.State{c2, Fl.Val.snoc(Fl.Val.snoc(env, a1), b1), fs}) == Fl.Step.stuck{} : Fl.Step}; {==})), stk))
+          (%Equal.sym(Bool, Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q1)), b, quan.is(q0, Cd.Quan.is_dead(q1), b, eb)) : {Fl.Step.if(_, Fl.State{c2, Fl.Val.snoc(Fl.Val.snoc(env, a1), b1), fs}) == Fl.Step.stuck{} : Fl.Step}; {==})), stk))
 
 def split.some(+q0: Bool, +q1: Bk.Quan, +a: Cd.Atom, +j: Nat, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.split{q0, a, d}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +u: Fl.Val,
@@ -425,7 +425,7 @@ def split.two(w: Maybe<&2, Fl.Two>, +q0: Bool, +a: Cd.Atom, +j: Nat, +d: Cd.Code
     case None{} no:
       +stk = {Sk.stuck.now(x, m, Cd.State{Cd.Code.split{q0, a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.split{q0, a, d}, xs, kf}), Cd.Step.split(q0, y, d, xs, kf), Cd.Step.stuck{}, st, split.none(q0, y, d, xs, kf, no))) : R.Stuck(x)}
       Sk.with.stuck(c2, c => Fa.Split.code(q0, Fl.Atom.loc{j}, n, c), p, x, n0, q, env, fs, stk, split.stops(Fa.Code.needs_pair(c2, n, 8n), q0, j, c2, p, x, n0, q, env, fs, u, e2, tu,
-        (%Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.two(u), None{}, ew) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.stuck{} : Fl.Step}; {==}), stk))
+        (%Equal.sym(Maybe<&2, Fl.Two>, Fl.Val.two(u), w, ew) : {Fl.Step.split(q0, _, c2, env, fs) == Fl.Step.stuck{} : Fl.Step}; {==}), stk))
 
 # The instruction split
 # ---------------------
@@ -442,7 +442,7 @@ def split.at(at: Fl.Atom, +q0: Bool, +a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p:
   k: @lo: Loc(at) -> @+env2: Fl.Val -> @here: C.Here(d, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, g, x, n0, env2, fs) -> N.Runs(p, x, n0, q, Fl.State{c2, env2, fs})) -> N.Runs(p, x, n0, q, Fl.State{C.Apart.code(at, z => Fa.Code.with(c2, c => Fa.Split.code(q0, at, n, c))), env, fs}):
   match at:
     case Fl.Atom.loc{+j}:
-      split.val(q0, a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(Fl.Atom.loc{j}, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
+      split.val(q0, a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(at, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
     case Fl.Atom.imm{+v}:
       Sk.stuck.runs(p, x, n0, q, env, fs, Sk.stuck.now(x, m, Cd.State{Cd.Code.split{q0, a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.split{q0, a, d}, xs, kf}), Cd.Step.split(q0, y, d, xs, kf), Cd.Step.stuck{}, Equal.cong(Maybe<&2, Cd.Val>, Cd.Step, z => Cd.Step.with(z, w => Cd.Step.split(q0, w, d, xs, kf)), Cd.Atom.val(R.Cx.defs(x), xs, a), Some{y}, e1), split.none(q0, y, d, xs, kf, imm.none(R.Cx.env(x), v, y, i1)))))
 
@@ -502,7 +502,7 @@ def unpair.two(w: Maybe<&2, Fl.Two>, +a: Cd.Atom, +j: Nat, +d: Cd.Code, +c2: Fl.
       +stk = {Sk.stuck.now(x, m, Cd.State{Cd.Code.unpair{a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.unpair{a, d}, xs, kf}), Cd.Step.unpair(y, d, xs, kf), Cd.Step.stuck{}, st, unpair.none(y, d, xs, kf, no))) : R.Stuck(x)}
       Sk.with.stuck(c2, c => Fl.Code.unpair{Fl.Atom.loc{j}, c}, p, x, n0, q, env, fs, stk, Kt.end(p, x, n0, q, Fl.State{Fl.Code.unpair{Fl.Atom.loc{j}, c2}, env, fs},
         (Equal.trans(Fl.Step, Fl.State.step(Nil{}, Fl.State{Fl.Code.unpair{Fl.Atom.loc{j}, c2}, env, fs}), Fl.Step.unpair(Fl.Val.two(u), c2, env, fs), Fl.Step.stuck{}, unpair.step(Fl.Atom.loc{j}, c2, env, fs, Nil{}, u, e2, tu),
-          Equal.cong(Maybe<&2, Fl.Two>, Fl.Step, z => Fl.Step.unpair(z, c2, env, fs), Fl.Val.two(u), None{}, ew)), stk)))
+          Equal.cong(Maybe<&2, Fl.Two>, Fl.Step, z => Fl.Step.unpair(z, c2, env, fs), Fl.Val.two(u), w, ew)), stk)))
 
 def unpair.val(+a: Cd.Atom, +j: Nat, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: R.True(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.unpair{a, d}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, h: Sigma<&2, &2, Fl.Val, u => R.P3({Fl.Atom.val(env, Fl.Atom.loc{j}) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), u), y), R.True(Fl.Val.is_term(u)))>,
@@ -516,7 +516,7 @@ def unpair.at(at: Fl.Atom, +a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, 
   k: @lo: Loc(at) -> @+env2: Fl.Val -> @here: C.Here(d, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, g, x, n0, env2, fs) -> N.Runs(p, x, n0, q, Fl.State{c2, env2, fs})) -> N.Runs(p, x, n0, q, Fl.State{C.Apart.code(at, z => Fa.Code.with(c2, c => Fl.Code.unpair{at, c})), env, fs}):
   match at:
     case Fl.Atom.loc{+j}:
-      unpair.val(a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(Fl.Atom.loc{j}, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
+      unpair.val(a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(at, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
     case Fl.Atom.imm{+v}:
       Sk.stuck.runs(p, x, n0, q, env, fs, Sk.stuck.now(x, m, Cd.State{Cd.Code.unpair{a, d}, xs, kf}, e, Equal.trans(Cd.Step, Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.unpair{a, d}, xs, kf}), Cd.Step.unpair(y, d, xs, kf), Cd.Step.stuck{}, Equal.cong(Maybe<&2, Cd.Val>, Cd.Step, z => Cd.Step.with(z, w => Cd.Step.unpair(w, d, xs, kf)), Cd.Atom.val(R.Cx.defs(x), xs, a), Some{y}, e1), unpair.none(y, d, xs, kf, imm.none(R.Cx.env(x), v, y, i1)))))
 

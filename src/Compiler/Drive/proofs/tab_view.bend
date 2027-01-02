@@ -134,13 +134,13 @@ def at.same.if(b: Bool, +es: Dr.Ix, +es2: Dr.Ix, m: Nat, -n: Nat, -n2: Nat, +e: 
   {Dr.Tab.at(Dr.Tab{es, m, n}, i) == Dr.Tab.at(Dr.Tab{es2, m, n2}, i) : Dr.Ent}:
   match b m:
     case True{} +m:
-      %Equal.sym(Bool, Nat.is_lt(i, m), True{}, eb) : {Entry(Dr.Ix.at(_, es, i, m)) == Entry(Dr.Ix.at(_, es2, i, m)) : Dr.Ent}
+      %Equal.sym(Bool, Nat.is_lt(i, m), b, eb) : {Entry(Dr.Ix.at(_, es, i, m)) == Entry(Dr.Ix.at(_, es2, i, m)) : Dr.Ent}
       entry.same(es, es2, m, e, i, eb)
     case False{} 0n:
-      %Equal.sym(Bool, Nat.is_lt(i, 0n), False{}, eb) : {Entry(Dr.Ix.at(_, es, i, 0n)) == Entry(Dr.Ix.at(_, es2, i, 0n)) : Dr.Ent}
+      %Equal.sym(Bool, Nat.is_lt(i, 0n), b, eb) : {Entry(Dr.Ix.at(_, es, i, 0n)) == Entry(Dr.Ix.at(_, es2, i, 0n)) : Dr.Ent}
       {==}
     case False{} 1n+(+p):
-      %Equal.sym(Bool, Nat.is_lt(i, 1n+p), False{}, eb) : {Entry(Dr.Ix.at(_, es, i, 1n+p)) == Entry(Dr.Ix.at(_, es2, i, 1n+p)) : Dr.Ent}
+      %Equal.sym(Bool, Nat.is_lt(i, 1n+p), b, eb) : {Entry(Dr.Ix.at(_, es, i, 1n+p)) == Entry(Dr.Ix.at(_, es2, i, 1n+p)) : Dr.Ent}
       entry.same(es, es2, 1n+p, e, p, lt.succ(p))
 
 # what two tables of the same m names read

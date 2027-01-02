@@ -86,17 +86,17 @@ def mat.at(ps: List<&2, Nv.Pend>, nf: Maybe<&2, Nat>, +me: Maybe<&2, List<&2, Wo
     case Nil{} _:
       ({==}, ({==}, Unit{}))
     case Con{Nv.Pend.arg{+t}, +rest} _:
-      both.k(sh, ch, sm, cm, kd, rest, Con{Nv.Pend.arg{t}, rest}, Con{Nv.Pend.arg{t}, rest}, me, Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), wh(T.plain.ok(h, rest, pl)), wm(pl),
+      both.k(sh, ch, sm, cm, kd, rest, ps, ps, me, Nv.Mat.code(me, Nv.Mode.one{}, k, ps, sh, ch, sm, cm), wh(T.plain.ok(h, rest, pl)), wm(pl),
         kh => km => Ma.mat.one(me, k, t, rest, sh, ch, sm, cm, kd, kh, km))
     case Con{Nv.Pend.two{+t}, +rest} Some{+n}:
       mat.two(Nat.is_lt(n, 16n), me, n, k, t, rest, sh, ch, sm, cm, kd, h, m, {==}, ef, pl, wh, wm)
     case Con{Nv.Pend.two{+t}, +rest} None{}:
-      both.k(sh, ch, sm, cm, kd, Con{Nv.Pend.arg{t}, rest}, Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{t}, rest}}, Con{Nv.Pend.two{t}, rest}, me, Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), wh(pl), wm(pl),
+      both.k(sh, ch, sm, cm, kd, Con{Nv.Pend.arg{t}, rest}, Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{t}, rest}}, ps, me, Nv.Mat.code(me, Nv.Mode.two{}, k, ps, sh, ch, sm, cm), wh(pl), wm(pl),
         kh => km => Ma.mat.two(me, k, t, rest, sh, ch, sm, cm, kd, kh, km))
     case Con{Nv.Pend.field{_}, _} _:
       ({==}, ({==}, Unit{}))
     case Con{Nv.Pend.fields{0n, +t}, +rest} _:
-      unit.k(sh, ch, kd, rest, Con{Nv.Pend.fields{0n, t}, rest}, me, Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.fields{0n, t}, rest}, sh, ch, sm, cm), wh(T.plain.ok(h, rest, pl)),
+      unit.k(sh, ch, kd, rest, ps, me, Nv.Mat.code(me, Nv.Mode.unit{}, k, ps, sh, ch, sm, cm), wh(T.plain.ok(h, rest, pl)),
         kh => Ma.mat.unit(me, k, t, rest, sh, ch, sm, cm, kd, kh))
     case Con{Nv.Pend.fields{1n+_, _}, _} _:
       ({==}, ({==}, Unit{}))
@@ -128,21 +128,21 @@ def out.k(+ds: List<&2, Bk.Def>, t: Bk.Term, +tn: List<&2, Bool>, +me: Maybe<&2,
   Ou.OutK(Nv.Term.out(Nv.Sigs.of(ds), t, tn, me, hd, ps), Nv.Book.code(ds), ps, me):
   match t:
     case Bk.Term.Var{+i}:
-      Ou.leaf.k(ps, me, Nv.Var.out(i, List.get(&2, Bool, tn, i)), Nv.Book.code(ds), T.plain.of(Bk.Term.Var{i}, ps, {==}, r => x => x, ok), T.var.k(i, List.get(&2, Bool, tn, i), Nv.Book.code(ds)))
+      Ou.leaf.k(ps, me, Nv.Var.out(i, List.get(&2, Bool, tn, i)), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => x => x, ok), T.var.k(i, List.get(&2, Bool, tn, i), Nv.Book.code(ds)))
     case Bk.Term.Ref{+k}:
-      Ou.leaf.k(ps, me, Nv.Ref.out(k, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds))), Nv.Book.code(ds), T.plain.of(Bk.Term.Ref{k}, ps, {==}, r => x => x, ok), T.ref.k(ds, k))
+      Ou.leaf.k(ps, me, Nv.Ref.out(k, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds))), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => x => x, ok), T.ref.k(ds, k))
     case Bk.Term.Ann{+x, +Y}:
       +ox = Nv.Term.out(Nv.Sigs.of(ds), x, tn, None{}, None{}, Nil{})
       Ou.leaf.k(ps, me, Nv.Ann.out(ox), Nv.Book.code(ds), T.plain.of(Bk.Term.Ann{x, Y}, ps, {==}, r => z => z, ok), T.ann.k(ox, Nv.Book.code(ds), out.k(ds, x, tn, None{}, None{}, Nil{}, Unit{}, Unit{})))
     case Bk.Term.Let{+q, +v, +f}:
       +ov = Nv.Term.out(Nv.Sigs.of(ds), v, tn, None{}, None{}, Nil{})
       +of = Nv.Term.out(Nv.Sigs.of(ds), f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{})
-      Ou.leaf.k(ps, me, Nv.Let.out(q, ov, of), Nv.Book.code(ds), T.plain.of(Bk.Term.Let{q, v, f}, ps, {==}, r => z => z, ok),
+      Ou.leaf.k(ps, me, Nv.Let.out(q, ov, of), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok),
         T.let.k(q, ov, of, Nv.Book.code(ds), out.k(ds, v, tn, None{}, None{}, Nil{}, Unit{}, Unit{}), out.k(ds, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{}, Unit{}, Unit{})))
     case Bk.Term.Min{+a, +b}:
       +oa = Nv.Term.out(Nv.Sigs.of(ds), a, tn, None{}, None{}, Nil{})
       +ob = Nv.Term.out(Nv.Sigs.of(ds), b, tn, None{}, None{}, Nil{})
-      Ou.leaf.k(ps, me, Nv.Min.out(oa, ob), Nv.Book.code(ds), T.plain.of(Bk.Term.Min{a, b}, ps, {==}, r => z => z, ok), T.min.k(oa, ob, Nv.Book.code(ds), out.k(ds, a, tn, None{}, None{}, Nil{}, Unit{}, Unit{}), out.k(ds, b, tn, None{}, None{}, Nil{}, Unit{}, Unit{})))
+      Ou.leaf.k(ps, me, Nv.Min.out(oa, ob), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok), T.min.k(oa, ob, Nv.Book.code(ds), out.k(ds, a, tn, None{}, None{}, Nil{}, Unit{}, Unit{}), out.k(ds, b, tn, None{}, None{}, Nil{}, Unit{}, Unit{})))
     case Bk.Term.Lam{+q, +b}:
       +ds1 = Nv.Pend.some(ps)
       +tn1 = {Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn} : List<&2, Bool>}
@@ -157,7 +157,7 @@ def out.k(+ds: List<&2, Bk.Def>, t: Bk.Term, +tn: List<&2, Bool>, +me: Maybe<&2,
     case Bk.Term.Tup{+q, +a, +b}:
       +oa = Nv.Term.out(Nv.Sigs.of(ds), a, tn, None{}, None{}, Nil{})
       +ob = Nv.Term.out(Nv.Sigs.of(ds), b, tn, None{}, None{}, Nil{})
-      Ou.leaf.k(ps, me, Nv.Tup.out(q, oa, ob), Nv.Book.code(ds), T.plain.of(Bk.Term.Tup{q, a, b}, ps, {==}, r => z => z, ok), T.tup.k(q, oa, ob, Nv.Book.code(ds), out.k(ds, a, tn, None{}, None{}, Nil{}, Unit{}, Unit{}), out.k(ds, b, tn, None{}, None{}, Nil{}, Unit{}, Unit{})))
+      Ou.leaf.k(ps, me, Nv.Tup.out(q, oa, ob), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok), T.tup.k(q, oa, ob, Nv.Book.code(ds), out.k(ds, a, tn, None{}, None{}, Nil{}, Unit{}, Unit{}), out.k(ds, b, tn, None{}, None{}, Nil{}, Unit{}, Unit{})))
     case Bk.Term.Prj{+h}:
       +rs = Nv.Prj.rest(Nv.Pend.some(ps))
       N.prj.k(me, ps, Nv.Term.out(Nv.Sigs.of(ds), h, tn, me, None{}, rs), Nv.Book.code(ds), hm, out.k(ds, h, tn, me, None{}, rs, hm, T.prj.ok(ps, h, ok)))
@@ -169,20 +169,20 @@ def out.k(+ds: List<&2, Bk.Def>, t: Bk.Term, +tn: List<&2, Bool>, +me: Maybe<&2,
     case Bk.Term.Efq{}:
       Ou.fun.k(ps, me, False{}, Nil{}, Cd.Code.stuck{}, Nv.Book.code(ds), hm, {==}, ({==}, Unit{}))
     case Bk.Term.Lab{+k}:
-      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}), Nv.Book.code(ds), T.plain.of(Bk.Term.Lab{k}, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
+      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
     case Bk.Term.Rfl{}:
-      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), Nv.Book.code(ds), T.plain.of(Bk.Term.Rfl{}, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
+      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
     case Bk.Term.Rwt{+e, +P, +f}:
       +oe = Nv.Term.out(Nv.Sigs.of(ds), e, tn, None{}, None{}, Nil{})
       +of = Nv.Term.out(Nv.Sigs.of(ds), f, tn, None{}, None{}, Nil{})
-      Ou.leaf.k(ps, me, Nv.Rwt.out(oe, of), Nv.Book.code(ds), T.plain.of(Bk.Term.Rwt{e, P, f}, ps, {==}, r => z => z, ok), T.rwt.k(oe, of, Nv.Book.code(ds), out.k(ds, e, tn, None{}, None{}, Nil{}, Unit{}, Unit{}), out.k(ds, f, tn, None{}, None{}, Nil{}, Unit{}, Unit{})))
+      Ou.leaf.k(ps, me, Nv.Rwt.out(oe, of), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok), T.rwt.k(oe, of, Nv.Book.code(ds), out.k(ds, e, tn, None{}, None{}, Nil{}, Unit{}, Unit{}), out.k(ds, f, tn, None{}, None{}, Nil{}, Unit{}, Unit{})))
     case Bk.Term.Typ{+q}:
-      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), Nv.Book.code(ds), T.plain.of(Bk.Term.Typ{q}, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
+      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
     case Bk.Term.All{+q, +A, +B}:
-      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), Nv.Book.code(ds), T.plain.of(Bk.Term.All{q, A, B}, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
+      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
     case Bk.Term.Sig{+q, +A, +B}:
-      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), Nv.Book.code(ds), T.plain.of(Bk.Term.Sig{q, A, B}, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
+      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
     case Bk.Term.Enu{+ks}:
-      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), Nv.Book.code(ds), T.plain.of(Bk.Term.Enu{ks}, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
+      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
     case Bk.Term.Eql{+a, +b, +T}:
-      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), Nv.Book.code(ds), T.plain.of(Bk.Term.Eql{a, b, T}, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))
+      Ou.leaf.k(ps, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), Nv.Book.code(ds), T.plain.of(t, ps, {==}, r => z => z, ok), Ou.value.k(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}, Nv.Book.code(ds), Nil{}, None{}, {==}, ({==}, {==})))

@@ -111,7 +111,7 @@ def kept(xs: Defs(), +ks: Names(), +h: {All(ks, xs, ks) == True{} : Bool}) -> {S
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      kept_one(Th.Names.has(ks, n), n, T, v, o, D.Defs.keep(rest, ks), ks, {==}, y => own(n, T, v, o, rest, ks, all_at(ks, Con{Bk.Def{n, T, v, o}, rest}, ks, n, h, y)), kept(rest, ks, all_rest(ks, n, T, v, o, rest, ks, h)))
+      kept_one(Th.Names.has(ks, n), n, T, v, o, D.Defs.keep(rest, ks), ks, {==}, y => own(n, T, v, o, rest, ks, all_at(ks, xs, ks, n, h, y)), kept(rest, ks, all_rest(ks, n, T, v, o, rest, ks, h)))
 
 def test_open(x: Y.Index, +ks: Names(), +s: Nm.Trie<Bool>) -> {Y.Index.is_closed(x, ks, s) == Y.Index.closed(ks, s, Re.Ix.refs(x)) : Bool}:
   match x:

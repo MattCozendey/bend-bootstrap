@@ -156,7 +156,7 @@ def Holes.first(hs: List<&2, Hole>) -> Hole:
 def Holes.less(hs: List<&2, Hole>, +k: U32) -> List<&2, Hole>:
   match hs:
     case Nil{}:
-      Nil{}
+      hs
     case Con{Hole{+j, +t, +marks, +call}, +rest}:
       Bool.pick(List<&2, Hole>, U32.is_eq(j, k), rest, Con{Hole{j, t, marks, call}, Holes.less(rest, k)})
 
@@ -336,7 +336,7 @@ def Prog.turn(q: K.Q, +w: Want, +h: Hole, +open: List<&2, Hole>, +fs: List<&2, F
       M.Under.on(Prog, M.Goal.hole(q, t, marks, call), q => +g =>
       K.On(Prog, K.Q.used(q), q => +n =>
       M.Moves.on(Prog, M.Moves.of(q, g, calls, laws, Bool.or(List.is_empty(&2, Frame, fs), Bool.not(U32.is_zero(call))), root), q => +ms =>
-      Prog{q, open, Con{Frame{Hole{k, t, marks, call}, g, ms, n, Holes.less(open, k), next, ws, Moves.free(ms)}, fs}, next, size, skip, tries, bad, ws, True{}})))
+      Prog{q, open, Con{Frame{h, g, ms, n, Holes.less(open, k), next, ws, Moves.free(ms)}, fs}, next, size, skip, tries, bad, ws, True{}})))
 
 # a new start with programs of this size
 def Prog.start(q: K.Q, w: Want, size: U32, skip: U32, tries: U32, bad: U32) -> Prog:
@@ -349,7 +349,7 @@ def Prog.move(q: K.Q, +w: Want, +h: Hole, +g: G.Goal, m: M.Move, +ms: List<&2, M
   match w h:
     case Want{+root, +rt, +i, _, _, _, _, _} Hole{+k, +t, +marks, +call}:
       M.Made.on(Prog, M.Move.made(K.Q.back(Q.put(q, k, i, t, 0), n), m, g, root, rt, next), q => +b => +news => +next2 =>
-      +fs: List<&2, Frame> = Con{Frame{Hole{k, t, marks, call}, g, ms, n, rest, next, ws, free}, fs}
+      +fs: List<&2, Frame> = Con{Frame{h, g, ms, n, rest, next, ws, free}, fs}
       K.If(Prog, U32.is_zero(b), q,
         q => Prog{q, rest, fs, next, size, skip, U32.inc(tries), bad, ws, True{}},
         q => Opened.on(Prog, Holes.open(news, Q.put(q, k, i, t, b), U32.sub(next2, 1), i, rest), q => +open =>

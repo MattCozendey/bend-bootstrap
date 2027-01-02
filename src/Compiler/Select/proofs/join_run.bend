@@ -39,7 +39,7 @@ def Entry(+p: Fs.Prog, +s: Fl.Step, +t: Fl.Step) -> Data:
 def At(+p: Fs.Prog, +h: Nt.Home, +all: Bs(), b: Fl.Block, +vs: Fl.Val, +F: Y.Frs(), +s: Fl.Step, +t: Fl.Step) -> Data:
   match b:
     case Fl.Block{+f, +w, +n, +c}:
-      K.P2(Js.In(p, h, all), K.P2({Fl.Block.find(Js.Raw(p), f) == Some{Fl.Block{f, w, n, c}} : Maybe<&2, Fl.Block>}, K.P2({n == Fl.Val.length(vs) : Nat},
+      K.P2(Js.In(p, h, all), K.P2({Fl.Block.find(Js.Raw(p), f) == Some{b} : Maybe<&2, Fl.Block>}, K.P2({n == Fl.Val.length(vs) : Nat},
         K.P2({s == Fl.Step.next{Fl.State{c, vs, F}} : Fl.Step}, {t == Fl.Step.next{Fl.State{Block.joined(h, all, f, w, n, c), vs, F}} : Fl.Step}))))
 
 def R(+p: Fs.Prog, +s: Fl.Step, +t: Fl.Step) -> Data:
@@ -78,11 +78,11 @@ def le.max(a: Nat, b: Nat, c: Nat, h: E.T(Nat.is_le(a, c)), g: E.T(Nat.is_le(b, 
   match a b c:
     case 0n +b0 +c0:
       g
-    case 1n+(+x) 0n +c0:
+    case 1n+(_) 0n +c0:
       h
     case 1n+(+x) 1n+(+y) 1n+(+z):
       le.max(x, y, z, h, g)
-    case 1n+(+x) 1n+(+y) 0n:
+    case 1n+(_) 1n+(_) 0n:
       h
 
 def max.both(+a: Nat, +b: Nat, +c: Nat, +d: Nat, h: E.T(Nat.is_le(a, c)), g: E.T(Nat.is_le(b, d))) -> E.T(Nat.is_le(Nat.max(a, b), Nat.max(c, d))):
@@ -107,8 +107,8 @@ def seg.old(+p: Fs.Prog, +u: Fl.State, +t: Fl.Step, k: Seg(p, Fl.State.step(Js.R
 
 def seg.new(+p: Fs.Prog, +s: Fl.Step, +u: Fl.State, z: {Fs.State.words(u) == 0n : Nat}, k: Seg(p, s, Fl.State.step(Js.Mid(p), u))) -> Seg(p, s, Fl.Step.next{u}):
   match k:
-    case Inl{w}:
-      Inl{w}
+    case Inl{_}:
+      k
     case Inr{Tuple{+i, Tuple{+j, Tuple{r, w}}}}:
       Inr{(i, (1n+j, (r, (%Equal.sym(Nat, Fs.State.words(u), 0n, z) : E.T(Nat.is_le(Nat.max(_, Fs.Run.words(1n+j, Js.Mid(p), Fl.State.step(Js.Mid(p), u))), Fs.Run.words(1n+i, Js.Raw(p), s))); w))))}
 
@@ -185,7 +185,7 @@ def with.old(+p: Fs.Prog, +m0: Maybe<&2, Fl.Val>, m: Maybe<&2, Fl.Val>, q: {m0 =
 def with.both(+p: Fs.Prog, m: Maybe<&2, Fl.Val>, +g: Fl.Val, +b: Fl.Atom, -f: Fl.Val -> Fl.Step, -f2: Fl.Val -> Fl.Step, h: E.Hold(m, g, b), k: @+v: Fl.Val -> Seg(p, f(v), f2(v))) -> Seg(p, Fl.Step.with(m, f), Fl.Step.with(Fl.Atom.val(g, b), f2)):
   match m:
     case Some{+v}:
-      %Equal.sym(E.Mv(), Fl.Atom.val(g, b), Some{v}, h) : Seg(p, f(v), Fl.Step.with(_, f2))
+      %Equal.sym(E.Mv(), Fl.Atom.val(g, b), m, h) : Seg(p, f(v), Fl.Step.with(_, f2))
       k(v)
     case None{}:
       seg.wrong(p, Fl.Step.with(Fl.Atom.val(g, b), f2))
@@ -194,10 +194,10 @@ def with2.both(+p: Fs.Prog, m: Maybe<&2, Fl.Val>, m2: Maybe<&2, Fl.Val>, +g: Fl.
   k: @+v: Fl.Val -> @+w: Fl.Val -> Seg(p, f(v, w), f2(v, w))) -> Seg(p, Fl.Step.with2(m, m2, f), Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), f2)):
   match m m2:
     case Some{+v} Some{+w}:
-      %Equal.sym(E.Mv(), Fl.Atom.val(g, b), Some{v}, h) : Seg(p, f(v, w), Fl.Step.with2(_, Fl.Atom.val(g, b2), f2))
-      %Equal.sym(E.Mv(), Fl.Atom.val(g, b2), Some{w}, h2) : Seg(p, f(v, w), Fl.Step.with2(Some{v}, _, f2))
+      %Equal.sym(E.Mv(), Fl.Atom.val(g, b), m, h) : Seg(p, f(v, w), Fl.Step.with2(_, Fl.Atom.val(g, b2), f2))
+      %Equal.sym(E.Mv(), Fl.Atom.val(g, b2), m2, h2) : Seg(p, f(v, w), Fl.Step.with2(m, _, f2))
       k(v, w)
-    case Some{+v} None{}:
+    case Some{_} None{}:
       seg.wrong(p, Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), f2))
     case None{} +m3:
       seg.wrong(p, Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), f2))
@@ -213,7 +213,7 @@ def index.nil(m: Maybe<&2, Fl.Val>, m2: Maybe<&2, Fl.Val>, +p: Fs.Prog, +g: Fl.V
       %Equal.sym(Fl.Val, u, Fl.Val.nil{}, E.val.at.nil(g, b, u, h, e)) : Seg(p, s(Fl.Val.two_u32(_, u2, f)), t)
       %Equal.sym(Fl.Step, s(None{}), Fl.Step.wrong{}, w) : Seg(p, _, t)
       seg.wrong(p, t)
-    case Some{+u} None{}:
+    case Some{_} None{}:
       seg.wrong(p, t)
     case None{} _:
       seg.wrong(p, t)
@@ -223,13 +223,13 @@ def index.go(z: Bool, z2: Bool, +p: Fs.Prog, +m: Maybe<&2, Fl.Val>, +m2: Maybe<&
   Seg(p, Fl.Step.with2(m, m2, u => u2 => s(Fl.Val.index(z, x, u, u2, f))), Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f)))):
   match z z2:
     case True{} True{}:
-      with2.both(p, m, m2, g, b, b2, u => u2 => s(Fl.Val.index(True{}, x, u, u2, f)), u => u2 => t(Fl.Val.index(True{}, x, u, u2, f)), h, h2, u => u2 => k(Fl.Val.index(True{}, x, u, u2, f)))
+      with2.both(p, m, m2, g, b, b2, u => u2 => s(Fl.Val.index(z, x, u, u2, f)), u => u2 => t(Fl.Val.index(z, x, u, u2, f)), h, h2, u => u2 => k(Fl.Val.index(z, x, u, u2, f)))
     case False{} False{}:
-      with2.both(p, m, m2, g, b, b2, u => u2 => s(Fl.Val.index(False{}, x, u, u2, f)), u => u2 => t(Fl.Val.index(False{}, x, u, u2, f)), h, h2, u => u2 => k(Fl.Val.index(False{}, x, u, u2, f)))
+      with2.both(p, m, m2, g, b, b2, u => u2 => s(Fl.Val.index(z, x, u, u2, f)), u => u2 => t(Fl.Val.index(z, x, u, u2, f)), h, h2, u => u2 => k(Fl.Val.index(z, x, u, u2, f)))
     case True{} False{}:
-      K.ff(Seg(p, Fl.Step.with2(m, m2, u => u2 => s(Fl.Val.index(True{}, x, u, u2, f))), Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(False{}, x, u, u2, f)))), y)
+      K.ff(Seg(p, Fl.Step.with2(m, m2, u => u2 => s(Fl.Val.index(z, x, u, u2, f))), Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f)))), y)
     case False{} True{}:
-      index.nil(m, m2, p, g, b, x, f, s, Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(True{}, x, u, u2, f))), h, e, w)
+      index.nil(m, m2, p, g, b, x, f, s, Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f))), h, e, w)
 
 # both codes take the element of the array x at the same index
 def index.both(+p: Fs.Prog, +a: Fl.Atom, +m: Maybe<&2, Fl.Val>, +m2: Maybe<&2, Fl.Val>, +g: Fl.Val, +b: Fl.Atom, +b2: Fl.Atom, +x: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, -s: Maybe<&2, Maybe<&2, Fl.Val>> -> Fl.Step, -t: Maybe<&2, Maybe<&2, Fl.Val>> -> Fl.Step,
@@ -243,21 +243,21 @@ def index.both(+p: Fs.Prog, +a: Fl.Atom, +m: Maybe<&2, Fl.Val>, +m2: Maybe<&2, F
 def ops.one(o: Fl.Op, +p: Fs.Prog, +s: Fl.Step, +c: Fl.Code, +g: Fl.Val, +G: Y.Frs(), +v: Fl.Val, r: {Fl.Op.run(o, g) == Some{v} : E.Mv()}, f: E.T(Fl.Op.is_fine(o, g)), y: G.Is.ctor(o), k: Seg(p, s, Fl.Step.next{Fl.State{c, Fl.Val.snoc(g, v), G}})) -> Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{o, c}, g, G}}):
   match o:
     case Fl.Op.ctor{+x, +as}:
-      new.do(p, s, Fl.State{Fl.Code.op{Fl.Op.ctor{x, as}, c}, g, G}, {==}, f, (%Equal.sym(E.Mv(), Fl.Op.run(Fl.Op.ctor{x, as}, g), Some{v}, r) : Seg(p, s, Fl.Step.with(_, w => Fl.Step.next{Fl.State{c, Fl.Val.snoc(g, w), G}})); k))
-    case Fl.Op.tup{+a, +b, +d}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.tup{a, b, d}, c}, g, G}}), y)
-    case Fl.Op.con{+a, +b}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.con{a, b}, c}, g, G}}), y)
-    case Fl.Op.fun{+a, +b}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.fun{a, b}, c}, g, G}}), y)
-    case Fl.Op.exp{+a, +b}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.exp{a, b}, c}, g, G}}), y)
-    case Fl.Op.prim{+a, +b, +d}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.prim{a, b, d}, c}, g, G}}), y)
-    case Fl.Op.pick{+a, +b, +d, +x, +z}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.pick{a, b, d, x, z}, c}, g, G}}), y)
-    case Fl.Op.whole{+a}:
-      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{Fl.Op.whole{a}, c}, g, G}}), y)
+      new.do(p, s, Fl.State{Fl.Code.op{o, c}, g, G}, {==}, f, (%Equal.sym(E.Mv(), Fl.Op.run(o, g), Some{v}, r) : Seg(p, s, Fl.Step.with(_, w => Fl.Step.next{Fl.State{c, Fl.Val.snoc(g, w), G}})); k))
+    case Fl.Op.tup{_, _, _}:
+      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{o, c}, g, G}}), y)
+    case Fl.Op.con{_, _}:
+      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{o, c}, g, G}}), y)
+    case Fl.Op.fun{_, _}:
+      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{o, c}, g, G}}), y)
+    case Fl.Op.exp{_, _}:
+      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{o, c}, g, G}}), y)
+    case Fl.Op.prim{_, _, _}:
+      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{o, c}, g, G}}), y)
+    case Fl.Op.pick{_, _, _, _, _}:
+      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{o, c}, g, G}}), y)
+    case Fl.Op.whole{_}:
+      Empty.absurd(Seg(p, s, Fl.Step.next{Fl.State{Fl.Code.op{o, c}, g, G}}), y)
 
 def ops(os: G.Oper(), +p: Fs.Prog, +s: Fl.Step, +c: Fl.Code, +g: Fl.Val, +G: Y.Frs(), +g1: Fl.Val, h: G.Ops(os, g, g1), k: Seg(p, s, Fl.Step.next{Fl.State{c, g1, G}})) -> Seg(p, s, Fl.Step.next{Fl.State{Sl.Ops.code(os, c), g, G}}):
   match os:

@@ -63,7 +63,7 @@ def ones.out(ps: List<&2, Am.Put>, +x: Nat, +e: Nat, h: Ones(ps, x, e)) -> Am.Ou
   match ps h:
     case Nil{} _:
       Unit{}
-    case Con{Am.Put{+y, _}, +rest} Tuple{Tuple{_, Tuple{l, _}}, more}:
+    case Con{Am.Put{_, _}, +rest} Tuple{Tuple{_, Tuple{l, _}}, more}:
       (Inr{l}, ones.out(rest, x, e, more))
 
 def one.stay.of(b: Bool, +y: Nat, +ws: List<&2, Nt.Wd>, +i: Nat, +e: {Nat.is_eq(y, i) == b : Bool}, h: A.Is(ws, i, Nt.Wd.num{1n})) -> A.Is(Nt.Flat.sets(ws, y, Nt.Wd.num{1n}), i, Nt.Wd.num{1n}):
@@ -125,7 +125,7 @@ def clear.step(s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +ws: List<&2, Nt.Wd>, +pg
   h: {Clear.run(q, 1n+x, e, At(s, ws, pg, x, Nt.Wd.num{0n}), fs) == o : Nt.Res}) -> {Clear.run(1n+q, x, e, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +f = {Nt.Wd.flat{ws, pg} : Nt.Wd}
       +end = Nat.mul(pg, Nt.Page.words())
       +in = {K.le.trans(1n+x, e, end, lt, hi) : Sp.Le(1n+x, end)}
@@ -136,7 +136,7 @@ def clear.step(s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +ws: List<&2, Nt.Wd>, +pg
 def clear.end(s: Nt.State, +q: Nat, +x: Nat, +e: Nat, +fs: List<&2, Nt.Fun>, +found: Clear.found(fs), +eq: {x == e : Nat}) -> {Clear.run(1n+q, x, e, s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       D.fun.run(Rt.Fun.tidy.clear(), q, [Nt.Wd.adr{x}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, s0}, found, {==},
         Inl{(O.some(Bool, Nat.is_eq(x, e), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))})
 
@@ -273,7 +273,7 @@ def Scanned(+vs: List<&2, Nt.Wd>, +q: Nat, +e: Nat, +n: Nat, +ws: List<&2, Nt.Wd
 def scan.end(s: Nt.State, +j: Nat, +x: Nat, +y: Nat, +e: Nat, +fs: List<&2, Nt.Fun>, +found: Scan.found(fs), +eq: {x == y : Nat}) -> {Scan.run(1n+j, x, y, e, s, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s} : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       D.fun.run(Rt.Fun.tidy.scan(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, s0}, found, {==},
         Inl{(O.some(Bool, Nat.is_eq(x, y), True{}, (%eq : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))), (Nt.Wd.num{0n}, ({==}, {==})))})
 
@@ -285,7 +285,7 @@ def scan.skip(s: Nt.State, +j: Nat, +x: Nat, +y: Nat, +e: Nat, +v: Nt.Wd, +o: Nt
   no: No.arr(v), h: {Scan.run(j, 1n+x, y, e, s, fs) == o : Nt.Res}) -> {Scan.run(1n+j, x, y, e, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       D.fun.run(Rt.Fun.tidy.scan(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
         Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (Ah.load(m, pages, x, v, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), hv), Inr{(no, ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (next.words(x, y, e, fx), h)))})))})
 
@@ -309,7 +309,7 @@ def scan.mark(s: Nt.State, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +a: Nat, +i: Nat,
   h: {Scan.run(j, 3n+q, y, e, Turned(s, ws, pg, 2n+q, b, i, k, ua, e), fs) == o : Nt.Res}) -> {Scan.run(1n+j, 2n+q, y, e, s, fs) == o : Nt.Res}:
   match s named:
     case Nt.State{+m, +gs, +pages, +max, +oks} Tuple{at, Tuple{+la, +lb}}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +x = {2n+q : Nat}
       +v = {Nt.Wd.arr{a, i, k, ua} : Nt.Wd}
       +w = {Nt.Wd.arr{2n+b, i, k, ua} : Nt.Wd}
@@ -336,7 +336,7 @@ def named.set(+ws: List<&2, Nt.Wd>, +e: Nat, +a: Nat, +t: A.Sh, +b: Nat, +z: Nat
 def word.set(+v: Nt.Wd, +ws: List<&2, Nt.Wd>, +e: Nat, +z: Nat, +w: Nt.Wd, +le: Sp.Le(e, z), h: Word.ok(v, ws, e)) -> Word.ok(v, Nt.Flat.sets(ws, z, w), e):
   match h:
     case Inl{+no}:
-      Inl{no}
+      h
     case Inr{Tuple{+a, Tuple{+i, Tuple{+k, Tuple{+t, Tuple{+b, Tuple{+ua, Tuple{+ev, Tuple{ft, na}}}}}}}}}:
       Inr{(a, (i, (k, (t, (b, (ua, (ev, (ft, named.set(ws, e, a, t, b, z, w, le, na)))))))))}
 
@@ -370,7 +370,7 @@ def tail(ws: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
     case Con{_, rest}:
       rest
     case Nil{}:
-      Nil{}
+      ws
 
 def scans.word(-v: Nt.Wd, -rest: List<&2, Nt.Wd>, +x: Nat, -y: Nat, -e: Nat, -ws: List<&2, Nt.Wd>, +s: Nt.State, -pages: Nat, h: Scans(Con{v, rest}, x, y, e, ws, s, pages)) -> {Nt.Mem.get(Sp.State.mem(s), x) == v : Nt.Wd}:
   (same, _) = h
@@ -496,6 +496,6 @@ def scan.run(vs: List<&2, Nt.Wd>, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +n: Nat, +
   Scanned(vs, q, e, n, ws, pg, s, Scan.run(Nat.add(M.len(vs), 1n+j), 2n+q, y, e, s, fs)):
   match vs:
     case Nil{}:
-      (Nil{}, (s, (Nil{}, (scan.end(s, j, 2n+q, y, e, fs, found, scans.end(2n+q, y, e, ws, s, pages, h)), (Ah.shift.of(q, s, s, As.moves.refl(s)), (hf, (Unit{}, ({==}, Unit{}))))))))
+      (vs, (s, (vs, (scan.end(s, j, 2n+q, y, e, fs, found, scans.end(2n+q, y, e, ws, s, pages, h)), (Ah.shift.of(q, s, s, As.moves.refl(s)), (hf, (Unit{}, ({==}, Unit{}))))))))
     case Con{+v, +rest}:
       scan.word(v, rest, Nat.add(M.len(rest), 1n+j), q, y, e, n, pg, pages, fs, found, c, cy, hy, hn, hi, +s1 => +ws1 => +hf1 => +h1 => scan.run(rest, j, 1n+q, y, e, n, pg, pages, fs, found, c, cy, hy, hn, hi, s1, ws1, hf1, h1), s, ws, hf, h, scans.ok(v, rest, 2n+q, y, e, ws, s, pages, h))

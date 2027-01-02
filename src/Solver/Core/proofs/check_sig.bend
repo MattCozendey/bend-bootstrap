@@ -41,7 +41,7 @@ type IsTyp<-R0: Bk.Term> is Data:
 
 def typ_row(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -T0: Bk.Term, +es: List<&2, Bk.Term>, -R0: Bk.Term, eT: {R0 == Ev.Term.subst(T0, es, 0n) : Bk.Term}, r: T.Row1<c, w, m, t, 19n, T0>) -> IsTyp<R0>:
   match r:
-    case T.Row1{n, a, b, d, +V, ev, pa, eq}:
+    case T.Row1{_, _, _, _, +V, _, _, eq}:
       IsTyp{J.At(V, es), (%eq : {R0 == Ev.Term.subst(_, es, 0n) : Bk.Term}; eT)}
 
 def typ_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -e: List<&2, U32>, -R0: Bk.Term, h: {S.Ref.is(t, 19) == True{} : Bool}, p: B.Valued<c, w, t, e, R0>) -> IsTyp<R0>:
@@ -56,7 +56,7 @@ def kinds_is(-c: St.Ctx, -Y: Bk.Term, -R0: Bk.Term, -G: Bk.Term, k: IsTyp<R0>, r
 
 def low_kind(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +l: Nat, +Y: Bk.Term, +G: Bk.Term, k: Kinds<c, Y, G>, h: FT.Below(l, Y)) -> FT.Below(l, G):
   match k:
-    case Kinds{g, r, _}:
+    case Kinds{_, r, _}:
       Fr.run_below(St.Ctx.ds(c), Y, G, r, so, l, h)
 
 def sig_soft_a(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +cs: FT.Cells(), +q: Bk.Quan, +A: Bk.Term, +D: Bk.Term, +Y: Bk.Term, +G: Bk.Term, s: J.Soft<c, cs, Bk.Term.Sig{q, A, D}, Y>, k: Kinds<c, Y, G>) -> J.Soft<c, cs, A, Th.Term.kindof(q, G)>:
@@ -212,9 +212,9 @@ def tup_px(
   h: Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Tup{q, A, Z}, Bk.Term.Sig{q, D, K0}, Q>
 ) -> J.Stepped<c, w, m, Ch.Tup.parts(Ch.Cx.value(named, St.st(m), cx, a), cx, a, b, d, p, e), Q>:
   match h:
-    case Lm.Headed{+pc, +cv, so, back}:
+    case Lm.Headed{+pc, +cv, _, _}:
       tup_value(c, w, m, cx, cs, xs, Q, q, a, b, A, Z, pa, pb, named, d, p, e, D, K0, pd, pk, Ch.Cx.value(named, St.st(m), cx, a),
-        V.cx_value(named, c, hc, w, m, ok, cx, cs, xs, pc, p, e, K0, pk, a, A, pa, Fr.most_l(Mg.Term.loose(A), Mg.Term.loose(Z), P.len(xs), cv)), Lm.Headed{pc, cv, so, back})
+        V.cx_value(named, c, hc, w, m, ok, cx, cs, xs, pc, p, e, K0, pk, a, A, pa, Fr.most_l(Mg.Term.loose(A), Mg.Term.loose(Z), P.len(xs), cv)), h)
 
 def tup_if(
   b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
@@ -238,7 +238,7 @@ def tup(
       %Equal.sym(Ch.Sig, r, Ch.Sig{St.st(m2), 4, named, d, p, e}, er) : J.Stepped<c, w, m, Ch.Tup.sig(_, q, cx, a, b), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Tup.if(U32.is_eq(q, 4), St.st(m2), named, cx, a, b, d, p, e), Q,
         (%Qn.not_four(q, hq) : J.Stepped<c, w2, m2, Ch.Tup.if(_, St.st(m2), named, cx, a, b, d, p, e), Q>; J.no(c, w2, m2, ok, Q)))
-    case T.SigGot.yes{w2, +m2, +r0, +named, +d, +p, +e, +D, +K0, er, +ok, +la, hr, pd, pk, so}:
+    case T.SigGot.yes{w2, +m2, +r0, +named, +d, +p, +e, +D, +K0, er, +ok, +la, _, pd, pk, so}:
       %Equal.sym(Ch.Sig, r, Ch.Sig{St.st(m2), r0, named, d, p, e}, er) : J.Stepped<c, w, m, Ch.Tup.sig(_, q, cx, a, b), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Tup.if(U32.is_eq(q, r0), St.st(m2), named, cx, a, b, d, p, e), Q,
         tup_if(U32.is_eq(q, r0), c, hc, w2, m2, ok, cx, cs, xs, Q, q, r0, {==}, a, b, A, Z, Sl.is_later(c, w, m, w2, m2, la, a, A, pa), Sl.is_later(c, w, m, w2, m2, la, b, Z, pb), named, d, p, e, D, K0, pd, pk,

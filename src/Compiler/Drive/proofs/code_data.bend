@@ -99,7 +99,7 @@ def row.data(xs: Cd.Val) -> {Cd.Val.is_data(D.K.row(xs)) == all_data(xs) : Bool}
 def end.data(ok: Bool, -k: List<&2, Word(8n)>, -xs: Cd.Val, h: R.Is(Cd.Val.fields.end(ok), xs)) -> {Cd.Val.is_data(Cd.Val.lab{k}) == all_data(xs) : Bool}:
   match ok:
     case True{}:
-      Sy.is.use(Cd.Val.nil{}, z => {True{} == all_data(z) : Bool}, xs, h, {==})
+      Sy.is.use(Cd.Val.nil{}, z => {ok == all_data(z) : Bool}, xs, h, {==})
     case False{}:
       Sy.no.use({True{} == all_data(xs) : Bool}, xs, h)
 
@@ -116,7 +116,7 @@ def con.data(dead: Bool, +a: Cd.Val, m: Maybe<&2, Cd.Val>, -b: Bool, -xs: Cd.Val
 def fields.data(n: Nat, t: Cd.Val, +xs: Cd.Val, h: R.Is(Cd.Val.fields(n, t), xs)) -> {Cd.Val.is_data(t) == all_data(xs) : Bool}:
   match n t:
     case 0n Cd.Val.lab{+k}:
-      end.data(Cd.Val.is_unit(Cd.Val.lab{k}), k, xs, h)
+      end.data(Cd.Val.is_unit(t), k, xs, h)
     case 1n+(+p) Cd.Val.tup{+q, +a, +b}:
       con.data(Cd.Quan.is_dead(q), a, Cd.Val.fields(p, b), Cd.Val.is_data(b), xs, h, ys => e => fields.data(p, b, ys, e))
     case 0n Cd.Val.rfl{}:
@@ -124,7 +124,7 @@ def fields.data(n: Nat, t: Cd.Val, +xs: Cd.Val, h: R.Is(Cd.Val.fields(n, t), xs)
     case 0n Cd.Val.opq{}:
       Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
     case 0n Cd.Val.tup{+q, +a, +b}:
-      Sy.no.use({Cd.Val.is_data(Cd.Val.tup{q, a, b}) == all_data(xs) : Bool}, xs, h)
+      Sy.no.use({Cd.Val.is_data(t) == all_data(xs) : Bool}, xs, h)
     case 0n Cd.Val.fun{_, _, _}:
       Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
     case 0n Cd.Val.exp{_, _}:
@@ -168,9 +168,9 @@ def Dig.is(d: Dr.Dig, -kd: List<&2, Cd.Def>, -r: D.Rho(), -b: Bool) -> Data:
 def dig.if(d: Bool, -kd: List<&2, Cd.Def>, -r: D.Rho(), -b: Bool, e: {d == b : Bool}) -> Dig.is(Dr.Dig.if(d), kd, r, b):
   match d:
     case True{}:
-      (Cd.Val.nil{}, ({==}, Equal.sym(Bool, True{}, b, e)))
+      (Cd.Val.nil{}, ({==}, Equal.sym(Bool, d, b, e)))
     case False{}:
-      Equal.sym(Bool, False{}, b, e)
+      Equal.sym(Bool, d, b, e)
 
 def dig.pair(dead: Bool, +a: Dr.Sym, +b: Dr.Sym, +kd: List<&2, Cd.Def>, +r: D.Rho(), +y: Cd.Val, +z: Cd.Val, i: R.Is(D.Sym.den(kd, r, a), y), j: R.Is(D.Sym.den(kd, r, b), z)) ->
   Dig.is(Dr.Dig.pair(dead, a, b), kd, r, Bool.and(Bool.or(dead, Cd.Val.is_data(y)), Cd.Val.is_data(z))):
@@ -209,12 +209,12 @@ def node.dig(nd: Dr.Node, +i: Nat, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.V
       Sy.no.use(Dig.is(Dr.Dig.more{Nil{}}, R.Cx.defs(x), r, Cd.Val.is_data(v)), v, h)
     case Dr.Node.ctor{+k, +as}:
       Vk.ctor.use(k, D.Syms.den(R.Cx.defs(x), r, as), z => Dig.is(Dr.Dig.more{as}, R.Cx.defs(x), r, Cd.Val.is_data(z)), v, h, ys => p => t => (ys, (p, row.data(ys))))
-    case Dr.Node.tail{+s, +n, Con{+a, +as}}:
+    case Dr.Node.tail{_, _, Con{_, +as}}:
       (_, q) = h
       (+xs, q2) = q
       (p, f) = q2
       (xs, (p, fields.data(1n+List.length(&2, Dr.Sym, as), v, xs, f)))
-    case Dr.Node.tail{+s, +n, Nil{}}:
+    case Dr.Node.tail{_, _, Nil{}}:
       Empty.absurd(Dig.is(Dr.Dig.more{Nil{}}, R.Cx.defs(x), r, Cd.Val.is_data(v)), h)
     case Dr.Node.fun{+d, +f, +vs}:
       Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.fun{d, f, z}, z => {Cd.Val.is_data(z) == False{} : Bool}, v, h, ys => p => {==})
@@ -243,196 +243,196 @@ def node.dig(nd: Dr.Node, +i: Nat, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.V
 
 def ent.dig(e: Dr.Ent, +i: Nat, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, w0: R.Is(D.Rho.at(r, i), v), h: R.EntOk(e, x, i, env, r, v)) -> Dig.is(Dr.Ent.dig(i, e), R.Cx.defs(x), r, Cd.Val.is_data(v)):
   match e:
-    case Dr.Ent{+at, Dr.Node.any{}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.any{}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
     case Dr.Ent{+at, Dr.Node.any{}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.any{}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.any{}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.any{}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.any{}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.any{}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.any{}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.tup{+q, +a, +b}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.tup{_, _, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.tup{+q, +a, +b}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.tup{_, _, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.tup{+q, +a, +b}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.tup{+q, +a, +b}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.tup{q, a, b}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.tup{+q, +a, +b}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.tup{+q, +a, +b}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.tup{q, a, b}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.row{+as}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.row{_}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.row{+as}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.row{_}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.row{+as}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.row{+as}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.row{as}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.row{+as}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.row{+as}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.row{as}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.ctor{+k, +as}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.ctor{_, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.ctor{+k, +as}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.ctor{_, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.ctor{+k, +as}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.ctor{+k, +as}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.ctor{k, as}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.ctor{+k, +as}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.ctor{+k, +as}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.ctor{k, as}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.norm{+a}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.norm{_}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.norm{+a}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.norm{_}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.norm{+a}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.norm{+a}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.norm{a}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.norm{+a}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.norm{+a}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.norm{a}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.view{+k, +as}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.view{_, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.view{+k, +as}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.view{_, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.view{+k, +as}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.view{+k, +as}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.view{k, as}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.view{+k, +as}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.view{+k, +as}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.view{k, as}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.two{+l, +a, +b}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.two{_, _, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.two{+l, +a, +b}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.two{_, _, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.two{+l, +a, +b}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.two{+l, +a, +b}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.two{l, a, b}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.two{+l, +a, +b}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.two{+l, +a, +b}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.two{l, a, b}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.fun{+d, +f, +vs}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.fun{_, _, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.fun{+d, +f, +vs}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.fun{_, _, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.fun{+d, +f, +vs}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.fun{+d, +f, +vs}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.fun{d, f, vs}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.fun{+d, +f, +vs}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.fun{+d, +f, +vs}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.fun{d, f, vs}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.pap{+k, +d, +p}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.pap{_, _, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.pap{+k, +d, +p}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.pap{_, _, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.pap{+k, +d, +p}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.pap{+k, +d, +p}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.pap{k, d, p}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.pap{+k, +d, +p}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.pap{+k, +d, +p}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.pap{k, d, p}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.exp{+f, +vs}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.exp{_, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.exp{+f, +vs}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.exp{_, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.exp{+f, +vs}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.exp{+f, +vs}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.exp{f, vs}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.exp{+f, +vs}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.exp{+f, +vs}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.exp{f, vs}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.part{+s, +f, +j}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.part{+s, _, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.part{+s, +f, +j}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.part{+s, _, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.part{+s, +f, +j}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.part{+s, +f, +j}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.part{s, f, j}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.part{+s, +f, +j}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.part{+s, +f, +j}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.part{s, f, j}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.rest{+s, +n}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.rest{+s, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.rest{+s, +n}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.rest{+s, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.rest{+s, +n}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.rest{+s, +n}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.rest{s, n}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.rest{+s, +n}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.rest{+s, +n}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.rest{s, n}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.tail{+s, +n, +as}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.tail{+s, _, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.tail{+s, +n, +as}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.tail{+s, _, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.tail{+s, +n, +as}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.tail{+s, +n, +as}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.tail{s, n, as}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.tail{+s, +n, +as}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.tail{+s, +n, +as}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.tail{s, n, as}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.open{+n}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.open{_}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.open{+n}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.open{_}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.open{+n}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.open{+n}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.open{n}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.open{+n}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.open{+n}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.open{n}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.prim{+p, +a, +b}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.prim{_, _, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.prim{+p, +a, +b}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.prim{_, _, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.prim{+p, +a, +b}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.prim{+p, +a, +b}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.prim{p, a, b}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.prim{+p, +a, +b}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.prim{+p, +a, +b}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.prim{p, a, b}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.pick{+o, +a, +b, +s, +t}, Dr.Sort.data{}, _}:
+    case Dr.Ent{_, Dr.Node.pick{_, _, _, +s, _}, Dr.Sort.data{}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.data(R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.pick{+o, +a, +b, +s, +t}, Dr.Sort.num{+u}, _}:
+    case Dr.Ent{+at, Dr.Node.pick{_, _, _, +s, _}, Dr.Sort.num{+u}, _}:
       (_, (_, (_, (s, _)))) = h
       sort.num(u, at, x, i, env, R.Cx.defs(x), r, v, s)
-    case Dr.Ent{+at, Dr.Node.pick{+o, +a, +b, +s, +t}, Dr.Sort.any{}, _}:
+    case Dr.Ent{_, Dr.Node.pick{+o, +a, +b, +s, +t}, Dr.Sort.any{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.pick{o, a, b, s, t}, i, x, env, r, v, w0, n0)
-    case Dr.Ent{+at, Dr.Node.pick{+o, +a, +b, +s, +t}, Dr.Sort.free{}, _}:
+    case Dr.Ent{_, Dr.Node.pick{+o, +a, +b, +s, +t}, Dr.Sort.free{}, _}:
       (_, (_, (n0, _))) = h
       node.dig(Dr.Node.pick{o, a, b, s, t}, i, x, env, r, v, w0, n0)
 
@@ -493,7 +493,7 @@ def dig.then(d: Dr.Dig, -next: List<&2, Dr.Sym> -> Dr.Dat, -kd: List<&2, Cd.Def>
     case Dr.Dig.no{}:
       %Equal.sym(Bool, a, False{}, h) : {Bool.and(_, b) == False{} : Bool}
       {==}
-    case Dr.Dig.ask{+i}:
+    case Dr.Dig.ask{_}:
       (+w, q) = h
       (p, e) = q
       (w, (p, (%e : {Bool.and(Bool.and(a, b), Bool.not(_)) == False{} : Bool}; and.not(a, b))))
@@ -507,7 +507,7 @@ def dat.all(n: Nat, ss: List<&2, Dr.Sym>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r
     case 0n Con{_, _}:
       Unit{}
     case 1n+(+p) Con{+s, +rest}:
-      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, rest), z => Dat.is(Dr.Tab.data(1n+p, t, Con{s, rest}), r, all_data(z)), xs, h,
+      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, rest), z => Dat.is(Dr.Tab.data(1n+p, t, ss), r, all_data(z)), xs, h,
         y => ys => a => b => dig.then(Dr.Look.dig(Dr.Tab.look(t, s)), more => Dr.Tab.data(p, t, Dr.Syms.append(more, rest)), R.Cx.defs(x), r, Cd.Val.is_data(y), all_data(ys),
           look.dig(Dr.Tab.look(t, s), s, x, env, r, y, T.look.ok(t, x, env, r, tb, s, y, a)),
           us => zs => q => (%append.data(zs, ys) : Dat.is(Dr.Tab.data(p, t, Dr.Syms.append(us, rest)), r, _); dat.all(p, Dr.Syms.append(us, rest), t, x, env, r, tb, Cd.Val.append(zs, ys), Sy.syms.append(us, rest, R.Cx.defs(x), r, zs, ys, q, b)))))

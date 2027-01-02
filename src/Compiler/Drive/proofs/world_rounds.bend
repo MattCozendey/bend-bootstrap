@@ -75,7 +75,7 @@ def take.none(td: List<&2, Dr.Todo>) -> {List.take(&2, Dr.Todo, td, 0n) == Nil{}
   match td:
     case Nil{}:
       {==}
-    case Con{head, tail}:
+    case Con{_, _}:
       {==}
 
 def down.le(td: List<&2, Dr.Todo>, +v: Nat, +u: Nat, +d: R.True(W.Todos.go_down(td, v, u))) -> R.True(Nat.is_le(u, v)):
@@ -97,8 +97,8 @@ def take.fresh(fresh: List<&2, Dr.Todo>, +done: List<&2, Dr.Todo>, +m: Nat, +u: 
       take.none(done)
     case Con{Dr.Todo{+v, +t}, +rest}:
       +d2 = K.and.r(Nat.is_eq(m, 1n+v), W.Todos.go_down(rest, v, u), d)
-      %Equal.sym(Nat, m, 1n+v, G.nat.eq(m, 1n+v, K.and.l(Nat.is_eq(m, 1n+v), W.Todos.go_down(rest, v, u), d))) : {List.take(&2, Dr.Todo, Con{Dr.Todo{v, t}, List.append(&2, Dr.Todo, rest, done)}, Nat.sub(_, u)) == Con{Dr.Todo{v, t}, rest} : List<&2, Dr.Todo>}
-      %Equal.sym(Nat, Nat.sub(1n+v, u), 1n+Nat.sub(v, u), sub.up(u, v, down.le(rest, v, u, d2))) : {List.take(&2, Dr.Todo, Con{Dr.Todo{v, t}, List.append(&2, Dr.Todo, rest, done)}, _) == Con{Dr.Todo{v, t}, rest} : List<&2, Dr.Todo>}
+      %Equal.sym(Nat, m, 1n+v, G.nat.eq(m, 1n+v, K.and.l(Nat.is_eq(m, 1n+v), W.Todos.go_down(rest, v, u), d))) : {List.take(&2, Dr.Todo, Con{Dr.Todo{v, t}, List.append(&2, Dr.Todo, rest, done)}, Nat.sub(_, u)) == fresh : List<&2, Dr.Todo>}
+      %Equal.sym(Nat, Nat.sub(1n+v, u), 1n+Nat.sub(v, u), sub.up(u, v, down.le(rest, v, u, d2))) : {List.take(&2, Dr.Todo, Con{Dr.Todo{v, t}, List.append(&2, Dr.Todo, rest, done)}, _) == fresh : List<&2, Dr.Todo>}
       Equal.cong(List<&2, Dr.Todo>, List<&2, Dr.Todo>, z => Con{Dr.Todo{v, t}, z}, List.take(&2, Dr.Todo, List.append(&2, Dr.Todo, rest, done), Nat.sub(v, u)), rest, take.fresh(rest, done, v, u, d2))
 
 def down.same(td: List<&2, Dr.Todo>, +m: Nat, +n: Nat, +lo: Nat, +d: R.True(W.Todos.go_down(td, m, lo)), +e: R.True(W.Todos.go_down(td, n, lo))) -> {m == n : Nat}:
@@ -121,8 +121,8 @@ def down.end(fresh: List<&2, Dr.Todo>, -done: List<&2, Dr.Todo>, +m: Nat, +u: Na
   match fresh:
     case Nil{}:
       {==}
-    case Con{Dr.Todo{+v, +t}, +rest}:
-      K.ft({List.append(&2, Dr.Todo, Con{Dr.Todo{v, t}, rest}, done) == done : List<&2, Dr.Todo>}, Equal.trans(Bool, True{}, Nat.is_lt(u, m), False{},
+    case Con{Dr.Todo{+v, _}, +rest}:
+      K.ft({List.append(&2, Dr.Todo, fresh, done) == done : List<&2, Dr.Todo>}, Equal.trans(Bool, True{}, Nat.is_lt(u, m), False{},
         (%Equal.sym(Nat, m, 1n+v, G.nat.eq(m, 1n+v, K.and.l(Nat.is_eq(m, 1n+v), W.Todos.go_down(rest, v, u), d))) : {True{} == Nat.is_lt(u, _) : Bool}; Equal.sym(Bool, Nat.is_lt(u, 1n+v), True{}, le.lt(u, v, down.le(rest, v, u, K.and.r(Nat.is_eq(m, 1n+v), W.Todos.go_down(rest, v, u), d))))), q))
 
 # Blocks in a world that grows
@@ -161,32 +161,32 @@ def Good(w: Dr.World, -t: Dr.Tpl, -lo: Nat) -> Data:
 
 def good.any(w: Dr.World, -t: Dr.Tpl, -t2: Dr.Tpl, -lo: Nat, f: Good(w, t, lo)) -> Good(w, t2, lo):
   match w:
-    case Dr.World{u, ms, td, z, pl}:
+    case Dr.World{_, _, _, _, _}:
       f
 
 def good.of(w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Good(w, t, lo):
   match w:
-    case Dr.World{u, ms, td, z, pl}:
-      {\{Tuple: f1 => f2 => {\{Tuple: f21 => f22 => Tuple{f1, Tuple{f21, Unit{}}}} : R.P2(W.Memos.fit(ms, td), W.Plain.fits(pl, td, t)) -> Good(Dr.World{u, ms, td, z, pl}, t, lo)}(f2)} : W.World.fits(Dr.World{u, ms, td, z, pl}, t, lo) -> Good(Dr.World{u, ms, td, z, pl}, t, lo)}(f)
+    case Dr.World{_, ms, td, _, pl}:
+      {\{Tuple: f1 => f2 => {\{Tuple: f21 => f22 => Tuple{f1, Tuple{f21, Unit{}}}} : R.P2(W.Memos.fit(ms, td), W.Plain.fits(pl, td, t)) -> Good(w, t, lo)}(f2)} : W.World.fits(w, t, lo) -> Good(w, t, lo)}(f)
 
 def good.down(w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: Good(w, t, lo)) -> R.True(W.Todos.go_down(W.World.todos(w), Dr.World.count(w), lo)):
   match w:
-    case Dr.World{u, ms, td, z, pl}:
+    case Dr.World{_, _, _, _, _}:
       (d, _) = f
       d
 
 def plain.grows(w: Dr.World, -w2: Dr.World, g: W.World.grows(Dr.World.plain(w, None{}), w2)) -> W.World.grows(w, w2):
   match w:
-    case Dr.World{u, ms, td, z, pl}:
+    case Dr.World{_, _, _, _, _}:
       g
 
 def driven.plain(r: Dr.Driven, -t: Dr.Tpl, -lo: Nat, +w: Dr.World, h: Ru.Driven.fits(r, t, lo, Dr.World.plain(w, None{}))) -> Ru.Driven.fits(r, t, lo, w):
   match r:
-    case Dr.Driven{c, w1, h1}:
+    case Dr.Driven{c, w1, _}:
       match c:
         case None{}:
           Unit{}
-        case Some{value}:
+        case Some{_}:
           match h:
             case Tuple{fst, snd}:
               Tuple{fst, plain.grows(w, w1, snd)}
@@ -197,7 +197,7 @@ def driven.plain(r: Dr.Driven, -t: Dr.Tpl, -lo: Nat, +w: Dr.World, h: Ru.Driven.
 def drive.of(s: Maybe<&2, Dr.St>, +cx: Dr.Ctx, +t: Dr.Tpl, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, f: Good(w, t, lo)) -> Ru.Driven.fits(Dr.Tpl.drive.of(s, cx, t, w, h), t, lo, w):
   match s:
     case Some{+s0}:
-      %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(Some{s0}, cx, t, w, h), Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), Fr.drive.of(s0, cx, t, w, h)) : Ru.Driven.fits(_, t, lo, w)
+      %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(s, cx, t, w, h), Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), Fr.drive.of(s0, cx, t, w, h)) : Ru.Driven.fits(_, t, lo, w)
       driven.plain(Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), t, lo, w,
         Ru.run.go(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h, lo, Dr.World.plain(w, None{}),
           Ru.next.of(Dr.World.plain(w, None{}), cx, s0, t, lo, Dr.World.plain(w, None{}), f, G.grows.refl(Dr.World.plain(w, None{})))))
@@ -254,7 +254,7 @@ def todos.run(todo: List<&2, Dr.Todo>, +cx: Dr.Ctx, +bs: List<&2, Fl.Block>, +w:
 def new.rev(w: Dr.World, +u: Nat, +fresh: List<&2, Dr.Todo>, +done: List<&2, Dr.Todo>, +e: {W.World.todos(w) == List.append(&2, Dr.Todo, fresh, done) : List<&2, Dr.Todo>}, +d: R.True(W.Todos.go_down(fresh, Dr.World.count(w), u))) ->
   {Dr.Todos.rev(Dr.Todos.new(w, u), done) == W.World.todos(w) : List<&2, Dr.Todo>}:
   match w:
-    case Dr.World{+m, +ms, +td, +z, +pl}:
+    case Dr.World{+m, _, +td, _, _}:
       %Equal.sym(List<&2, Dr.Todo>, td, List.append(&2, Dr.Todo, fresh, done), e) : {Dr.Todos.rev(Dr.Todos.rev(List.take(&2, Dr.Todo, _, Nat.sub(m, u)), Nil{}), done) == _ : List<&2, Dr.Todo>}
       %Equal.sym(List<&2, Dr.Todo>, List.take(&2, Dr.Todo, List.append(&2, Dr.Todo, fresh, done), Nat.sub(m, u)), fresh, take.fresh(fresh, done, m, u, d)) :
         {Dr.Todos.rev(Dr.Todos.rev(_, Nil{}), done) == List.append(&2, Dr.Todo, fresh, done) : List<&2, Dr.Todo>}

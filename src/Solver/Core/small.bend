@@ -87,7 +87,7 @@ def Defs.is_open(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>) -> Bool:
 def Defs.small(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>, +plain: Bool) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, T, v, o}, rest}:
       Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, o), Defs.small(rest, real, plain)}
 

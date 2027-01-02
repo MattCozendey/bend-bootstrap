@@ -48,7 +48,7 @@ def max.r(a: Nat, b: Nat) -> Gc.Le(b, Nat.max(a, b)):
   match a b:
     case 0n +b0:
       K.le.refl(b0)
-    case 1n+(+p) 0n:
+    case 1n+(_) 0n:
       {==}
     case 1n+p 1n+q:
       max.r(p, q)
@@ -61,7 +61,7 @@ def room.less(h: Ss.Here, +a: Nat, +b: Nat, +le: Gc.Le(a, b), room: Ss.Here.room
 # a point with room for b words has room for less
 def at.less(-x: Ss.Fix, p: Sp.Pt, +a: Nat, +b: Nat, +le: Gc.Le(a, b), at: Sp.At(x, p, b)) -> Sp.At(x, p, a):
   match p at:
-    case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs} Tuple{live, Tuple{room, more}}:
+    case Sp.Pt{_, _, _, _, +h, _, _} Tuple{live, Tuple{room, more}}:
       (live, (room.less(h, a, b, le, room), more))
 
 def le.zero(a: Nat) -> Gc.Le(0n, a):

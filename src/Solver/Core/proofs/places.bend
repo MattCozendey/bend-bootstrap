@@ -127,7 +127,7 @@ def Half(-T: Data, +p: Nat, xs: Ar.Tree<T>) -> Type:
 def apart_node(-T: Data, +p: Nat, -xs: Ar.Tree<T>, -ys: Ar.Tree<T>, +i: Nat, +j: Nat, y: Bool, z: Bool, +h: {N.fits(32n, Pow(1n+p)) == True{} : Bool}, +hi: {Nat.is_lt(i, Pow(1n+p)) == True{} : Bool}, +hj: {Nat.is_lt(j, Pow(1n+p)) == True{} : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}, +ey: {Nat.is_lt(i, Pow(p)) == y : Bool}, +ez: {Nat.is_lt(j, Pow(p)) == z : Bool}, l: Half(T, p, xs), r: Half(T, p, ys)) -> {Ar.Apart(T, Ar.Node{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), y, z) == True{} : Bool}:
   match y z:
     case True{} True{}:
-      %Equal.sym(U32, U32.shr(U.U(Pow(1n+p))), U.U(Pow(p)), shr_pow(p, h)) : {Ar.Apart(T, xs, _, U.U(i), U.U(j), U32.is_lt(U.U(i), U32.shr(_)), U32.is_lt(U.U(j), U32.shr(_))) == True{} : Bool}
+      %Equal.sym(U32, U32.shr(U.U(Pow(1n+p))), U.U(Pow(p)), shr_pow(p, h)) : {Ar.Apart(T, xs, _, U.U(i), U.U(j), U32.is_lt(U.U(i), U32.shr(_)), U32.is_lt(U.U(j), U32.shr(_))) == y : Bool}
       l(i, j, ey, ez, ne)
     case False{} False{}:
       %Equal.sym(U32, U32.shr(U.U(Pow(1n+p))), U.U(Pow(p)), shr_pow(p, h)) : {Ar.Apart(T, ys, _, U32.sub(U.U(i), _), U32.sub(U.U(j), _), U32.is_lt(U32.sub(U.U(i), _), U32.shr(_)), U32.is_lt(U32.sub(U.U(j), _), U32.shr(_))) == True{} : Bool}
@@ -142,23 +142,23 @@ def apart_node(-T: Data, +p: Nat, -xs: Ar.Tree<T>, -ys: Ar.Tree<T>, +i: Nat, +j:
 # places that differ part
 def apart(-T: Data, d: Nat, a: Ar.Tree<T>, f: Full(T, d, a), +h: {N.fits(32n, Pow(d)) == True{} : Bool}) -> Half(T, d, a):
   match d a:
-    case 0n Ar.Leaf{x}:
+    case 0n Ar.Leaf{_}:
       +i => +j => +hi => +hj => ne =>
-        Ar.no(Parted(T, Ar.Leaf{x}, U.U(Pow(0n)), U.U(i), U.U(j)),
+        Ar.no(Parted(T, a, U.U(Pow(0n)), U.U(i), U.U(j)),
           (%ne : {_ == True{} : Bool};
            %Equal.sym(Nat, i, 0n, K.lt.one(i, hi)) : {Nat.is_eq(_, j) == True{} : Bool};
            %Equal.sym(Nat, j, 0n, K.lt.one(j, hj)) : {Nat.is_eq(0n, _) == True{} : Bool};
            {==} : {False{} == True{} : Bool}))
-    case 0n Ar.Node{xs, ys}:
-      Empty.absurd(Half(T, 0n, Ar.Node{xs, ys}), f)
-    case 1n+p Ar.Leaf{x}:
-      Empty.absurd(Half(T, 1n+p, Ar.Leaf{x}), f)
+    case 0n Ar.Node{_, _}:
+      Empty.absurd(Half(T, 0n, a), f)
+    case 1n+p Ar.Leaf{_}:
+      Empty.absurd(Half(T, 1n+p, a), f)
     case 1n++p Ar.Node{xs, ys}:
       Ar.Both{l, r} = f
       +i => +j => +hi => +hj => ne =>
-        (%Equal.sym(Bool, First(U.U(Pow(1n+p)), U.U(i)), Nat.is_lt(i, Pow(p)), first_is(p, i, h, hi)) : {Ar.Apart(T, Ar.Node{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), _, First(U.U(Pow(1n+p)), U.U(j))) == True{} : Bool};
-         %Equal.sym(Bool, First(U.U(Pow(1n+p)), U.U(j)), Nat.is_lt(j, Pow(p)), first_is(p, j, h, hj)) : {Ar.Apart(T, Ar.Node{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j), Nat.is_lt(i, Pow(p)), _) == True{} : Bool};
-         apart_node(T, p, xs, ys, i, j, Nat.is_lt(i, Pow(p)), Nat.is_lt(j, Pow(p)), h, hi, hj, ne, {==}, {==}, apart(T, p, xs, l, fits_pred(p, h)), apart(T, p, ys, r, fits_pred(p, h))) : Parted(T, Ar.Node{xs, ys}, U.U(Pow(1n+p)), U.U(i), U.U(j)))
+        (%Equal.sym(Bool, First(U.U(Pow(1n+p)), U.U(i)), Nat.is_lt(i, Pow(p)), first_is(p, i, h, hi)) : {Ar.Apart(T, a, U.U(Pow(1n+p)), U.U(i), U.U(j), _, First(U.U(Pow(1n+p)), U.U(j))) == True{} : Bool};
+         %Equal.sym(Bool, First(U.U(Pow(1n+p)), U.U(j)), Nat.is_lt(j, Pow(p)), first_is(p, j, h, hj)) : {Ar.Apart(T, a, U.U(Pow(1n+p)), U.U(i), U.U(j), Nat.is_lt(i, Pow(p)), _) == True{} : Bool};
+         apart_node(T, p, xs, ys, i, j, Nat.is_lt(i, Pow(p)), Nat.is_lt(j, Pow(p)), h, hi, hj, ne, {==}, {==}, apart(T, p, xs, l, fits_pred(p, h)), apart(T, p, ys, r, fits_pred(p, h))) : Parted(T, a, U.U(Pow(1n+p)), U.U(i), U.U(j)))
 
 # Reads and writes
 # ----------------
@@ -175,7 +175,7 @@ def size_go(-T: Data, a: Ar.Tree<T>) -> {Array.size(T, Ar.arr(T, a)) == (Ar.arr(
     case Ar.Leaf{_}:
       {==}
     case Ar.Node{+xs, +ys}:
-      %Equal.sym(Array<T> & U32, Array.size(T, Ar.arr(T, xs)), (Ar.arr(T, xs), Size(T, xs)), size_go(T, xs)) : {Array.size.node(T, Ar.arr(T, ys), _) == (Ar.arr(T, Ar.Node{xs, ys}), U32.shl(Size(T, xs))) : Array<T> & U32}
+      %Equal.sym(Array<T> & U32, Array.size(T, Ar.arr(T, xs)), (Ar.arr(T, xs), Size(T, xs)), size_go(T, xs)) : {Array.size.node(T, Ar.arr(T, ys), _) == (Ar.arr(T, a), U32.shl(Size(T, xs))) : Array<T> & U32}
       {==}
 
 # the place of the index i
@@ -209,7 +209,7 @@ def put_size(-T: Data, a: Ar.Tree<T>, +n: U32, +i: U32, -v: T, z: Bool) -> {Size
   match a z:
     case Ar.Leaf{_} _:
       {==}
-    case Ar.Node{xs, ys} True{}:
+    case Ar.Node{xs, _} True{}:
       +h = U32.shr(n)
       Equal.cong(U32, U32, m => U32.shl(m), Size(T, Ar.Put(T, xs, h, i, v, U32.is_lt(i, U32.shr(h)))), Size(T, xs), put_size(T, xs, h, i, v, U32.is_lt(i, U32.shr(h))))
     case Ar.Node{_, _} False{}:
@@ -219,10 +219,10 @@ def put_full(-T: Data, d: Nat, a: Ar.Tree<T>, +n: U32, +i: U32, -v: T, z: Bool, 
   match d a z:
     case 0n Ar.Leaf{_} _:
       f
-    case 0n Ar.Node{xs, ys} +z:
-      Empty.absurd(Full(T, 0n, Ar.Put(T, Ar.Node{xs, ys}, n, i, v, z)), f)
-    case 1n+p Ar.Leaf{x} +z:
-      Empty.absurd(Full(T, 1n+p, Ar.Put(T, Ar.Leaf{x}, n, i, v, z)), f)
+    case 0n Ar.Node{_, _} +z:
+      Empty.absurd(Full(T, 0n, Ar.Put(T, a, n, i, v, z)), f)
+    case 1n+p Ar.Leaf{_} +z:
+      Empty.absurd(Full(T, 1n+p, Ar.Put(T, a, n, i, v, z)), f)
     case 1n+p Ar.Node{xs, _} True{}:
       Ar.Both{l, r} = f
       +h = U32.shr(n)
@@ -243,10 +243,10 @@ def full_size(-T: Data, d: Nat, a: Ar.Tree<T>, f: Full(T, d, a)) -> {Size(T, a) 
   match d a:
     case 0n Ar.Leaf{_}:
       {==}
-    case 0n Ar.Node{xs, ys}:
-      Empty.absurd({Size(T, Ar.Node{xs, ys}) == U.U(Pow(0n)) : U32}, f)
-    case 1n+p Ar.Leaf{x}:
-      Empty.absurd({Size(T, Ar.Leaf{x}) == U.U(Pow(1n+p)) : U32}, f)
+    case 0n Ar.Node{_, _}:
+      Empty.absurd({Size(T, a) == U.U(Pow(0n)) : U32}, f)
+    case 1n+p Ar.Leaf{_}:
+      Empty.absurd({Size(T, a) == U.U(Pow(1n+p)) : U32}, f)
     case 1n++p Ar.Node{xs, _}:
       Ar.Both{l, _} = f
       Equal.trans(U32, U32.shl(Size(T, xs)), U32.shl(U.U(Pow(p))), U.U(Pow(1n+p)),

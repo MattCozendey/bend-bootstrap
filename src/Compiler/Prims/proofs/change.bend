@@ -31,7 +31,7 @@ def One(-m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk.De
 def tl(ns: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match ns:
     case Nil{}:
-      Nil{}
+      ns
     case Con{_, rest}:
       rest
 
@@ -63,7 +63,7 @@ def add.tl(-m: Nat, -px: List<&2, Word(8n)>, -t: Nm.Trie<Bk.Def>, -u: Nm.Trie<Bk
   +h: Sp.Same(1n+m, px, t, u, tl(xs)), g: One(m, px, t, u, n)) -> Sp.Same(1n+m, px, t, u, tl(Pm.Names.add(xs, n))):
   match xs:
     case Nil{}:
-      K.ns2(List<&2, Word(8n)>, k, Sp.Same(1n+m, px, t, u, Nil{}), hk)
+      K.ns2(List<&2, Word(8n)>, k, Sp.Same(1n+m, px, t, u, xs), hk)
     case Con{+x, +rest}:
       add.tl.if(Sd.Name.is_eq(x, n), m, px, t, u, x, rest, u => Pm.Names.add(rest, n), h, add.same(m, px, t, u, rest, n, h, g))
 
@@ -182,7 +182,7 @@ def check.ok.if(b: Bool, +q: Pm.Prim, e: {b == True{} : Bool}) -> {Pm.Prim.if(b,
     case True{}:
       {==}
     case False{}:
-      K.ff({Pm.Prim.if(False{}, q) == Some{q} : Maybe<&2, Pm.Prim>}, e)
+      K.ff({Pm.Prim.if(b, q) == Some{q} : Maybe<&2, Pm.Prim>}, e)
 
 # through a swap, Px.check lets each answer by
 def check.ok(+px: List<&2, Word(8n)>, m: Maybe<&2, Pm.Prim>, +ok: N.Ok(Pm.Px.ren(px))) -> {Pm.Px.check(px, m) == m : Maybe<&2, Pm.Prim>}:
@@ -195,7 +195,7 @@ def check.ok(+px: List<&2, Word(8n)>, m: Maybe<&2, Pm.Prim>, +ok: N.Ok(Pm.Px.ren
 def check.no.if(b: Bool, -q: Pm.Prim, e: {b == False{} : Bool}) -> {Pm.Prim.if(b, q) == None{} : Maybe<&2, Pm.Prim>}:
   match b:
     case True{}:
-      K.ft({Pm.Prim.if(True{}, q) == None{} : Maybe<&2, Pm.Prim>}, e)
+      K.ft({Pm.Prim.if(b, q) == None{} : Maybe<&2, Pm.Prim>}, e)
     case False{}:
       {==}
 
@@ -239,15 +239,15 @@ def are.same(+px: List<&2, Word(8n)>, +ok: N.Ok(Pm.Px.ren(px)), n: Nat, +t: Nm.T
   match n ps cs:
     case 0n Nil{} Nil{}:
       {==}
-    case 0n Nil{} Con{+c, +cs2}:
+    case 0n Nil{} Con{_, _}:
       {==}
-    case 0n Con{+p, +ps2} +cs0:
-      K.ff({Pm.Prims.are(px, 0n, t, Con{p, ps2}, cs0) == Pm.Prims.are(px, 0n, u, Con{p, ps2}, cs0) : Bool}, hn)
+    case 0n Con{_, _} +cs0:
+      K.ff({Pm.Prims.are(px, 0n, t, ps, cs0) == Pm.Prims.are(px, 0n, u, ps, cs0) : Bool}, hn)
     case 1n++m Nil{} Nil{}:
       {==}
-    case 1n++m Nil{} Con{+c, +cs2}:
+    case 1n++m Nil{} Con{_, _}:
       {==}
-    case 1n++m Con{+p, +ps2} Nil{}:
+    case 1n++m Con{_, _} Nil{}:
       {==}
     case 1n++m Con{+p, +ps2} Con{+c, +cs2}:
       (h1, h2) = h

@@ -134,7 +134,7 @@ def count.of(x: U32, +n: Nat, +z: Nt.Wd, +e: {U32.to_nat(x) == n : Nat}, h: {Nt.
   match x:
     case U32{+w}:
       %e : {Nt.Op.run(Nt.Op.num{}, Nt.Wd.u32{w}, z) == Some{Nt.Wd.num{_}} : Maybe<&2, Nt.Wd>}
-      O.fit.yes(Nt.Wd.num{U32.to_nat(U32{w})}, Nt.Nat.fits(U32.to_nat(U32{w})), (%Equal.sym(Nat, U32.to_nat(U32{w}), n, e) : {Nt.Nat.fits(_) == True{} : Bool}; h))
+      O.fit.yes(Nt.Wd.num{U32.to_nat(x)}, Nt.Nat.fits(U32.to_nat(x)), (%Equal.sym(Nat, U32.to_nat(x), n, e) : {Nt.Nat.fits(_) == True{} : Bool}; h))
 
 # the number of elements of an array
 def count(+a: Nat, +s: Nat, +k: Nat, +u: Bool, +y: Nt.Wd, +z: Nt.Wd, +le: Sp.Le(k, Nt.Flat.depth())) ->

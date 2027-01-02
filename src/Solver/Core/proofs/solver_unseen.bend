@@ -27,7 +27,7 @@ def bare(c: V.Compiled) -> V.Compiled:
 def Next.bare(x: T.Next) -> T.Next:
   match x:
     case T.Next.done{}:
-      T.Next.done{}
+      x
     case T.Next.wait{c}:
       T.Next.wait{bare(c)}
     case T.Next.went{c, fuel}:
@@ -49,14 +49,14 @@ def judged_bare(j: T.Judged, +c: V.Compiled, -t: V.Turn, -cs: List<&2, Sl.Choice
   match j:
     case T.Judged.found{world}:
       found_bare(c, world, T.Turn.ks(t))
-    case T.Judged.stays{all, b, new}:
-      with_bare(c, T.Judged.turn(T.Judged.stays{all, b, new}, t, cs, goals, step))
-    case T.Judged.split{b}:
-      with_bare(c, T.Judged.turn(T.Judged.split{b}, t, cs, goals, step))
+    case T.Judged.stays{_, _, _}:
+      with_bare(c, T.Judged.turn(j, t, cs, goals, step))
+    case T.Judged.split{_}:
+      with_bare(c, T.Judged.turn(j, t, cs, goals, step))
     case T.Judged.more{}:
-      with_bare(c, T.Judged.turn(T.Judged.more{}, t, cs, goals, step))
-    case T.Judged.refused{new}:
-      with_bare(c, T.Judged.turn(T.Judged.refused{new}, t, cs, goals, step))
+      with_bare(c, T.Judged.turn(j, t, cs, goals, step))
+    case T.Judged.refused{_}:
+      with_bare(c, T.Judged.turn(j, t, cs, goals, step))
 
 def trial_bare(c: V.Compiled, x: V.Try, -t: V.Turn) -> {T.Compiled.trial(bare(c), x, T.Turn.filled(t), T.Turn.ks(t)) == T.Compiled.trial(c, x, T.Turn.filled(t), T.Turn.ks(t)) : T.Trial}:
   match c x:
@@ -146,7 +146,7 @@ def asks_of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool
       {==}
     case Con{+q, +rest}:
       %Equal.sym(Asks(), T.Asks.of(rest, names, over, once, Ba.bare(t), more), T.Asks.of(rest, names, over, once, t, more), asks_of(rest, names, over, once, t, more)) :
-        {T.Ask.wants(V.Question.ask(q, names), names, over, once, Ba.bare(t), more, _) == T.Asks.of(Con{q, rest}, names, over, once, t, more) : Asks()}
+        {T.Ask.wants(V.Question.ask(q, names), names, over, once, Ba.bare(t), more, _) == T.Asks.of(qs, names, over, once, t, more) : Asks()}
       want_bare(V.Question.ask(q, names), names, over, once, t, more, T.Asks.of(rest, names, over, once, t, more))
 
 def asks_if(whole: Bool, i: S.Instance, +qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +t: V.Tried, +more: List<&2, V.Tried>) -> {T.Asks.if(whole, i, qs, names, over, Ba.bare(t), more) == T.Asks.if(whole, i, qs, names, over, t, more) : Asks()}:
@@ -160,7 +160,7 @@ def asks_if(whole: Bool, i: S.Instance, +qs: List<&2, S.Question>, +names: Nm.Tr
 
 def asks_bare(c: V.Compiled, +qs: List<&2, S.Question>) -> {T.Compiled.asks(bare(c), qs) == T.Compiled.asks(c, qs) : Asks()}:
   match c:
-    case V.Compiled{i, +names, bad, whole, +over, +t, +more, turns}:
+    case V.Compiled{i, +names, _, whole, +over, +t, +more, _}:
       asks_if(whole, i, qs, names, over, t, more)
 
 # what is read of an instance with no look is the same for both
@@ -228,14 +228,14 @@ def kin_judged(j: T.Judged, +c: V.Compiled, -t: V.Turn, -cs: List<&2, Sl.Choice>
   match j:
     case T.Judged.found{world}:
       kin_found(c, world, T.Turn.ks(t))
-    case T.Judged.stays{all, b, new}:
-      kin_with(c, T.Judged.turn(T.Judged.stays{all, b, new}, t, cs, goals, step))
-    case T.Judged.split{b}:
-      kin_with(c, T.Judged.turn(T.Judged.split{b}, t, cs, goals, step))
+    case T.Judged.stays{_, _, _}:
+      kin_with(c, T.Judged.turn(j, t, cs, goals, step))
+    case T.Judged.split{_}:
+      kin_with(c, T.Judged.turn(j, t, cs, goals, step))
     case T.Judged.more{}:
-      kin_with(c, T.Judged.turn(T.Judged.more{}, t, cs, goals, step))
-    case T.Judged.refused{new}:
-      kin_with(c, T.Judged.turn(T.Judged.refused{new}, t, cs, goals, step))
+      kin_with(c, T.Judged.turn(j, t, cs, goals, step))
+    case T.Judged.refused{_}:
+      kin_with(c, T.Judged.turn(j, t, cs, goals, step))
 
 def kin_then(-c: V.Compiled, -d: V.Compiled, -e: V.Compiled, a: Kin(c, d), b: Kin(d, e)) -> Kin(c, e):
   Equal.trans(V.Compiled, core(c), core(d), core(e), a, b)

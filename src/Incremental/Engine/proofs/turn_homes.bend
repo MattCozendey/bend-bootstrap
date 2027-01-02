@@ -128,7 +128,7 @@ def Its(+l: Lk.Linked, +h: Nt.Home) -> G.Obj():
 def on.its(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, +h: Nt.Home) -> {Its(Lk.Step.linked(Lk.Step.on(o, m, es, deep)), h) == Its(m, h) : G.Obj()}:
   match m:
     case Lk.Linked{+rt, +ms, +ls, +n, +t}:
-      +l = {Lk.Linked{rt, ms, ls, n, t} : Lk.Linked}
+      +l = {m : Lk.Linked}
       +cs = Lk.Pages.changes(Lk.Linked.pages(o), Lk.Linked.width(o), Lk.Linked.width(l), Lk.Edits.cuts(es), Lk.Edits.sets(es), deep)
       Ag.numbers.obj(Lk.Linked.puts(o, Lk.Linked.with(l, Lk.Linked.pages(o), cs, deep), cs, deep), h, ms)
 
@@ -181,7 +181,7 @@ def turns.its(ts: Tn.Turns(), +h: Nt.Home, +d: Ol.Def(h), +r: Tn.Right(ts)) -> {
     case Nil{}:
       Mb.empty.obj(h)
     case Con{+t, +rest}:
-      Equal.trans(G.Obj(), Its(Tn.Turns.linked(Con{t, rest}), h), Its(Lk.Linked.edited(Tn.Turns.linked(rest), Tn.Turn.runtime(t), Tn.Turn.edits(t)), h), G.Get(Tn.Turns.homes(Con{t, rest}), h), turn.its(t, rest, h, d),
+      Equal.trans(G.Obj(), Its(Tn.Turns.linked(ts), h), Its(Lk.Linked.edited(Tn.Turns.linked(rest), Tn.Turn.runtime(t), Tn.Turn.edits(t)), h), G.Get(Tn.Turns.homes(ts), h), turn.its(t, rest, h, d),
         next.its(t, rest, h, d, right.fair(t, rest, r), turns.its(rest, h, d, right.rest(t, rest, r))))
 
 # FACT: the objects after the edits of a turn, before the look at the layout and the names

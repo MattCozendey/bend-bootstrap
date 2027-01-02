@@ -246,17 +246,17 @@ def def.right(s: Nt.Side, m: Nat, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, 
   has: Get(Bp.Def.blocks(Bd.Known.of(m, ds), s, d), u, b), +w: Pr.Block.in(b, B.Book.env(n, ds, hs), Bp.Book.prog(n, ds, hs))) -> Right(n, ds, hs, Nt.Fn.def{s, Ow.Name(ds, d), u}, b):
   match s m:
     case Nt.Side.call{} 0n:
-      plain.right(n, ds, hs, ok, Nt.Side.call{}, B.Def.own(ds, d), d, at, infos.own(n, ds, hs, d, at), a, u, b, has, w)
+      plain.right(n, ds, hs, ok, s, B.Def.own(ds, d), d, at, infos.own(n, ds, hs, d, at), a, u, b, has, w)
     case Nt.Side.call{} 1n+(+p):
       call.right(p, n, ds, hs, ok, d, at, a, u, b, (%Cx.blocks.call(1n+p, ds, d) : Get(_, u, b); has), w)
     case Nt.Side.value{} 0n:
-      plain.right(n, ds, hs, ok, Nt.Side.value{}, B.Def.own(ds, d), d, at, infos.own(n, ds, hs, d, at), a, u, b, has, w)
+      plain.right(n, ds, hs, ok, s, B.Def.own(ds, d), d, at, infos.own(n, ds, hs, d, at), a, u, b, has, w)
     case Nt.Side.value{} 1n+(+p):
       value.right(p, n, ds, hs, ok, d, at, a, u, b, (%Cx.blocks.value(1n+p, ds, d) : Get(_, u, b); has), w)
     case Nt.Side.tree{} 0n:
-      plain.right(n, ds, hs, ok, Nt.Side.tree{}, B.Def.scope(ds, d), d, at, infos.scope(n, ds, hs, d), a, u, b, has, w)
+      plain.right(n, ds, hs, ok, s, B.Def.scope(ds, d), d, at, infos.scope(n, ds, hs, d), a, u, b, has, w)
     case Nt.Side.tree{} 1n+_:
-      plain.right(n, ds, hs, ok, Nt.Side.tree{}, B.Def.scope(ds, d), d, at, infos.scope(n, ds, hs, d), a, u, b, has, w)
+      plain.right(n, ds, hs, ok, s, B.Def.scope(ds, d), d, at, infos.scope(n, ds, hs, d), a, u, b, has, w)
 
 # The blocks of a program
 # -----------------------
@@ -276,7 +276,7 @@ def part.if(b: Bool, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok
     case True{}:
       {==}
     case False{}:
-      K.none.some(Fl.Block, {False{} == True{} : Bool}, b0, (%no.block(n, ds, hs, ok, s, k, u, q) : {_ == Some{b0} : Maybe<&2, Fl.Block>}; has))
+      K.none.some(Fl.Block, {b == True{} : Bool}, b0, (%no.block(n, ds, hs, ok, s, k, u, q) : {_ == Some{b0} : Maybe<&2, Fl.Block>}; has))
 
 # the block u of the side s of the def k is the one of this place
 def home.get(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Bp.Homes.are_ok(n, ds, hs), +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +b: Fl.Block, p: R.True(Fs.Parts.has(W.Parts.of(hs, n, ds), Nt.Home.def{s, k})),
@@ -354,7 +354,7 @@ def block.of(f: Nt.Fn, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +
     case Nt.Fn.def{+s, +k, +u}:
       +p = Bp.Book.prog(n, ds, hs)
       +E = B.Book.env(n, ds, hs)
-      +j = {Nt.Fn.def{s, k, u} : Nt.Fn}
+      +j = {f : Nt.Fn}
       Kn.book.case(ds, k, N.Block.right(p, E, j, t, c), g => f0 => Ph.none.case(N.Block.right(p, E, j, t, c), s, u, n, ds, hs, k, t, g, f0, e),
         d => at => done.right(p, E, j, t, c, e, def.name(n, ds, hs, ok, s, k, d, at, u, Dr.Tpl.block(t, j, c), has)))
     case Nt.Fn.rt{+u}:

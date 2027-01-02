@@ -278,7 +278,7 @@ def View.two(v: Maybe<&2, View>) -> Maybe<&2, Two>:
     case Some{View{k, vs}}:
       Some{Two{Bk.Quan.Q1{}, Val.lab{k}, Val.chain(vs)}}
     case None{}:
-      None{}
+      v
 
 # the pair that v is
 def Val.two(v: Val) -> Maybe<&2, Two>:
@@ -344,7 +344,7 @@ def Fields.view(v: Maybe<&2, View>, n: Nat) -> Maybe<&2, Val>:
     case Some{View{k, +vs}}:
       Fields.ctor(Nat.is_lt(Val.length(vs), n), Val.con{Val.lab{k}, vs})
     case None{}:
-      None{}
+      v
 
 # the fields that the pairs of v hold, at most n, when they are live and end
 # with the label ()
@@ -373,14 +373,14 @@ def Val.norm(v: Val) -> Maybe<&2, Val>:
       None{}
     case Val.tup{_, Val.lab{k}, b}:
       Some{Norm.of(k, Val.fields(15n, b))}
-    case Val.ctor{k, vs}:
-      Some{Val.ctor{k, vs}}
-    case Val.nat{n}:
-      Some{Val.nat{n}}
-    case Val.u32{x}:
-      Some{Val.u32{x}}
-    case Val.word{n, w}:
-      Some{Val.word{n, w}}
+    case Val.ctor{_, _}:
+      Some{v}
+    case Val.nat{_}:
+      Some{v}
+    case Val.u32{_}:
+      Some{v}
+    case Val.word{_, _}:
+      Some{v}
     case _:
       None{}
 
@@ -614,7 +614,7 @@ def Size.of(d: Maybe<&2, Nat>) -> Maybe<&2, Val>:
     case Some{+d0}:
       Val.when(Nat.is_lt(d0, 32n), Some{Val.u32{U32.from_nat(Nt.Flat.size(d0))}})
     case None{}:
-      None{}
+      d
 
 # how many elements the array v has
 def Val.size(v: Val) -> Maybe<&2, Val>:
@@ -662,7 +662,7 @@ def Val.if(x: Maybe<&2, Val>, y: Maybe<&2, Val>) -> Maybe<&2, Val>:
     case Some{_}:
       y
     case None{}:
-      None{}
+      x
 
 # f on the element x & (n - 1) of the array v, whose size is n; none when there is no such element
 def Val.wrap(n: Maybe<&2, Val>, v: Val, x: U32, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Val>:
@@ -692,14 +692,14 @@ def Atom.is_nil(a: Atom) -> Bool:
 # f on the element i & (n - 1) of the array v, whose size is n. No array has no element, for any i
 def Val.near(n: Maybe<&2, Val>, v: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
   match n:
-    case Some{m}:
+    case Some{_}:
       match i:
         case Val.u32{y}:
-          Some{Val.wrap(Some{m}, v, y, f)}
+          Some{Val.wrap(n, v, y, f)}
         case _:
           None{}
     case None{}:
-      Some{None{}}
+      Some{n}
 
 # f on the U32s n and i of the array v, or on the size of v and i when near is True
 def Val.index(near: Bool, +v: Val, n: Val, i: Val, f: Nat -> Nat -> Maybe<&2, Val>) -> Maybe<&2, Maybe<&2, Val>>:
@@ -931,9 +931,9 @@ def Step.apply.rest(t: Bool, xs: Val, fs: List<&2, Frame>) -> List<&2, Frame>:
 def Step.apply.if(dead: Bool, t: Bool, +bs: List<&2, Block>, f: Val, x: Val, fs: List<&2, Frame>) -> Step:
   match dead t:
     case True{} _:
-      Step.app(bs, True{}, f, x, fs)
+      Step.app(bs, dead, f, x, fs)
     case False{} False{}:
-      Step.app(bs, False{}, f, x, fs)
+      Step.app(bs, dead, f, x, fs)
     case False{} True{}:
       Step.next{State{Code.eval{Atom.loc{0n}}, Val.con{x, Val.nil{}}, Con{Frame{Rt.app(), Val.con{f, Val.nil{}}}, fs}}}
 

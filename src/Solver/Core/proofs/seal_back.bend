@@ -48,6 +48,6 @@ def good_unshut(+ds: Sb.Defs(), +i: Nat, -n: Mg.Name, -T0: Bk.Term, -v0: Bk.Term
 
 def told_unshut(+c: St.Ctx, +self: U32, a: Tl.Plain<St.Ctx.ds(c), self>, t: I.Told<Tl.Shut(c), self>) -> I.Told<c, self>:
   match c a t:
-    case St.Ctx{+cc, +N, +ds, +w0, +d} Tl.Plain{+j, n, T0, v0, +pa, at0} I.Told{+i, +pt, g}:
+    case St.Ctx{_, +N, +ds, _, _} Tl.Plain{+j, n, T0, v0, +pa, at0} I.Told{+i, +pt, g}:
       +pt2 = {(%Equal.sym(Nat, List.length(&2, Bk.Def, ds), List.length(&2, Bk.Def, Se.Sealed(ds)), Sb.len_sealed(ds)) : {Nat.add(U32.to_nat(self), _) == Nat.add(i, St.Whole(16777216, i)) : Nat}; pt) : St.Placed(ds, self, i)}
       I.Told{i, pt2, good_unshut(ds, i, n, T0, v0, (%Rc.one_index(ds, self, j, i, pa, pt2) : {List.get(&2, Bk.Def, ds, _) == Some{Bk.Def{n, T0, v0, False{}}} : Maybe<&2, Bk.Def>}; at0), g)}

@@ -414,31 +414,31 @@ def hd_labs(k: Nat, -T: Bk.Term, f: {Mg.Form(k) == 6n : Nat}, h: R.Tr(TakesK(U.U
 # a term of such a kind has a head that takes an argument
 def hd_takes(-N: Mg.Names, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, +kd: U32, +ek: {kd == S.Ref.kind(t) : U32}, h: R.Tr(TakesK(kd))) -> R.Tr(Hd(T)):
   match p:
-    case Mg.Is.leaf{f, ok, eq, cu}:
+    case Mg.Is.leaf{f, _, eq, _}:
       %Equal.sym(Bk.Term, T, Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)), eq) : R.Tr(Hd(_))
       %ek : R.Tr(Hd(Mg.Leaf(N, U32.to_nat(_), S.Ref.at(t))))
       hd_leaf(U32.to_nat(kd), N, S.Ref.at(t), (%Equal.sym(U32, kd, S.Ref.kind(t), ek) : {Mg.Form(U32.to_nat(_)) == 0n : Nat}; f), (%Equal.sym(U32, U.U(U32.to_nat(kd)), kd, R.u_to(kd)) : R.Tr(TakesK(_)); h))
-    case Mg.Is.a{m, +a, b, c, X, f, r, px, eq}:
+    case Mg.Is.a{m, +a, _, _, X, f, _, _, eq}:
       %Equal.sym(Bk.Term, T, Mg.Made1(N, Mg.Knd(t), m, a, X), eq) : R.Tr(Hd(_))
       %ek : R.Tr(Hd(Mg.Made1(N, U32.to_nat(_), m, a, X)))
       hd_a(U32.to_nat(kd), N, m, a, X, (%Equal.sym(U32, kd, S.Ref.kind(t), ek) : {Mg.Form(U32.to_nat(_)) == 1n : Nat}; f), (%Equal.sym(U32, U.U(U32.to_nat(kd)), kd, R.u_to(kd)) : R.Tr(TakesK(_)); h))
-    case Mg.Is.b{m, a, b, c, X, f, r, px, ok, eq}:
+    case Mg.Is.b{m, a, _, _, X, f, _, _, _, eq}:
       %Equal.sym(Bk.Term, T, Mg.Made1(N, Mg.Knd(t), m, a, X), eq) : R.Tr(Hd(_))
       %ek : R.Tr(Hd(Mg.Made1(N, U32.to_nat(_), m, a, X)))
       hd_b(U32.to_nat(kd), N, m, a, X, (%Equal.sym(U32, kd, S.Ref.kind(t), ek) : {Mg.Form(U32.to_nat(_)) == 2n : Nat}; f), (%Equal.sym(U32, U.U(U32.to_nat(kd)), kd, R.u_to(kd)) : R.Tr(TakesK(_)); h))
-    case Mg.Is.ab{m, +a, b, c, X, Y, f, r, px, py, ok, eq}:
+    case Mg.Is.ab{m, +a, _, _, X, Y, f, _, px, _, ok, eq}:
       %Equal.sym(Bk.Term, T, Mg.Made2(N, Mg.Knd(t), m, a, X, Y), eq) : R.Tr(Hd(_))
       %ek : R.Tr(Hd(Mg.Made2(N, U32.to_nat(_), m, a, X, Y)))
       hd_ab(U32.to_nat(kd), N, m, a, X, Y, (%Equal.sym(U32, kd, S.Ref.kind(t), ek) : R.Tr(Mg.Row.ab.ok(U32.to_nat(_), m, a, Y)); ok), z => hd_takes(N, w, a, X, px, S.Ref.kind(a), {==}, z), (%Equal.sym(U32, kd, S.Ref.kind(t), ek) : {Mg.Form(U32.to_nat(_)) == 3n : Nat}; f), (%Equal.sym(U32, U.U(U32.to_nat(kd)), kd, R.u_to(kd)) : R.Tr(TakesK(_)); h))
-    case Mg.Is.bc{m, a, b, c, X, Y, f, r, px, py, ok, eq}:
+    case Mg.Is.bc{m, a, _, _, X, Y, f, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, T, Mg.Made2(N, Mg.Knd(t), m, a, X, Y), eq) : R.Tr(Hd(_))
       %ek : R.Tr(Hd(Mg.Made2(N, U32.to_nat(_), m, a, X, Y)))
       hd_bc(U32.to_nat(kd), N, m, a, X, Y, (%Equal.sym(U32, kd, S.Ref.kind(t), ek) : {Mg.Form(U32.to_nat(_)) == 4n : Nat}; f), (%Equal.sym(U32, U.U(U32.to_nat(kd)), kd, R.u_to(kd)) : R.Tr(TakesK(_)); h))
-    case Mg.Is.abc{m, a, b, c, X, Y, Z, f, r, px, py, pz, eq}:
+    case Mg.Is.abc{_, _, _, _, X, Y, Z, f, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, T, Mg.Made3(Mg.Knd(t), X, Y, Z), eq) : R.Tr(Hd(_))
       %ek : R.Tr(Hd(Mg.Made3(U32.to_nat(_), X, Y, Z)))
       hd_abc(U32.to_nat(kd), X, Y, Z, (%Equal.sym(U32, kd, S.Ref.kind(t), ek) : {Mg.Form(U32.to_nat(_)) == 5n : Nat}; f), (%Equal.sym(U32, U.U(U32.to_nat(kd)), kd, R.u_to(kd)) : R.Tr(TakesK(_)); h))
-    case Mg.Is.labs{ks, f, ok, p, eq}:
+    case Mg.Is.labs{_, f, _, _, _}:
       hd_labs(U32.to_nat(kd), T, (%Equal.sym(U32, kd, S.Ref.kind(t), ek) : {Mg.Form(U32.to_nat(_)) == 6n : Nat}; f), (%Equal.sym(U32, U.U(U32.to_nat(kd)), kd, R.u_to(kd)) : R.Tr(TakesK(_)); h))
 
 # The next argument
@@ -455,7 +455,7 @@ def cols_len(xs: List<&2, Bool>, +l: Bool) -> {List.length(&2, Bool, Lv.Cols.add
   match xs:
     case Nil{}:
       {==}
-    case Con{x, +rest}:
+    case Con{_, +rest}:
       Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bool, Lv.Cols.add(rest, l)), 1n+List.length(&2, Bool, rest), cols_len(rest, l))
 
 # one more column
@@ -491,7 +491,7 @@ def next_is(-c: St.Ctx, -i: Nat, -d: Nat, +most: Nat, +fm: R.Tr(N.fits(32n, most
 ) -> Nexted<c, i, d, most, p, g, ps, lv, l, L.Guard.next(ps, g, live)>:
   match ps g:
     case Con{+x, +rest} L.Guard{+depth, +tags, +cols, +n, +hits}:
-      Nexted{x, L.Guard{depth, tags, cols, n, hits}, rest, {==}, {==}, W.guard_less(St.Ctx.N(c), d, most, p, L.Guard{depth, tags, cols, n, hits}, 0n, l, gg)}
+      Nexted{x, g, rest, {==}, {==}, W.guard_less(St.Ctx.N(c), d, most, p, g, 0n, l, gg)}
     case Nil{} L.Guard{+depth, +tags, +cols, +n, +hits}:
       next_new(c, i, d, most, fm, p, depth, tags, cols, n, hits, live, lv, el, l, gg)
 
@@ -500,21 +500,21 @@ def field_is(p: L.Tag, -b: Bool) -> {R.tg(L.Tag.in(b, p)) == Lv.Piece.field(R.tg
   match p:
     case L.Tag.none{}:
       {==}
-    case L.Tag.at{j, q}:
+    case L.Tag.at{_, _}:
       {==}
 
 def hit_is(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, g: L.Guard, p: L.Tag, -k: U32) -> {R.gd(N, ds, i, L.Guard.hit(p, k, g), 0n) == Lv.Guard.hit(R.gd(N, ds, i, g, 0n), R.tg(p), Mg.Names.get(N, k)) : Lv.Guard}:
   match g p:
-    case L.Guard{depth, tags, cols, n, hits} L.Tag.none{}:
+    case L.Guard{_, _, _, _, _} L.Tag.none{}:
       {==}
-    case L.Guard{depth, tags, cols, n, hits} L.Tag.at{j, q}:
+    case L.Guard{_, _, _, _, _} L.Tag.at{_, _}:
       {==}
 
 def guard_hit(-N: Mg.Names, -d: Nat, -most: Nat, -p: Nat, g: L.Guard, x: L.Tag, -k: U32, -l: U32, hk: R.Tr(Mg.Names.has(N, k)), y: W.GuardOk<N, d, most, p, g, 0n, l>) -> W.GuardOk<N, d, most, p, L.Guard.hit(x, k, g), 0n, l>:
   match g x y:
-    case L.Guard{depth, tags, cols, n, hits} L.Tag.none{} y:
+    case L.Guard{_, _, _, _, _} L.Tag.none{} y:
       y
-    case L.Guard{depth, tags, cols, n, hits} L.Tag.at{j, q} W.GuardOk{hu, ho, hn, hm, hl}:
+    case L.Guard{_, _, _, _, _} L.Tag.at{_, _} W.GuardOk{hu, ho, hn, hm, hl}:
       W.GuardOk{hu, Ar.Both{hk, ho}, hn, hm, hl}
 
 # the guard under a binder of the tree
@@ -525,7 +525,7 @@ def depth_up(+depth: U32, +l: U32, e: {U32.to_nat(l) == Nat.add(U32.to_nat(depth
 
 def tree_bind(-c: St.Ctx, +d: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), -most: Nat, -p: Nat, g: L.Guard, -x: L.Tag, +l: U32, +h: R.Tr(U32.is_lt(l, U.U(P.Pow(d)))), y: W.GuardOk<St.Ctx.N(c), d, most, p, g, 0n, l>) -> W.GuardOk<St.Ctx.N(c), d, most, p, L.Guard.bind(g, x), 0n, U32.inc(l)>:
   match g y:
-    case L.Guard{+depth, tags, cols, n, hits} W.GuardOk{hu, ho, hn, hm, hl}:
+    case L.Guard{+depth, _, _, _, _} W.GuardOk{hu, ho, hn, hm, _}:
       W.GuardOk{depth_up(depth, l, hu), ho, hn, hm,
         (%Equal.sym(Nat, U32.to_nat(U32.inc(l)), 1n+U32.to_nat(l), W.inc_level(d, hd, l, h)) : R.Tr(Nat.is_le(_, P.Pow(d))); K.lt.le(U32.to_nat(l), P.Pow(d), W.lt_uses(d, hd, l, h)))}
 
@@ -611,84 +611,84 @@ def NotVar(T: Bk.Term) -> Bool:
 
 def leafy_not(-q: Bk.Quan, -X: Bk.Term, Y: Bk.Term, h: R.Tr(NotVar(Y))) -> R.Tr(Lt.Leafy(Bk.Term.App{q, X, Y})):
   match Y:
-    case Bk.Term.Var{a0}:
-      K.ff(R.Tr(Lt.Leafy(Bk.Term.App{q, X, Bk.Term.Var{a0}})), h)
-    case Bk.Term.Ref{a0}:
+    case Bk.Term.Var{_}:
+      K.ff(R.Tr(Lt.Leafy(Bk.Term.App{q, X, Y})), h)
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{a0, a1}:
+    case Bk.Term.Ann{_, _}:
       {==}
-    case Bk.Term.Let{a0, a1, a2}:
+    case Bk.Term.Let{_, _, _}:
       {==}
-    case Bk.Term.Typ{a0}:
+    case Bk.Term.Typ{_}:
       {==}
-    case Bk.Term.Min{a0, a1}:
+    case Bk.Term.Min{_, _}:
       {==}
-    case Bk.Term.All{a0, a1, a2}:
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{a0, a1}:
+    case Bk.Term.Lam{_, _}:
       {==}
-    case Bk.Term.App{a0, a1, a2}:
+    case Bk.Term.App{_, _, _}:
       {==}
-    case Bk.Term.Sig{a0, a1, a2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
-    case Bk.Term.Tup{a0, a1, a2}:
+    case Bk.Term.Tup{_, _, _}:
       {==}
-    case Bk.Term.Prj{a0}:
+    case Bk.Term.Prj{_}:
       {==}
-    case Bk.Term.Enu{a0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{a0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{a0, a1, a2}:
+    case Bk.Term.Mat{_, _, _}:
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{a0, a1, a2}:
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{a0, a1, a2}:
+    case Bk.Term.Rwt{_, _, _}:
       {==}
 
 def shut_not(Y: Bk.Term, h: R.Tr(Nat.is_eq(Mg.Term.loose(Y), 0n))) -> R.Tr(NotVar(Y)):
   match Y:
-    case Bk.Term.Var{a0}:
+    case Bk.Term.Var{_}:
       h
-    case Bk.Term.Ref{a0}:
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{a0, a1}:
+    case Bk.Term.Ann{_, _}:
       {==}
-    case Bk.Term.Let{a0, a1, a2}:
+    case Bk.Term.Let{_, _, _}:
       {==}
-    case Bk.Term.Typ{a0}:
+    case Bk.Term.Typ{_}:
       {==}
-    case Bk.Term.Min{a0, a1}:
+    case Bk.Term.Min{_, _}:
       {==}
-    case Bk.Term.All{a0, a1, a2}:
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{a0, a1}:
+    case Bk.Term.Lam{_, _}:
       {==}
-    case Bk.Term.App{a0, a1, a2}:
+    case Bk.Term.App{_, _, _}:
       {==}
-    case Bk.Term.Sig{a0, a1, a2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
-    case Bk.Term.Tup{a0, a1, a2}:
+    case Bk.Term.Tup{_, _, _}:
       {==}
-    case Bk.Term.Prj{a0}:
+    case Bk.Term.Prj{_}:
       {==}
-    case Bk.Term.Enu{a0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{a0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{a0, a1, a2}:
+    case Bk.Term.Mat{_, _, _}:
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{a0, a1, a2}:
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{a0, a1, a2}:
+    case Bk.Term.Rwt{_, _, _}:
       {==}
 
 def sucs_not(n: Nat, -s: Mg.Name, -u: Mg.Name, -X: Bk.Term, z: R.Fa(Nat.is_eq(n, 0n))) -> R.Tr(NotVar(Mg.Sucs(n, s, u, X))):
@@ -703,72 +703,72 @@ def not_var(k: Nat, -N: Mg.Names, -w: Mg.Rows, -t: U32, +Y: Bk.Term, v: Mg.Viewe
   match k v:
     case 0n v:
       Empty.absurd(R.Tr(NotVar(Y)), v)
-    case 1n Mg.View2{m, a, b, e, X, Y1, r, px, py, ok, eq}:
+    case 1n Mg.View2{m, a, _, _, X, Y1, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made2(N, 1n, m, a, X, Y1), eq) : R.Tr(NotVar(_))
       {==}
-    case 2n Mg.View2{m, a, b, e, X, Y1, r, px, py, ok, eq}:
+    case 2n Mg.View2{m, a, _, _, X, Y1, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made2(N, 2n, m, a, X, Y1), eq) : R.Tr(NotVar(_))
       {==}
-    case 3n Mg.View0{ok, eq, cu0}:
+    case 3n Mg.View0{_, eq, _}:
       %Equal.sym(Bk.Term, Y, Mg.Leaf(N, 3n, S.Ref.at(t)), eq) : R.Tr(NotVar(_))
       {==}
-    case 4n Mg.View1b{m, +a, b, e, X, r, px, ok, eq}:
+    case 4n Mg.View1b{_, +a, _, _, X, _, _, ok, eq}:
       shut_not(Y, K.and.l(Nat.is_eq(Mg.Term.loose(Y), 0n), Mg.Term.below(Y, U32.to_nat(a)), (%Equal.sym(Bk.Term, Y, X, eq) : R.Tr(Bool.and(Nat.is_eq(Mg.Term.loose(_), 0n), Mg.Term.below(_, U32.to_nat(a)))); ok)))
-    case 5n Mg.View2{m, a, b, e, X, Y1, r, px, py, ok, eq}:
+    case 5n Mg.View2{m, a, _, _, X, Y1, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made2(N, 5n, m, a, X, Y1), eq) : R.Tr(NotVar(_))
       {==}
-    case 6n Mg.View2{m, a, b, e, X, Y1, r, px, py, ok, eq}:
+    case 6n Mg.View2{m, a, _, _, X, Y1, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made2(N, 6n, m, a, X, Y1), eq) : R.Tr(NotVar(_))
       {==}
-    case 7n Mg.View3{m, a, b, e, X, Y1, Z, r, px, py, pz, eq}:
+    case 7n Mg.View3{_, _, _, _, X, Y1, Z, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made3(7n, X, Y1, Z), eq) : R.Tr(NotVar(_))
       {==}
-    case 8n Mg.View2{m, a, b, e, X, Y1, r, px, py, ok, eq}:
+    case 8n Mg.View2{m, a, _, _, X, Y1, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made2(N, 8n, m, a, X, Y1), eq) : R.Tr(NotVar(_))
       {==}
-    case 9n Mg.View1{m, a, b, e, X, r, px, eq}:
+    case 9n Mg.View1{m, a, _, _, X, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made1(N, 9n, m, a, X), eq) : R.Tr(NotVar(_))
       {==}
-    case 10n Mg.View1{m, a, b, e, X, r, px, eq}:
+    case 10n Mg.View1{m, a, _, _, X, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made1(N, 10n, m, a, X), eq) : R.Tr(NotVar(_))
       {==}
-    case 11n Mg.View2b{m, a, b, e, X, Y1, r, px, py, ok, eq}:
+    case 11n Mg.View2b{m, a, _, _, X, Y1, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made2(N, 11n, m, a, X, Y1), eq) : R.Tr(NotVar(_))
       {==}
-    case 12n Mg.View0{ok, eq, cu0}:
+    case 12n Mg.View0{_, eq, _}:
       %Equal.sym(Bk.Term, Y, Mg.Leaf(N, 12n, S.Ref.at(t)), eq) : R.Tr(NotVar(_))
       {==}
-    case 13n Mg.View2{m, a, b, e, X, Y1, r, px, py, ok, eq}:
+    case 13n Mg.View2{m, a, _, _, X, Y1, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made2(N, 13n, m, a, X, Y1), eq) : R.Tr(NotVar(_))
       {==}
-    case 14n Mg.View1b{m, +a, b, e, X, r, px, ok, eq}:
+    case 14n Mg.View1b{m, +a, _, _, X, _, _, ok, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made1(N, 14n, m, a, X), eq) : R.Tr(NotVar(_))
       sucs_not(U32.to_nat(a), Mg.Names.get(N, 5), Mg.Names.get(N, 4), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok))))
-    case 15n Mg.View0{ok, eq, cu0}:
+    case 15n Mg.View0{_, eq, _}:
       %Equal.sym(Bk.Term, Y, Mg.Leaf(N, 15n, S.Ref.at(t)), eq) : R.Tr(NotVar(_))
       {==}
-    case 16n Mg.View0{ok, eq, cu0}:
+    case 16n Mg.View0{_, eq, _}:
       %Equal.sym(Bk.Term, Y, Mg.Leaf(N, 16n, S.Ref.at(t)), eq) : R.Tr(NotVar(_))
       {==}
-    case 17n Mg.View2{m, a, b, e, X, Y1, r, px, py, ok, eq}:
+    case 17n Mg.View2{m, a, _, _, X, Y1, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made2(N, 17n, m, a, X, Y1), eq) : R.Tr(NotVar(_))
       {==}
-    case 18n Mg.View2{m, a, b, e, X, Y1, r, px, py, ok, eq}:
+    case 18n Mg.View2{m, a, _, _, X, Y1, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made2(N, 18n, m, a, X, Y1), eq) : R.Tr(NotVar(_))
       {==}
-    case 19n Mg.View1{m, a, b, e, X, r, px, eq}:
+    case 19n Mg.View1{m, a, _, _, X, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made1(N, 19n, m, a, X), eq) : R.Tr(NotVar(_))
       {==}
-    case 20n Mg.ViewL{ks, ok, p, eq}:
+    case 20n Mg.ViewL{ks, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Bk.Term.Enu{ks}, eq) : R.Tr(NotVar(_))
       {==}
-    case 21n Mg.View3{m, a, b, e, X, Y1, Z, r, px, py, pz, eq}:
+    case 21n Mg.View3{_, _, _, _, X, Y1, Z, _, _, _, _, eq}:
       %Equal.sym(Bk.Term, Y, Mg.Made3(21n, X, Y1, Z), eq) : R.Tr(NotVar(_))
       {==}
-    case 22n Mg.View0{ok, eq, cu0}:
+    case 22n Mg.View0{_, eq, _}:
       %Equal.sym(Bk.Term, Y, Mg.Leaf(N, 22n, S.Ref.at(t)), eq) : R.Tr(NotVar(_))
       {==}
-    case 23n Mg.View0{ok, eq, cu0}:
+    case 23n Mg.View0{_, _, _}:
       {==}
     case 24n+j v:
       Empty.absurd(R.Tr(NotVar(Y)), v)
@@ -782,7 +782,7 @@ def arg_not(-N: Mg.Names, -w: Mg.Rows, +t: U32, +Y: Bk.Term, p: Mg.Is<N, w, t, Y
 # the tag of a variable
 def tag0(-N: Mg.Names, -ds: List<&2, Bk.Def>, -i: Nat, -d: Nat, -most: Nat, -p: Nat, g: L.Guard, +l: U32, +x: U32, gg: W.GuardOk<N, d, most, p, g, 0n, l>) -> {R.tg(L.Guard.tag(g, l, x)) == Lv.Tags.at(Lv.Guard.tags(R.gd(N, ds, i, g, 0n)), U32.to_nat(x)) : Maybe<&2, Lv.Piece>}:
   match gg:
-    case W.GuardOk{hu, ho, hn, hm, hl}:
+    case W.GuardOk{hu, _, _, _, _}:
       R.tag_at(N, ds, i, g, 0n, l, x, hu)
 
 def node_var(live: Bool, -c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +p: Nat, +us: Ar.Tree<U32>, +fu: P.Full(U32, d, us), +l: U32, +g: L.Guard, +ps: List<&2, L.Tag>, +t: U32, +rest: W.Ens, +fm: R.Tr(N.fits(32n, most)), +gg: W.GuardOk<St.Ctx.N(c), d, most, 1n+p, g, 0n, l>, +gr: W.Rest(c, d, most, w, p, U32.to_nat(l), rest), +mm: U32, +a: U32, +b: U32, +e: U32, +X: Bk.Term, +px: St.Is(c, w, a, X), +el: R.Bl(live, Ev.Quan.live(Mg.Quan.of(mm))), +xo: W.TermOk<X, U32.to_nat(l)>, +lo: R.Tr(Nat.is_le(1n+U32.to_nat(S.Ref.at(b)), U32.to_nat(l))), +hh: R.Tr(Hd(X))) -> W.Step<c, d, most, i, w, m, p, L.Tree.node.if(live, St.st(m), Ar.arr(U32, us), U32.sub(l, U32.inc(S.Ref.at(b))), L.Todo.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, W.td(rest)}), us, Con{W.En.tree{l, g, ps, t, Bk.Term.App{Mg.Quan.of(mm), X, Bk.Term.Var{U32.to_nat(S.Ref.at(b))}}}, rest}>:
@@ -791,17 +791,17 @@ def node_var(live: Bool, -c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.f
       %Equal.sym(U32, U32.sub(l, U32.inc(S.Ref.at(b))), U.U(Nat.sub(U32.to_nat(l), 1n+U32.to_nat(S.Ref.at(b)))), W.level_at(l, S.Ref.at(b), lo)) : W.Step<c, d, most, i, w, m, p, L.Use.of(St.st(m), Ar.arr(U32, us), _, L.Todo.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, W.td(rest)}), us, Con{W.En.tree{l, g, ps, t, Bk.Term.App{Mg.Quan.of(mm), X, Bk.Term.Var{U32.to_nat(S.Ref.at(b))}}}, rest}>
       W.use_of(c, d, most, i, w, m, ok, p, us, fu, Nat.sub(U32.to_nat(l), 1n+U32.to_nat(S.Ref.at(b))), Con{W.En.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X}, rest}, R.snd(R.Tr(W.Es.le(Con{W.En.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X}, rest}, U32.to_nat(l))), W.EsOk(c, d, most, w, p, Con{W.En.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X}, rest}), add_tree(c, d, most, w, p, l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X, rest, px, xo, W.guard_less(St.Ctx.N(c), d, most, p, g, 0n, l, gg), gr)), Con{W.En.tree{l, g, ps, t, Bk.Term.App{Mg.Quan.of(mm), X, Bk.Term.Var{U32.to_nat(S.Ref.at(b))}}}, rest},
         us2 => sp => x => St.May.yes{Ar.Both{Lt.Tr.node{U32.to_nat(l), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, 0n), R.tgs(ps), Mg.Quan.of(mm), X, U32.to_nat(S.Ref.at(b)), Nat.sub(U32.to_nat(l), 1n+U32.to_nat(S.Ref.at(b))), W.its(St.Ctx.N(c), St.Ctx.ds(c), i, rest), us2, {==}, hh, W.level_is(U32.to_nat(l), U32.to_nat(S.Ref.at(b)), lo),
-      W.level_lt(U32.to_nat(l), U32.to_nat(S.Ref.at(b)), P.Pow(d), lo, W.guard_l(St.Ctx.N(c), d, most, 1n+p, g, 0n, l, gg)), Lt.Taken.live{R.sym_b(True{}, Ev.Quan.live(Mg.Quan.of(mm)), el), sp},
+      W.level_lt(U32.to_nat(l), U32.to_nat(S.Ref.at(b)), P.Pow(d), lo, W.guard_l(St.Ctx.N(c), d, most, 1n+p, g, 0n, l, gg)), Lt.Taken.live{R.sym_b(live, Ev.Quan.live(Mg.Quan.of(mm)), el), sp},
       (%tag0(St.Ctx.N(c), St.Ctx.ds(c), i, d, most, 1n+p, g, l, S.Ref.at(b), gg) : Lt.Trace<d, us2, Con{Lt.It.tree{U32.to_nat(l), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, 0n), Con{_, R.tgs(ps)}, X}, W.its(St.Ctx.N(c), St.Ctx.ds(c), i, rest)}>; R.fst(Lt.Trace<d, us2, W.its(St.Ctx.N(c), St.Ctx.ds(c), i, Con{W.En.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X}, rest})>, W.Front(Con{W.En.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X}, rest}), x))}, Unit{}}})
     case False{}:
       W.Turn.go{w, m, us, Con{W.En.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X}, rest}, {==}, ok, Sl.later_refl(w, m), fu, R.snd(R.Tr(W.Es.le(Con{W.En.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X}, rest}, U32.to_nat(l))), W.EsOk(c, d, most, w, p, Con{W.En.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X}, rest}), add_tree(c, d, most, w, p, l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X, rest, px, xo, W.guard_less(St.Ctx.N(c), d, most, p, g, 0n, l, gg), gr)),
         x => St.May.yes{Ar.Both{Lt.Tr.node{U32.to_nat(l), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, 0n), R.tgs(ps), Mg.Quan.of(mm), X, U32.to_nat(S.Ref.at(b)), Nat.sub(U32.to_nat(l), 1n+U32.to_nat(S.Ref.at(b))), W.its(St.Ctx.N(c), St.Ctx.ds(c), i, rest), us, {==}, hh, W.level_is(U32.to_nat(l), U32.to_nat(S.Ref.at(b)), lo),
-      W.level_lt(U32.to_nat(l), U32.to_nat(S.Ref.at(b)), P.Pow(d), lo, W.guard_l(St.Ctx.N(c), d, most, 1n+p, g, 0n, l, gg)), Lt.Taken.dead{R.sym_b(False{}, Ev.Quan.live(Mg.Quan.of(mm)), el), {==}},
+      W.level_lt(U32.to_nat(l), U32.to_nat(S.Ref.at(b)), P.Pow(d), lo, W.guard_l(St.Ctx.N(c), d, most, 1n+p, g, 0n, l, gg)), Lt.Taken.dead{R.sym_b(live, Ev.Quan.live(Mg.Quan.of(mm)), el), {==}},
       (%tag0(St.Ctx.N(c), St.Ctx.ds(c), i, d, most, 1n+p, g, l, S.Ref.at(b), gg) : Lt.Trace<d, us, Con{Lt.It.tree{U32.to_nat(l), R.gd(St.Ctx.N(c), St.Ctx.ds(c), i, g, 0n), Con{_, R.tgs(ps)}, X}, W.its(St.Ctx.N(c), St.Ctx.ds(c), i, rest)}>; R.fst(Lt.Trace<d, us, W.its(St.Ctx.N(c), St.Ctx.ds(c), i, Con{W.En.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X}, rest})>, W.Front(Con{W.En.tree{l, g, Con{L.Guard.tag(g, l, S.Ref.at(b)), ps}, a, X}, rest}), x))}, Unit{}}}}
 
 def var_view(-N: Mg.Names, -w: Mg.Rows, -t: U32, -Y: Bk.Term, v: Mg.View0<N, t, 23n, Y>) -> {Y == Bk.Term.Var{U32.to_nat(S.Ref.at(t))} : Bk.Term}:
   match v:
-    case Mg.View0{ok, eq, cu0}:
+    case Mg.View0{_, eq, _}:
       eq
 
 def var_is(-N: Mg.Names, -w: Mg.Rows, +t: U32, -Y: Bk.Term, p: Mg.Is<N, w, t, Y>, h: R.Tr(S.Ref.is(t, S.K.VAR()))) -> {Y == Bk.Term.Var{U32.to_nat(S.Ref.at(t))} : Bk.Term}:
@@ -814,11 +814,11 @@ def node_at(v: Bool, -c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.fits(
   match v:
     case True{}:
       +eY = var_is(St.Ctx.N(c), w, b, Y, py, ev)
-      %Equal.sym(Bk.Term, Y, Bk.Term.Var{U32.to_nat(S.Ref.at(b))}, eY) : W.Step<c, d, most, i, w, m, p, L.Tree.node(True{}, St.st(m), Ar.arr(U32, us), l, g, ps, mm, a, b, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, Bk.Term.App{Mg.Quan.of(mm), X, _}}, rest}>
+      %Equal.sym(Bk.Term, Y, Bk.Term.Var{U32.to_nat(S.Ref.at(b))}, eY) : W.Step<c, d, most, i, w, m, p, L.Tree.node(v, St.st(m), Ar.arr(U32, us), l, g, ps, mm, a, b, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, Bk.Term.App{Mg.Quan.of(mm), X, _}}, rest}>
       node_var(S.Quan.live(S.Quan.of(mm)), c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, mm, a, b, e, X, px, W.live_of(mm), R.fst(W.TermOk<X, U32.to_nat(l)>, W.TermOk<Y, U32.to_nat(l)>, app_parts(X, Y, Mg.Quan.of(mm), U32.to_nat(l), gt)),
         W.term_lo(Bk.Term.Var{U32.to_nat(S.Ref.at(b))}, U32.to_nat(l), W.term_is(Y, Bk.Term.Var{U32.to_nat(S.Ref.at(b))}, U32.to_nat(l), eY, R.snd(W.TermOk<X, U32.to_nat(l)>, W.TermOk<Y, U32.to_nat(l)>, app_parts(X, Y, Mg.Quan.of(mm), U32.to_nat(l), gt)))), hh)
     case False{}:
-      leaf_on(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, Bk.Term.App{Mg.Quan.of(mm), X, Y}, pt, gt, Unit{}, x => leafy_not(Mg.Quan.of(mm), X, Y, arg_not(St.Ctx.N(c), w, b, Y, py, ev)))
+      leaf_on(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, v, Bk.Term.App{Mg.Quan.of(mm), X, Y}, pt, gt, Unit{}, x => leafy_not(Mg.Quan.of(mm), X, Y, arg_not(St.Ctx.N(c), w, b, Y, py, ev)))
 
 def tree_2(-c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.fits(32n, P.Pow(d))), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +p: Nat, +us: Ar.Tree<U32>, +fu: P.Full(U32, d, us), +l: U32, +g: L.Guard, +ps: List<&2, L.Tag>, +t: U32, +rest: W.Ens, +fm: R.Tr(N.fits(32n, most)), +gg: W.GuardOk<St.Ctx.N(c), d, most, 1n+p, g, 0n, l>, +gr: W.Rest(c, d, most, w, p, U32.to_nat(l), rest), +mm: U32, +a: U32, +b: U32, +e: U32, +X: Bk.Term, +Y: Bk.Term, +px: St.Is(c, w, a, X), +py: St.Is(c, w, b, Y), +pt: St.Is(c, w, t, Bk.Term.App{Mg.Quan.of(mm), X, Y}), +ek: {U.U(2n) == S.Ref.kind(t) : U32}, vw: {S.Row.view(St.st(m), t) == S.View{St.st(m), mm, a, b, e} : S.View}, +gt: W.TermOk<Bk.Term.App{Mg.Quan.of(mm), X, Y}, U32.to_nat(l)>, +hh: R.Tr(Hd(X))) -> W.Step<c, d, most, i, w, m, p, L.Tree.go(L.Tree.way(t), St.st(m), Ar.arr(U32, us), l, g, ps, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, Bk.Term.App{Mg.Quan.of(mm), X, Y}}, rest}>:
   %ek : W.Step<c, d, most, i, w, m, p, L.Tree.go(Tway(_), St.st(m), Ar.arr(U32, us), l, g, ps, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, Bk.Term.App{Mg.Quan.of(mm), X, Y}}, rest}>
@@ -852,22 +852,22 @@ def tree_at(k: Nat, -c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.fits(3
   match k v:
     case 0n v:
       Empty.absurd(W.Step<c, d, most, i, w, m, p, L.Tree.go(L.Tree.way(t), St.st(m), Ar.arr(U32, us), l, g, ps, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, T}, rest}>, v)
-    case 1n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+    case 1n Mg.View2{_, _, _, _, +X, +Y, _, _, _, _, _}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, True{}, T, pt, gt, way_leaf(t, 1n, ek, {==}), leaf_open(t, 1n, ek, {==}), x => x)
     case 2n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
       %Equal.sym(Bk.Term, T, Mg.Made2(St.Ctx.N(c), 2n, mm, a, X, Y), eq) : W.Step<c, d, most, i, w, m, p, L.Tree.go(L.Tree.way(t), St.st(m), Ar.arr(U32, us), l, g, ps, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, _}, rest}>
       tree_2(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, mm, a, b, e, X, Y, px, py, (%eq : St.Is(c, w, t, _); pt), ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), W.term_is(T, Mg.Made2(St.Ctx.N(c), 2n, mm, a, X, Y), U32.to_nat(l), eq, gt), hd_takes(St.Ctx.N(c), w, a, X, px, S.Ref.kind(a), {==}, ok1))
-    case 3n Mg.View0{ok1, +eq, cu0}:
+    case 3n Mg.View0{_, +eq, _}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 3n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Leaf(St.Ctx.N(c), 3n, S.Ref.at(t)), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 4n Mg.View1b{+mm, +a, +b, +e, +X, r, +px, ok1, +eq}:
+    case 4n Mg.View1b{_, _, _, _, +X, _, _, _, _}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, True{}, T, pt, gt, way_leaf(t, 4n, ek, {==}), leaf_open(t, 4n, ek, {==}), x => x)
-    case 5n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+    case 5n Mg.View2{+mm, +a, _, _, +X, +Y, _, _, _, _, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 5n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Made2(St.Ctx.N(c), 5n, mm, a, X, Y), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 6n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+    case 6n Mg.View2{+mm, +a, _, _, +X, +Y, _, _, _, _, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 6n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Made2(St.Ctx.N(c), 6n, mm, a, X, Y), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 7n Mg.View3{+mm, +a, +b, +e, +X, +Y, +Z, r, +px, +py, +pz, +eq}:
+    case 7n Mg.View3{_, _, _, _, +X, +Y, +Z, _, _, _, _, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 7n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Made3(7n, X, Y, Z), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 8n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+    case 8n Mg.View2{+mm, +a, _, _, +X, +Y, _, _, _, _, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 8n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Made2(St.Ctx.N(c), 8n, mm, a, X, Y), eq) : R.Tr(Lt.Leafy(_)); {==}))
     case 9n Mg.View1{+mm, +a, +b, +e, +X, r, +px, +eq}:
       %Equal.sym(Bk.Term, T, Mg.Made1(St.Ctx.N(c), 9n, mm, a, X), eq) : W.Step<c, d, most, i, w, m, p, L.Tree.go(L.Tree.way(t), St.st(m), Ar.arr(U32, us), l, g, ps, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, _}, rest}>
@@ -878,30 +878,30 @@ def tree_at(k: Nat, -c: St.Ctx, +d: Nat, +most: Nat, -i: Nat, +hd: R.Tr(N.fits(3
     case 11n Mg.View2b{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
       %Equal.sym(Bk.Term, T, Mg.Made2(St.Ctx.N(c), 11n, mm, a, X, Y), eq) : W.Step<c, d, most, i, w, m, p, L.Tree.go(L.Tree.way(t), St.st(m), Ar.arr(U32, us), l, g, ps, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, _}, rest}>
       tree_11(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, mm, a, b, e, X, Y, px, py, ok1, ek, St.view_is(c, w, m, ok, t, mm, a, b, e, T, r), W.term_is(T, Mg.Made2(St.Ctx.N(c), 11n, mm, a, X, Y), U32.to_nat(l), eq, gt))
-    case 12n Mg.View0{ok1, +eq, cu0}:
+    case 12n Mg.View0{_, +eq, _}:
       %Equal.sym(Bk.Term, T, Mg.Leaf(St.Ctx.N(c), 12n, S.Ref.at(t)), eq) : W.Step<c, d, most, i, w, m, p, L.Tree.go(L.Tree.way(t), St.st(m), Ar.arr(U32, us), l, g, ps, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, _}, rest}>
       tree_12(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, ek)
-    case 13n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+    case 13n Mg.View2{+mm, +a, _, _, +X, +Y, _, _, _, _, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 13n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Made2(St.Ctx.N(c), 13n, mm, a, X, Y), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 14n Mg.View1b{+mm, +a, +b, +e, +X, r, +px, +ok1, +eq}:
+    case 14n Mg.View1b{+mm, +a, _, _, +X, _, _, +ok1, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 14n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Made1(St.Ctx.N(c), 14n, mm, a, X), eq) : R.Tr(Lt.Leafy(_)); sucs_leafy(U32.to_nat(a), Mg.Names.get(St.Ctx.N(c), 5), Mg.Names.get(St.Ctx.N(c), 4), X, Cp.nz(a, K.not.t(U32.is_zero(a), K.and.l(Bool.not(U32.is_zero(a)), U32.is_lt(a, 2147483648), ok1))))))
-    case 15n Mg.View0{ok1, +eq, cu0}:
+    case 15n Mg.View0{_, +eq, _}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 15n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Leaf(St.Ctx.N(c), 15n, S.Ref.at(t)), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 16n Mg.View0{ok1, +eq, cu0}:
+    case 16n Mg.View0{_, +eq, _}:
       Rf.free_no(S.Ref.at(t), (%eq : R.Tr(Mg.Term.below(_, 0n)); W.term_be(T, U32.to_nat(l), gt)), W.Step<c, d, most, i, w, m, p, L.Tree.go(L.Tree.way(t), St.st(m), Ar.arr(U32, us), l, g, ps, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, T}, rest}>)
-    case 17n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+    case 17n Mg.View2{+mm, +a, _, _, +X, +Y, _, _, _, _, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 17n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Made2(St.Ctx.N(c), 17n, mm, a, X, Y), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 18n Mg.View2{+mm, +a, +b, +e, +X, +Y, r, +px, +py, ok1, +eq}:
+    case 18n Mg.View2{+mm, +a, _, _, +X, +Y, _, _, _, _, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 18n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Made2(St.Ctx.N(c), 18n, mm, a, X, Y), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 19n Mg.View1{+mm, +a, +b, +e, +X, r, +px, +eq}:
+    case 19n Mg.View1{+mm, +a, _, _, +X, _, _, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 19n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Made1(St.Ctx.N(c), 19n, mm, a, X), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 20n Mg.ViewL{+ks, ok1, p1, +eq}:
+    case 20n Mg.ViewL{+ks, _, _, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 20n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Bk.Term.Enu{ks}, eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 21n Mg.View3{+mm, +a, +b, +e, +X, +Y, +Z, r, +px, +py, +pz, +eq}:
+    case 21n Mg.View3{_, _, _, _, +X, +Y, +Z, _, _, _, _, +eq}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 21n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Made3(21n, X, Y, Z), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 22n Mg.View0{ok1, +eq, cu0}:
+    case 22n Mg.View0{_, +eq, _}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 22n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Leaf(St.Ctx.N(c), 22n, S.Ref.at(t)), eq) : R.Tr(Lt.Leafy(_)); {==}))
-    case 23n Mg.View0{ok1, +eq, cu0}:
+    case 23n Mg.View0{_, +eq, _}:
       tree_leaf(c, d, most, i, hd, w, m, ok, p, us, fu, l, g, ps, t, rest, fm, gg, gr, False{}, T, pt, gt, way_leaf(t, 23n, ek, {==}), Unit{}, x => (%Equal.sym(Bk.Term, T, Mg.Leaf(St.Ctx.N(c), 23n, S.Ref.at(t)), eq) : R.Tr(Lt.Leafy(_)); {==}))
     case 24n+j v:
       Empty.absurd(W.Step<c, d, most, i, w, m, p, L.Tree.go(L.Tree.way(t), St.st(m), Ar.arr(U32, us), l, g, ps, t, W.td(rest)), us, Con{W.En.tree{l, g, ps, t, T}, rest}>, v)

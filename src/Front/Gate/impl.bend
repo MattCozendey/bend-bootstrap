@@ -58,7 +58,7 @@ def Module.if(left: A.Names(), module: Bool, +part: List<&2, Bk.Def>) -> X.Bytes
 def Module.fast(ok: Bool, +part: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>) -> X.Bytes:
   match ok:
     case True{}:
-      Module.build.in(part, t, True{})
+      Module.build.in(part, t, ok)
     case False{}:
       Module.if(A.Book.left(part), True{}, part)
 
@@ -68,7 +68,7 @@ def Module.go(module: Bool, +part: List<&2, Bk.Def>) -> X.Bytes:
       +t = Bd.Defs.of(part)
       Module.fast(Fa.Book.fast(Bd.Known.work(t), part), part, t)
     case False{}:
-      Module.if(A.Book.left(part), False{}, part)
+      Module.if(A.Book.left(part), module, part)
 
 # what the solver is asked about: for a module, the part that main reaches (part.bend), as a book of its own; for a book,
 # all of it
@@ -123,7 +123,7 @@ def Spirv.if(left: A.Names(), +part: List<&2, Bk.Def>) -> X.Bytes:
 def Spirv.fast(ok: Bool, +part: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>) -> X.Bytes:
   match ok:
     case True{}:
-      Spirv.build.in(part, t, True{})
+      Spirv.build.in(part, t, ok)
     case False{}:
       Spirv.if(A.Book.left(part), part)
 

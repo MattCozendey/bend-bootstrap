@@ -41,7 +41,7 @@ def sum.le(+a: Nat, +c: Nat, +b: Nat) -> Gc.Le(Nat.add(a, b), Nat.add(Nat.add(a,
 
 def after.more(+a: Nat, +c: Nat, h: Ss.Here, i: Ss.Here, after: Ss.Here.after(a, h, i)) -> Ss.Here.after(Nat.add(a, c), h, i):
   match h i after:
-    case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+m2, +r2, +g2, +new2, +old2} Tuple{keeps, Tuple{e, Tuple{+b, Tuple{s, l}}}}:
+    case Ss.Here{_, +r, _, _, _} Ss.Here{_, _, _, _, _} Tuple{keeps, Tuple{e, Tuple{+b, Tuple{s, l}}}}:
       (keeps, (e, (b, (s, K.le.trans(b, Nat.add(a, Gc.Regs.hp(r)), Nat.add(Nat.add(a, c), Gc.Regs.hp(r)), l, sum.le(a, c, Gc.Regs.hp(r)))))))
 
 # the same heap
@@ -55,14 +55,14 @@ def after.same(+a: Nat, +h: Ss.Here) -> Ss.Here.after(a, h, h):
 def load.pair(+x: Ss.Fix, +a: Nat, p: Sp.Pt, at: Sp.At(x, p, a), +w: Nt.Wd, +i: Ss.Here, +q: Bk.Quan, +u: Fl.Val, +v: Fl.Val, +holds: Ss.Here.holds(i, Re.Tree.of(Fl.Val.tup{q, u, v}), w)) ->
   Gc.And(Se.Exp.holds(Nt.Exp.load{Nt.Exp.loc{Sp.Pt.n(p)}, 0n}, Re.Tree.of(u), Sp.Pt.ls(Sp.Pt.local(p, w, i)), i), Se.Exp.holds(Nt.Exp.load{Nt.Exp.loc{Sp.Pt.n(p)}, 1n}, Re.Tree.of(v), Sp.Pt.ls(Sp.Pt.local(p, w, i)), i)):
   match p at:
-    case Sp.Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{_, Tuple{_, Tuple{+len, _}}}:
+    case Sp.Pt{_, _, +n, +ls, _, _, _} Tuple{_, Tuple{_, Tuple{+len, _}}}:
       +g = {(%len : {Nt.Wds.get(Nt.Wds.snoc(ls, w), _) == Some{w} : Maybe<&2, Nt.Wd>}; Se.get.last(ls, w)) : {Nt.Wds.get(Nt.Wds.snoc(ls, w), n) == Some{w} : Maybe<&2, Nt.Wd>}}
       +zs = Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(v))
       ((w, (Nt.Cell.pair{q}, (Fl.Val.is_data(Fl.Val.tup{q, u, v}), (zs, (g, ({==}, (holds, {==}))))))), (w, (Nt.Cell.pair{q}, (Fl.Val.is_data(Fl.Val.tup{q, u, v}), (zs, (g, ({==}, (holds, {==}))))))))
 
 def get.new(+x: Ss.Fix, +a: Nat, p: Sp.Pt, at: Sp.At(x, p, a), +w: Nt.Wd, +i: Ss.Here) -> {Nt.State.exp(Ss.Here.state(i), Nt.Exp.loc{Sp.Pt.n(p)}, Sp.Pt.ls(Sp.Pt.local(p, w, i))) == Some{w} : Maybe<&2, Nt.Wd>}:
   match p at:
-    case Sp.Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{_, Tuple{_, Tuple{+len, _}}}:
+    case Sp.Pt{_, _, +n, +ls, _, _, _} Tuple{_, Tuple{_, Tuple{+len, _}}}:
       Se.exp.loc(i, n, Nt.Wds.snoc(ls, w), w, (%len : {Nt.Wds.get(Nt.Wds.snoc(ls, w), _) == Some{w} : Maybe<&2, Nt.Wd>}; Se.get.last(ls, w)))
 
 # The head and the tail of a list
@@ -133,27 +133,27 @@ def open.use(v: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +b: Fl.Atom,
   ev: {Fl.Atom.val(e, b) == Some{v} : Maybe<&2, Fl.Val>}, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +g: {Nt.State.exp(Ss.Here.state(h), Sl.Atom.exp(env, b), ls) == Some{Sv.Val.word(v, a)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, a)), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, 1n+p, d, q)) ->
   Ss.Ends(x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.open(v, d, e, fs), Nt.Ins.run(1n+p, Nt.Ins.call{Sl.Rt.head(), [Sl.Atom.exp(env, b)], Nt.Ins.call{Sl.Rt.tail(), [Sl.Atom.exp(env, b)], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.locs(2n, m, Nil{}), env), k, 2n+m))}}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match v:
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       Inl{(0n, {==})}
     case Fl.Val.rfl{}:
       Inl{(0n, {==})}
     case Fl.Val.opq{}:
       Inl{(0n, {==})}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       Inl{(0n, {==})}
-    case Fl.Val.ctor{+k1, +vs1}:
+    case Fl.Val.ctor{_, _}:
       Inl{(0n, {==})}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       Inl{(0n, {==})}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       Inl{(0n, {==})}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       Inl{(0n, {==})}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       Inl{(0n, {==})}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       Inl{(0n, {==})}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       Inl{(0n, {==})}
     case Fl.Val.nil{}:
       Inl{(0n, {==})}
@@ -161,9 +161,9 @@ def open.use(v: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +b: Fl.Atom,
       open.head(x, fine, p, b, fits, d, room, env, k, m, ls, h, e, fs, at, a1, b1, a, ev, and.l(Fl.Val.is_term(a1), Re.Val.is_good(a1, Re.Place.value{}), and.l(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), good)), g,
         at.live(x, room, env, k, m, ls, h, e, fs, at), and.r(Fl.Val.is_term(a1), Re.Val.is_good(a1, Re.Place.value{}), and.l(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), good)),
         and.r(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), good),
-        Sh.ex.of(Nt.Wd, y => Gc.And({Ss.Helper.run(x, p, Sl.Rt.head(), [Sv.Val.word(Fl.Val.con{a1, b1}, a)], h) == Nt.Res.ret{y, Ss.Here.state(h)} : Nt.Res}, Ss.Here.holds(h, Re.Tree.of(a1), y)),
+        Sh.ex.of(Nt.Wd, y => Gc.And({Ss.Helper.run(x, p, Sl.Rt.head(), [Sv.Val.word(v, a)], h) == Nt.Res.ret{y, Ss.Here.state(h)} : Nt.Res}, Ss.Here.holds(h, Re.Tree.of(a1), y)),
           Ss.head(x, fine, h, at.live(x, room, env, k, m, ls, h, e, fs, at), a1, b1, and.l(Fl.Val.is_term(a1), Re.Val.is_good(a1, Re.Place.value{}), and.l(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), good)),
-            Sv.Val.word(Fl.Val.con{a1, b1}, a), holds, p)), ih)
+            Sv.Val.word(v, a), holds, p)), ih)
 
 def open.given(+v: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +b: Fl.Atom, +fits: Ss.T(Fl.Atom.fits(b)), +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +a: Sv.Ad,
   ev: {Fl.Atom.val(e, b) == Some{v} : Maybe<&2, Fl.Val>}, given: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, b, v, a), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, 1n+p, d, q)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, 1n+p, Fl.Step.open(v, d, e, fs), Nt.Ins.run(1n+p, Nt.Ins.call{Sl.Rt.head(), [Sl.Atom.exp(env, b)], Nt.Ins.call{Sl.Rt.tail(), [Sl.Atom.exp(env, b)], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.locs(2n, m, Nil{}), env), k, 2n+m))}}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
@@ -215,7 +215,7 @@ def pair.res(t: Maybe<&2, Fl.Two>, +x: Ss.Fix, +p: Nat, +c: Nt.Ins, -f: Maybe<&2
     case +t0 Inl{m}:
       Sc.fix.more(x, 1n, p, f(t0), Nt.Test.is_pair{}, ea, Sl.Rt.split(), c, ls, h, Ss.Fix.fs(x), w, g, no, m)
     case None{} Inr{m}:
-      %Equal.sym(Fl.Step, f(None{}), Fl.Step.stuck{}, stuck) : Ss.Ends(x, Sn.Code.steps(x), 1n, 1n+p, _, Nt.Ins.run(1n+p, Nt.Ins.fix{Nt.Test.is_pair{}, ea, Sl.Exp.any(), ea, Sl.Rt.split(), [ea], c}, ls, Ss.Here.state(h), Ss.Fix.fs(x)))
+      %Equal.sym(Fl.Step, f(t), Fl.Step.stuck{}, stuck) : Ss.Ends(x, Sn.Code.steps(x), 1n, 1n+p, _, Nt.Ins.run(1n+p, Nt.Ins.fix{Nt.Test.is_pair{}, ea, Sl.Exp.any(), ea, Sl.Rt.split(), [ea], c}, ls, Ss.Here.state(h), Ss.Fix.fs(x)))
       Sc.fix.none(x, Sn.Code.steps(x), 1n, p, Nt.Test.is_pair{}, ea, Sl.Rt.split(), c, ls, h, Ss.Fix.fs(x), w, g, no, m)
     case Some{Fl.Two{+q1, +u, +v}} Inr{Tuple{+w1, Tuple{+i, Tuple{e, Tuple{live, Tuple{after, holds}}}}}}:
       cont.use(x, p, c, f, ls, h, ea, w, g, no, q1, u, v, good, w1, i, e, live, after, holds, cont)
@@ -241,32 +241,32 @@ def pair.all(v: Fl.Val, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +c: Nt.Ins, 
   cont: Cont(x, n, c, f, ls, h)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, f(Fl.Val.two(v)), Nt.Ins.run(n, Nt.Ins.fix{Nt.Test.is_pair{}, ea, Sl.Exp.any(), ea, Sl.Rt.split(), [ea], c}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match v:
     case Fl.Val.lab{+k1}:
-      pair.other(n, Fl.Val.lab{k1}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.rfl{}:
-      pair.other(n, Fl.Val.rfl{}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.opq{}:
-      pair.other(n, Fl.Val.opq{}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.tup{+q1, +a1, +b1}:
-      Sc.fix.has(x, Sn.Code.steps(x), 1n, n, f(Some{Fl.Two{q1, a1, b1}}), Nt.Test.is_pair{}, ea, Sl.Rt.split(), [ea], c, ls, h, Ss.Fix.fs(x), Sv.Val.word(Fl.Val.tup{q1, a1, b1}, a), g, {==},
-        cont(q1, a1, b1, h, live, after.same(Fl.Split.room(), h), Sv.Val.word(Fl.Val.tup{q1, a1, b1}, a), holds, Sg.two.good(Fl.Val.tup{q1, a1, b1}, good)))
+      Sc.fix.has(x, Sn.Code.steps(x), 1n, n, f(Some{Fl.Two{q1, a1, b1}}), Nt.Test.is_pair{}, ea, Sl.Rt.split(), [ea], c, ls, h, Ss.Fix.fs(x), Sv.Val.word(v, a), g, {==},
+        cont(q1, a1, b1, h, live, after.same(Fl.Split.room(), h), Sv.Val.word(v, a), holds, Sg.two.good(v, good)))
     case Fl.Val.ctor{+k1, +vs1}:
-      pair.other(n, Fl.Val.ctor{k1, vs1}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.nat{+n1}:
-      pair.other(n, Fl.Val.nat{n1}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.u32{+u1}:
-      pair.other(n, Fl.Val.u32{u1}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.word{+n1, +w1}:
-      pair.other(n, Fl.Val.word{n1, w1}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.odd{+k1}:
-      pair.other(n, Fl.Val.odd{k1}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.fun{+f1, +vs1}:
-      pair.other(n, Fl.Val.fun{f1, vs1}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.exp{+f1, +vs1}:
-      pair.other(n, Fl.Val.exp{f1, vs1}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.nil{}:
-      pair.other(n, Fl.Val.nil{}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
     case Fl.Val.con{+a1, +b1}:
-      pair.other(n, Fl.Val.con{a1, b1}, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
+      pair.other(n, v, x, fine, c, f, stuck, ls, h, live, room, ea, a, term, good, g, holds, {==}, cont)
 
 # Its components
 # --------------
@@ -353,7 +353,7 @@ def sim.split(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Bool, +b: Fl.Atom,
     case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
       +s = {Fl.State{Fl.Code.split{c, b, d}, e, fs} : Fl.State}
       St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m), Fl.Split.room(), i => Sl.Ins.pair(Sl.Atom.exp(env, b), Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), i, Sl.Ins.stuck()}), ls, Ss.Here.state(h), Ss.Fix.fs(x),
-        St.with.one(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(Fl.Split.room(), room), at, b, fits, s, v => Fl.Step.split(c, Fl.Val.two(v), d, e, fs), Nt.Ins.run(n, Sl.Ins.pair(Sl.Atom.exp(env, b), Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}), ls, Ss.Here.state(h), Ss.Fix.fs(x)),
+        St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Split.room(), room), at, b, fits, s, v => Fl.Step.split(c, Fl.Val.two(v), d, e, fs), Nt.Ins.run(n, Sl.Ins.pair(Sl.Atom.exp(env, b), Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}), ls, Ss.Here.state(h), Ss.Fix.fs(x)),
           Sn.one.step(Fl.Atom.val(e, b), Ss.Fix.bs(x), s, v => Fl.Step.split(c, Fl.Val.two(v), d, e, fs), {==}, {==}),
           +v => +a => ev => term => given => split.given(x, fine, n, c, b, d, room, env, k, m, ls, h, e, fs, at, v, a, term, given, ih)))
 
@@ -363,19 +363,19 @@ def sim.split(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Bool, +b: Fl.Atom,
 def flag.of(q1: Bk.Quan, i: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, g: {Nt.State.exp(Ss.Here.state(i), e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
   t: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q0{}}, w, Nt.Wd.none{}) == Some{Cd.Quan.is_dead(q1)} : Maybe<&2, Bool>}) -> {Nt.State.exp(Ss.Here.state(i), Sl.Exp.flag(e), ls) == Some{Nt.Wd.lab{Cd.Name.quan(Cd.Quan.is_dead(q1))}} : Maybe<&2, Nt.Wd>}:
   match q1 i:
-    case Bk.Quan.Q0{} Ss.Here{+m, +r, +g0, +new, +old}:
+    case Bk.Quan.Q0{} Ss.Here{+m, +r, +g0, _, _}:
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{w}, g) :
-        {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.pair{Bk.Quan.Q0{}}, _, Some{Nt.Wd.none{}}), Some{Nt.Wd.lab{Cd.Name.quan(True{})}}, Some{Nt.Wd.lab{Cd.Name.quan(False{})}}) == Some{Nt.Wd.lab{Cd.Name.quan(True{})}} : Maybe<&2, Nt.Wd>}
-      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.pair{Bk.Quan.Q0{}}, w, Nt.Wd.none{}), Some{True{}}, t) :
+        {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.pair{q1}, _, Some{Nt.Wd.none{}}), Some{Nt.Wd.lab{Cd.Name.quan(True{})}}, Some{Nt.Wd.lab{Cd.Name.quan(False{})}}) == Some{Nt.Wd.lab{Cd.Name.quan(True{})}} : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.pair{q1}, w, Nt.Wd.none{}), Some{True{}}, t) :
         {Nt.Exp.if.run(_, Some{Nt.Wd.lab{Cd.Name.quan(True{})}}, Some{Nt.Wd.lab{Cd.Name.quan(False{})}}) == Some{Nt.Wd.lab{Cd.Name.quan(True{})}} : Maybe<&2, Nt.Wd>}
       {==}
-    case Bk.Quan.Q1{} Ss.Here{+m, +r, +g0, +new, +old}:
+    case Bk.Quan.Q1{} Ss.Here{+m, +r, +g0, _, _}:
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{w}, g) :
         {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.pair{Bk.Quan.Q0{}}, _, Some{Nt.Wd.none{}}), Some{Nt.Wd.lab{Cd.Name.quan(True{})}}, Some{Nt.Wd.lab{Cd.Name.quan(False{})}}) == Some{Nt.Wd.lab{Cd.Name.quan(False{})}} : Maybe<&2, Nt.Wd>}
       %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.pair{Bk.Quan.Q0{}}, w, Nt.Wd.none{}), Some{False{}}, t) :
         {Nt.Exp.if.run(_, Some{Nt.Wd.lab{Cd.Name.quan(True{})}}, Some{Nt.Wd.lab{Cd.Name.quan(False{})}}) == Some{Nt.Wd.lab{Cd.Name.quan(False{})}} : Maybe<&2, Nt.Wd>}
       {==}
-    case Bk.Quan.Q2{} Ss.Here{+m, +r, +g0, +new, +old}:
+    case Bk.Quan.Q2{} Ss.Here{+m, +r, +g0, _, _}:
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{w}, g) :
         {Nt.Exp.if.run(Nt.Exp.test.run(Nt.Test.pair{Bk.Quan.Q0{}}, _, Some{Nt.Wd.none{}}), Some{Nt.Wd.lab{Cd.Name.quan(True{})}}, Some{Nt.Wd.lab{Cd.Name.quan(False{})}}) == Some{Nt.Wd.lab{Cd.Name.quan(False{})}} : Maybe<&2, Nt.Wd>}
       %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.pair{Bk.Quan.Q0{}}, w, Nt.Wd.none{}), Some{False{}}, t) :
@@ -439,7 +439,7 @@ def sim.unpair(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +d: Fl.C
     case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
       +s = {Fl.State{Fl.Code.unpair{b, d}, e, fs} : Fl.State}
       St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.with(Con{Nt.Exp.loc{1n+m}, Sl.Exp.loads(2n, m, 0n)}, env), k, 2n+m), Fl.Split.room(), i => Sl.Ins.pair(Sl.Atom.exp(env, b), Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{m}), i}), ls, Ss.Here.state(h), Ss.Fix.fs(x),
-        St.with.one(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(Fl.Split.room(), room), at, b, fits, s, v => Fl.Step.unpair(Fl.Val.two(v), d, e, fs), Nt.Ins.run(n, Sl.Ins.pair(Sl.Atom.exp(env, b), Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{m}), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Con{Nt.Exp.loc{1n+m}, Sl.Exp.loads(2n, m, 0n)}, env), k, 2n+m))}), ls, Ss.Here.state(h), Ss.Fix.fs(x)),
+        St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Split.room(), room), at, b, fits, s, v => Fl.Step.unpair(Fl.Val.two(v), d, e, fs), Nt.Ins.run(n, Sl.Ins.pair(Sl.Atom.exp(env, b), Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{m}), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Con{Nt.Exp.loc{1n+m}, Sl.Exp.loads(2n, m, 0n)}, env), k, 2n+m))}), ls, Ss.Here.state(h), Ss.Fix.fs(x)),
           Sn.one.step(Fl.Atom.val(e, b), Ss.Fix.bs(x), s, v => Fl.Step.unpair(Fl.Val.two(v), d, e, fs), {==}, {==}),
           +v => +a => ev => term => given => unpair.given(x, fine, n, b, d, room, env, k, m, ls, h, e, fs, at, v, a, term, given, ih)))
 
@@ -477,105 +477,105 @@ def Some.word(t: Maybe<&2, Fl.Val>, +a: Sv.Ad, +y: Nt.Wd) -> Data:
 
 def norm.some(v: Fl.Val, +a: Sv.Ad, +y: Nt.Wd) -> Some.word(Fl.Val.norm(v), a, y):
   match v:
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.lab{+k2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.lab{_}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.rfl{}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.rfl{}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.opq{}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.opq{}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.tup{+q2, +a2, +b2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.tup{_, _, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.ctor{+k2, +vs2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.ctor{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.nat{+n2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.nat{_}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.u32{+u2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.u32{_}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.word{+n2, +w2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.word{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.odd{+k2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.odd{_}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.fun{+f2, +vs2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.fun{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.exp{+f2, +vs2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.exp{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.nil{}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.nil{}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.con{+a2, +b2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, Fl.Val.con{_, _}, _}:
       Unit{}
     case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{+k2}, +b}:
       norm.of.some(Fl.Val.fields(15n, b), k2, a, y)
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.rfl{}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.rfl{}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.opq{}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.opq{}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.tup{+q2, +a2, +b2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.tup{_, _, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.ctor{+k2, +vs2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.ctor{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.nat{+n2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.nat{_}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.u32{+u2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.u32{_}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.word{+n2, +w2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.word{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.odd{+k2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.odd{_}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.fun{+f2, +vs2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.fun{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.exp{+f2, +vs2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.exp{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.nil{}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.nil{}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.con{+a2, +b2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.con{_, _}, _}:
       Unit{}
     case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.lab{+k2}, +b}:
       norm.of.some(Fl.Val.fields(15n, b), k2, a, y)
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.rfl{}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.rfl{}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.opq{}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.opq{}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.tup{+q2, +a2, +b2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.tup{_, _, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.ctor{+k2, +vs2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.ctor{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.nat{+n2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.nat{_}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.u32{+u2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.u32{_}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.word{+n2, +w2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.word{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.odd{+k2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.odd{_}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.fun{+f2, +vs2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.fun{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.exp{+f2, +vs2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.exp{_, _}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.nil{}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.nil{}, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.con{+a2, +b2}, +b}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, Fl.Val.con{_, _}, _}:
       Unit{}
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
     case Fl.Val.ctor{+k1, +vs1}:
-      ctor.some(Fl.Val.length(vs1), k1, Fl.Val.is_data(Fl.Val.ctor{k1, vs1}), Re.Val.tree(vs1, True{}), a, y)
-    case Fl.Val.nat{+n1}:
+      ctor.some(Fl.Val.length(vs1), k1, Fl.Val.is_data(v), Re.Val.tree(vs1, True{}), a, y)
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
-    case Fl.Val.con{+a1, +b1}:
+    case Fl.Val.con{_, _}:
       Unit{}
     case Fl.Val.u32{U32{_}}:
       {==}
@@ -626,35 +626,35 @@ def norm.all(v: Fl.Val, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +d: Fl.Code,
   +g: {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{Sv.Val.word(v, a)} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, a)), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.bind(Fl.Val.norm(v), d, e, fs), Nt.Ins.run(n, Nt.Ins.fix{Nt.Test.is_ctor{}, ea, Sl.Exp.any(), ea, Sl.Rt.norm(), [ea], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match v:
     case Fl.Val.lab{+k1}:
-      norm.other(n, Fl.Val.lab{k1}, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
+      norm.other(n, v, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
     case Fl.Val.rfl{}:
-      norm.other(n, Fl.Val.rfl{}, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
+      norm.other(n, v, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
     case Fl.Val.opq{}:
-      norm.other(n, Fl.Val.opq{}, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
+      norm.other(n, v, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
     case Fl.Val.tup{+q1, +a1, +b1}:
-      norm.other(n, Fl.Val.tup{q1, a1, b1}, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
+      norm.other(n, v, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
     case Fl.Val.ctor{+k1, +vs1}:
-      Sc.fix.has(x, Sn.Code.steps(x), 1n, n, Fl.Step.bind(Some{Fl.Val.ctor{k1, vs1}}, d, e, fs), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), [ea], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, h, Ss.Fix.fs(x), Sv.Val.word(Fl.Val.ctor{k1, vs1}, a), g, Sv.test.is_ctor(Fl.Val.ctor{k1, vs1}, a, Nt.Wd.none{}, term),
-        bind.point(x, n, d, Fl.Norm.room(), room, env, k, m, ls, h, e, fs, at, Fl.Val.ctor{k1, vs1}, h, at.live(x, Nat.add(Fl.Norm.room(), room), env, k, m, ls, h, e, fs, at), after.same(Fl.Norm.room(), h), Sv.Val.word(Fl.Val.ctor{k1, vs1}, a), holds, good, ih))
+      Sc.fix.has(x, Sn.Code.steps(x), 1n, n, Fl.Step.bind(Some{v}, d, e, fs), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), [ea], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, h, Ss.Fix.fs(x), Sv.Val.word(v, a), g, Sv.test.is_ctor(v, a, Nt.Wd.none{}, term),
+        bind.point(x, n, d, Fl.Norm.room(), room, env, k, m, ls, h, e, fs, at, v, h, at.live(x, Nat.add(Fl.Norm.room(), room), env, k, m, ls, h, e, fs, at), after.same(Fl.Norm.room(), h), Sv.Val.word(v, a), holds, good, ih))
     case Fl.Val.nat{+n1}:
-      Sc.fix.has(x, Sn.Code.steps(x), 1n, n, Fl.Step.bind(Some{Fl.Val.nat{n1}}, d, e, fs), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), [ea], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, h, Ss.Fix.fs(x), Sv.Val.word(Fl.Val.nat{n1}, a), g, Sv.test.is_ctor(Fl.Val.nat{n1}, a, Nt.Wd.none{}, term),
-        bind.point(x, n, d, Fl.Norm.room(), room, env, k, m, ls, h, e, fs, at, Fl.Val.nat{n1}, h, at.live(x, Nat.add(Fl.Norm.room(), room), env, k, m, ls, h, e, fs, at), after.same(Fl.Norm.room(), h), Sv.Val.word(Fl.Val.nat{n1}, a), holds, good, ih))
+      Sc.fix.has(x, Sn.Code.steps(x), 1n, n, Fl.Step.bind(Some{v}, d, e, fs), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), [ea], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, h, Ss.Fix.fs(x), Sv.Val.word(v, a), g, Sv.test.is_ctor(v, a, Nt.Wd.none{}, term),
+        bind.point(x, n, d, Fl.Norm.room(), room, env, k, m, ls, h, e, fs, at, v, h, at.live(x, Nat.add(Fl.Norm.room(), room), env, k, m, ls, h, e, fs, at), after.same(Fl.Norm.room(), h), Sv.Val.word(v, a), holds, good, ih))
     case Fl.Val.u32{+u1}:
-      Sc.fix.has(x, Sn.Code.steps(x), 1n, n, Fl.Step.bind(Some{Fl.Val.u32{u1}}, d, e, fs), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), [ea], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, h, Ss.Fix.fs(x), Sv.Val.word(Fl.Val.u32{u1}, a), g, Sv.test.is_ctor(Fl.Val.u32{u1}, a, Nt.Wd.none{}, term),
-        bind.point(x, n, d, Fl.Norm.room(), room, env, k, m, ls, h, e, fs, at, Fl.Val.u32{u1}, h, at.live(x, Nat.add(Fl.Norm.room(), room), env, k, m, ls, h, e, fs, at), after.same(Fl.Norm.room(), h), Sv.Val.word(Fl.Val.u32{u1}, a), holds, good, ih))
+      Sc.fix.has(x, Sn.Code.steps(x), 1n, n, Fl.Step.bind(Some{v}, d, e, fs), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), [ea], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, h, Ss.Fix.fs(x), Sv.Val.word(v, a), g, Sv.test.is_ctor(v, a, Nt.Wd.none{}, term),
+        bind.point(x, n, d, Fl.Norm.room(), room, env, k, m, ls, h, e, fs, at, v, h, at.live(x, Nat.add(Fl.Norm.room(), room), env, k, m, ls, h, e, fs, at), after.same(Fl.Norm.room(), h), Sv.Val.word(v, a), holds, good, ih))
     case Fl.Val.word{+n1, +w1}:
-      Sc.fix.has(x, Sn.Code.steps(x), 1n, n, Fl.Step.bind(Some{Fl.Val.word{n1, w1}}, d, e, fs), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), [ea], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, h, Ss.Fix.fs(x), Sv.Val.word(Fl.Val.word{n1, w1}, a), g, Sv.test.is_ctor(Fl.Val.word{n1, w1}, a, Nt.Wd.none{}, term),
-        bind.point(x, n, d, Fl.Norm.room(), room, env, k, m, ls, h, e, fs, at, Fl.Val.word{n1, w1}, h, at.live(x, Nat.add(Fl.Norm.room(), room), env, k, m, ls, h, e, fs, at), after.same(Fl.Norm.room(), h), Sv.Val.word(Fl.Val.word{n1, w1}, a), holds, good, ih))
+      Sc.fix.has(x, Sn.Code.steps(x), 1n, n, Fl.Step.bind(Some{v}, d, e, fs), Nt.Test.is_ctor{}, ea, Sl.Rt.norm(), [ea], Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, h, Ss.Fix.fs(x), Sv.Val.word(v, a), g, Sv.test.is_ctor(v, a, Nt.Wd.none{}, term),
+        bind.point(x, n, d, Fl.Norm.room(), room, env, k, m, ls, h, e, fs, at, v, h, at.live(x, Nat.add(Fl.Norm.room(), room), env, k, m, ls, h, e, fs, at), after.same(Fl.Norm.room(), h), Sv.Val.word(v, a), holds, good, ih))
     case Fl.Val.odd{+k1}:
-      norm.other(n, Fl.Val.odd{k1}, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
+      norm.other(n, v, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
     case Fl.Val.fun{+f1, +vs1}:
-      norm.other(n, Fl.Val.fun{f1, vs1}, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
+      norm.other(n, v, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
     case Fl.Val.exp{+f1, +vs1}:
-      norm.other(n, Fl.Val.exp{f1, vs1}, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
+      norm.other(n, v, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
     case Fl.Val.nil{}:
-      norm.other(n, Fl.Val.nil{}, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
+      norm.other(n, v, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
     case Fl.Val.con{+a1, +b1}:
-      norm.other(n, Fl.Val.con{a1, b1}, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
+      norm.other(n, v, x, fine, d, room, env, k, m, ls, h, e, fs, at, ea, a, term, good, g, holds, {==}, {==}, ih)
 
 def norm.given(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(Fl.Norm.room(), room)), +v: Fl.Val, +a: Sv.Ad, term: Ss.T(Fl.Val.is_term(v)), given: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, b, v, a), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) ->
   Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.bind(Fl.Val.norm(v), d, e, fs), Nt.Ins.run(n, Sl.Ins.norm(Sl.Atom.exp(env, b), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
@@ -667,7 +667,7 @@ def sim.norm(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +b: Fl.Atom, +d: Fl.Cod
     case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
       +s = {Fl.State{Fl.Code.norm{b, d}, e, fs} : Fl.State}
       St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m), Fl.Norm.room(), i => Sl.Ins.norm(Sl.Atom.exp(env, b), i), ls, Ss.Here.state(h), Ss.Fix.fs(x),
-        St.with.one(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(Fl.Norm.room(), room), at, b, fits, s, v => Fl.Step.bind(Fl.Val.norm(v), d, e, fs), Nt.Ins.run(n, Sl.Ins.norm(Sl.Atom.exp(env, b), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)),
+        St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, Nat.add(Fl.Norm.room(), room), at, b, fits, s, v => Fl.Step.bind(Fl.Val.norm(v), d, e, fs), Nt.Ins.run(n, Sl.Ins.norm(Sl.Atom.exp(env, b), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)),
           Sn.one.step(Fl.Atom.val(e, b), Ss.Fix.bs(x), s, v => Fl.Step.bind(Fl.Val.norm(v), d, e, fs), {==}, {==}),
           +v => +a => ev => term => given => norm.given(x, fine, n, b, d, room, env, k, m, ls, h, e, fs, at, v, a, term, given, ih)))
 
@@ -687,27 +687,27 @@ def sort.not(-g: Data, -s: Nt.Sort, no: {Sort.is_value(s) == False{} : Bool}, e:
 # the test of a pair says no of any other value
 def first.not(c: Bool, w: Nt.Wd, value: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort}, no: {Nt.Test.run(Nt.Test.is_pair{}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> {Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}:
   match c w:
-    case True{} Nt.Wd.ptr{Nt.Cell.ctor{+k1, +n1}, +d1, +a1, +uw1761}:
+    case True{} Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, _}:
       {==}
-    case True{} Nt.Wd.ptr{Nt.Cell.pair{+q1}, +d1, +a1, +uw1762}:
-      K.ft({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.ptr{Nt.Cell.pair{q1}, d1, a1, False{}}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, K.some.inj(Bool, True{}, False{}, no))
-    case True{} Nt.Wd.ptr{Nt.Cell.con{}, +d1, +a1, +uw1763}:
+    case True{} Nt.Wd.ptr{Nt.Cell.pair{+q1}, +d1, +a1, _}:
+      K.ft({Nt.Test.run(Sl.Test.first(c), Nt.Wd.ptr{Nt.Cell.pair{q1}, d1, a1, False{}}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, K.some.inj(Bool, c, False{}, no))
+    case True{} Nt.Wd.ptr{Nt.Cell.con{}, _, _, _}:
       {==}
-    case True{} Nt.Wd.ptr{Nt.Cell.fun{}, +d1, +a1, +uw1764}:
+    case True{} Nt.Wd.ptr{Nt.Cell.fun{}, _, _, _}:
       {==}
-    case True{} Nt.Wd.ptr{Nt.Cell.exp{}, +d1, +a1, +uw1765}:
+    case True{} Nt.Wd.ptr{Nt.Cell.exp{}, _, _, _}:
       {==}
-    case True{} Nt.Wd.ptr{Nt.Cell.frame{}, +d1, +a1, +uw1766}:
+    case True{} Nt.Wd.ptr{Nt.Cell.frame{}, _, _, _}:
       {==}
-    case True{} Nt.Wd.arr{+a1, +s1, +z1, +uw1767}:
+    case True{} Nt.Wd.arr{_, _, _, _}:
       {==}
     case True{} Nt.Wd.flat{+ws1, +p1}:
-      sort.not({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.flat{ws1, p1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.flat{ws1, p1}), {==}, value)
-    case True{} Nt.Wd.ctor{+k1}:
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+    case True{} Nt.Wd.ctor{_}:
       {==}
-    case True{} Nt.Wd.odd{+k1}:
+    case True{} Nt.Wd.odd{_}:
       {==}
-    case True{} Nt.Wd.lab{+k1}:
+    case True{} Nt.Wd.lab{_}:
       {==}
     case True{} Nt.Wd.rfl{}:
       {==}
@@ -715,51 +715,51 @@ def first.not(c: Bool, w: Nt.Wd, value: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.S
       {==}
     case True{} Nt.Wd.nil{}:
       {==}
-    case True{} Nt.Wd.nat{+n1}:
+    case True{} Nt.Wd.nat{_}:
       {==}
-    case True{} Nt.Wd.word{+n1, +w1}:
+    case True{} Nt.Wd.word{_, _}:
       {==}
-    case True{} Nt.Wd.u32{+w1}:
+    case True{} Nt.Wd.u32{_}:
       {==}
-    case True{} Nt.Wd.fun{+f1}:
+    case True{} Nt.Wd.fun{_}:
       {==}
-    case True{} Nt.Wd.exp{+f1}:
+    case True{} Nt.Wd.exp{_}:
       {==}
     case True{} Nt.Wd.none{}:
-      sort.not({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.none{}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.none{}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, w) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case True{} Nt.Wd.hdr{+n1, +f1}:
-      sort.not({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.hdr{n1, f1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.hdr{n1, f1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case True{} Nt.Wd.fwd{+a1}:
-      sort.not({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.fwd{a1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.fwd{a1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case True{} Nt.Wd.adr{+a1}:
-      sort.not({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.adr{a1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.adr{a1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case True{} Nt.Wd.num{+n1}:
-      sort.not({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.num{n1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.num{n1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case True{} Nt.Wd.slot{+a1, +n1}:
-      sort.not({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.slot{a1, n1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.slot{a1, n1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case True{} Nt.Wd.raw{+bs1}:
-      sort.not({Nt.Test.run(Sl.Test.first(True{}), Nt.Wd.raw{bs1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.raw{bs1}), {==}, value)
-    case False{} Nt.Wd.ptr{Nt.Cell.ctor{+k1, +n1}, +d1, +a1, +uw1768}:
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+    case False{} Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, _}:
       {==}
-    case False{} Nt.Wd.ptr{Nt.Cell.pair{+q1}, +d1, +a1, +uw1769}:
-      K.ft({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.ptr{Nt.Cell.pair{q1}, d1, a1, False{}}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, K.some.inj(Bool, True{}, False{}, no))
-    case False{} Nt.Wd.ptr{Nt.Cell.con{}, +d1, +a1, +uw1770}:
+    case False{} Nt.Wd.ptr{Nt.Cell.pair{+q1}, +d1, +a1, _}:
+      K.ft({Nt.Test.run(Sl.Test.first(c), Nt.Wd.ptr{Nt.Cell.pair{q1}, d1, a1, c}, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, K.some.inj(Bool, True{}, c, no))
+    case False{} Nt.Wd.ptr{Nt.Cell.con{}, _, _, _}:
       {==}
-    case False{} Nt.Wd.ptr{Nt.Cell.fun{}, +d1, +a1, +uw1771}:
+    case False{} Nt.Wd.ptr{Nt.Cell.fun{}, _, _, _}:
       {==}
-    case False{} Nt.Wd.ptr{Nt.Cell.exp{}, +d1, +a1, +uw1772}:
+    case False{} Nt.Wd.ptr{Nt.Cell.exp{}, _, _, _}:
       {==}
-    case False{} Nt.Wd.ptr{Nt.Cell.frame{}, +d1, +a1, +uw1773}:
+    case False{} Nt.Wd.ptr{Nt.Cell.frame{}, _, _, _}:
       {==}
-    case False{} Nt.Wd.arr{+a1, +s1, +z1, +uw1774}:
+    case False{} Nt.Wd.arr{_, _, _, _}:
       {==}
     case False{} Nt.Wd.flat{+ws1, +p1}:
-      sort.not({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.flat{ws1, p1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.flat{ws1, p1}), {==}, value)
-    case False{} Nt.Wd.ctor{+k1}:
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
+    case False{} Nt.Wd.ctor{_}:
       {==}
-    case False{} Nt.Wd.odd{+k1}:
+    case False{} Nt.Wd.odd{_}:
       {==}
-    case False{} Nt.Wd.lab{+k1}:
+    case False{} Nt.Wd.lab{_}:
       {==}
     case False{} Nt.Wd.rfl{}:
       {==}
@@ -767,30 +767,30 @@ def first.not(c: Bool, w: Nt.Wd, value: {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.S
       {==}
     case False{} Nt.Wd.nil{}:
       {==}
-    case False{} Nt.Wd.nat{+n1}:
+    case False{} Nt.Wd.nat{_}:
       {==}
-    case False{} Nt.Wd.word{+n1, +w1}:
+    case False{} Nt.Wd.word{_, _}:
       {==}
-    case False{} Nt.Wd.u32{+w1}:
+    case False{} Nt.Wd.u32{_}:
       {==}
-    case False{} Nt.Wd.fun{+f1}:
+    case False{} Nt.Wd.fun{_}:
       {==}
-    case False{} Nt.Wd.exp{+f1}:
+    case False{} Nt.Wd.exp{_}:
       {==}
     case False{} Nt.Wd.none{}:
-      sort.not({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.none{}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.none{}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, w) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case False{} Nt.Wd.hdr{+n1, +f1}:
-      sort.not({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.hdr{n1, f1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.hdr{n1, f1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case False{} Nt.Wd.fwd{+a1}:
-      sort.not({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.fwd{a1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.fwd{a1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case False{} Nt.Wd.adr{+a1}:
-      sort.not({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.adr{a1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.adr{a1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case False{} Nt.Wd.num{+n1}:
-      sort.not({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.num{n1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.num{n1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case False{} Nt.Wd.slot{+a1, +n1}:
-      sort.not({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.slot{a1, n1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.slot{a1, n1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
     case False{} Nt.Wd.raw{+bs1}:
-      sort.not({Nt.Test.run(Sl.Test.first(False{}), Nt.Wd.raw{bs1}, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, Nt.Wd.sort(Nt.Wd.raw{bs1}), {==}, value)
+      sort.not({Nt.Test.run(Sl.Test.first(c), w, Nt.Wd.none{}) == Some{c} : Maybe<&2, Bool>}, Nt.Wd.sort(w), {==}, value)
 
 def pair.no(+x: Ss.Fix, +n: Nat, +c: Bool, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +v: Fl.Val, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v)), no: {Ss.Is.pair(v) == False{} : Bool}) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.stuck{}, Nt.Ins.run(n, Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}, Nt.Wds.snoc(ls, Sv.Val.word(v, a)), Ss.Here.state(h), Ss.Fix.fs(x))):
   +w = Sv.Val.word(v, a)
@@ -806,31 +806,31 @@ def two.of(+q1: Bk.Quan, +u: Fl.Val, +v: Fl.Val, good: Ss.T(Re.Val.is_good(Fl.Va
 def pair.on(v: Fl.Val, +x: Ss.Fix, +n: Nat, +c: Bool, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +holds: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, a)), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.split(c, Fl.Val.pair(v), d, e, fs), Nt.Ins.run(n, Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}, Nt.Wds.snoc(ls, Sv.Val.word(v, a)), Ss.Here.state(h), Ss.Fix.fs(x))):
   match v:
     case Fl.Val.lab{+k1}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.lab{k1}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.rfl{}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.rfl{}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.opq{}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.opq{}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.tup{+q1, +a1, +b1}:
-      split.run(x, n, c, d, env, k, m, ls, h, e, fs, q1, a1, b1, h, Sv.Val.word(Fl.Val.tup{q1, a1, b1}, a), get.new(x, room, Sp.Pt{env, k, m, ls, h, e, fs}, at, Sv.Val.word(Fl.Val.tup{q1, a1, b1}, a), h), holds, pair.point(x, n, d, 0n, room, env, k, m, ls, h, e, fs, at, q1, a1, b1, h, at.live(x, room, env, k, m, ls, h, e, fs, at), Sh.after.refl(h), Sv.Val.word(Fl.Val.tup{q1, a1, b1}, a), holds, two.of(q1, a1, b1, good), ih))
+      split.run(x, n, c, d, env, k, m, ls, h, e, fs, q1, a1, b1, h, Sv.Val.word(v, a), get.new(x, room, Sp.Pt{env, k, m, ls, h, e, fs}, at, Sv.Val.word(v, a), h), holds, pair.point(x, n, d, 0n, room, env, k, m, ls, h, e, fs, at, q1, a1, b1, h, at.live(x, room, env, k, m, ls, h, e, fs, at), Sh.after.refl(h), Sv.Val.word(v, a), holds, two.of(q1, a1, b1, good), ih))
     case Fl.Val.ctor{+k1, +vs1}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.ctor{k1, vs1}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.nat{+n1}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.nat{n1}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.u32{+u1}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.u32{u1}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.word{+n1, +w1}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.word{n1, w1}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.odd{+k1}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.odd{k1}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.fun{+f1, +vs1}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.fun{f1, vs1}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.exp{+f1, +vs1}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.exp{f1, vs1}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.nil{}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.nil{}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
     case Fl.Val.con{+a1, +b1}:
-      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, Fl.Val.con{a1, b1}, a, term, {==})
+      pair.no(x, n, c, d, room, env, k, m, ls, h, e, fs, at, v, a, term, {==})
 
 def pair.given(+x: Ss.Fix, +n: Nat, +c: Bool, +b: Fl.Atom, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, room), +v: Fl.Val, +a: Sv.Ad, term: Ss.T(Fl.Val.is_term(v)), given: St.Given(Sp.Pt{env, k, m, ls, h, e, fs}, b, v, a), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.split(c, Fl.Val.pair(v), d, e, fs), Nt.Ins.run(n, Nt.Ins.let{Sl.Atom.exp(env, b), Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match given:
@@ -843,6 +843,6 @@ def sim.pair(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +c: Bool, +b: Fl.Atom, 
     case Sp.Pt{+env, +k, +m, +ls, +h, +e, +fs}:
       +s = {Fl.State{Fl.Code.pair{c, b, d}, e, fs} : Fl.State}
       St.ends.with(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m), 0n, i => Nt.Ins.let{Sl.Atom.exp(env, b), Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), i, Sl.Ins.stuck()}}, ls, Ss.Here.state(h), Ss.Fix.fs(x),
-        St.with.one(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, fs}, room, at, b, fits, s, v => Fl.Step.split(c, Fl.Val.pair(v), d, e, fs), Nt.Ins.run(n, Nt.Ins.let{Sl.Atom.exp(env, b), Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
+        St.with.one(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, b, fits, s, v => Fl.Step.split(c, Fl.Val.pair(v), d, e, fs), Nt.Ins.run(n, Nt.Ins.let{Sl.Atom.exp(env, b), Nt.Ins.if{Sl.Test.first(c), Nt.Exp.loc{m}, Sl.Exp.any(), Sn.Gen.code(Sl.Code.gen(d, Sl.Env.with(Sl.Exp.loads(2n, m, 0n), env), k, 1n+m)), Sl.Ins.stuck()}}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
           Sn.one.step(Fl.Atom.val(e, b), Ss.Fix.bs(x), s, v => Fl.Step.split(c, Fl.Val.pair(v), d, e, fs), {==}, {==}),
           +v => +a => ev => term => given => pair.given(x, n, c, b, d, room, env, k, m, ls, h, e, fs, at, v, a, term, given, ih)))

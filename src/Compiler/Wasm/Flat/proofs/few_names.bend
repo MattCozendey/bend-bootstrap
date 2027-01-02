@@ -43,7 +43,7 @@ def it(+k: Few.Key(), +q: Ob.Place, +t: Tab()) -> {there(With(k, q, t), k) == Tr
 def one.up(b: Bool, +x: Few.Key(), +k: Few.Key(), +q: Ob.Place, +t: Tab(), e: {Sd.Name.is_eq(x, k) == b : Bool}) -> {Nat.is_le(Few.One(there(t, x)), Few.One(there(With(k, q, t), x))) == True{} : Bool}:
   match b:
     case True{}:
-      Few.one.true(there(t, x), there(With(k, q, t), x), (%Equal.sym(Few.Key(), x, k, Np.name.eq(x, k, e)) : {there(With(k, q, t), _) == True{} : Bool}; it(k, q, t) : {there(With(k, q, t), x) == True{} : Bool}))
+      Few.one.true(there(t, x), there(With(k, q, t), x), (%Equal.sym(Few.Key(), x, k, Np.name.eq(x, k, e)) : {there(With(k, q, t), _) == b : Bool}; it(k, q, t) : {there(With(k, q, t), x) == b : Bool}))
     case False{}:
       %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, x, With(k, q, t)), Nm.Trie.get(Ob.Place, x, t), Np.get.other(Ob.Place, x, k, Some{q}, t, e)) : {Nat.is_le(Few.One(there(t, x)), Few.One(Maybe.is_some(&2, Ob.Place, _))) == True{} : Bool}
       K.le.refl(Few.One(there(t, x)))
@@ -67,13 +67,13 @@ def hits.if(b: Bool, +x: Few.Key(), +rest: Few.Keys(), +k: Few.Key(), +q: Ob.Pla
     case True{}:
       L.le.sum(1n+Few.One(there(t, x)), Few.One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.new(x, k, q, t, e, no), hits.up(rest, k, q, t))
     case False{}:
-      Few.later(Few.One(there(t, x)), Few.One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.up(False{}, x, k, q, t, e), ih(h, no))
+      Few.later(Few.One(there(t, x)), Few.One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.up(b, x, k, q, t, e), ih(h, no))
 
 # a new name of xs hits an entry more
 def hits.new(xs: Few.Keys(), +k: Few.Key(), +q: Ob.Place, +t: Tab(), h: Few.In(xs, k), no: {there(t, k) == False{} : Bool}) -> {Nat.is_le(1n+hits(xs, t), hits(xs, With(k, q, t))) == True{} : Bool}:
   match xs:
     case Nil{}:
-      K.ff({Nat.is_le(1n+hits(Nil{}, t), hits(Nil{}, With(k, q, t))) == True{} : Bool}, h)
+      K.ff({Nat.is_le(1n+hits(xs, t), hits(xs, With(k, q, t))) == True{} : Bool}, h)
     case Con{+x, +rest}:
       hits.if(Sd.Name.is_eq(x, k), x, rest, k, q, t, {==}, h, no, i => n => hits.new(rest, k, q, t, i, n))
 
@@ -111,7 +111,7 @@ def add.if(p: Maybe<&2, Ob.Place>, +k: Few.Key(), +t: Tab(), +xs: Few.Keys(), e:
       g
     case None{}:
       +q = Ob.Table.free(t, Nm.Name.hash(k))
-      +no = {(%Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, t), None{}, e) : {Maybe.is_some(&2, Ob.Place, _) == False{} : Bool}; {==} : {there(t, k) == False{} : Bool}) : {there(t, k) == False{} : Bool}}
+      +no = {(%Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, t), p, e) : {Maybe.is_some(&2, Ob.Place, _) == False{} : Bool}; {==} : {there(t, k) == False{} : Bool}) : {there(t, k) == False{} : Bool}}
       K.le.trans(Pla.Table.size(With(k, q, t)), 1n+Pla.Table.size(t), hits(xs, With(k, q, t)), size.put(t, Nm.Name.hash(k), Nm.Name.hash(k), k, Some{q}),
         K.le.trans(1n+Pla.Table.size(t), 1n+hits(xs, t), hits(xs, With(k, q, t)), g, hits.new(xs, k, q, t, h, no)))
 

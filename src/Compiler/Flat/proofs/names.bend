@@ -264,17 +264,17 @@ def side.is(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, d: Cd.Def) -
   match s d:
     case Nt.Side.call{} Cd.Def.fun{+k, _, _}:
       +n = List.length(&2, Bool, ds)
-      con.is(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Fa.Args.code(k, ds, Fa.Atoms.levels(n, 0n), n)}, Nil{}, Nt.Home.def{Nt.Side.call{}, k}, 0n, fn.def(Nt.Side.call{}, k, 0n), {==})
+      con.is(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Fa.Args.code(k, ds, Fa.Atoms.levels(n, 0n), n)}, Nil{}, Nt.Home.def{s, k}, 0n, fn.def(s, k, 0n), {==})
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
-      +h = {Nt.Home.def{Nt.Side.call{}, k} : Nt.Home}
+      +h = {Nt.Home.def{s, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.imm{Fl.Val.nil{}}])
-      run.is(Fa.Code.flat(c, Fa.Place{h, ns}, env, 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, h, 0n, flat.is(c, h, ns, env, 0n, Nil{}, 1n, 1n, {==}), fn.def(Nt.Side.call{}, k, 0n))
+      run.is(Fa.Code.flat(c, Fa.Place{h, ns}, env, 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, h, 0n, flat.is(c, h, ns, env, 0n, Nil{}, 1n, 1n, {==}), fn.def(s, k, 0n))
     case Nt.Side.value{} Cd.Def.fun{+k, _, _}:
       values.is(ds, k, 0n, ds)
     case Nt.Side.value{} Cd.Def.run{+k, _}:
       values.is(ds, k, 0n, ds)
     case Nt.Side.tree{} Cd.Def.fun{+k, _, +c}:
-      +h = {Nt.Home.def{Nt.Side.tree{}, k} : Nt.Home}
+      +h = {Nt.Home.def{s, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.loc{0n}])
       tree.is(Fa.Code.flat(c, Fa.Place{h, ns}, env, 1n, Nil{}, 4n), k, flat.is(c, h, ns, env, 1n, Nil{}, 4n, 4n, {==}))
     case Nt.Side.tree{} Cd.Def.run{_, _}:

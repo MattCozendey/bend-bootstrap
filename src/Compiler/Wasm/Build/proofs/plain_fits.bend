@@ -47,14 +47,14 @@ import ./plain_rt.bend as Rt
 def four.if(b: Bool, +x: Nat, +y: Nat, e: {Nat.is_lt(y, x) == b : Bool}, h: {Nat.is_le(Nat.mul(4n, x), Nat.mul(4n, y)) == True{} : Bool}) -> {Nat.is_le(x, y) == True{} : Bool}:
   match b:
     case True{}:
-      K.ff({Nat.is_le(x, y) == True{} : Bool}, Li.le([y, x], [Li.W{4n, Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}, Li.F{Li.M{4n, Li.V{1n}}, Li.M{4n, Li.V{0n}}}], Li.C{1n}, Li.C{0n}, (K.lt.le(y, x, e), (h, {==}))))
+      K.ff({Nat.is_le(x, y) == b : Bool}, Li.le([y, x], [Li.W{4n, Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}, Li.F{Li.M{4n, Li.V{1n}}, Li.M{4n, Li.V{0n}}}], Li.C{1n}, Li.C{0n}, (K.lt.le(y, x, e), (h, {==}))))
     case False{}:
       K.lt.not(y, x, e)
 
 def many.if(b: Bool, +x: Nat, +y: Nat, e: {Nat.is_lt(y, x) == b : Bool}, h: {Nat.is_le(Nat.mul(32n, x), Nat.mul(32n, y)) == True{} : Bool}) -> {Nat.is_le(x, y) == True{} : Bool}:
   match b:
     case True{}:
-      K.ff({Nat.is_le(x, y) == True{} : Bool}, Li.le([y, x], [Li.W{32n, Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}, Li.F{Li.M{32n, Li.V{1n}}, Li.M{32n, Li.V{0n}}}], Li.C{1n}, Li.C{0n}, (K.lt.le(y, x, e), (h, {==}))))
+      K.ff({Nat.is_le(x, y) == b : Bool}, Li.le([y, x], [Li.W{32n, Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}, Li.F{Li.M{32n, Li.V{1n}}, Li.M{32n, Li.V{0n}}}], Li.C{1n}, Li.C{0n}, (K.lt.le(y, x, e), (h, {==}))))
     case False{}:
       K.lt.not(y, x, e)
 
@@ -209,7 +209,7 @@ def Lows(+o: Ob.Obj) -> Data:
 def find.if(b: Bool, +q: Ob.Obj, +m: Maybe<&2, Ob.Obj>, +o: Ob.Obj, e: {Nb.Parts.find.if(b, q, u => m) == Some{o} : Maybe<&2, Ob.Obj>}, a: Lows(q), ih: {m == Some{o} : Maybe<&2, Ob.Obj>} -> Lows(o)) -> Lows(o):
   match b:
     case True{}:
-      %Equal.cong(Maybe<&2, Ob.Obj>, Bool, x => obj.or(x), Some{q}, Some{o}, e) : {_ == True{} : Bool}
+      %Equal.cong(Maybe<&2, Ob.Obj>, Bool, x => obj.or(x), Some{q}, Some{o}, e) : {_ == b : Bool}
       a
     case False{}:
       ih(e)
@@ -248,10 +248,10 @@ def names.if(full: Bool, +deep: Nat, +l: Lk.Linked, +a: Nat, +w: Nat, +s: Nat, +
   +hs: {Nat.is_le(Ps.Ps(~Na.Named, W.Tail(deep, l)), Nat.mul(26n, s)) == True{} : Bool}, +hy: {N.fits(26n, Nat.add(s, q)) == True{} : Bool}) -> {Nt.Nat.fits(Nat.add(32n, Nat.add(a, Lk.Sum.names(full, Lk.Linked.defs(l), l)))) == True{} : Bool}:
   match full:
     case True{}:
-      +n = Lk.Sum.names(True{}, Lk.Linked.defs(l), l)
+      +n = Lk.Sum.names(full, Lk.Linked.defs(l), l)
       Lm.fits.back(Nat.add(32n+a, n), N.fits.more(27n, 5n, Nat.add(32n+a, n), U.fits.sum(32n+a, n, 26n, N.fits.more(16n, 10n, 32n+a, N.fits.le(16n, 32n+a, w, ha, hw)), Na.full(l, e))))
     case False{}:
-      +n = Lk.Sum.names(False{}, Lk.Linked.defs(l), l)
+      +n = Lk.Sum.names(full, Lk.Linked.defs(l), l)
       +t = Ps.Ps(~Na.Named, W.Tail(deep, l))
       fits.sixty(Nat.add(32n, Nat.add(a, n)), Nat.add(s, q), Li.le([a, w, q, n, t, s], [Li.F{Li.P{Li.C{32n}, Li.V{0n}}, Li.V{1n}}, Li.F{Li.V{1n}, Li.V{2n}}, Li.F{Li.V{3n}, Li.V{4n}}, Li.F{Li.V{4n}, Li.M{26n, Li.V{5n}}}], Li.P{Li.C{32n}, Li.P{Li.V{0n}, Li.V{3n}}}, Li.M{64n, Li.P{Li.V{5n}, Li.V{2n}}}, (ha, (hq, (Na.short(l, W.Tail(deep, l), tl), (hs, {==}))))), hy)
 

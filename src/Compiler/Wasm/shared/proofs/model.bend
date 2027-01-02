@@ -18,8 +18,8 @@ def Real.step(fx: Ex.Wasm.Fixed, c: R.Cfg) -> R.Cfg:
       R.Cfg.off{R.End.trap{}, s, cs}
     case R.Cfg.on{Con{f, callers}, s, cs}:
       R.Cfg.stepped(Ex.Wasm.step(fx, f, s), callers, cs)
-    case R.Cfg.off{e, s, cs}:
-      R.Cfg.off{e, s, cs}
+    case R.Cfg.off{_, _, _}:
+      c
 
 def Real.steps(k: Nat, +fx: Ex.Wasm.Fixed, c: R.Cfg) -> R.Cfg:
   match k:
@@ -136,8 +136,8 @@ def go.step(+fx: Ex.Wasm.Fixed, +c: R.Cfg, h: {R.Cfg.is_on(c) == True{} : Bool},
       {==}
     case R.Cfg.on{Con{+g, +callers}, +s, +cs}:
       go.stepped(Ex.Wasm.step(fx, g, s), callers, cs, f, 1n+n, fx)
-    case R.Cfg.off{+e, +s, +cs}:
-      K.ff({resume(1n+f, n, fx, R.Cfg.off{e, s, cs}) == resume(f, 1n+n, fx, R.Cfg.off{e, s, cs}) : Wm.Wasm.Call}, h)
+    case R.Cfg.off{_, _, _}:
+      K.ff({resume(1n+f, n, fx, c) == resume(f, 1n+n, fx, c) : Wm.Wasm.Call}, h)
 
 # k steps of a run that goes on
 def go.steps(k: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +h: Long(k, fx, c), +f: Nat, +n: Nat) -> {resume(Nat.add(k, f), n, fx, c) == resume(f, Nat.add(k, n), fx, Real.steps(k, fx, c)) : Wm.Wasm.Call}:
@@ -153,8 +153,8 @@ def on.zero(c: R.Cfg, h: {R.Cfg.is_on(c) == True{} : Bool}, -n: Nat, -fx: Ex.Was
   match c:
     case R.Cfg.on{_, _, _}:
       {==}
-    case R.Cfg.off{+e, +s, +cs}:
-      K.ff({resume(0n, n, fx, R.Cfg.off{e, s, cs}) == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}, h)
+    case R.Cfg.off{_, _, _}:
+      K.ff({resume(0n, n, fx, c) == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}, h)
 
 # a run that takes more than f steps does not end with the fuel f
 def not_done(+f: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +h: Long(f, fx, c), +n: Nat) -> {resume(f, n, fx, c) == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}:

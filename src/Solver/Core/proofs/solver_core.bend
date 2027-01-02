@@ -42,8 +42,8 @@ def Fits(+i: S.Instance) -> Unit -> Bool:
 # the part of the core that stays, and that it fits, once more
 def with_fits(-st: V.Stay, -i: S.Instance, h: Sp.Stay.Part<st, i>, -R: Type, k: Sp.Stay.Part<st, i> -> Sp.Stay.Fits(i, st) -> R) -> R:
   match h:
-    case Sp.Stay.Part{ks, closed, ok, +f}:
-      k(Sp.Stay.Part{ks, closed, ok, f}, f)
+    case Sp.Stay.Part{_, _, _, +f}:
+      k(h, f)
 
 # the work of n units, with the core that stays (./solver_worked.bend)
 def all_st(n: Nat, +t: V.Tried, +i: S.Instance, +over: Nm.Trie<Bool>, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, h: Sp.Tried.Ok(i, t), hs: Sp.Stay.Part<st, i>,
@@ -57,13 +57,13 @@ def paid(y: V.Worked & V.Stay, +i: S.Instance, +t: V.Tried, +more: List<&2, V.Tr
   k: @y: V.Paid & V.Stay -> Rw.Went<i, At(i, t, more, turns), fuel, P.Paid.c(Pair.fst(V.Paid, V.Stay, y)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y))> -> Sp.Stay.Part<Pair.snd(V.Paid, V.Stay, y), i> -> R(y)) ->
   R(V.Paid.of(y, i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, fuel)):
   match y ok g:
-    case Tuple{V.Worked{+n, +u}, st} +ok G.Grows{+ew, +ex, ps, cl, gh, kn}:
+    case Tuple{V.Worked{+n, +u}, st} +ok G.Grows{+ew, +ex, _, _, _, _}:
       k(Tuple{V.Paid{V.Compiled{i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), u, more, turns}, U32.min(U32.from_nat(n), fuel)}, st},
         Rw.Went{
           Sp.Compiled.Of{{==}, {==}, {==}, Equal.trans(List<&2, Bk.Term>, V.Tried.world(u), V.Tried.world(t), V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)), ew, eg), {==},
             (%ex : {V.Open.over(Sl.Instance.open(i), _) == V.Open.over(Sl.Instance.open(i), V.Tried.x(u)) : Nm.Trie<Bool>}; {==}), ok, ts, us},
           less(U32.from_nat(n), fuel),
-          +q => +room => +room2 => G.ask_more(V.Question.ask(q, Sp.Names.marked(i)), t, u, i, Whole(i), more, turns, room, room2, tt, ok, G.Grows{ew, ex, ps, cl, gh, kn})},
+          +q => +room => +room2 => G.ask_more(V.Question.ask(q, Sp.Names.marked(i)), t, u, i, Whole(i), more, turns, room, room2, tt, ok, g)},
         hs)
 
 def work_at(+i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),

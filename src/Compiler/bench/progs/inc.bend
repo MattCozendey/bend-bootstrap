@@ -4,7 +4,7 @@ import Base
 def incs(xs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{x, rest}:
       Con{Word.inc(8n, x), incs(rest)}
 

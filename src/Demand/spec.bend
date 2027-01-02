@@ -83,8 +83,8 @@ def Instance.Same(a: D.Instance, b: D.Instance) -> Type:
 
 def Solver.MatchesFresh(sk: F.Kept<B.Kept>, +ds: List<&2, Bk.Def>, +fuel: U32) -> Type:
   match sk:
-    case F.Kept{+c, held, st}:
-      Sp.Kept.Represents(B.Kept, F.Kept{c, held, st}, D.Instance{ds, Nil{}}) &
+    case F.Kept{+c, _, _}:
+      Sp.Kept.Represents(B.Kept, sk, D.Instance{ds, Nil{}}) &
         Instance.Same(V.Compiled.i(c), V.Compiled.i(Kept.Compiled(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{ds, Nil{}}, fuel)))))
 
 def Emit.MatchesFresh(em: Dm.Emitted, old_ds: List<&2, Bk.Def>, old_open: List<&2, X.Bytes>, sk_end: Maybe<&1, F.Kept<B.Kept>>, +fuel: U32) -> Type:
@@ -110,9 +110,9 @@ def Emitted.TrueError(em: Dm.Emitted, fresh: L.Res, +module: Bool, +check_laws: 
   match em:
     case Dm.Emitted.ok{_}:
       Unit
-    case Dm.Emitted.err{why}:
+    case Dm.Emitted.err{_}:
       Sigma<L.Res, r => Sigma<Fs.Res.Reordered(r, fresh), _ =>
-        {Dm.Load.emit(r, module, check_laws, stub) == Dm.Emitted.err{why} : Dm.Emitted}>>
+        {Dm.Load.emit(r, module, check_laws, stub) == em : Dm.Emitted}>>
 
 # A kept load emits what a fresh one emits, for each way in which the server emits a load (check, synth, compile): the same
 # defs, or both fail, and then the error of the kept one is true

@@ -121,7 +121,7 @@ def entered(s: Nt.State, +f: Nt.Fn, +k0: Nat, +c: Nt.Ins, +us: Sa.Wds(), +xs: Pc
   Do.Does(Nt.Ins.run(p, c, us, s, fs), p, fx, S.At(S.Env.top(callers, cs), C.As.code(Wl.Code(Nt.Fun{f, k0, c}, n), Nil{}), Nil{}, Ca.Locals(Ie.Values(xs), F.Locals.types(Wl.Body.ls(Em.Fun.put(Nt.Fun{f, k0, c})))), Do.Store(o, gl, mem, s)), Co.Cost(Wl.Code(Nt.Fun{f, k0, c}, n), Wl.Most(p, fs, n)), o, n, callers, cs):
   match s:
     case Nt.State{+m0, +gs, +pages, +max, +oks}:
-      %el : Do.Does(Nt.Ins.run(p, c, us, Nt.State{m0, gs, pages, max, oks}, fs), p, fx, S.At(S.Env.top(callers, cs), C.As.code(Wl.Code(Nt.Fun{f, _, c}, n), Nil{}), Nil{}, Ca.Locals(Ie.Values(xs), F.Locals.types(Wl.Body.ls(Em.Fun.put(Nt.Fun{f, _, c})))), Ms.St(o, gl, pages, mem, oks)), Co.Cost(Wl.Code(Nt.Fun{f, _, c}, n), Wl.Most(p, fs, n)), o, n, callers, cs)
+      %el : Do.Does(Nt.Ins.run(p, c, us, s, fs), p, fx, S.At(S.Env.top(callers, cs), C.As.code(Wl.Code(Nt.Fun{f, _, c}, n), Nil{}), Nil{}, Ca.Locals(Ie.Values(xs), F.Locals.types(Wl.Body.ls(Em.Fun.put(Nt.Fun{f, _, c})))), Ms.St(o, gl, pages, mem, oks)), Co.Cost(Wl.Code(Nt.Fun{f, _, c}, n), Wl.Most(p, fs, n)), o, n, callers, cs)
       St.start(f, xs, c, us, p, Wl.Most(p, fs, n), fx, o, n, callers, cs, gl, mem, m0, gs, pages, max, oks, fs, (%Equal.sym(Nat, Sa.Len(us), k0, el) : {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, _, c}} : Maybe<&2, Nt.Fun>}; ef : {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, Sa.Len(us), c}} : Maybe<&2, Nt.Fun>}), row, gb, (%Equal.sym(Nat, Sa.Len(us), k0, el) : {N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+_)) == True{} : Bool}; here.fits(fx, o, n, fs, ds, f, k0, c, here) : {N.fits(32n, Nat.add(Cd.Ins.binds(c), 2n+Sa.Len(us))) == True{} : Bool}), sim(m0, gs, pages, max, oks))
 
 # the same at the start of a round

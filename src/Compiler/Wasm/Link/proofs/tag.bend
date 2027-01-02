@@ -47,8 +47,8 @@ def kd.of(k: U32, h: Few(k)) -> Sigma<&2, &2, Word(25n), a => {k == Kd(a) : U32}
       +b = Sd.Word.high(25n, 7n, w)
       +e = {Equal.sym(Word(32n), W.cat(25n, 7n, a, b), w, W.cat.eta(25n, 7n, w)) : {w == W.cat(25n, 7n, a, b) : Word(32n)}}
       (a, (%above(25n, 6n, a, b, (%e : {Cmp.is_lt(Word.cmp(32n, _, W.cat(25n, 7n, Word.zero(25n), L.one(7n)))) == True{} : Bool}; h : {Cmp.is_lt(Word.cmp(32n, W.cat(25n, 7n, a, b), W.cat(25n, 7n, Word.zero(25n), L.one(7n)))) == True{} : Bool})) :
-          {U32{w} == U32{W.cat(25n, 7n, a, _)} : U32};
-        Equal.cong(Word(32n), U32, v => U32{v}, w, W.cat(25n, 7n, a, b), e) : {U32{w} == Kd(a) : U32}))
+          {k == U32{W.cat(25n, 7n, a, _)} : U32};
+        Equal.cong(Word(32n), U32, v => U32{v}, w, W.cat(25n, 7n, a, b), e) : {k == Kd(a) : U32}))
 
 def fl.of(f: U32, h: Seven(f)) -> Sigma<&2, &2, Word(7n), a => {f == Fl(a) : U32}>:
   match f:
@@ -57,17 +57,17 @@ def fl.of(f: U32, h: Seven(f)) -> Sigma<&2, &2, Word(7n), a => {f == Fl(a) : U32
       +b = Sd.Word.high(7n, 25n, w)
       +e = {Equal.sym(Word(32n), W.cat(7n, 25n, a, b), w, W.cat.eta(7n, 25n, w)) : {w == W.cat(7n, 25n, a, b) : Word(32n)}}
       (a, (%above(7n, 24n, a, b, (%e : {Cmp.is_lt(Word.cmp(32n, _, W.cat(7n, 25n, Word.zero(7n), L.one(25n)))) == True{} : Bool}; h : {Cmp.is_lt(Word.cmp(32n, W.cat(7n, 25n, a, b), W.cat(7n, 25n, Word.zero(7n), L.one(25n)))) == True{} : Bool})) :
-          {U32{w} == U32{W.cat(7n, 25n, a, _)} : U32};
-        Equal.cong(Word(32n), U32, v => U32{v}, w, W.cat(7n, 25n, a, b), e) : {U32{w} == Fl(a) : U32}))
+          {f == U32{W.cat(7n, 25n, a, _)} : U32};
+        Equal.cong(Word(32n), U32, v => U32{v}, w, W.cat(7n, 25n, a, b), e) : {f == Fl(a) : U32}))
 
 def kd.shl(a: Word(25n)) -> {U32.shln(Kd(a), 7n) == Tag(a, Word.zero(7n)) : U32}:
   match a:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 def tag.shr(a: Word(25n), f: Word(7n)) -> {U32.shrn(Tag(a, f), 7n) == Kd(a) : U32}:
   match a f:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}} WCon{+f0, WCon{+f1, WCon{+f2, WCon{+f3, WCon{+f4, WCon{+f5, WCon{+f6, WNil{}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}:
       {==}
 
 # the kind and the flags are the bits of the high half
@@ -81,7 +81,7 @@ def hi.tag(+a: Word(25n), +f: Word(7n)) -> {Em.Hi(Kd(a), Fl(f)) == Tag(a, f) : U
 
 def kd.cut(a: Word(25n)) -> {Fx.Cut(Kd(a)) == Kd(a) : U32}:
   match a:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 def cut.of(+k: U32, p: Sigma<&2, &2, Word(25n), a => {k == Kd(a) : U32}>) -> {Fx.Cut(k) == k : U32}:
@@ -114,12 +114,12 @@ def kind(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U32.shrn(Em.Hi(k, f), 7
 # the bit 4 and the bit 5 are flags
 def tag.data(a: Word(25n), f: Word(7n)) -> {U321.Bit(U32.shrn(Tag(a, f), 4n)) == U321.Bit(U32.shrn(Fl(f), 4n)) : Bool}:
   match a f:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}} WCon{+f0, WCon{+f1, WCon{+f2, WCon{+f3, WCon{+f4, WCon{+f5, WCon{+f6, WNil{}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}:
       {==}
 
 def tag.ptr(a: Word(25n), f: Word(7n)) -> {U321.Bit(U32.shrn(Tag(a, f), 5n)) == U321.Bit(U32.shrn(Fl(f), 5n)) : Bool}:
   match a f:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}} WCon{+f0, WCon{+f1, WCon{+f2, WCon{+f3, WCon{+f4, WCon{+f5, WCon{+f6, WNil{}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}:
       {==}
 
 def data(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U321.Bit(U32.shrn(Em.Hi(k, f), 4n)) == U321.Bit(U32.shrn(f, 4n)) : Bool}:
@@ -132,7 +132,7 @@ def ptr(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U321.Bit(U32.shrn(Em.Hi(
 
 def tag.unique(a: Word(25n), f: Word(7n)) -> {U321.Bit(U32.shrn(Tag(a, f), 6n)) == U321.Bit(U32.shrn(Fl(f), 6n)) : Bool}:
   match a f:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}} WCon{+f0, WCon{+f1, WCon{+f2, WCon{+f3, WCon{+f4, WCon{+f5, WCon{+f6, WNil{}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}:
       {==}
 
 def unique(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U321.Bit(U32.shrn(Em.Hi(k, f), 6n)) == U321.Bit(U32.shrn(f, 6n)) : Bool}:
@@ -217,7 +217,7 @@ def eq(+k: U32, +f: U32, +j: U32, +g: U32, hk: Few(k), hf: Seven(f), hj: Few(j),
 def ge.lt(c: Cmp, h: {Cmp.is_ge(c) == True{} : Bool}) -> {Cmp.is_lt(c) == False{} : Bool}:
   match c:
     case LT{}:
-      K.ff({Cmp.is_lt(LT{}) == False{} : Bool}, h)
+      K.ff({Cmp.is_lt(c) == False{} : Bool}, h)
     case EQ{}:
       {==}
     case GT{}:
@@ -1318,7 +1318,7 @@ def tag.clear(+a: Word(25n), +f: Word(7n)) -> {U32.and(Tag(a, f), 4294967215) ==
 
 def fl.seven(f: Word(7n)) -> Seven(Fl(f)):
   match f:
-    case WCon{+f0, WCon{+f1, WCon{+f2, WCon{+f3, WCon{+f4, WCon{+f5, WCon{+f6, WNil{}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}:
       {==}
 
 def fl.clear(+f: Word(7n)) -> {U32.and(Fl(f), 47) == Fl(Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(47)))) : U32}:

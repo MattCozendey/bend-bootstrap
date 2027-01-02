@@ -47,7 +47,7 @@ def get(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +mem: Mm.Wasm.Bytes, -n: Nu.Nums,
     case 1n+k2 Nil{} 1n++p:
       (_, b) = h
       %K.add.succ(p, j) : Re.Is(n, Nt.Flat.word(), H.hi(A.Mem.word(_, mem)), H.lo(A.Mem.word(_, mem)))
-      get(k2, Nil{}, p, 1n+j, mem, n, b, l)
+      get(k2, ws, p, 1n+j, mem, n, b, l)
     case 1n+_ Con{_, _} 0n:
       (a, _) = h
       a
@@ -64,7 +64,7 @@ def after(k: Nat, ws: Sa.Wds(), +j: Nat, +i: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, 
     case 1n++k2 Nil{}:
       (a, b) = h
       (Sa.is.move(n, Nt.Flat.word(), A.Mem.word(j, mem), A.Mem.word(j, A.Mem.set(i, mem, v)), Sa.word.other(i, j, p, mem, v, few, hi, in.first(k2, j, p, q), K.lt.ne(i, j, l)), a),
-        after(k2, Nil{}, 1n+j, i, p, mem, v, n, few, hi, K.lt.succ(i, j, l), in.rest(k2, j, p, q), b))
+        after(k2, ws, 1n+j, i, p, mem, v, n, few, hi, K.lt.succ(i, j, l), in.rest(k2, j, p, q), b))
     case 1n++k2 Con{+w, +rest}:
       (a, b) = h
       (Sa.is.move(n, w, A.Mem.word(j, mem), A.Mem.word(j, A.Mem.set(i, mem, v)), Sa.word.other(i, j, p, mem, v, few, hi, in.first(k2, j, p, q), K.lt.ne(i, j, l)), a),
@@ -78,13 +78,13 @@ def set(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +w:
       K.lt.zero(Sa.Cells(0n, j, Nt.Flat.sets(ws0, i0, w), A.Mem.set(Nat.add(i0, j), mem, v), n), i0, l)
     case 1n++k2 Nil{} 0n:
       (_, b) = h
-      (Sa.word.new(n, w, j, mem, v, hw), after(k2, Nil{}, 1n+j, j, p, mem, v, n, few, in.first(k2, j, p, q), Sa.next(j), in.rest(k2, j, p, q), b))
+      (Sa.word.new(n, w, j, mem, v, hw), after(k2, ws, 1n+j, j, p, mem, v, n, few, in.first(k2, j, p, q), Sa.next(j), in.rest(k2, j, p, q), b))
     case 1n++k2 Nil{} 1n++i2:
       (a, b) = h
       (Sa.is.move(n, Nt.Flat.word(), A.Mem.word(j, mem), A.Mem.word(j, A.Mem.set(1n+Nat.add(i2, j), mem, v)), Sa.word.other(1n+Nat.add(i2, j), j, p, mem, v, few, in.at(k2, j, p, q, i2, l), in.first(k2, j, p, q), Sa.above(i2, j)), a),
-        (%K.add.succ(i2, j) : Sa.Cells(k2, 1n+j, Nt.Flat.sets(Nil{}, i2, w), A.Mem.set(_, mem, v), n);
-         set(k2, Nil{}, i2, 1n+j, p, mem, w, v, n, few, in.rest(k2, j, p, q), l, b, hw)
-         : Sa.Cells(k2, 1n+j, Nt.Flat.sets(Nil{}, i2, w), A.Mem.set(1n+Nat.add(i2, j), mem, v), n)))
+        (%K.add.succ(i2, j) : Sa.Cells(k2, 1n+j, Nt.Flat.sets(ws, i2, w), A.Mem.set(_, mem, v), n);
+         set(k2, ws, i2, 1n+j, p, mem, w, v, n, few, in.rest(k2, j, p, q), l, b, hw)
+         : Sa.Cells(k2, 1n+j, Nt.Flat.sets(ws, i2, w), A.Mem.set(1n+Nat.add(i2, j), mem, v), n)))
     case 1n++k2 Con{_, +rest} 0n:
       (_, b) = h
       (Sa.word.new(n, w, j, mem, v, hw), after(k2, rest, 1n+j, j, p, mem, v, n, few, in.first(k2, j, p, q), Sa.next(j), in.rest(k2, j, p, q), b))

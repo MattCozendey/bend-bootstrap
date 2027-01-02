@@ -40,34 +40,34 @@ def made_out(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St
   sh: Pa.Shape<sb, d, X, R>, go: St.May<m2, Pa.Good<sb, d, X, R>>, g: Sl.made(c, w2, m2, r, R)
 ) -> Mapped<c, w, m, sb, d, X, y, z, E.Out.of(r, y, z)>:
   match g:
-    case St.Ran{w3, +m3, +t, +T, e, ok, +la2, pt, ol, p, q}:
+    case St.Ran{w3, +m3, +t, +T, e, ok, +la2, pt, _, p, q}:
       Mapped{w3, m3, t, Equal.cong(S.St & U32, E.Out, v => E.Out.of(v, y, z), r, (St.st(m3), t), e), ok, Sl.later_trans(w, m, w2, m2, w3, m3, la, la2),
         Part{T, pt, Pa.shape_made(sb, d, X, R, T, sh, p), Pa.good_made(m3, sb, d, X, R, T, Sl.may_later(w2, m2, w3, m3, Pa.Good<sb, d, X, R>, la2, go), q)}}
 
 def may_one(-m: St.M, -A: Data, -G: Data, f: A -> G, a: St.May<m, A>) -> St.May<m, G>:
   match a:
-    case St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_}:
+      a
     case St.May.yes{p}:
       St.May.yes{f(p)}
 
 def may_two(-m: St.M, -A: Data, -B: Data, -G: Data, f: A -> B -> G, a: St.May<m, A>, b: St.May<m, B>) -> St.May<m, G>:
   match a b:
-    case St.May.dead{e} _:
-      St.May.dead{e}
-    case St.May.yes{p} St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_} _:
+      a
+    case St.May.yes{_} St.May.dead{_}:
+      b
     case St.May.yes{p} St.May.yes{q}:
       St.May.yes{f(p, q)}
 
 def may_three(-m: St.M, -A: Data, -B: Data, -C: Data, -G: Data, f: A -> B -> C -> G, a: St.May<m, A>, b: St.May<m, B>, c: St.May<m, C>) -> St.May<m, G>:
   match a b c:
-    case St.May.dead{e} _ _:
-      St.May.dead{e}
-    case St.May.yes{p} St.May.dead{e} _:
-      St.May.dead{e}
-    case St.May.yes{p} St.May.yes{q} St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_} _ _:
+      a
+    case St.May.yes{_} St.May.dead{_} _:
+      b
+    case St.May.yes{_} St.May.yes{_} St.May.dead{_}:
+      c
     case St.May.yes{p} St.May.yes{q} St.May.yes{r}:
       St.May.yes{f(p, q, r)}
 
@@ -216,7 +216,7 @@ def or_imp(n: Bool, b: Bool, s: Bool, h: {Bool.or(n, b) == True{} : Bool}, g: {P
     case True{} _:
       {==}
     case False{} True{}:
-      Pa.imp_get(True{}, s, g, {==})
+      Pa.imp_get(b, s, g, {==})
     case False{} False{}:
       Tm.no({s == True{} : Bool}, h)
 

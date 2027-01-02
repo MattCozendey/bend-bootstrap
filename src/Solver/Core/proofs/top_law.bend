@@ -128,7 +128,7 @@ def ask_core(-bs: List<&2, Word(8n)>, -c: C.Core, k: As.Asking<bs, c>) -> Da.CoO
       Da.CoOf{Da.CD{Da.RD{m, n, st, order, count, True{}}, us, room, known, False{}, steps, most, reads}, e}
     case As.Asking.idle{bad, As.Any{m, n, st, order, count, us, room, known, steps, most, reads, e}, _}:
       Da.CoOf{Da.CD{Da.RD{m, n, st, order, count, bad}, us, room, known, True{}, steps, most, reads}, e}
-    case As.Asking.good{_, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _, _, _, _}}:
+    case As.Asking.good{_, _, Co.Checking{_, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _, _, _, _}}:
       Da.CoOf{Da.CD{Da.RD{m, n, Nil{}, order, count, bad}, us, room, known, True{}, steps, most, reads}, e}
 
 def on_core(-c: C.Core, -r: R.Reader, us: Ar.Tree<U32>, room: U32, known: Kn.Known, e: {c == C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0} : C.Core}, o: Da.ReOf<r>) -> Da.CoOf<c>:
@@ -187,9 +187,9 @@ def dead_same(b: Bool) -> {Bool.or(Bool.not(b), b) == True{} : Bool}:
 # the facts of all defs do not hang on the era: the book of the store is sealed, or the check opens opaque defs
 def fo_era(+x: St.Ctx, o: Bool, -v: St.World, eo: {St.World.open(v) == o : Bool}) -> St.Facts<St.Ctx.ds(Co.After(x, o)), v>:
   match x o:
-    case St.Ctx{k, N, +ds, w0, d} True{}:
-      St.Facts.off{(%Equal.sym(Bool, St.World.open(v), True{}, eo) : {Bool.or(_, U32.is_zero(St.World.era(v))) == True{} : Bool}; {==})}
-    case St.Ctx{k, N, +ds, w0, d} False{}:
+    case St.Ctx{_, N, _, _, _} True{}:
+      St.Facts.off{(%Equal.sym(Bool, St.World.open(v), o, eo) : {Bool.or(_, U32.is_zero(St.World.era(v))) == o : Bool}; {==})}
+    case St.Ctx{_, N, +ds, _, _} False{}:
       St.Facts.on{Sw.sealed_twice(ds)}
 
 def weaks_era(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
@@ -236,14 +236,14 @@ def ok_era(one: Bool, +x: St.Ctx, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<Co.
 
 def era_open(one: Bool, m: St.M, -o: Bool, eo: {St.World.open(St.M.w(m)) == o : Bool}) -> {St.World.open(St.M.w(As.M.era(one, m))) == o : Bool}:
   match one m:
-    case True{} St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
+    case True{} St.M{_, _, _, _, _, _, _, _, St.World{_, _, _, _, _, _, _, _, _, _, _, _}}:
       eo
     case False{} m:
       eo
 
 def era_defs(one: Bool, -x: St.Ctx, m: St.M, sd: Co.SessOk<x, St.World.defs(St.M.w(m))>) -> Co.SessOk<x, St.World.defs(St.M.w(As.M.era(one, m)))>:
   match one m:
-    case True{} St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
+    case True{} St.M{_, _, _, _, _, _, _, _, St.World{_, _, _, _, _, _, _, _, _, _, _, _}}:
       sd
     case False{} m:
       sd

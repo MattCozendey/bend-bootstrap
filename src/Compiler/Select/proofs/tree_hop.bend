@@ -69,7 +69,7 @@ def hp.fits(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, +live: Ss.Here.live(x, 
 def next.of(h: Ss.Here, +ls: List<&2, Nt.Wd>, f: {Nt.Nat.fits(8n+Here.hp(h)) == True{} : Bool}) -> Aw.Next.is(Ss.Here.state(h), ls, Next.wd(h)):
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      Rk.exp.op(Ss.Here{m, r, g, new, old}, Nt.Op.plus{}, Rt.Reg(Nt.Reg.hp()), Rt.N(8n), ls, Nt.Wd.adr{Gc.Regs.hp(r)}, Nt.Wd.num{8n}, Some{Nt.Wd.adr{8n+Gc.Regs.hp(r)}}, Rn.reg.hp(m, r, g, ls), Rk.exp.imm(Ss.Here{m, r, g, new, old}, Nt.Wd.num{8n}, ls), O.plus(Gc.Regs.hp(r), 8n, f))
+      Rk.exp.op(h, Nt.Op.plus{}, Rt.Reg(Nt.Reg.hp()), Rt.N(8n), ls, Nt.Wd.adr{Gc.Regs.hp(r)}, Nt.Wd.num{8n}, Some{Nt.Wd.adr{8n+Gc.Regs.hp(r)}}, Rn.reg.hp(m, r, g, ls), Rk.exp.imm(h, Nt.Wd.num{8n}, ls), O.plus(Gc.Regs.hp(r), 8n, f))
 
 def set.of(h: Ss.Here) -> {Nt.State.set(Ss.Here.state(h), Nt.Reg.hp(), Next.wd(h)) == Ss.Here.state(Hop(h)) : Nt.State}:
   match h:

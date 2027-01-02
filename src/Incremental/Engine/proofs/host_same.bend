@@ -33,10 +33,10 @@ def types(ss: L.Slots(), ts: L.Slots(), +h: {Lk.Slots.are_same(ss, ts) == True{}
   match ss ts:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{+t, +more}:
-      K.ff({Nil{} == Lk.Slots.types(Con{t, more}, Nil{}) : Bs()}, h)
-    case Con{+s, +rest} Nil{}:
-      K.ff({Lk.Slots.types(Con{s, rest}, Nil{}) == Nil{} : Bs()}, h)
+    case Nil{} Con{_, _}:
+      K.ff({ss == Lk.Slots.types(ts, ss) : Bs()}, h)
+    case Con{_, _} Nil{}:
+      K.ff({Lk.Slots.types(ss, ts) == ts : Bs()}, h)
     case Con{Lk.Slot.free{}, +rest} Con{Lk.Slot.free{}, +more}:
       Equal.cong(Bs(), Bs(), r => By.Uleb(0, r), Lk.Slots.types(rest, Nil{}), Lk.Slots.types(more, Nil{}), types(rest, more, h))
     case Con{Lk.Slot.free{}, +rest} Con{Lk.Slot.fn{+g}, +more}:
@@ -51,10 +51,10 @@ def entries(ss: L.Slots(), ts: L.Slots(), +i: U32, +h: {Lk.Slots.are_same(ss, ts
   match ss ts:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{+t, +more}:
-      K.ff({Nil{} == Lk.Slots.entries(Con{t, more}, i, Nil{}) : Bs()}, h)
-    case Con{+s, +rest} Nil{}:
-      K.ff({Lk.Slots.entries(Con{s, rest}, i, Nil{}) == Nil{} : Bs()}, h)
+    case Nil{} Con{_, _}:
+      K.ff({ss == Lk.Slots.entries(ts, i, ss) : Bs()}, h)
+    case Con{_, _} Nil{}:
+      K.ff({Lk.Slots.entries(ss, i, ts) == ts : Bs()}, h)
     case Con{+s, +rest} Con{+t, +more}:
       Equal.cong(Bs(), Bs(), r => By.Uleb(i, r), Lk.Slots.entries(rest, U32.inc(i), Nil{}), Lk.Slots.entries(more, U32.inc(i), Nil{}), entries(rest, more, U32.inc(i), K.and.r(Lk.Slot.is_same(s, t), Lk.Slots.are_same(rest, more), h)))
 
@@ -94,18 +94,18 @@ def names(ss: L.Slots(), ts: L.Slots(), +i: U32, +h: {Lk.Slots.are_same(ss, ts) 
   match ss ts:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{+t, +more}:
-      K.ff({Nil{} == Lk.Slots.names(Con{t, more}, i, Nil{}) : Bs()}, h)
-    case Con{+s, +rest} Nil{}:
-      K.ff({Lk.Slots.names(Con{s, rest}, i, Nil{}) == Nil{} : Bs()}, h)
+    case Nil{} Con{_, _}:
+      K.ff({ss == Lk.Slots.names(ts, i, ss) : Bs()}, h)
+    case Con{_, _} Nil{}:
+      K.ff({Lk.Slots.names(ss, i, ts) == ts : Bs()}, h)
     case Con{Lk.Slot.free{}, +rest} Con{Lk.Slot.free{}, +more}:
       (_, o2) = o
       (_, p2) = p
       names(rest, more, U32.inc(i), h, o2, p2)
-    case Con{Lk.Slot.free{}, +rest} Con{Lk.Slot.fn{+g}, +more}:
-      K.ff({Lk.Slots.names(rest, U32.inc(i), Nil{}) == Lk.Slots.names(Con{Lk.Slot.fn{g}, more}, i, Nil{}) : Bs()}, h)
-    case Con{Lk.Slot.fn{+f}, +rest} Con{Lk.Slot.free{}, +more}:
-      K.ff({Lk.Slots.names(Con{Lk.Slot.fn{f}, rest}, i, Nil{}) == Lk.Slots.names(more, U32.inc(i), Nil{}) : Bs()}, h)
+    case Con{Lk.Slot.free{}, +rest} Con{Lk.Slot.fn{_}, _}:
+      K.ff({Lk.Slots.names(rest, U32.inc(i), Nil{}) == Lk.Slots.names(ts, i, Nil{}) : Bs()}, h)
+    case Con{Lk.Slot.fn{_}, _} Con{Lk.Slot.free{}, +more}:
+      K.ff({Lk.Slots.names(ss, i, Nil{}) == Lk.Slots.names(more, U32.inc(i), Nil{}) : Bs()}, h)
     case Con{Lk.Slot.fn{+f}, +rest} Con{Lk.Slot.fn{+g}, +more}:
       (o1, o2) = o
       (p1, p2) = p
@@ -123,7 +123,7 @@ def rt.digits(h: Nt.Home, u: Nat, -a: U32, -ms: Lk.Homes<Lk.Member>, e: {h == Nt
     case Nt.Home.def{_, _} 0n:
       {==}
     case Nt.Home.def{+s, +k} 1n++v:
-      K.ff({Lk.Short.digits(Nt.Home.def{s, k}, 1n+v, a, ms) == None{} : Maybe<&2, List<&2, U32>>}, Equal.sym(Bool, True{}, False{}, Equal.cong(Nt.Home, Bool, x => E.Def.is(x), Nt.Home.def{s, k}, Nt.Home.rt{}, e)))
+      K.ff({Lk.Short.digits(h, 1n+v, a, ms) == None{} : Maybe<&2, List<&2, U32>>}, Equal.sym(Bool, True{}, False{}, Equal.cong(Nt.Home, Bool, x => E.Def.is(x), h, Nt.Home.rt{}, e)))
 
 # FACT: these have their full names in both styles
 def rt.short(ss: L.Slots(), +i: U32, +ms: Lk.Homes<Lk.Member>, a: Rts(ss)) -> {Lk.Slots.short(ss, i, ms, Nil{}) == Lk.Slots.names(ss, i, Nil{}) : Bs()}:
@@ -133,7 +133,7 @@ def rt.short(ss: L.Slots(), +i: U32, +ms: Lk.Homes<Lk.Member>, a: Rts(ss)) -> {L
     case Con{Lk.Slot.free{}, +rest}:
       (_, a2) = a
       rt.short(rest, U32.inc(i), ms, a2)
-    case Con{Lk.Slot.fn{Lk.Func{+x, +h, +u, +y, +ds, +m, +w, +b}}, +rest}:
+    case Con{Lk.Slot.fn{Lk.Func{_, +h, +u, +y, +ds, +m, _, _}}, +rest}:
       (a1, a2) = a
       %Equal.sym(Maybe<&2, List<&2, U32>>, Lk.Short.digits(h, u, y, ms), None{}, rt.digits(h, u, y, ms, a1)) : {By.Uleb(i, Lk.Short.name(_, h, ds, m, Lk.Slots.short(rest, U32.inc(i), ms, Nil{}))) == By.Uleb(i, By.Uleb.nat(m, Lk.Home.name(h, ds, Lk.Slots.names(rest, U32.inc(i), Nil{})))) : Bs()}
       Equal.cong(Bs(), Bs(), r => By.Uleb(i, By.Uleb.nat(m, Lk.Home.name(h, ds, r))), Lk.Slots.short(rest, U32.inc(i), ms, Nil{}), Lk.Slots.names(rest, U32.inc(i), Nil{}), rt.short(rest, U32.inc(i), ms, a2))
@@ -151,15 +151,15 @@ def rts.same(ss: L.Slots(), ts: L.Slots(), +h: {Lk.Slots.are_same(ss, ts) == Tru
       Unit{}
     case Con{_, _} Nil{}:
       Unit{}
-    case Nil{} Con{+t, +more}:
-      K.ff(Rts(Con{t, more}), h)
+    case Nil{} Con{_, _}:
+      K.ff(Rts(ts), h)
     case Con{Lk.Slot.free{}, +rest} Con{Lk.Slot.free{}, +more}:
       (_, a2) = a
       (Unit{}, rts.same(rest, more, h, a2))
-    case Con{Lk.Slot.free{}, +rest} Con{Lk.Slot.fn{+g}, +more}:
-      K.ff(Rts(Con{Lk.Slot.fn{g}, more}), h)
-    case Con{Lk.Slot.fn{+f}, +rest} Con{Lk.Slot.free{}, +more}:
-      K.ff(Rts(Con{Lk.Slot.free{}, more}), h)
+    case Con{Lk.Slot.free{}, _} Con{Lk.Slot.fn{_}, _}:
+      K.ff(Rts(ts), h)
+    case Con{Lk.Slot.fn{_}, _} Con{Lk.Slot.free{}, _}:
+      K.ff(Rts(ts), h)
     case Con{Lk.Slot.fn{+f}, +rest} Con{Lk.Slot.fn{+g}, +more}:
       (a1, a2) = a
       ((%F.same.h(f, g, same.cmp(f, g, K.and.l(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), Lk.Slots.are_same(rest, more), h))) : {_ == Nt.Home.rt{} : Nt.Home}; a1), rts.same(rest, more, K.and.r(Lk.Slot.is_same(Lk.Slot.fn{f}, Lk.Slot.fn{g}), Lk.Slots.are_same(rest, more), h), a2))

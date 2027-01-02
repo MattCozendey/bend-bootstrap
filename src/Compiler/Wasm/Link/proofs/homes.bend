@@ -25,7 +25,7 @@ def Ss() -> Data:
 def Codes(ts: Ss()) -> List<&2, Em.Body>:
   match ts:
     case Nil{}:
-      Nil{}
+      ts
     case Con{t, rest}:
       Con{Sl.Slot.body(t), Codes(rest)}
 
@@ -78,10 +78,10 @@ def all.rev(bs: List<&2, Ob.Body>, fs: List<&2, Em.Body>, +xs: List<&2, Ob.Body>
     case Con{+x, +rest} Con{+f, +more}:
       (h, r) = a
       all.rev(rest, more, Con{x, xs}, Con{f, ys}, n, t, r, (h, b))
-    case Nil{} Con{+f, +more}:
-      K.ft(Oj.All(xs, K.rev(Em.Body, Con{f, more}, ys), n, t), a)
-    case Con{+x, +rest} Nil{}:
-      K.ft(Oj.All(Lk.Bodies.rev(Con{x, rest}, xs), ys, n, t), a)
+    case Nil{} Con{_, _}:
+      K.ft(Oj.All(xs, K.rev(Em.Body, fs, ys), n, t), a)
+    case Con{_, _} Nil{}:
+      K.ft(Oj.All(Lk.Bodies.rev(bs, xs), ys, n, t), a)
 
 def bodies.of(o: Ob.Obj) -> {Lk.Obj.bodies(o) == Lk.Bodies.rev(Oj.Obj.bs(o), Nil{}) : List<&2, Ob.Body>}:
   match o:
@@ -117,14 +117,14 @@ def at(bs: List<&2, Ob.Body>, ts: Ss(), u: Nat, +b: Ob.Body, +n: Nu.Nums, +t: Ob
   match bs ts u:
     case Nil{} +ts0 +u0:
       K.none.some(Ob.Body, Is(ts0, u0, b, n, t), b, e)
-    case Con{+x, +rest} Con{+s, +more} 0n:
+    case Con{+x, _} Con{+s, _} 0n:
       (h, _) = a
       (s, ({==}, (%K.some.inj(Ob.Body, x, b, e) : Oj.One(_, Sl.Slot.body(s), n, t); h)))
     case Con{_, +rest} Con{_, +more} 1n+v:
       (_, r) = a
       at(rest, more, v, b, n, t, r, e)
-    case Con{+x, +rest} Nil{} +u0:
-      K.ft(Is(Nil{}, u0, b, n, t), a)
+    case Con{_, _} Nil{} +u0:
+      K.ft(Is(ts, u0, b, n, t), a)
 
 # the slot number u of ts is a function of the object
 def Has(-bs: List<&2, Ob.Body>, -u: Nat) -> Data:
@@ -140,4 +140,4 @@ def has(bs: List<&2, Ob.Body>, ts: Ss(), u: Nat, +s: Sl.Slot, -n: Nu.Nums, -t: O
       (_, r) = a
       has(rest, more, v, s, n, t, r, e)
     case Nil{} Con{_, _} +u0:
-      K.ft(Has(Nil{}, u0), a)
+      K.ft(Has(bs, u0), a)

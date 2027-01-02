@@ -228,7 +228,7 @@ def number.if(s: Nt.Special, +v: Cd.Val, h: Most(Fc.Lit.const(v, False{}))) -> M
 def number.most(+q: Bk.Quan, a: Cd.Val, +b: Cd.Val) -> Most(Fc.Lit.number(Cd.Val.tup{q, a, b})):
   match a:
     case Cd.Val.lab{+k}:
-      number.if(Nt.Special.of(k), Cd.Val.tup{q, Cd.Val.lab{k}, b}, const.most(q, k, b))
+      number.if(Nt.Special.of(k), Cd.Val.tup{q, a, b}, const.most(q, k, b))
     case Cd.Val.tup{_, _, _}:
       Unit{}
     case Cd.Val.rfl{}:
@@ -295,7 +295,7 @@ def lit.at(v: Cd.Val, -go: Fl.Atom -> Nat -> Fl.Code, +os: List<&2, Old>, +z: Fi
       +o = Fi.Cls.o(z)
       +la = By.Lit.cost(a, r, o)
       +lb = By.Lit.cost(b, r, o)
-      number.or(Fc.Lit.number(Cd.Val.tup{q, a, b}), number.most(q, a, b), go, go2 => Fa.Lit.code(a, n, u => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, u, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})), os, z, t, w, s, k, nk, x,
+      number.or(Fc.Lit.number(v), number.most(q, a, b), go, go2 => Fa.Lit.code(a, n, u => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, u, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})), os, z, t, w, s, k, nk, x,
         Nat.add(Nat.add(Nat.add(Nat.add(53n, Nat.add(Nat.mul(6n, r), Nat.mul(4n, o))), Nat.add(la, lb)), Nat.add(8n, x)), s), n, es, l, p, late, old, hk, cs, L.le([x, s, r, o, la, lb], Nil{}, L.P{L.P{L.C{11n}, L.V{0n}}, L.V{1n}}, L.P{L.P{L.P{L.P{L.C{53n}, L.P{L.M{6n, L.V{2n}}, L.M{4n, L.V{3n}}}}, L.P{L.V{4n}, L.V{5n}}}, L.P{L.C{8n}, L.V{0n}}}, L.V{1n}}, {==}), h,
         old0 => hk0 => cs0 => h0 =>
           +xa = Nat.add(Nat.add(lb, Nat.add(46n, Nat.add(Nat.mul(7n, r), Nat.mul(4n, o)))), x)

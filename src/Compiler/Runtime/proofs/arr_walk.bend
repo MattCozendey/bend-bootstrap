@@ -100,7 +100,7 @@ def step.run(s: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       (code, _) = found
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +wb = {Nt.Wd.adr{b} : Nt.Wd}
       +we = {Nt.Wd.adr{e} : Nt.Wd}
       +l = Nat.sub(c, 1n)
@@ -137,7 +137,7 @@ def step.bare(s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat,
   D.Does(Step.code(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}, Nt.Wd.adr{c}, Nt.Wd.num{1n}], s, fs, o):
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +end = Nat.mul(pg, Nt.Page.words())
       +f0 = {Nt.Wd.flat{ws, pg} : Nt.Wd}
       +w = {Nt.Wd.num{Ab.Head(x, b)} : Nt.Wd}
@@ -203,7 +203,7 @@ def step.gap(s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, 
   D.Does(Live.code(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}, Nt.Wd.adr{c}, Nt.Wd.num{1n}, Nt.Wd.num{p}], s, fs, o):
   match s:
     case Nt.State{+m0, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{m0, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +top = Nat.mul(pg, Nt.Page.words())
       +f0 = {Nt.Wd.flat{ws, pg} : Nt.Wd}
       +ws1 = Nt.Flat.sets(ws, g, Nt.Wd.num{0n})
@@ -326,7 +326,7 @@ def walk.end(s: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +b: Nat, +g: Nat, +e:
   match s:
     case Nt.State{+m0, +gs, +pages, +max, +oks}:
       (code, _) = found
-      +s0 = {Nt.State{m0, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       +top = Nat.mul(pg, Nt.Page.words())
       +w1 = Nt.Flat.sets(ws, 0n, Nt.Wd.num{g})
       +w2 = Nt.Flat.sets(w1, 2n, Nt.Wd.num{f})
@@ -495,9 +495,9 @@ def bits.at(a: Nat, m: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +x: Nat, +le: Sp.Le(N
 def Sub(+es0: List<&2, A.Blk>, es: List<&2, A.Blk>) -> Data:
   match es:
     case Nil{}:
-      {es0 == Nil{} : List<&2, A.Blk>}
+      {es0 == es : List<&2, A.Blk>}
     case Con{+x, +rest}:
-      Sp.Alt({es0 == Con{x, rest} : List<&2, A.Blk>}, Sub(es0, rest))
+      Sp.Alt({es0 == es : List<&2, A.Blk>}, Sub(es0, rest))
 
 def sub.refl(es: List<&2, A.Blk>) -> Sub(es, es):
   match es:
@@ -509,7 +509,7 @@ def sub.refl(es: List<&2, A.Blk>) -> Sub(es, es):
 def rest.of(xs: List<&2, A.Blk>) -> List<&2, A.Blk>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{_, rest}:
       rest
 
@@ -523,10 +523,10 @@ def Is.con(xs: List<&2, A.Blk>) -> Data:
 def sub.down(es: List<&2, A.Blk>, +x: A.Blk, +es0: List<&2, A.Blk>, h: Sub(Con{x, es0}, es)) -> Sub(es0, es):
   match es h:
     case Nil{} e:
-      Empty.absurd(Sub(es0, Nil{}), (%e : Is.con(_); Unit{}))
+      Empty.absurd(Sub(es0, es), (%e : Is.con(_); Unit{}))
     case Con{+y, +rest} Inl{+e}:
-      Inr{(%Equal.sym(List<&2, A.Blk>, es0, rest, Equal.cong(List<&2, A.Blk>, List<&2, A.Blk>, l => rest.of(l), Con{x, es0}, Con{y, rest}, e)) : Sub(_, rest); sub.refl(rest))}
-    case Con{+y, +rest} Inr{more}:
+      Inr{(%Equal.sym(List<&2, A.Blk>, es0, rest, Equal.cong(List<&2, A.Blk>, List<&2, A.Blk>, l => rest.of(l), Con{x, es0}, es, e)) : Sub(_, rest); sub.refl(rest))}
+    case Con{_, +rest} Inr{more}:
       Inr{sub.down(rest, x, es0, more)}
 
 def sub.has(es: List<&2, A.Blk>, +es0: List<&2, A.Blk>, +b: Nat, +x: A.Blk, h: Sub(es0, es), has: A.Dir.has(es0, b, x)) -> A.Dir.has(es, b, x):
@@ -534,10 +534,10 @@ def sub.has(es: List<&2, A.Blk>, +es0: List<&2, A.Blk>, +b: Nat, +x: A.Blk, h: S
     case Nil{} +e:
       %e : A.Dir.has(_, b, x)
       has
-    case Con{+y, +rest} Inl{+e}:
+    case Con{_, _} Inl{+e}:
       %e : A.Dir.has(_, b, x)
       has
-    case Con{+y, +rest} Inr{more}:
+    case Con{_, +rest} Inr{more}:
       Inr{sub.has(rest, es0, b, x, more, has)}
 
 # The run
@@ -616,8 +616,8 @@ def swept.put(+x: A.Blk, +rest: List<&2, A.Blk>, +b: Nat, +es: List<&2, A.Blk>, 
 
 def first.con(+x: A.Blk, +es: List<&2, A.Blk>, +f: Nat, h: First(es, f)) -> First(Con{x, es}, f):
   match h:
-    case Inl{z}:
-      Inl{z}
+    case Inl{_}:
+      h
     case Inr{Tuple{+n, has}}:
       Inr{(n, Inr{has})}
 

@@ -92,59 +92,59 @@ type InvMin<-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -u: Bk.Term> is Typ
 
 def Inv.min(-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -u: Bk.Term, p: Th.Par<ds, Bk.Term.Min{a, b}, u>) -> InvMin<ds, a, b, u>:
   match p:
-    case Th.Par.var{+y_i, +y_et, +y_eu}:
+    case Th.Par.var{_, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.ref{+y_k, +y_et, +y_eu}:
+    case Th.Par.ref{_, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.ann{+y_x, +y_x2, +y_T, +y_T2, y_px, y_pT, +y_et, +y_eu}:
+    case Th.Par.ann{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.lett{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.lett{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.typ{+y_q, +y_q2, y_pq, +y_et, +y_eu}:
+    case Th.Par.typ{_, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
     case Th.Par.min{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
       InvMin.min{y_a2, y_b2, (%Equal.cong(Bk.Term, Bk.Term, s => Un.min.a(s), Bk.Term.Min{y_a, y_b}, Bk.Term.Min{a, b}, Equal.sym(Bk.Term, Bk.Term.Min{a, b}, Bk.Term.Min{y_a, y_b}, y_et)) : Th.Par<ds, _, y_a2>; y_pa), (%Equal.cong(Bk.Term, Bk.Term, s => Un.min.b(s), Bk.Term.Min{y_a, y_b}, Bk.Term.Min{a, b}, Equal.sym(Bk.Term, Bk.Term.Min{a, b}, Bk.Term.Min{y_a, y_b}, y_et)) : Th.Par<ds, _, y_b2>; y_pb), y_eu}
-    case Th.Par.all{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.all{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.lam{+y_q, +y_p, +y_f, +y_f2, y_pf, +y_ep, +y_et, +y_eu}:
+    case Th.Par.lam{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.app{+y_q, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.app{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.sig{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.sig{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.tup{+y_q, +y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.tup{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.prj{+y_h, +y_h2, y_ph, +y_et, +y_eu}:
+    case Th.Par.prj{_, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.enu{+y_ks, +y_et, +y_eu}:
+    case Th.Par.enu{_, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.lab{+y_k, +y_et, +y_eu}:
+    case Th.Par.lab{_, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.mat{+y_k, +y_h, +y_h2, +y_m, +y_m2, y_ph, y_pm, +y_et, +y_eu}:
+    case Th.Par.mat{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.efq{+y_et, +y_eu}:
+    case Th.Par.efq{+y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.eql{+y_a, +y_a2, +y_b, +y_b2, +y_T, +y_T2, y_pa, y_pb, y_pT, +y_et, +y_eu}:
+    case Th.Par.eql{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.rfl{+y_et, +y_eu}:
+    case Th.Par.rfl{+y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.rwt{+y_e, +y_e2, +y_P, +y_P2, +y_f, +y_f2, y_pe, y_pP, y_pf, +y_et, +y_eu}:
+    case Th.Par.rwt{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.delta{+y_k, +y_n, +y_T, +y_o, +y_eg, +y_ec, +y_et}:
+    case Th.Par.delta{_, _, _, _, _, _, +y_et}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.unann{+y_x, +y_T, y_px, +y_et}:
+    case Th.Par.unann{_, _, _, +y_et}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.unlet{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.unlet{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.beta{+y_q, +y_p, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.beta{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.split{+y_q, +y_r, +y_h, +y_h2, +y_a, +y_a2, +y_b, +y_b2, y_ph, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.split{_, _, _, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.hit{+y_q, +y_k, +y_h, +y_m, y_ph, +y_et}:
+    case Th.Par.hit{_, _, _, _, _, +y_et}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.miss{+y_q, +y_j, +y_k, +y_h, +y_m, +y_m2, y_pm, +y_ne, +y_et, +y_eu}:
+    case Th.Par.miss{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
-    case Th.Par.cast{+y_P, +y_f, y_pf, +y_et}:
+    case Th.Par.cast{_, _, _, +y_et}:
       Empty.absurd(InvMin<ds, a, b, u>, (%y_et : Is.min(_); Unit{} : Empty))
     case Th.Par.meet{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
       InvMin.meet{y_a2, y_b2, (%Equal.cong(Bk.Term, Bk.Term, s => Un.min.a(s), Bk.Term.Min{y_a, y_b}, Bk.Term.Min{a, b}, Equal.sym(Bk.Term, Bk.Term.Min{a, b}, Bk.Term.Min{y_a, y_b}, y_et)) : Th.Par<ds, _, y_a2>; y_pa), (%Equal.cong(Bk.Term, Bk.Term, s => Un.min.b(s), Bk.Term.Min{y_a, y_b}, Bk.Term.Min{a, b}, Equal.sym(Bk.Term, Bk.Term.Min{a, b}, Bk.Term.Min{y_a, y_b}, y_et)) : Th.Par<ds, _, y_b2>; y_pb), y_eu}
@@ -219,10 +219,10 @@ def above_q2(-ds: List<&2, Bk.Def>, -h: Bk.Term) -> Above(ds, Th.Term.quan(Bk.Qu
 def low_absurd(-ds: List<&2, Bk.Def>, q: Bk.Quan, lo: {Th.Quan.is_eq(q, Bk.Quan.Q2{}) == False{} : Bool}, c: Th.Conv<ds, Th.Term.quan(q), Th.Term.quan(Bk.Quan.Q2{})>) -> Empty:
   match q:
     case Bk.Quan.Q0{}:
-      %pars_lab(ds, Th.Term.quan(Bk.Quan.Q0{}), Th.Term.quan(Bk.Quan.Q2{}), conv_lab(ds, Th.Term.quan(Bk.Quan.Q0{}), Ev.Quan.name(Bk.Quan.Q2{}), c), Ev.Quan.name(Bk.Quan.Q0{}), {==}) : K.is_t(Th.Term.is_quan(_, Bk.Quan.Q2{}))
+      %pars_lab(ds, Th.Term.quan(q), Th.Term.quan(Bk.Quan.Q2{}), conv_lab(ds, Th.Term.quan(q), Ev.Quan.name(Bk.Quan.Q2{}), c), Ev.Quan.name(q), {==}) : K.is_t(Th.Term.is_quan(_, Bk.Quan.Q2{}))
       Unit{}
     case Bk.Quan.Q1{}:
-      %pars_lab(ds, Th.Term.quan(Bk.Quan.Q1{}), Th.Term.quan(Bk.Quan.Q2{}), conv_lab(ds, Th.Term.quan(Bk.Quan.Q1{}), Ev.Quan.name(Bk.Quan.Q2{}), c), Ev.Quan.name(Bk.Quan.Q1{}), {==}) : K.is_t(Th.Term.is_quan(_, Bk.Quan.Q2{}))
+      %pars_lab(ds, Th.Term.quan(q), Th.Term.quan(Bk.Quan.Q2{}), conv_lab(ds, Th.Term.quan(q), Ev.Quan.name(Bk.Quan.Q2{}), c), Ev.Quan.name(q), {==}) : K.is_t(Th.Term.is_quan(_, Bk.Quan.Q2{}))
       Unit{}
     case Bk.Quan.Q2{}:
       K.ft(Empty, lo)
